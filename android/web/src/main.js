@@ -26,7 +26,7 @@ const statusEl = $('#status');
 const setStatus = (t) => { statusEl.textContent = t || ''; statusEl.hidden = !t; };
 const viewer = new Viewer($('#view'), { mode: MODE, onStatus: setStatus });
 // 桌寵模式的跳躍由視窗本身往上跳（不會被視窗邊緣切到，頭髮裙子的物理也會跟著飄）
-if (MODE === 'pet') viewer.onHop = () => native.petHop(Math.round(viewer.canvas.clientHeight / 1.04 * JUMP.height));
+if (MODE === 'pet') viewer.onHop = () => native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * JUMP.height));
 viewer.setSettings(viewerSettings());
 window.viewer = viewer; // 除錯用
 
@@ -34,6 +34,7 @@ function viewerSettings() {
   return {
     style: settings.style, outline: settings.outline, outlineScale: settings.outlineScale,
     physics: settings.physics, fps: MODE === 'pet' ? settings.petFps : settings.fps, quality: settings.quality,
+    adaptive: settings.adaptiveRes !== false,
   };
 }
 function save() {
@@ -103,6 +104,7 @@ async function loadCurrent() {
     viewer.setMorphOverrides((settings.morphs || {})[key]);
     lastLoad = { key, model: m, ...info };
     if (info.missing.length) console.warn('找不到貼圖', info.missing);
+    applyPhysicsSettings();
     await applyStandPose();
     if (MODE === 'pet' && settings.petMotion) playStoredMotion(settings.petMotion, true);
     return lastLoad;
@@ -172,6 +174,20 @@ async function playGesture(m, onEnd) {
 }
 
 /** 以內建「初始站立」作為待機姿勢 */
+/** 目前生效的重力倍率：使用者沒設定時，哥倫比婭（引力較弱）0.6×，其他模型 1× */
+function gravityScale() {
+  if (settings.gravityScale != null) return settings.gravityScale;
+  return viewer.isColumbina ? 0.6 : 1;
+}
+/** 重力、漣漪、走路浮空等設定套用到模型與桌寵視窗 */
+function applyPhysicsSettings() {
+  const g = gravityScale();
+  viewer.setGravity(settings.physGravity !== false ? g : 1);
+  viewer.ripples.enabled = settings.ripples !== false;
+  viewer.walkFloat = settings.walkFloat !== false;
+  if (MODE === 'pet') native.setPetGravity(g);
+}
+
 async function applyStandPose() {
   const style = settings.stance !== false;
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
@@ -290,6 +306,7 @@ function initPet() {
           if (prevStand !== settings.standPose + '|' + settings.stance) applyStandPose();
         }
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
+        applyPhysicsSettings();
         break;
       }
       case 'tap': {
@@ -328,6 +345,9 @@ function initPet() {
       case 'dragEnd': if (viewer.state && viewer.state.name === 'held') viewer.setState(null); break;
       case 'fly': viewer.setState('fly'); say(pick(LINES.thrown), 1500); break;
       case 'flyEnd': viewer.setState(null); break;
+      // 鍵盤彈出 / 收起：輕輕飄上去（或飄回原位）
+      case 'float': if (!viewer.state || viewer.state.name === 'walk' || viewer.state.name === 'sleep') viewer.setState('float'); break;
+      case 'floatEnd': if (viewer.state && viewer.state.name === 'float') viewer.setState(null); break;
       case 'land':
         viewer.setState(null); viewer.play('land');
         if (Math.random() < 0.5) {
@@ -534,6 +554,7 @@ function initApp() {
       h('div', { class: 'row' }, h('span', {}, 'App 最高幀率'),
         seg([[30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.fps, (v) => { settings.fps = v; save(); native.setRefreshRate(v); render(); })),
       h('p', { class: 'hint' }, '90 / 120 需要手機螢幕支援高更新率。物理在背景執行緒計算，不會拖慢操作；仍覺得卡可以把畫質調成「流暢」。'),
+      toggle('卡頓時自動降低解析度', settings.adaptiveRes !== false, (v) => { settings.adaptiveRes = v; save(); viewer.setSettings(viewerSettings()); }),
       h('h3', {}, '3D → 2D 圖片'),
       h('div', { class: 'row' }, h('span', {}, '解析度'),
         seg([[1, '1×'], [2, '2×'], [3, '3×']], settings.snapScale, (v) => { settings.snapScale = v; save(); render(); })),
@@ -655,11 +676,30 @@ function initApp() {
       h('h3', {}, '互動與行為'),
       toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
       toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),
-      toggle('重力（放開後掉到螢幕底部）', settings.petGravity, (v) => { settings.petGravity = v; save(); }),
       toggle('對話氣泡', settings.bubbles, (v) => { settings.bubbles = v; save(); }),
       toggle('整點報時', settings.hourly, (v) => { settings.hourly = v; save(); }),
       toggle('電量提醒（低電量、充電、充滿）', settings.battery, (v) => { settings.battery = v; save(); }),
       slider('閒置多久後睡覺', settings.sleepAfter, 0, 30, 1, (v, done) => { settings.sleepAfter = v; if (done) save(); }, (v) => (v ? v + ' 分鐘' : '不睡覺')),
+      h('h3', {}, '重力與物理'),
+      toggle('重力（放開後掉到螢幕底部）', settings.petGravity, (v) => { settings.petGravity = v; save(); }),
+      slider('重力強度', gravityScale(), 0.1, 2, 0.05, (v, done) => {
+        settings.gravityScale = v;
+        if (done) { save(); applyPhysicsSettings(); }
+      }, (v) => v.toFixed(2) + '× 地球重力'),
+      h('div', { class: 'row' },
+        h('span', { class: 'hint' }, '自動：哥倫比婭 0.6×（她受到的引力較弱），其他模型 1×' + (settings.gravityScale == null ? '（目前：自動）' : '')),
+        h('button', { onclick: () => { settings.gravityScale = null; save(); applyPhysicsSettings(); render(); } }, '自動')),
+      toggle('頭髮、衣服也套用重力強度', settings.physGravity !== false, (v) => { settings.physGravity = v; save(); applyPhysicsSettings(); }),
+      slider('反彈程度', settings.bounce ?? 0.55, 0, 0.9, 0.05, (v, done) => { settings.bounce = v; if (done) save(); }, (v) => (v ? Math.round(v * 100) + '%' : '不反彈')),
+      toggle('撞到螢幕邊緣反彈', settings.wallBounce !== false, (v) => { settings.wallBounce = v; save(); }),
+      toggle('可以甩出去', settings.petThrow !== false, (v) => { settings.petThrow = v; save(); }),
+      toggle('走路時浮空（只有腳尖點地時碰到地面）', settings.walkFloat !== false, (v) => { settings.walkFloat = v; save(); applyPhysicsSettings(); }),
+      toggle('腳尖點地的漣漪特效', settings.ripples !== false, (v) => { settings.ripples = v; save(); applyPhysicsSettings(); }),
+      h('h3', {}, '鍵盤'),
+      h('div', { class: 'row' }, h('span', {}, '打字時鍵盤彈出'),
+        seg([['above', '浮到鍵盤上方'], ['top', '浮到頂端'], ['off', '不動']], settings.imeFloat || 'above', (v) => { settings.imeFloat = v; save(); render(); })),
+      h('p', { class: 'hint' }, '鍵盤收起後會回到原本的位置。若偵測不到鍵盤，可開啟下方的輔助功能偵測（只用來判斷鍵盤是否出現，不會讀取任何內容）。'),
+      native.available ? h('button', { onclick: () => native.openImeHelper() }, native.imeHelperOn() ? '鍵盤偵測（輔助功能）：已開啟' : '開啟鍵盤偵測（輔助功能）') : null,
       h('h3', {}, '操作方式'),
       h('ul', { class: 'hint' },
         h('li', {}, '點頭部：摸頭；點身體：隨機表情或動作；睡著時點一下會叫醒她'),

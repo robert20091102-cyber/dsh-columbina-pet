@@ -9,6 +9,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
 import { ACTIONS, STATES, legStance, JUMP } from './actions.js';
 import * as stance from './stance.js';
+import { Ripples } from './ripple.js';
 
 // MMD 的 toon 貼圖是彩色的（膚色陰影偏粉等），three.js 預設只取 R 通道；改成取 RGB 更接近 MMD 原版效果。
 THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace(
@@ -78,6 +79,81 @@ function closedEyeLock(pmxPath, dict, panels) {
   return idx.size ? [...idx] : null;
 }
 
+const _fv = new THREE.Vector3();
+
+/**
+ * 表情改在 CPU 上套用（效能最佳化）：three.js 會把所有表情做成「頂點數 × 表情數」的浮點貼圖，
+ * 頂點著色器每個頂點、每次繪製（含描邊）都要跑過全部表情——這個模型是 5.6 萬頂點 × 62 個表情，
+ * 約 55MB 顯示記憶體。實際上每個表情只動到臉上少數頂點，所以改成只記錄有變動的頂點，
+ * 表情數值改變時才更新那些頂點並上傳一小段位置資料。
+ */
+function setupCpuMorphs(mesh) {
+  const g = mesh.geometry;
+  const list = g.morphAttributes.position;
+  if (!list || !list.length) return null;
+  const pos = g.attributes.position;
+  const base = pos.array.slice();
+  const rel = g.morphTargetsRelative;
+  const morphs = list.map((attr) => {
+    const a = attr.array;
+    const idx = [];
+    const d = [];
+    for (let v = 0, n = pos.count; v < n; v++) {
+      const o = v * 3;
+      const dx = rel ? a[o] : a[o] - base[o];
+      const dy = rel ? a[o + 1] : a[o + 1] - base[o + 1];
+      const dz = rel ? a[o + 2] : a[o + 2] - base[o + 2];
+      if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-6) { idx.push(v); d.push(dx, dy, dz); }
+    }
+    return { idx: Uint32Array.from(idx), d: Float32Array.from(d), lo: idx.length ? idx[0] : 0, hi: idx.length ? idx[idx.length - 1] : -1 };
+  });
+  // 不再交給 GPU：沒有 morphAttributes 就不會產生表情貼圖與著色器迴圈
+  delete g.morphAttributes.position;
+  delete g.morphAttributes.normal;
+  return { morphs, base, cur: new Float32Array(list.length), touched: new Set() };
+}
+
+function applyCpuMorphs(mesh, st) {
+  const inf = mesh.morphTargetInfluences;
+  const pos = mesh.geometry.attributes.position;
+  const p = pos.array;
+  let lo = Infinity, hi = -1, any = false;
+  for (let i = 0; i < st.cur.length; i++) {
+    const w = inf[i] || 0;
+    if (w !== 0) any = true;
+    const dw = w - st.cur[i];
+    if (dw === 0) continue;
+    st.cur[i] = w;
+    const m = st.morphs[i];
+    if (!m.idx.length) continue;
+    const { idx, d } = m;
+    for (let k = 0; k < idx.length; k++) {
+      const o = idx[k] * 3, q = k * 3;
+      p[o] += dw * d[q]; p[o + 1] += dw * d[q + 1]; p[o + 2] += dw * d[q + 2];
+    }
+    st.touched.add(i);
+    if (m.lo < lo) lo = m.lo;
+    if (m.hi > hi) hi = m.hi;
+  }
+  // 全部表情歸零時，把動過的頂點精確還原，避免浮點誤差累積
+  if (!any && st.touched.size) {
+    for (const i of st.touched) {
+      const m = st.morphs[i];
+      for (let k = 0; k < m.idx.length; k++) {
+        const o = m.idx[k] * 3;
+        p[o] = st.base[o]; p[o + 1] = st.base[o + 1]; p[o + 2] = st.base[o + 2];
+      }
+      if (m.lo < lo) lo = m.lo;
+      if (m.hi > hi) hi = m.hi;
+    }
+    st.touched.clear();
+  }
+  if (hi < 0) return;
+  pos.clearUpdateRanges();
+  pos.addUpdateRange(lo * 3, (hi - lo + 1) * 3);
+  pos.needsUpdate = true;
+}
+
 export class Viewer {
   constructor(canvas, { mode = 'app', onStatus = () => { } } = {}) {
     this.mode = mode;
@@ -95,6 +171,7 @@ export class Viewer {
     this.scene.add(this.ambient, this.light);
     this.rig = new THREE.Group(); // 拖曳桌寵時整體平移，讓物理（頭髮、裙擺）產生甩動
     this.scene.add(this.rig);
+    this.ripples = new Ripples(this.scene); // 腳尖點地時的漣漪
 
     this.settings = { style: 'mmd', outline: true, outlineScale: 1, physics: true, fps: 60, quality: 'medium' };
     this.phys = null; // 物理（Worker 或主執行緒備援）
@@ -130,6 +207,9 @@ export class Viewer {
     this.stanceLib = stance; // 方便除錯 / 調整
     this.anchor = null;
     this.legW = 0; // 踮腳站姿的權重
+    this.gravity = 1; // 物理重力倍率
+    this.walkFloat = true; // 走路時兩步之間浮起
+    this.modelName = '';
 
     if (mode === 'app') {
       this.controls = new OrbitControls(this.camera, canvas);
@@ -204,6 +284,8 @@ export class Viewer {
     const mesh = await new Promise((res, rej) => loader.load('vfs:' + pmxPath, res, undefined, rej));
     this.morphPanels = {};
     for (const m of (parsed && parsed.morphs) || []) this.morphPanels[m.name] = m.panel ?? m.type ?? 4;
+    const meta = (parsed && parsed.metadata) || {};
+    this.modelName = [meta.modelName, meta.englishModelName].filter(Boolean).join(' / ');
     parsed = null;
     this.loader = loader;
     await waitTextures(mesh);
@@ -233,8 +315,10 @@ export class Viewer {
     this.snapB = this.makeSnap();
     this.poser = this.makePoser();
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
+    this.cpuMorph = setupCpuMorphs(mesh);
     this.morphDict = mesh.morphTargetDictionary || {};
     this.eyeLock = closedEyeLock(pmxPath, this.morphDict, this.morphPanels);
+    this.modelPath = pmxPath;
 
     // IK / 付與親 求解器（物理另外處理）
     this.helper = new MMDAnimationHelper({ afterglow: 0 });
@@ -282,7 +366,19 @@ export class Viewer {
     }
     if (!alive()) { if (phys) phys.dispose(); return; }
     this.phys = phys;
+    if (phys && this.gravity !== 1) phys.setGravity(this.gravity);
     this.physReset(40);
+  }
+
+  /**
+   * 重力倍率（1 = 地球重力）：哥倫比婭受到的引力較弱，預設 0.6。
+   * 頭髮、衣服的物理也會跟著變輕飄。
+   */
+  setGravity(k) {
+    k = Math.max(0.05, Math.min(3, +k || 1));
+    if (k === this.gravity) return;
+    this.gravity = k;
+    if (this.phys && this.phys.setGravity) this.phys.setGravity(k);
   }
 
   /** 以目前姿勢重置物理（可預先模擬幾步讓頭髮 / 裙擺自然下垂） */
@@ -301,6 +397,8 @@ export class Viewer {
     this.physToken = null;
     if (this.phys) { this.phys.dispose(); this.phys = null; }
     if (this.helper) this.helper.remove(this.mesh);
+    this.ripples.clear();
+    this._toes = null;
     this.rig.remove(this.mesh);
     this.mesh.geometry.dispose();
     for (const m of this.materials()) {
@@ -369,6 +467,7 @@ export class Viewer {
     this.settings = { ...prev, ...s };
     if (s.physics && !prev.physics) this.physReset(10);
     if (this.settings.quality !== prev.quality) {
+      this.dynScale = 1;
       this.renderer.setPixelRatio(this.pixelRatioFor(this.settings.quality));
       this.resize();
     }
@@ -406,7 +505,9 @@ export class Viewer {
     const center = box.getCenter(new THREE.Vector3());
     const fov = THREE.MathUtils.degToRad(this.camera.fov);
     const aspect = this.camera.aspect;
-    const pad = this.mode === 'pet' ? 1.04 : 1.25;
+    // 桌寵：上方多留一點空間（走路時身體會輕輕浮起），下方留給落地漣漪
+    const pad = this.mode === 'pet' ? 1.1 : 1.25;
+    if (this.mode === 'pet') center.y += size.y * 0.02;
     const fitH = (size.y * pad) / 2 / Math.tan(fov / 2);
     const fitW = (size.x * pad) / 2 / Math.tan(fov / 2) / aspect;
     const dist = Math.max(fitH, fitW) + size.z / 2;
@@ -697,13 +798,60 @@ export class Viewer {
       /** 把手放到相對位置（見 stance.reach） */
       reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
       /** 手臂往外張開（見 stance.spreadArm） */
-      spread(side, angle, fwd, reachK) { stance.spreadArm(v, side, angle, fwd, reachK, [0.3, 0.05, -1], P.w); },
+      spread(side, angle, fwd, reachK) { stance.spreadArm(v, side, angle, fwd, reachK, stance.SIDE_HANDS.bend, P.w); },
       /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
       air(k) { if (!v.hopByWindow) P.center(k * JUMP.height); },
+      /** 讓最低的腳尖離地 h（身高比例）：h = 0 就是剛好踩在地上 */
+      floor(h = 0) {
+        const a = v.anchor;
+        const c = B['センター'] || B['全ての親'];
+        if (!a || !c || P.w <= 0) return;
+        let min = Infinity;
+        // getWorldPosition 只會更新腳的骨骼鏈（不必更新整個模型）
+        for (const t of v.toeBones()) min = Math.min(min, stance.localPos(v.mesh, t, _fv).y);
+        if (min === Infinity) return;
+        c.position.y += (a.toeY + h * a.H - min) * P.w;
+      },
+      /** 在最低的那隻腳下方產生漣漪 */
+      ripple(k = 1, side = null) {
+        if (!v.anchor || P.w < 0.5) return;
+        v.mesh.updateMatrixWorld(true);
+        let best = null;
+        const toes = v.toeBones();
+        for (const t of side ? toes.filter((b) => b.name.startsWith(side)) : toes) {
+          const p = t.getWorldPosition(new THREE.Vector3());
+          if (!best || p.y < best.y) best = p;
+        }
+        if (!best) return;
+        best.y = v.mesh.localToWorld(_fv.set(0, v.anchor.toeY, 0)).y;
+        v.ripples.spawn(best, v.modelHeight * 0.1, k);
+      },
+      /** 動作中只觸發一次（例如起跳、落地的漣漪） */
+      once(key) {
+        const a = v.action;
+        if (!a) return false;
+        a.fired = a.fired || new Set();
+        if (a.fired.has(key)) return false;
+        a.fired.add(key);
+        return true;
+      },
       lift: 0,
       aim(side, dir) { stance.aimHand(v, side, dir, P.w); },
     };
     return P;
+  }
+
+  /** 目前的模型是不是哥倫比婭（依模型內的名稱或檔名判斷） */
+  get isColumbina() {
+    return /columbina|哥[倫伦]比[婭娅亞亚]|コロンビーナ/i.test(this.modelName + ' ' + (this.modelPath || ''));
+  }
+
+  toeBones() {
+    if (!this._toes) {
+      const B = this.boneByName;
+      this._toes = ['左', '右'].map((s) => B[s + 'つま先'] || B[s + '足先EX'] || B[s + '足首']).filter(Boolean);
+    }
+    return this._toes;
   }
 
   /** 播放內建動作；回傳是否成功 */
@@ -756,7 +904,9 @@ export class Viewer {
   drag(dx, dy) {
     if (!this.mesh) return;
     const h = this.canvas.clientHeight || 300;
-    const k = (this.modelHeight * 1.05) / h * 0.6; // 世界單位 / px，稍微縮小避免甩過頭
+    let k = (this.modelHeight * 1.05) / h * 0.6; // 世界單位 / px，稍微縮小避免甩過頭
+    // 散步時視窗等速移動：物理的空氣阻力會讓頭髮一直往後飄，減半才接近遊戲內（約往後 45°）
+    if (this.state && this.state.name === 'walk') k *= 0.35;
     this.rig.position.x += dx * k;
     this.rig.position.y -= dy * k;
     this.camera.position.x += dx * k;
@@ -811,6 +961,7 @@ export class Viewer {
     // 閉眼版本：不論做什麼動作（程序動作、VMD 手勢、點擊表情），會讓眼睛張開的表情一律歸零
     if (this.eyeLock && inf) for (const i of this.eyeLock) inf[i] = 0;
     for (const [n, v] of Object.entries(this.morphOverrides)) if (v > 0) this.setMorph(n, v);
+    if (this.cpuMorph) applyCpuMorphs(mesh, this.cpuMorph);
     mesh.updateMatrixWorld(true);
     return vmd;
   }
@@ -880,6 +1031,7 @@ export class Viewer {
 
     const P = this.poser;
     P.lift = this.stanceStyle ? this.stanceLift || 0 : 0;
+    P.float = this.walkFloat ? 1 : 0;
     this.actionYaw = 0;
     // 踮腳站姿：走路 / 被拿起 / 飛行時淡出
     const wantLeg = this.stanceStyle && (!this.state || this.state.name === 'sleep') ? 1 : 0;
@@ -924,15 +1076,24 @@ export class Viewer {
   // ------------------------------------------------------------ 主迴圈
 
   frame(now) {
-    if (this.paused) return;
+    if (this.paused) { this.lastRaf = 0; return; }
     const minGap = 1000 / (this.settings.fps || 60) - 2;
-    if (now - this.lastFrame < minGap) return;
+    // 螢幕更新間隔（只用「跳過不畫」的幀量，不受渲染速度影響）
+    if (this.lastRaf && this.skipped) {
+      const g = now - this.lastRaf;
+      if (g > 4 && g < 60) this.displayGap = this.displayGap ? this.displayGap * 0.9 + g * 0.1 : g;
+    }
+    this.lastRaf = now;
+    if (now - this.lastFrame < minGap) { this.skipped = true; return; }
+    this.skipped = false;
+    if (this.lastFrame) this.adaptResolution(now - this.lastFrame);
     this.lastFrame = now;
     const dt = Math.min(this.clock.getDelta(), 1 / 15);
     this.time += dt;
     if (this.controls) {
       this.controls.update();
     }
+    this.ripples.update(dt);
     if (this.mesh) {
       this.pose(dt);
       if (this.phys && this.settings.physics) {
@@ -942,6 +1103,32 @@ export class Viewer {
       if (this.mode === 'pet') this.recenterRig(dt);
     }
     this.effect.render(this.scene, this.camera);
+  }
+
+  /**
+   * 動態解析度：實際幀間隔持續超過目標時（手機跑不動、發熱降頻），逐步降低渲染解析度；
+   * 順暢一段時間後再慢慢調回來。
+   */
+  adaptResolution(gap) {
+    if (this.settings.adaptive === false || !this.mesh) {
+      if (this.dynScale && this.dynScale !== 1) { this.dynScale = 1; this.renderer.setPixelRatio(this.pixelRatioFor(this.settings.quality)); this.resize(); }
+      return;
+    }
+    const target = Math.max(1000 / (this.settings.fps || 60), this.displayGap || 1000 / 60);
+    gap = Math.min(gap, 250);
+    this.gapAvg = this.gapAvg ? this.gapAvg * 0.94 + gap * 0.06 : target;
+    this.adaptT = (this.adaptT || 0) + gap;
+    if (this.adaptT < 1500) return;
+    this.adaptT = 0;
+    const k0 = this.dynScale || 1;
+    let k = k0;
+    if (this.gapAvg > target * 1.3) k = Math.max(0.55, k * 0.85);
+    else if (this.gapAvg < target * 1.08 && k < 1) { this.goodT = (this.goodT || 0) + 1; if (this.goodT >= 3) { k = Math.min(1, k / 0.9); this.goodT = 0; } }
+    else this.goodT = 0;
+    if (k === k0) return;
+    this.dynScale = k;
+    this.renderer.setPixelRatio(Math.max(0.75, this.pixelRatioFor(this.settings.quality) * k));
+    this.resize();
   }
 
   /** 拖曳結束後，讓平移量緩慢歸零（避免浮點誤差累積），相機同步移動所以畫面不變 */
@@ -1055,5 +1242,6 @@ class MainPhysics {
   }
   apply() { }
   reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.save(); }
+  setGravity(k) { this.physics.setGravity(new THREE.Vector3(0, -98 * k, 0)); }
   dispose() { try { Ammo.destroy(this.physics.world); } catch (_) { } }
 }

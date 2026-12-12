@@ -50,6 +50,7 @@ class PetService : Service() {
         private const val BASE_W_DP = 170
         private const val BASE_H_DP = 290
         // 跳躍曲線的時間點（秒），與 web/src/actions.js 的 JUMP 相同
+        private const val TWEEN_DUR = 0.9f
         private const val HOP_UP = 0.1f
         private const val HOP_TOP = 0.7f
         private const val HOP_FALL = 0.9f
@@ -64,6 +65,18 @@ class PetService : Service() {
     private val prefs by lazy { getSharedPreferences("pet", Context.MODE_PRIVATE) }
     private var scale = 1f
     private var gravity = false
+    /** 重力倍率（1 = 地球重力）；由網頁依模型決定（哥倫比婭預設 0.6）或使用者設定 */
+    @Volatile var gravityScale = 1f
+    private var bounce = 0.55f
+    private var wallBounce = true
+    private var throwable = true
+    private var imeMode = "above"
+    /** 鍵盤上緣（螢幕座標 px），沒有鍵盤時為 -1 */
+    private var imeTop = -1
+    /** 因鍵盤上浮前的位置；使用者拖曳後就不再回去 */
+    private var imeRestoreY: Int? = null
+    private var imeProbe: android.view.View? = null
+    private var helperSeen = false
     private var petFps = 30
     private var appForeground = false
 
@@ -144,6 +157,7 @@ class PetService : Service() {
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { unregisterReceiver(batteryReceiver) }
         runCatching { wm.removeView(root) }
+        imeProbe?.let { runCatching { wm.removeView(it) } }
         runCatching { web.destroy() }
         super.onDestroy()
     }
@@ -216,6 +230,100 @@ class PetService : Service() {
         if (appForeground) { root.visibility = android.view.View.GONE; web.onPause() }
         wm.addView(root, params)
         web.loadUrl(WebSetup.PET_URL)
+        createImeProbe()
+    }
+
+    // ------------------------------------------------------------ 鍵盤彈出時上浮
+
+    /**
+     * 偵測鍵盤：一個 1px 寬、與螢幕同高、不可觸控的透明懸浮窗，
+     * 鍵盤出現時系統會調整它的可見範圍 / 送出輸入法 insets（部分手機不支援，
+     * 這時可改用選用的輔助功能 ImeWatchService，更準確）。
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun createImeProbe() {
+        val v = android.view.View(this)
+        val lp = WindowManager.LayoutParams(
+            1, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSPARENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            @Suppress("DEPRECATION")
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        }
+        val rect = android.graphics.Rect()
+        fun probe(imeBottom: Int?) {
+            if (helperSeen) return // 輔助功能偵測比較準，有它就以它為準
+            val (_, sh) = screenSize()
+            var kb = imeBottom
+            if (kb == null) {
+                v.getWindowVisibleDisplayFrame(rect)
+                kb = sh - rect.bottom
+            }
+            val top = if (kb > sh * 0.15f) sh - kb else -1
+            onImeChanged(top, fromHelper = false)
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            v.setOnApplyWindowInsetsListener { _, insets ->
+                val ime = insets.getInsets(WindowInsets.Type.ime()).bottom
+                probe(if (insets.isVisible(WindowInsets.Type.ime())) ime else 0)
+                insets
+            }
+        }
+        v.viewTreeObserver.addOnGlobalLayoutListener { if (Build.VERSION.SDK_INT < 30) probe(null) }
+        runCatching { wm.addView(v, lp); imeProbe = v }
+    }
+
+    private val imeApply = Runnable { applyIme() }
+    private var pendingIme = -1
+
+    /** 鍵盤出現（top = 鍵盤上緣）或收起（-1）；稍微延遲合併連續的變化 */
+    fun onImeChanged(top: Int, fromHelper: Boolean) {
+        if (fromHelper) helperSeen = ImeWatchService.running
+        pendingIme = top
+        main.removeCallbacks(imeApply)
+        main.postDelayed(imeApply, 120)
+    }
+
+    private fun applyIme() {
+        val top = pendingIme
+        if (abs(top - imeTop) < dp(6f) && (top < 0) == (imeTop < 0)) return
+        imeTop = top
+        if (imeMode == "off" || touching || appForeground || instance == null) return
+        if (top >= 0) {
+            val target = if (imeMode == "top") statusBarHeight().toFloat() else (top - params.height).toFloat()
+            val overlap = params.y + params.height > top
+            if (imeMode == "top" || overlap) {
+                if (imeRestoreY == null) imeRestoreY = params.y
+                if (mode != Mode.NONE) stopMotion()
+                tweenTo(target)
+            }
+        } else {
+            val back = imeRestoreY ?: return
+            imeRestoreY = null
+            if (mode != Mode.NONE) stopMotion()
+            if (gravity) startFly(0f, 0f) else tweenTo(back.toFloat())
+        }
+    }
+
+    private fun statusBarHeight(): Int {
+        if (Build.VERSION.SDK_INT >= 30) {
+            return wm.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.statusBars()).top
+        }
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) resources.getDimensionPixelSize(id) else dp(24f).roundToInt()
+    }
+
+    /** 輕輕飄到 y（px） */
+    private fun tweenTo(y: Float) {
+        if (abs(y - params.y) < 2) return
+        startMotion(Mode.TWEEN)
+        tweenFrom = fy
+        tweenTo = y
+        tweenT = 0f
+        send("""{"type":"float"}""")
     }
 
     /** 整個螢幕大小（px），懸浮窗座標以螢幕左上角為原點 */
@@ -239,7 +347,9 @@ class PetService : Service() {
             val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
             if (id > 0) resources.getDimensionPixelSize(id) else 0
         }
-        return (sh - nav - params.height).toFloat()
+        val floor = (sh - nav - params.height).toFloat()
+        // 鍵盤彈出時，鍵盤上緣就是地面
+        return if (imeTop >= 0 && imeMode != "off") minOf(floor, (imeTop - params.height).toFloat()) else floor
     }
 
     private fun clamp() {
@@ -258,6 +368,10 @@ class PetService : Service() {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: JSONObject()
         scale = o.optDouble("petScale", 1.0).toFloat().coerceIn(0.3f, 3f)
         gravity = o.optBoolean("petGravity", false)
+        bounce = o.optDouble("bounce", 0.55).toFloat().coerceIn(0f, 0.95f)
+        wallBounce = o.optBoolean("wallBounce", true)
+        throwable = o.optBoolean("petThrow", true)
+        imeMode = o.optString("imeFloat", "above").ifEmpty { "above" }
         petFps = o.optInt("petFps", 30)
     }
 
@@ -304,7 +418,7 @@ class PetService : Service() {
 
     // ------------------------------------------------------------ 視窗運動：拋擲 / 重力 / 散步
 
-    private enum class Mode { NONE, FLY, WALK, HOP }
+    private enum class Mode { NONE, FLY, WALK, HOP, TWEEN }
 
     private var mode = Mode.NONE
     private var fx = 0f
@@ -314,6 +428,9 @@ class PetService : Service() {
     private var walkTarget = 0f
     private var walkDir = 1
     private var hopT = 0f
+    private var tweenFrom = 0f
+    private var tweenTo = 0f
+    private var tweenT = 0f
     private var hopBaseY = 0f
     private var hopHeight = 0f
     private var lastFrame = 0L
@@ -339,8 +456,8 @@ class PetService : Service() {
     fun startFly(velX: Float, velY: Float) {
         if (touching) return
         stopMotion()
-        vx = velX
-        vy = velY
+        vx = if (throwable) velX else 0f
+        vy = if (throwable) velY else 0f
         if (!gravity && hypot(vx, vy) < dp(50f)) return
         if (gravity && abs(params.y - floorY()) < 2 && hypot(vx, vy) < dp(50f)) return
         startMotion(Mode.FLY)
@@ -394,7 +511,9 @@ class PetService : Service() {
         when (mode) {
             Mode.FLY -> {
                 if (gravity) {
-                    vy += dp(2600f) * dt
+                    // 地球重力換算成螢幕座標：假設角色身高約 1.6 公尺（視窗高度約為身高的 1.1 倍）
+                    val g = 9.81f * (h / 1.1f) / 1.6f * gravityScale
+                    vy += g * dt
                     vx *= exp(-dt * 0.8f)
                 } else {
                     val f = exp(-dt * 3f)
@@ -402,21 +521,23 @@ class PetService : Service() {
                 }
                 fx += vx * dt
                 fy += vy * dt
-                // 牆壁反彈
+                // 牆壁 / 天花板：依反彈程度彈回（關閉牆壁反彈時貼牆停下）
+                val wb = if (wallBounce) bounce else 0f
                 val minX = -w * 0.25f
                 val maxX = sw - w * 0.75f
-                if (fx < minX) { fx = minX; vx = -vx * 0.5f }
-                if (fx > maxX) { fx = maxX; vx = -vx * 0.5f }
-                if (fy < -h * 0.25f) { fy = -h * 0.25f; vy = -vy * 0.5f }
+                if (fx < minX) { fx = minX; vx = -vx * wb }
+                if (fx > maxX) { fx = maxX; vx = -vx * wb }
+                if (fy < -h * 0.25f) { fy = -h * 0.25f; vy = -vy * wb }
                 if (gravity) {
                     val floor = floorY()
                     if (fy >= floor) {
                         fy = floor
-                        if (vy > dp(700f)) { vy = -vy * 0.32f; vx *= 0.7f } else finished = "land"
+                        // 撞到地面夠快就彈起來（反彈程度 0 = 不彈）
+                        if (bounce > 0f && vy * bounce > dp(120f)) { vy = -vy * bounce; vx *= 0.75f } else finished = "land"
                     }
                 } else {
                     val maxY = sh - h * 0.5f
-                    if (fy > maxY) { fy = maxY; vy = -vy * 0.5f }
+                    if (fy > maxY) { fy = maxY; vy = -vy * wb }
                     if (hypot(vx, vy) < dp(40f)) finished = "flyEnd"
                 }
             }
@@ -428,6 +549,11 @@ class PetService : Service() {
                     finished = "walkEnd"
                 }
                 if (gravity) fy = floorY()
+            }
+            Mode.TWEEN -> {
+                tweenT += dt / TWEEN_DUR
+                fy = tweenFrom + (tweenTo - tweenFrom) * smooth(tweenT)
+                if (tweenT >= 1f) { fy = tweenTo; finished = "floatEnd" }
             }
             Mode.HOP -> {
                 hopT += dt
@@ -496,6 +622,7 @@ class PetService : Service() {
                     val dy = ev.rawY - downY
                     if (!dragging && !longPressed && hypot(dx, dy) > slop) {
                         dragging = true
+                        imeRestoreY = null // 使用者自己放到新位置，鍵盤收起後不再回去
                         main.removeCallbacks(longPress)
                         send("""{"type":"dragStart"}""")
                     }

@@ -99,6 +99,29 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         main.post { PetService.instance?.walkBy(dxDp) }
     }
 
+    /** 開啟系統的輔助功能設定，讓使用者啟用「鍵盤偵測」 */
+    @JavascriptInterface
+    fun openImeHelper() {
+        main.post {
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+    }
+
+    /** 鍵盤偵測（輔助功能）是否已啟用 */
+    @JavascriptInterface
+    fun imeHelperOn(): Boolean {
+        val list = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        return list.split(':').any { it.startsWith(context.packageName + "/") && it.endsWith("ImeWatchService") }
+    }
+
+    /** 桌寵的重力倍率（1 = 地球重力），由網頁依目前模型決定 */
+    @JavascriptInterface
+    fun setPetGravity(k: Float) {
+        PetService.instance?.gravityScale = k.coerceIn(0.05f, 3f)
+    }
+
     /** 桌寵跳躍：視窗往上跳 heightDp；回傳 false 表示目前不能跳（拖曳中、移動中…），由模型自己跳 */
     @JavascriptInterface
     fun petHop(heightDp: Float): Boolean {

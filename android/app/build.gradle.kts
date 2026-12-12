@@ -11,8 +11,8 @@ android {
         applicationId = "com.columbina.mmdpet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
     }
 
     buildTypes {
@@ -31,6 +31,11 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    // 個人圖示（tools/personal_icon.py 產生，不進版本控制）：存在時覆蓋預設圖示
+    if (file("src/personal/res").exists()) {
+        sourceSets.getByName("debug").res.srcDirs("src/personal/res")
+        sourceSets.getByName("release").res.srcDirs("src/personal/res")
     }
     androidResources {
         // wasm / zip 不再壓縮，WebView 讀取較快

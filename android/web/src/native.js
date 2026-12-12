@@ -18,8 +18,17 @@ export const DEFAULT_SETTINGS = {
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
   stance: true, // 哥倫比婭風格待機：雙手自然垂在兩側、踮腳站
   snapScale: 2,
+  adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
   petGravity: false, // 放開後掉到螢幕底部
+  gravityScale: null, // 重力倍率（× 地球重力）；null = 自動：哥倫比婭 0.6×，其他模型 1×
+  physGravity: true, // 頭髮、衣服的物理也套用重力倍率
+  bounce: 0.55, // 反彈程度（0 = 不彈，0.9 = 很彈）
+  wallBounce: true, // 撞到螢幕邊緣反彈
+  petThrow: true, // 可以甩出去
+  walkFloat: true, // 走路時兩步之間輕輕浮起（引力較弱）
+  ripples: true, // 腳尖點地時的漣漪特效
+  imeFloat: 'above', // 鍵盤彈出時：above = 浮到鍵盤上方、top = 浮到螢幕頂端、off = 不動
   autoActions: true, // 偶爾自己做小動作
   bubbles: true, // 對話氣泡
   hourly: false, // 整點報時
@@ -66,6 +75,9 @@ export const native = {
   petWalk: (dx) => A && A.petWalk(dx),
   /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */
   petHop: (heightDp) => !!(A && A.petHop && A.petHop(heightDp)),
+  setPetGravity: (k) => A && A.setPetGravity && A.setPetGravity(k),
+  openImeHelper: () => A && A.openImeHelper && A.openImeHelper(),
+  imeHelperOn: () => !!(A && A.imeHelperOn && A.imeHelperOn()),
   /** 要求螢幕以較高更新率執行（90 / 120Hz 螢幕） */
   setRefreshRate: (fps) => A && A.setRefreshRate && A.setRefreshRate(fps),
   toast(msg) { if (A) A.toast(String(msg)); else console.log('[toast]', msg); },

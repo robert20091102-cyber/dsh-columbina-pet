@@ -19,3 +19,6 @@ app/src/main/assets/models/*
 # 內建動作同理：動作作者禁止二次傳播，只在本機打包個人使用的 APK
 app/src/main/assets/motions/*
 !app/src/main/assets/motions/README.md
+
+# 個人 App 圖示（使用者自己的圖片，可能有著作權），用 tools/personal_icon.py 產生
+app/src/personal/

@@ -152,17 +152,45 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
 }
 
 /**
- * 待機基準姿勢的雙手（參考遊戲內）：手臂自然垂在身體兩側、稍微離開身體（袖子微微張開），
- * 手在大腿外側，手指朝下、掌心朝內，手指放鬆微彎。
+ * 待機基準姿勢的雙手（參考使用者提供的示意圖 + 遊戲錄影；遊戲內手被袖子遮住）：
+ * 上臂只稍微離開身體，手肘微彎（約 25°、手肘朝內後方），前臂再往外張，
+ * 手腕約在胯下高度、離大腿有一段距離；手指順著前臂往外下方、放鬆微張，掌心微微朝前。
+ * angle：肩→手腕離開垂直的角度；bend：手肘彎曲方向（相對：外、下、前；負 x = 朝身體內側）。
  */
-export const SIDE_HANDS = { angle: 0.36, fwd: 0.15, reach: 0.97, aim: [0.1, -1, 0.14], curl: 0.6 };
+export const SIDE_HANDS = {
+  angle: 0.47, fwd: 0.06, reach: 0.965, bend: [-0.55, 0, -1],
+  aim: [0.46, -0.88, 0.1], twist: 0.55, curl: 0.38,
+};
 export function sideHands(viewer, w = 1) {
   const h = SIDE_HANDS;
   for (const side of ['右', '左']) {
-    spreadArm(viewer, side, h.angle, h.fwd, h.reach, [0.25, 0, -1], w);
+    spreadArm(viewer, side, h.angle, h.fwd, h.reach, h.bend, w);
+    twistForearm(viewer, side, h.twist, w);
     aimHand(viewer, side, h.aim, w);
   }
   curlFingers(viewer, h.curl);
+}
+
+const _ta = new THREE.Vector3();
+const _tb = new THREE.Vector3();
+const _tq = new THREE.Quaternion();
+/** 前臂扭轉（手捩）：正值讓掌心轉向前方（左右自動鏡像） */
+export function twistForearm(viewer, side, angle, w = 1) {
+  const B = viewer.boneByName;
+  const bone = B[side + '手捩'] || B[side + '手首'];
+  const el = B[side + 'ひじ'];
+  const wr = B[side + '手首'];
+  if (!bone || !el || !wr || !angle || w <= 0) return;
+  viewer.mesh.updateMatrixWorld(true);
+  localPos(viewer.mesh, el, _ta);
+  localPos(viewer.mesh, wr, _tb);
+  _tb.sub(_ta).normalize();
+  _tq.setFromAxisAngle(_tb, (side === '左' ? 1 : -1) * angle * w);
+  bone.parent.getWorldQuaternion(_pq);
+  viewer.mesh.getWorldQuaternion(_mq);
+  _pq.premultiply(_mq.invert());
+  bone.quaternion.premultiply(_iq.copy(_pq).invert().multiply(_tq).multiply(_pq));
+  bone.updateMatrixWorld(true);
 }
 
 const _cq = new THREE.Quaternion();

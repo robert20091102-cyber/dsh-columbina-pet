@@ -3,15 +3,21 @@
 // 角度單位為弧度；「左」是角色的左手（畫面右側，+X）。
 // rotW 以模型空間的軸旋轉：手臂側舉 = 繞 Z（左 +、右 −），往前抬 = 繞 X 負方向。
 
+import { SIDE_HANDS } from './stance.js';
+
 const S = (x) => x * x * (3 - 2 * x); // smoothstep
 const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
 
-/** 雙臂往兩側張開（angle：離開垂直的角度，fwd：往前 + / 往後 −），掌心朝下、手指順著手臂往外 */
+/**
+ * 雙臂往兩側張開（angle：在待機角度之外再多張開的角度，fwd：往前 + / 往後 −），
+ * 手肘、手腕的形狀與待機相同（見 stance.SIDE_HANDS），手指順著前臂往外。
+ */
 function armsOpen(P, angle, fwd = 0) {
   if (P.w <= 0.001 || angle <= 0.001) return;
+  const a = SIDE_HANDS.angle + angle;
   for (const side of ['左', '右']) {
-    P.spread(side, 0.3 + angle, fwd, 0.97);
-    P.aim(side, [Math.sin(0.3 + angle * 1.1) + 0.05, -Math.cos(0.3 + angle * 1.1) - 0.12, 0.08]);
+    P.spread(side, a, SIDE_HANDS.fwd + fwd, SIDE_HANDS.reach);
+    P.aim(side, [Math.sin(a + 0.1), -Math.cos(a + 0.1), 0.1]);
   }
 }
 
@@ -38,6 +44,9 @@ function jumpPose(P, t, e) {
   P.w = w0 * e;
   P.legs(prep + give);
   P.air(jumpCurve(t));
+  // 起跳、落地時腳尖碰到地面 → 漣漪
+  if (t >= J.up && P.once('up')) P.ripple(1);
+  if (t >= J.land && P.once('land')) P.ripple(1);
   // 空中：腳尖繃直；最高點右膝往上收（大腿往前、小腿往後折，腳尖靠近左膝）
   const tuck = k(J.up + 0.15, J.top + 0.05) * (1 - k(J.fall - 0.05, J.fall + 0.35));
   P.w = w0 * e * air;
@@ -50,8 +59,8 @@ function jumpPose(P, t, e) {
   P.rotW('左ひざ', 'x', 0.25 * fallK); P.rotW('左足', 'x', -0.1 * fallK);
   // 手臂：起跳時往後下方，最高點張開約 40°，下落時張得更開（滑翔），落地後放下
   const back = k(J.up - 0.05, J.up + 0.1) * (1 - k(J.up + 0.15, J.top));
-  const open = k(J.up + 0.1, J.top + 0.15) * 0.4 + k(J.fall - 0.05, J.fall + 0.35) * 0.15
-    - k(J.land - 0.4, J.land + 0.05) * 0.33 - k(J.land, J.dur - 0.05) * 0.22;
+  const open = k(J.up + 0.1, J.top + 0.15) * 0.3 + k(J.fall - 0.05, J.fall + 0.35) * 0.12
+    - k(J.land - 0.4, J.land + 0.05) * 0.25 - k(J.land, J.dur - 0.05) * 0.17;
   P.w = w0 * e;
   armsOpen(P, Math.max(0, open) + 0.12 * back, -0.35 * back);
   P.rot('上半身', -0.06 * air, 0, 0);
@@ -84,11 +93,12 @@ export const ACTIONS = {
   land: {
     label: '落地', dur: 0.9, hidden: true,
     pose(P, t, e) {
+      if (P.once('ripple')) P.ripple(1);
       const k = Math.min(1, t / 0.8);
       const give = Math.sin(k * Math.PI) * (1 - k * 0.5);
       P.legs(0.22 * give); P.center(-0.012 * give);
       const open = 1 - S(Math.min(1, t / 0.75));
-      armsOpen(P, 0.5 * open, -0.05 * open);
+      armsOpen(P, 0.4 * open, -0.05 * open);
       P.rot('上半身', 0.05 * give, 0, 0);
       P.morph('困る', 0.5 * e); P.morph('ω', 0.4 * e);
     },
@@ -138,12 +148,14 @@ const WALK_KEYS = [
   [0.00, 0.34, 0.04, 0.50], // 腳尖點地，腿往前伸直
   [0.22, 0.22, 0.04, 0.46], // 滑行
   [0.45, 0.00, 0.06, 0.50],
-  [0.52, -0.12, 0.20, 0.66], // 另一腳落地，這隻變成後腳
+  [0.52, -0.12, 0.5, 0.74], // 另一腳落地，這隻變成後腳（膝蓋微彎、腳跟抬起）
   [0.72, -0.27, 0.55, 0.95], // 剪刀步：後腳膝蓋彎、腳跟抬起、腳尖朝下
   [0.79, -0.06, 0.70, 1.00], // 開始往前擺：大腿先往前，膝蓋跟著彎
   [0.86, 0.24, 1.12, 1.02], // 從下方擺過，腳尖朝下、抬到另一腳小腿高度
   [0.93, 0.42, 0.60, 0.78], // 往前伸
 ];
+/** 走路時兩步之間身體浮起的高度（身高比例），依遊戲錄影側面估計 */
+export const WALK_FLOAT = 0.04;
 /** 每一步的時間（秒）：她走得很慢、像在飄，約 1.22 秒一步 */
 export const WALK_STEP = 1.22;
 function walkKey(p) {
@@ -172,7 +184,7 @@ export const STATES = {
     P.rotW('左足', 'x', -0.1 - 0.12 * k); P.rotW('右足', 'x', -0.1 + 0.12 * k);
     P.rotW('左ひざ', 'x', 0.3 + 0.12 * k); P.rotW('右ひざ', 'x', 0.3 - 0.12 * k);
     P.rotW('左足首', 'x', 0.7); P.rotW('右足首', 'x', 0.7);
-    armsOpen(P, 0.12 + 0.03 * k, 0);
+    armsOpen(P, 0.04 + 0.03 * k, 0);
     P.rot('頭', 0.12, 0, 0.06 * k);
     P.rot('上半身', 0.04, 0, 0);
     P.morph('びっくり', 0.6); P.morph('お', 0.3);
@@ -184,10 +196,19 @@ export const STATES = {
     P.rotW('左足首', 'x', 0.5); P.rotW('右足首', 'x', 0.5);
     P.rotW('右足', 'x', -0.12 - 0.04 * k); P.rotW('右ひざ', 'x', 0.3 + 0.08 * k);
     P.rotW('左足', 'z', -0.03); P.rotW('右足', 'z', 0.05);
-    armsOpen(P, 0.5 + 0.04 * k, -0.05);
+    armsOpen(P, 0.4 + 0.04 * k, -0.05);
     P.rot('上半身', -0.06, 0, 0);
     P.rot('頭', -0.08, 0, 0);
     P.morph('お', 0.3);
+  },
+  // 飄浮（鍵盤彈出時往上飄）：腳尖繃直、雙腳併攏一腳微彎，雙手稍微張開，身體輕輕起伏
+  float(P, t) {
+    const k = wave(t, 0.8);
+    P.rotW('左足首', 'x', 0.45); P.rotW('右足首', 'x', 0.45);
+    P.rotW('右足', 'x', -0.1); P.rotW('右ひざ', 'x', 0.35 + 0.06 * k);
+    armsOpen(P, 0.18 + 0.03 * k, -0.04);
+    P.rot('上半身', -0.03, 0, 0);
+    P.morph('にこり', 0.3);
   },
   // 走路：參考遊戲內逐格分析——約 1.22 秒一步（很慢、像在飄），永遠踮著腳尖，
   // 雙腳落在同一直線上（模特兒步），上半身挺直幾乎不晃，雙手垂在兩側不擺動
@@ -203,8 +224,12 @@ export const STATES = {
       P.rotW(side + 'ひざ', 'x', kn);
       P.rotW(side + '足首', 'x', an);
     }
-    const c = Math.cos(ph * Math.PI * 4);
-    P.center((P.lift || 0) * 0.55 + 0.004 * c);
+    // 她受到的引力較弱：只有每一步腳尖點地的瞬間碰到地面（地上出現漣漪），
+    // 其餘時間身體輕輕浮起、慢慢落下；頭髮、裙擺的物理會跟著起伏
+    const u = ph * 2 - Math.floor(ph * 2);
+    P.floor((P.float ?? 1) * WALK_FLOAT * S(Math.min(1, u / 0.28)) * S(Math.min(1, (1 - u) / 0.32)));
+    const step = Math.floor(ph * 2);
+    if (P.walkStep !== step) { P.walkStep = step; P.ripple(0.9, step % 2 ? '右' : '左'); }
     P.rot('下半身', 0, 0.05 * Math.sin(ph * Math.PI * 2), 0);
     P.rot('上半身', 0.02, -0.03 * Math.sin(ph * Math.PI * 2), 0);
     P.morph('にこり', 0.3);

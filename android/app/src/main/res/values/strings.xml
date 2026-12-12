@@ -5,4 +5,6 @@
     <string name="pet_running">桌寵運行中</string>
     <string name="pet_running_hint">拖曳移動 · 點擊互動 · 長按開啟選單</string>
     <string name="pet_stop">關閉桌寵</string>
+    <string name="ime_watch_name">哥倫比婭桌寵：鍵盤偵測</string>
+    <string name="ime_watch_desc">只用來偵測鍵盤（輸入法）是否出現以及它的高度，讓桌寵在你打字時浮到鍵盤上方、鍵盤收起後回到原位。不會讀取、記錄或傳送任何畫面內容或輸入的文字（本 App 沒有網路權限）。</string>
 </resources>

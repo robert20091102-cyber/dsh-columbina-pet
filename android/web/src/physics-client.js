@@ -104,6 +104,8 @@ export class PhysicsWorker {
     this.acc = 0;
   }
 
+  setGravity(k) { this.worker.postMessage({ type: 'gravity', k }); }
+
   /** 以目前姿勢重置剛體（動作切換、重新開啟物理時） */
   reset(mesh, warmup = 0) {
     const pose = this.packPose(mesh);

@@ -1,7 +1,7 @@
 // 物理執行緒：在 Web Worker 裡跑 Ammo（Bullet）+ three.js 的 MMDPhysics，主執行緒只負責渲染與介面。
 // 主執行緒每次送來所有骨骼的本地姿勢與模型的世界座標，這裡模擬一步後，回傳受物理控制骨骼的本地姿勢。
 // 本檔在建置時會接在 ammo.wasm.js 後面，以 blob 方式啟動（不需要額外網路請求）。
-import { Bone, Object3D } from 'three';
+import { Bone, Object3D, Vector3 } from 'three';
 import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
 
 /* global Ammo */
@@ -71,6 +71,9 @@ self.onmessage = async (e) => {
         setPose(m.pose, m.world);
         physics.update(m.dt);
         result(m.id);
+        break;
+      case 'gravity': // 重力倍率（1 = 地球；MMD 單位的 9.8 × 10）
+        if (physics) physics.setGravity(new Vector3(0, -98 * m.k, 0));
         break;
       case 'reset':
         setPose(m.pose, m.world);
