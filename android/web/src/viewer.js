@@ -4,6 +4,7 @@ import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
 import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js';
 import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
 import { preparePhysicsWorker, PhysicsWorker } from './physics-client.js';
+import { patchRigidBodies, PhysicsTuner } from './physics-tune.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
@@ -367,6 +368,7 @@ export class Viewer {
     if (!alive()) { if (phys) phys.dispose(); return; }
     this.phys = phys;
     if (phys && this.gravity !== 1) phys.setGravity(this.gravity);
+    if (phys && this.physTune) phys.tune(this.physTune);
     this.physReset(40);
   }
 
@@ -379,6 +381,17 @@ export class Viewer {
     if (k === this.gravity) return;
     this.gravity = k;
     if (this.phys && this.phys.setGravity) this.phys.setGravity(k);
+  }
+
+  /**
+   * 物理微調：clothK = 衣物（裙擺、披肩、袖子）的重力相對於目前重力的倍率（越小越輕飄）；
+   * sleeveFollow = 拖曳桌寵時袖子跟著身體平移、不會甩動或卡到手。
+   */
+  setPhysTune(opts) {
+    const cur = this.physTune || {};
+    if (cur.clothK === opts.clothK && cur.sleeveFollow === opts.sleeveFollow) return;
+    this.physTune = { ...cur, ...opts };
+    if (this.phys && this.phys.tune) this.phys.tune(this.physTune);
   }
 
   /** 以目前姿勢重置物理（可預先模擬幾步讓頭髮 / 裙擺自然下垂） */
@@ -905,8 +918,8 @@ export class Viewer {
     if (!this.mesh) return;
     const h = this.canvas.clientHeight || 300;
     let k = (this.modelHeight * 1.05) / h * 0.6; // 世界單位 / px，稍微縮小避免甩過頭
-    // 散步時視窗等速移動：物理的空氣阻力會讓頭髮一直往後飄，減半才接近遊戲內（約往後 45°）
-    if (this.state && this.state.name === 'walk') k *= 0.35;
+    // 散步時視窗等速移動：物理的阻尼會讓頭髮一直往後飄，縮小才接近遊戲內（約往後 30°）
+    if (this.state && this.state.name === 'walk') k *= 0.2;
     this.rig.position.x += dx * k;
     this.rig.position.y -= dy * k;
     this.camera.position.x += dx * k;
@@ -1221,13 +1234,21 @@ function ensureMainAmmo() {
 class MainPhysics {
   constructor(mesh) {
     const d = mesh.geometry.userData.MMD;
-    this.physics = new MMDPhysics(mesh, d.rigidBodies, d.constraints, { unitStep: 1 / 60, maxStepNum: 2 });
+    const names = mesh.skeleton.bones.map((b) => b.name);
+    this.physics = new MMDPhysics(mesh, patchRigidBodies(d.rigidBodies, names), d.constraints, { unitStep: 1 / 60, maxStepNum: 2 });
+    this.tuner = new PhysicsTuner(this.physics, names);
     this.acc = 0;
+    this.mesh = mesh;
+  }
+  follow() {
+    const e = this.mesh.matrixWorld.elements;
+    this.tuner.follow(e[12], e[13], e[14]);
   }
   tick(mesh, dt) {
     // 與 Worker 版相同：最多 60Hz 更新，避免高幀率時物理跑太快
     this.acc = Math.min(this.acc + dt, 2 / 60);
     if (this.acc < 1 / 61) { this.reapply(); return; }
+    this.follow();
     this.physics.update(this.acc);
     this.acc = 0;
     this.save();
@@ -1241,7 +1262,8 @@ class MainPhysics {
     for (const [bone, p, q, pos] of this.last) { if (pos) bone.position.copy(p); bone.quaternion.copy(q); }
   }
   apply() { }
-  reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.save(); }
-  setGravity(k) { this.physics.setGravity(new THREE.Vector3(0, -98 * k, 0)); }
+  reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.tuner.forget(); this.follow(); this.save(); }
+  setGravity(k) { this.tuner.set({ gravity: k }); }
+  tune(opts) { this.tuner.set(opts); }
   dispose() { try { Ammo.destroy(this.physics.world); } catch (_) { } }
 }

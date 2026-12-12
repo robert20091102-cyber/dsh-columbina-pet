@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS = {
   petThrow: true, // 可以甩出去
   walkFloat: true, // 走路時兩步之間輕輕浮起（引力較弱）
   ripples: true, // 腳尖點地時的漣漪特效
+  clothGravity: null, // 衣物（裙擺、披肩、袖子）的重力 = 目前重力 × 此值，越小越輕飄；null = 自動（哥倫比婭 0.45，其他 1）
+  sleeveFollow: true, // 拖曳桌寵時袖子跟著身體，不甩動、不卡到手
   imeFloat: 'above', // 鍵盤彈出時：above = 浮到鍵盤上方、top = 浮到螢幕頂端、off = 不動
   autoActions: true, // 偶爾自己做小動作
   bubbles: true, // 對話氣泡

@@ -179,12 +179,18 @@ function gravityScale() {
   if (settings.gravityScale != null) return settings.gravityScale;
   return viewer.isColumbina ? 0.6 : 1;
 }
+/** 衣物的重力倍率：使用者沒設定時，哥倫比婭的衣服像遊戲裡一樣輕飄（0.45×），其他模型照原本 */
+function clothGravity() {
+  if (settings.clothGravity != null) return settings.clothGravity;
+  return viewer.isColumbina ? 0.45 : 1;
+}
 /** 重力、漣漪、走路浮空等設定套用到模型與桌寵視窗 */
 function applyPhysicsSettings() {
   const g = gravityScale();
   viewer.setGravity(settings.physGravity !== false ? g : 1);
   viewer.ripples.enabled = settings.ripples !== false;
   viewer.walkFloat = settings.walkFloat !== false;
+  viewer.setPhysTune({ clothK: clothGravity(), sleeveFollow: settings.sleeveFollow !== false });
   if (MODE === 'pet') native.setPetGravity(g);
 }
 
@@ -690,6 +696,11 @@ function initApp() {
         h('span', { class: 'hint' }, '自動：哥倫比婭 0.6×（她受到的引力較弱），其他模型 1×' + (settings.gravityScale == null ? '（目前：自動）' : '')),
         h('button', { onclick: () => { settings.gravityScale = null; save(); applyPhysicsSettings(); render(); } }, '自動')),
       toggle('頭髮、衣服也套用重力強度', settings.physGravity !== false, (v) => { settings.physGravity = v; save(); applyPhysicsSettings(); }),
+      slider('衣物輕飄（裙擺、披肩、袖子的重力）', clothGravity(), 0.1, 1, 0.05, (v, done) => {
+        settings.clothGravity = v;
+        if (done) { save(); applyPhysicsSettings(); }
+      }, (v) => (v >= 1 ? '與頭髮相同' : '× ' + v.toFixed(2))),
+      toggle('拖動時袖子保持原位（不甩動、不卡到手）', settings.sleeveFollow !== false, (v) => { settings.sleeveFollow = v; save(); applyPhysicsSettings(); }),
       slider('反彈程度', settings.bounce ?? 0.55, 0, 0.9, 0.05, (v, done) => { settings.bounce = v; if (done) save(); }, (v) => (v ? Math.round(v * 100) + '%' : '不反彈')),
       toggle('撞到螢幕邊緣反彈', settings.wallBounce !== false, (v) => { settings.wallBounce = v; save(); }),
       toggle('可以甩出去', settings.petThrow !== false, (v) => { settings.petThrow = v; save(); }),

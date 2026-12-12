@@ -158,8 +158,8 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
  * angle：肩→手腕離開垂直的角度；bend：手肘彎曲方向（相對：外、下、前；負 x = 朝身體內側）。
  */
 export const SIDE_HANDS = {
-  angle: 0.47, fwd: 0.06, reach: 0.965, bend: [-0.55, 0, -1],
-  aim: [0.46, -0.88, 0.1], twist: 0.55, curl: 0.38,
+  angle: 0.30, fwd: 0.17, reach: 0.965, bend: [-0.55, 0, -1],
+  aim: [0.36, -0.92, 0.12], twist: 0.55, curl: 0.38,
 };
 export function sideHands(viewer, w = 1) {
   const h = SIDE_HANDS;

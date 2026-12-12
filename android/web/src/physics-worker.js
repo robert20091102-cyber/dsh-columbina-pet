@@ -1,11 +1,13 @@
 // 物理執行緒：在 Web Worker 裡跑 Ammo（Bullet）+ three.js 的 MMDPhysics，主執行緒只負責渲染與介面。
 // 主執行緒每次送來所有骨骼的本地姿勢與模型的世界座標，這裡模擬一步後，回傳受物理控制骨骼的本地姿勢。
 // 本檔在建置時會接在 ammo.wasm.js 後面，以 blob 方式啟動（不需要額外網路請求）。
-import { Bone, Object3D, Vector3 } from 'three';
+import { Bone, Object3D } from 'three';
 import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
+import { patchRigidBodies, PhysicsTuner } from './physics-tune.js';
 
 /* global Ammo */
 let physics = null;
+let tuner = null;
 let mesh = null;
 let bones = [];
 let driven = []; // [{index, pos}] pos=true 時連位置也由物理決定（剛體類型 1）
@@ -29,7 +31,8 @@ function build(m) {
   m.parents.forEach((p, i) => (p >= 0 ? bones[p] : mesh).add(bones[i]));
   mesh.skeleton = { bones };
   setPose(m.pose, m.world);
-  physics = new MMDPhysics(mesh, m.rigidBodies, m.constraints, { unitStep: 1 / 60, maxStepNum: 3 });
+  physics = new MMDPhysics(mesh, patchRigidBodies(m.rigidBodies, m.boneNames), m.constraints, { unitStep: 1 / 60, maxStepNum: 3 });
+  tuner = new PhysicsTuner(physics, m.boneNames);
   const seen = new Map();
   for (const rb of m.rigidBodies) {
     if (rb.type === 0 || rb.boneIndex < 0 || rb.boneIndex >= bones.length) continue;
@@ -65,20 +68,26 @@ self.onmessage = async (e) => {
       case 'init':
         await initAmmo(m.wasm);
         build(m);
-        self.postMessage({ type: 'ready', driven });
+        self.postMessage({ type: 'ready', driven, tuneInfo: { cloth: tuner.cloth.length, sleeves: tuner.sleeves.length } });
         break;
       case 'step':
         setPose(m.pose, m.world);
+        tuner.follow(m.world[0], m.world[1], m.world[2]);
         physics.update(m.dt);
         result(m.id);
         break;
       case 'gravity': // 重力倍率（1 = 地球；MMD 單位的 9.8 × 10）
-        if (physics) physics.setGravity(new Vector3(0, -98 * m.k, 0));
+        if (tuner) tuner.set({ gravity: m.k });
+        break;
+      case 'tune': // 衣物重力倍率、拖曳時袖子跟著身體
+        if (tuner) tuner.set(m.opts);
         break;
       case 'reset':
         setPose(m.pose, m.world);
         physics.reset();
         if (m.warmup) physics.warmup(m.warmup);
+        tuner.forget();
+        tuner.follow(m.world[0], m.world[1], m.world[2]);
         result(m.id);
         break;
     }

@@ -49,6 +49,8 @@ class PetService : Service() {
         const val ACTION_STOP = "com.columbina.mmdpet.STOP"
         private const val BASE_W_DP = 170
         private const val BASE_H_DP = 290
+        /** 地面往上抬的距離（dp） */
+        private const val FLOOR_LIFT_DP = 28f
         // 跳躍曲線的時間點（秒），與 web/src/actions.js 的 JUMP 相同
         private const val TWEEN_DUR = 0.9f
         private const val HOP_UP = 0.1f
@@ -338,7 +340,7 @@ class PetService : Service() {
         return dm.widthPixels to dm.heightPixels
     }
 
-    /** 地面：螢幕底部扣掉導覽列 */
+    /** 地面：螢幕底部扣掉導覽列，再往上留一點空間（不會貼在螢幕最底、被 Dock / 手勢列擋住） */
     private fun floorY(): Float {
         val (_, sh) = screenSize()
         val nav = if (Build.VERSION.SDK_INT >= 30) {
@@ -347,7 +349,7 @@ class PetService : Service() {
             val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
             if (id > 0) resources.getDimensionPixelSize(id) else 0
         }
-        val floor = (sh - nav - params.height).toFloat()
+        val floor = sh - nav - params.height - dp(FLOOR_LIFT_DP)
         // 鍵盤彈出時，鍵盤上緣就是地面
         return if (imeTop >= 0 && imeMode != "off") minOf(floor, (imeTop - params.height).toFloat()) else floor
     }

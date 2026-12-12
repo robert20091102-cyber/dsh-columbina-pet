@@ -52,6 +52,7 @@ export class PhysicsWorker {
         type: 'init',
         wasm: shared.wasm,
         parents: bones.map((b) => (index.has(b.parent) ? index.get(b.parent) : -1)),
+        boneNames: bones.map((b) => b.name),
         pose: this.packPose(mesh),
         world: this.packWorld(mesh),
         rigidBodies: data.rigidBodies,
@@ -64,6 +65,7 @@ export class PhysicsWorker {
   onMessage(m) {
     if (m.type === 'ready') {
       this.driven = m.driven;
+      this.tuneInfo = m.tuneInfo;
       if (this.onReady) this.onReady();
     } else if (m.type === 'result') {
       this.busy = false;
@@ -105,6 +107,9 @@ export class PhysicsWorker {
   }
 
   setGravity(k) { this.worker.postMessage({ type: 'gravity', k }); }
+
+  /** {clothK, sleeveFollow}：見 physics-tune.js */
+  tune(opts) { this.worker.postMessage({ type: 'tune', opts }); }
 
   /** 以目前姿勢重置剛體（動作切換、重新開啟物理時） */
   reset(mesh, warmup = 0) {
