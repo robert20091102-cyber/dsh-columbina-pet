@@ -473,13 +473,12 @@ export class Viewer {
     const idx = g.index, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     const bones = mesh.skeleton?.bones || [];
     const torso = bones.map(b => TORSO_RE.test(b.name));
-    const mainBone = (v) => {
-      let best = -1, bw = 0;
-      for (let k = 0; k < 4; k++) {
-        const w = sw.getComponent(v, k);
-        if (w > bw) { bw = w; best = si.getComponent(v, k); }
-      }
-      return best;
+    const TH = 0.5, NV = 2;
+    // 軀幹權重：綁在上半身／首的比例
+    const torsoW = (v) => {
+      let t = 0;
+      for (let k = 0; k < 4; k++) if (torso[si.getComponent(v, k)]) t += sw.getComponent(v, k);
+      return t;
     };
     mats.forEach((mat, mi) => {
       if (!OUTER_RE.test(mat.name || '')) return;
@@ -489,8 +488,15 @@ export class Viewer {
       for (let i = group.start; i < group.start + group.count; i += 3) {
         const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
         let t = 0;
-        for (const v of tri) if (torso[mainBone(v)]) t++;
-        (t >= 2 ? keep : drop).push(...tri);
+        for (const v of tri) if (torsoW(v) >= TH) t++;
+        (t >= NV ? keep : drop).push(...tri);
+      }
+      // 背後的飾片（例如肩胛骨上那對小翅膀狀的布）：整塊都在背面、沒有和上衣連在一起的，也一起藏起來
+      const back = this._backPieces(keep, g.attributes.position);
+      if (back.size) {
+        const k2 = [];
+        for (let j = 0; j < keep.length; j += 3) (back.has(j) ? drop : k2).push(keep[j], keep[j + 1], keep[j + 2]);
+        keep.length = 0; keep.push(...k2);
       }
       if (!keep.length) { parts.push({ mat }); return; }
       const all = keep.concat(drop);
@@ -500,6 +506,38 @@ export class Viewer {
     });
     this._outer = { mesh, parts };
     return parts;
+  }
+
+  /**
+   * 把三角形依位置相連分成一塊塊（頂點位置相同就算相連），回傳「整塊都在背面」那些塊的三角形起點。
+   * 只看獨立的小塊：和上衣本體連在一起的部分不會被拆掉，所以不會在衣服、身體上留下破洞。
+   */
+  _backPieces(tris, pos) {
+    const out = new Set();
+    if (tris.length < 3) return out;
+    const key = (v) => Math.round(pos.getX(v) * 1e3) + ',' + Math.round(pos.getY(v) * 1e3) + ',' + Math.round(pos.getZ(v) * 1e3);
+    const par = new Map();
+    const find = (a) => { while (par.get(a) !== a) { const p = par.get(par.get(a)); par.set(a, p); a = p; } return a; };
+    const keys = tris.map(key);
+    for (const k of keys) if (!par.has(k)) par.set(k, k);
+    for (let j = 0; j < keys.length; j += 3) {
+      for (const o of [1, 2]) { const a = find(keys[j]), b = find(keys[j + o]); if (a !== b) par.set(a, b); }
+    }
+    const maxZ = new Map(), count = new Map();
+    for (let j = 0; j < keys.length; j++) {
+      const r = find(keys[j]);
+      maxZ.set(r, Math.max(maxZ.get(r) ?? -Infinity, pos.getZ(tris[j])));
+      count.set(r, (count.get(r) || 0) + 1);
+    }
+    // 最大的那塊是上衣本體，一定保留；模型面向 +Z，背面 = Z 小於 -1.5% 身高
+    let main = null;
+    for (const [r, n] of count) if (!main || n > count.get(main)) main = r;
+    const limit = -0.015 * (this.modelHeight || 20);
+    for (let j = 0; j < keys.length; j += 3) {
+      const r = find(keys[j]);
+      if (r !== main && maxZ.get(r) < limit) out.add(j);
+    }
+    return out;
   }
 
   /** 套用材質表情的不透明度（乘算 / 加算），完全透明時直接不畫（連描邊一起） */
