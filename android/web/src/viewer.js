@@ -434,13 +434,60 @@ export class Viewer {
    */
   setOuterHidden(on) {
     this.outerHidden = !!on;
-    let n = 0;
-    for (const m of this.materials()) {
-      if (!OUTER_RE.test(m.name || '')) continue;
-      m.visible = !this.outerHidden;
-      n++;
+    if (!this.mesh) return 0;
+    const parts = this._outerParts();
+    for (const p of parts) {
+      if (p.group) {
+        // 連身裙：胸口、領口那塊仍留著，只隱藏裙片、肩飾等
+        p.mat.visible = true;
+        p.group.count = this.outerHidden ? p.keep : p.full;
+      } else {
+        p.mat.visible = !this.outerHidden;
+      }
     }
-    return n;
+    return parts.length;
+  }
+
+  /**
+   * 找出外衣材質。連身裙類（DRESS_RE）的上衣常和裙子同一個材質，
+   * 所以把它的三角形依主要骨骼重新排列：綁在軀幹（上半身、首）上的放前面，
+   * 隱藏時只畫前面那段，胸口就不會跟著消失。
+   */
+  _outerParts() {
+    const mesh = this.mesh;
+    if (this._outer?.mesh === mesh) return this._outer.parts;
+    const parts = [];
+    const g = mesh.geometry, mats = this.materials();
+    const idx = g.index, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    const bones = mesh.skeleton?.bones || [];
+    const torso = bones.map(b => TORSO_RE.test(b.name));
+    const mainBone = (v) => {
+      let best = -1, bw = 0;
+      for (let k = 0; k < 4; k++) {
+        const w = sw.getComponent(v, k);
+        if (w > bw) { bw = w; best = si.getComponent(v, k); }
+      }
+      return best;
+    };
+    mats.forEach((mat, mi) => {
+      if (!OUTER_RE.test(mat.name || '')) return;
+      const group = g.groups.find(gr => gr.materialIndex === mi);
+      if (!DRESS_RE.test(mat.name || '') || !group || !idx || !si || !sw) { parts.push({ mat }); return; }
+      const keep = [], drop = [];
+      for (let i = group.start; i < group.start + group.count; i += 3) {
+        const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
+        let t = 0;
+        for (const v of tri) if (torso[mainBone(v)]) t++;
+        (t >= 2 ? keep : drop).push(...tri);
+      }
+      if (!keep.length) { parts.push({ mat }); return; }
+      const all = keep.concat(drop);
+      for (let j = 0; j < all.length; j++) idx.setX(group.start + j, all[j]);
+      idx.needsUpdate = true;
+      parts.push({ mat, group, keep: keep.length, full: group.count });
+    });
+    this._outer = { mesh, parts };
+    return parts;
   }
 
   materials() {
@@ -1297,6 +1344,10 @@ function ensureMainAmmo() {
 
 /** 外衣材質名稱（簡繁中文、日文、英文） */
 const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|头饰|頭飾|髪飾|sleeve|skirt|cape|cloak|coat|ribbon/i;
+/** 上衣與裙子同材質的連身裙：只隱藏不在軀幹上的部分 */
+const DRESS_RE = /裙|dress|skirt/i;
+/** 軀幹骨骼（胸口、領口跟著它們動） */
+const TORSO_RE = /^(上半身\d?|首|upper ?body\d?|neck|chest|spine)$/i;
 
 /** 狀態淡入 / 淡出的秒數：手臂動作大的狀態（下落張開雙手、飄浮）慢一點，手才會連貫地張開、放下 */
 const STATE_FADE = { fly: 0.6, float: 0.5, held: 0.35 };
