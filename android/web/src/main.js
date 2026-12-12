@@ -105,6 +105,7 @@ async function loadCurrent() {
     lastLoad = { key, model: m, ...info };
     if (info.missing.length) console.warn('找不到貼圖', info.missing);
     applyPhysicsSettings();
+    viewer.setOuterHidden(settings.hideOuter);
     await applyStandPose();
     if (MODE === 'pet' && settings.petMotion) playStoredMotion(settings.petMotion, true);
     return lastLoad;
@@ -314,6 +315,7 @@ function initPet() {
         }
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         applyPhysicsSettings();
+        viewer.setOuterHidden(settings.hideOuter);
         break;
       }
       case 'tap': {
@@ -538,8 +540,15 @@ function initApp() {
         }, v.name)))));
     }
     if (!models.length) list.append(h('p', { class: 'hint' }, '還沒有模型。請導入 MMD 模型壓縮檔（.zip）。'));
+    const outerHint = h('p', { class: 'hint' }, '方便觀察被袖子、衣服遮住的手腳動作；只是不顯示，頭髮與衣服的物理照常計算。桌寵也會套用。');
+    const outerToggle = toggle('只顯示身體（隱藏袖子、披肩、裙擺、頭飾）', !!settings.hideOuter, (v) => {
+      settings.hideOuter = v; save();
+      const n = viewer.setOuterHidden(v);
+      if (v && viewer.mesh && !n) outerHint.textContent = '這個模型找不到可以隱藏的衣物材質。';
+    });
     return h('div', {},
       h('button', { class: 'primary wide', onclick: () => fileInput.click() }, '＋ 導入模型 / 動作'),
+      outerToggle, outerHint,
       h('p', { class: 'hint' }, '支援：.zip（內含 .pmx / .pmd 與貼圖資料夾）、直接多選 .pmx + 貼圖、.vmd 動作檔。rar / 7z 請先轉成 zip。'),
       list);
   }

@@ -428,6 +428,21 @@ export class Viewer {
     this.mesh = this.helper = this.objects = null;
   }
 
+  /**
+   * 只顯示身體：隱藏外衣（袖子、披肩、披風、裙擺、腰帶、頭飾），方便觀察被衣服遮住的手腳動作。
+   * 只是不畫出來，物理照常計算；回傳被隱藏的材質數（0 = 這個模型找不到可隱藏的衣物）。
+   */
+  setOuterHidden(on) {
+    this.outerHidden = !!on;
+    let n = 0;
+    for (const m of this.materials()) {
+      if (!OUTER_RE.test(m.name || '')) continue;
+      m.visible = !this.outerHidden;
+      n++;
+    }
+    return n;
+  }
+
   materials() {
     if (!this.mesh) return [];
     return Array.isArray(this.mesh.material) ? this.mesh.material : [this.mesh.material];
@@ -1279,6 +1294,9 @@ function ensureMainAmmo() {
   }
   return mainAmmo;
 }
+
+/** 外衣材質名稱（簡繁中文、日文、英文） */
+const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|头饰|頭飾|髪飾|sleeve|skirt|cape|cloak|coat|ribbon/i;
 
 /** 狀態淡入 / 淡出的秒數：手臂動作大的狀態（下落張開雙手、飄浮）慢一點，手才會連貫地張開、放下 */
 const STATE_FADE = { fly: 0.6, float: 0.5, held: 0.35 };
