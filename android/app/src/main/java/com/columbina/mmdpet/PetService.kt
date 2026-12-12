@@ -477,6 +477,13 @@ class PetService : Service() {
         send("""{"type":"walk","dir":$walkDir}""")
     }
 
+    /** 重置動作：停下視窗目前的移動；開啟重力且不在地面上時落回地面 */
+    fun settle() {
+        if (touching) return
+        if (mode != Mode.NONE) stopMotion()
+        if (gravity && params.y < floorY() - 2) startFly(0f, 0f)
+    }
+
     /** 跳躍動作時能不能由視窗本身往上跳（JS 執行緒呼叫） */
     fun canHop(): Boolean = !touching && !appForeground && mode == Mode.NONE
 

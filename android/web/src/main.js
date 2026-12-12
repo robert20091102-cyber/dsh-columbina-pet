@@ -284,6 +284,7 @@ function initPet() {
       ...gestures.slice(0, 11).map((g) => ({ icon: g.icon, label: g.label, run: () => doGesture(g) })),
       { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
       { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(pick(LINES.sleep)); } },
+      { icon: '🔄', label: '重置動作', run: () => { viewer.resetMotion(); native.petSettle(); } },
       { icon: '⚙', label: '打開 App', run: () => native.openApp() },
       { icon: '✕', label: '關閉桌寵', run: () => native.stopPet() },
     ];

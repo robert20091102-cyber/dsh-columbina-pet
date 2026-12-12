@@ -77,6 +77,7 @@ export const native = {
   petWalk: (dx) => A && A.petWalk(dx),
   /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */
   petHop: (heightDp) => !!(A && A.petHop && A.petHop(heightDp)),
+  petSettle: () => A && A.petSettle && A.petSettle(),
   setPetGravity: (k) => A && A.setPetGravity && A.setPetGravity(k),
   openImeHelper: () => A && A.openImeHelper && A.openImeHelper(),
   imeHelperOn: () => !!(A && A.imeHelperOn && A.imeHelperOn()),

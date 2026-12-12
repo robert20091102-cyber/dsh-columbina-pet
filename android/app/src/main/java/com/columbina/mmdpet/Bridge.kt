@@ -99,6 +99,12 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         main.post { PetService.instance?.walkBy(dxDp) }
     }
 
+    /** 動作重置後：開啟重力時若停在半空中（例如跳到一半被長按），讓桌寵落回地面 */
+    @JavascriptInterface
+    fun petSettle() {
+        main.post { PetService.instance?.settle() }
+    }
+
     /** 開啟系統的輔助功能設定，讓使用者啟用「鍵盤偵測」 */
     @JavascriptInterface
     fun openImeHelper() {
