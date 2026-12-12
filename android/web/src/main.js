@@ -2,6 +2,7 @@ import { Viewer } from './viewer.js';
 import { native } from './native.js';
 import * as vfs from './vfs.js';
 import { MENU_ACTIONS } from './actions.js';
+import * as mot from './motions.js';
 import { LINES, greeting, pick } from './lines.js';
 
 const params = new URLSearchParams(location.search);
@@ -100,6 +101,7 @@ async function loadCurrent() {
     viewer.setMorphOverrides((settings.morphs || {})[key]);
     lastLoad = { key, model: m, ...info };
     if (info.missing.length) console.warn('找不到貼圖', info.missing);
+    await applyStandPose();
     if (MODE === 'pet' && settings.petMotion) playStoredMotion(settings.petMotion, true);
     return lastLoad;
   } catch (e) {
@@ -113,10 +115,77 @@ async function loadCurrent() {
   }
 }
 
+// ------------------------------------------------------------ 動作庫
+
+let builtinMotionCache = null;
+/** 內建動作（assets/motions/） */
+function builtinMotionList() {
+  if (!builtinMotionCache) builtinMotionCache = mot.builtinMotions(native.listBuiltinMotions());
+  return builtinMotionCache;
+}
+/** 全部動作：內建 + 使用者導入 */
+async function allMotions() {
+  const imported = (await vfs.listMotions()).map((m) => ({ ...m, label: m.name, icon: '🎞', gesture: true }));
+  return [...builtinMotionList(), ...imported];
+}
+async function motionBlob(id) {
+  if (id.startsWith('builtin:')) {
+    const res = await fetch('../motions/' + id.slice(8).split('/').map(encodeURIComponent).join('/'));
+    return res.ok ? res.blob() : null;
+  }
+  return vfs.getMotion(id);
+}
+/** 加入選單 / 自動動作的手勢 id */
+function gestureIds() {
+  return settings.gestures || mot.defaultGestures(builtinMotionList());
+}
+async function gestureList() {
+  const all = await allMotions();
+  const ids = gestureIds();
+  return ids.map((id) => all.find((m) => m.id === id)).filter(Boolean);
+}
+
 async function playStoredMotion(id, loop = true) {
-  const blob = await vfs.getMotion(id);
-  if (!blob) return;
-  try { await viewer.playMotion(blob, { loop }); } catch (e) { native.toast('動作載入失敗：' + (e.message || e)); }
+  try {
+    const blob = await motionBlob(id);
+    if (!blob) return;
+    await viewer.playMotion(blob, { loop, key: id });
+  } catch (e) { native.toast('動作載入失敗：' + (e.message || e)); }
+}
+
+/** 播放一次性手勢；回傳該動作資訊（失敗回傳 null） */
+async function playGesture(m, onEnd) {
+  if (!viewer.mesh) return null;
+  try {
+    const blob = await motionBlob(m.id);
+    const clip = blob && (await viewer.loadClip(blob, m.id));
+    if (!clip) return null;
+    const meta = m.meta || {};
+    return viewer.playGesture(clip, { expr: meta.expr, eyes: meta.eyes, key: m.id, onEnd }) ? m : null;
+  } catch (e) {
+    console.warn(e);
+    native.toast('動作載入失敗：' + (e.message || e));
+    return null;
+  }
+}
+
+/** 以內建「初始站立」作為待機姿勢 */
+async function applyStandPose() {
+  let clip = null;
+  if (settings.standPose) {
+    const list = builtinMotionList();
+    const m = mot.STAND_POSES.map((n) => list.find((x) => x.name === n)).find(Boolean);
+    if (m) {
+      try { const blob = await motionBlob(m.id); clip = blob && (await viewer.loadClip(blob, m.id)); } catch (e) { console.warn(e); }
+    }
+  }
+  if ((viewer.standClip || null) !== clip) viewer.setStandPose(clip);
+}
+
+/** 內建動作的出處說明 */
+function motionCredits() {
+  const folders = new Set(builtinMotionList().map((m) => m.folder));
+  return [...folders].map((f) => mot.CREDITS[f]).filter(Boolean);
 }
 
 // ------------------------------------------------------------ 桌寵模式
@@ -164,16 +233,38 @@ function initPet() {
   function doAction(key) {
     if (viewer.play(key)) say(LINES.action[key]);
   }
+  let gestures = [];
+  const refreshGestures = async () => { gestures = await gestureList(); buildMenu(); };
+  /** 隨機動作：VMD 手勢 + 歪頭 */
+  async function randomAction(talk = 1) {
+    if (viewer.state && viewer.state.name === 'walk') { viewer.tap(); return; }
+    const pool = [...gestures.map((g) => ({ g })), ...MENU_ACTIONS.map((a) => ({ a }))];
+    const it = pick(pool);
+    if (!it) return;
+    if (it.a) { if (viewer.play(it.a.key) && Math.random() < talk) say(LINES.action[it.a.key]); return; }
+    await doGesture(it.g, talk);
+  }
+  async function doGesture(g, talk = 1) {
+    const ok = await playGesture(g);
+    if (ok && g.meta && g.meta.line && Math.random() < talk) setTimeout(() => say(pick(g.meta.line)), 500);
+  }
+  const gestureByKey = (k) => gestures.find((g) => g.meta && g.meta.key === k);
 
   // ---- 長按選單
-  const menuItems = [
-    ...MENU_ACTIONS.map((a) => ({ icon: a.icon, label: a.label, run: () => doAction(a.key) })),
-    { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
-    { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(pick(LINES.sleep)); } },
-    { icon: '⚙', label: '打開 App', run: () => native.openApp() },
-    { icon: '✕', label: '關閉桌寵', run: () => native.stopPet() },
-  ];
-  menuEl.replaceChildren(...menuItems.map((it, i) => h('button', { 'data-i': i }, h('b', {}, it.icon), it.label)));
+  let menuItems = [];
+  function buildMenu() {
+    menuItems = [
+      ...MENU_ACTIONS.map((a) => ({ icon: a.icon, label: a.label, run: () => doAction(a.key) })),
+      ...gestures.slice(0, 11).map((g) => ({ icon: g.icon, label: g.label, run: () => doGesture(g) })),
+      { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
+      { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(pick(LINES.sleep)); } },
+      { icon: '⚙', label: '打開 App', run: () => native.openApp() },
+      { icon: '✕', label: '關閉桌寵', run: () => native.stopPet() },
+    ];
+    menuEl.replaceChildren(...menuItems.map((it, i) => h('button', { 'data-i': i }, h('b', {}, it.icon), it.label)));
+  }
+  buildMenu();
+  refreshGestures();
   const menuOpen = () => menuEl.classList.contains('show');
   const closeMenu = () => menuEl.classList.remove('show');
 
@@ -182,6 +273,8 @@ function initPet() {
       case 'settings': {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
+        const prevGest = JSON.stringify(settings.gestures);
+        const prevStand = settings.standPose;
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
         if (modelKey() !== prevKey) loadCurrent();
@@ -190,7 +283,9 @@ function initPet() {
           if (prevMotion !== settings.petMotion) {
             if (settings.petMotion) playStoredMotion(settings.petMotion, true); else viewer.stopMotion();
           }
+          if (prevStand !== settings.standPose) applyStandPose();
         }
+        if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         break;
       }
       case 'tap': {
@@ -203,7 +298,7 @@ function initPet() {
           break;
         }
         if (wakeUp()) break;
-        if (viewer.motion) { say(pick(LINES.tap)); break; }
+        if (viewer.top) { say(pick(LINES.tap)); break; }
         if (viewer.hitHead(msg.x, msg.y)) {
           if (viewer.play('pat')) say(pick(LINES.pat));
           particle('♡', msg.x, Math.max(16, msg.y - 24));
@@ -214,7 +309,7 @@ function initPet() {
           viewer.tap(msg.x / innerWidth, msg.y / innerHeight);
           if (Math.random() < 0.6) say(pick(LINES.tap));
         } else {
-          doAction(pick(['wave', 'tilt', 'jump', 'nod', 'spin', 'shy', 'dance']));
+          randomAction(0.7);
         }
         break;
       }
@@ -231,7 +326,11 @@ function initPet() {
       case 'flyEnd': viewer.setState(null); break;
       case 'land':
         viewer.setState(null); viewer.play('land');
-        if (Math.random() < 0.5) say(pick(LINES.land));
+        if (Math.random() < 0.5) {
+          say(pick(LINES.land));
+          const g = gestureByKey('gloomy');
+          if (g && Math.random() < 0.5) setTimeout(() => { if (!viewer.busy) playGesture(g); }, 800);
+        }
         break;
       case 'walk':
         viewer.setState('walk', { dir: msg.dir });
@@ -241,7 +340,11 @@ function initPet() {
       case 'battery': {
         if (!settings.battery) break;
         const f = LINES.battery[msg.event];
-        if (f) { wakeUp(); say(f(msg.level), 4500); if (msg.event === 'full') doAction('jump'); }
+        if (f) {
+          wakeUp(); say(f(msg.level), 4500);
+          const g = gestureByKey(msg.event === 'full' ? 'heart' : msg.event === 'low' ? 'gloomy' : '');
+          if (g && !viewer.busy) playGesture(g);
+        }
         break;
       }
       case 'pause': viewer.paused = true; break;
@@ -258,7 +361,7 @@ function initPet() {
       lastHour = hr;
       if (settings.hourly) { wakeUp(); say(LINES.hourly(hr), 4500); }
     }
-    if (busy() || viewer.action || viewer.motion) return;
+    if (busy() || viewer.action || viewer.top) return;
     if (sleeping()) {
       if (Math.random() < 0.4) particle('z', innerWidth * (0.6 + Math.random() * 0.15), innerHeight * 0.12, 'zzz');
       return;
@@ -277,8 +380,7 @@ function initPet() {
     }
     if (settings.autoActions && now > nextAuto) {
       nextAuto = now + 25000 + Math.random() * 50000;
-      const key = pick(['stretch', 'tilt', 'nod', 'dance', 'wave', 'spin']);
-      if (viewer.play(key) && Math.random() < 0.4) say(LINES.action[key]);
+      randomAction(0.4);
     }
   }, 1000);
 
@@ -435,38 +537,71 @@ function initApp() {
   }
 
   async function motionPanel() {
-    const motions = await vfs.listMotions();
-    const list = h('div', { class: 'list' });
-    for (const m of motions) {
-      list.append(h('div', { class: 'card' },
+    const all = await allMotions();
+    const gIds = gestureIds();
+    const gestures = gIds.map((id) => all.find((m) => m.id === id)).filter(Boolean);
+    const setGestures = (ids) => { settings.gestures = ids; save(); render(); };
+    const sleepBtn = () => viewer.state && viewer.state.name === 'sleep' ? viewer.setState(null) : viewer.setState('sleep');
+    const oneShot = (m) => { viewer.stopMotion(); playGesture(m); };
+
+    const row = (m) => {
+      const inMenu = gIds.includes(m.id);
+      const looping = settings.petMotion === m.id;
+      return h('div', { class: 'card' + (looping ? ' on' : '') },
         h('div', { class: 'row' },
-          h('div', { class: 'name' }, m.name),
-          h('div', {},
-            h('button', { class: 'ghost', onclick: () => playStoredMotion(m.id, true) }, '▶ 播放'),
+          h('div', { class: 'name' }, m.icon + ' ' + m.label, m.builtin ? null : h('small', {}, ' 導入'),
+            m.meta && m.label !== m.name ? h('div', { class: 'sub' }, m.name) : null),
+          h('div', { class: 'acts' },
+            h('button', { class: 'ghost', title: '播放一次', onclick: () => oneShot(m) }, '▶'),
             h('button', {
+              class: 'ghost' + (inMenu ? ' lit' : ''), title: '加入桌寵選單 / 隨機動作',
+              onclick: () => setGestures(inMenu ? gIds.filter((x) => x !== m.id) : [...gIds, m.id]),
+            }, inMenu ? '★' : '☆'),
+            h('button', {
+              class: 'ghost' + (looping ? ' lit' : ''), title: '桌寵待機時循環播放',
+              onclick: () => {
+                settings.petMotion = looping ? null : m.id; save();
+                if (settings.petMotion) playStoredMotion(m.id, true); else viewer.stopMotion();
+                render();
+              },
+            }, '↻'),
+            m.builtin ? null : h('button', {
               class: 'ghost danger', onclick: async () => {
                 if (!confirm('刪除動作「' + m.name + '」？')) return;
                 await vfs.deleteMotion(m.id);
-                if (settings.petMotion === m.id) { settings.petMotion = null; save(); }
-                render();
+                if (settings.petMotion === m.id) settings.petMotion = null;
+                if (settings.gestures) settings.gestures = settings.gestures.filter((x) => x !== m.id);
+                save(); render();
               },
-            }, '刪除'))),
-        toggle('桌寵待機時循環播放', settings.petMotion === m.id, (v) => { settings.petMotion = v ? m.id : null; save(); render(); })));
-    }
-    if (!motions.length) list.append(h('p', { class: 'hint' }, '還沒有 .vmd 動作檔。沒有勾選循環動作時，桌寵會用內建動作與待機動畫。'));
-    const sleepBtn = () => viewer.state && viewer.state.name === 'sleep' ? viewer.setState(null) : viewer.setState('sleep');
+            }, '✕'))));
+    };
+
+    const known = all.filter((m) => m.builtin && m.meta);
+    const others = all.filter((m) => m.builtin && !m.meta);
+    const imported = all.filter((m) => !m.builtin);
+    const credits = motionCredits();
+    const hasStand = builtinMotionList().some((m) => mot.STAND_POSES.includes(m.name));
+
     return h('div', {},
-      h('h3', {}, '內建動作（任何 MMD 模型通用）'),
+      h('h3', {}, '動作'),
       h('div', { class: 'grid' },
         MENU_ACTIONS.map((a) => h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(null); viewer.play(a.key); } }, h('b', {}, a.icon), a.label)),
+        gestures.map((m) => h('button', { onclick: () => oneShot(m) }, h('b', {}, m.icon), m.label)),
         h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(viewer.state && viewer.state.name === 'walk' ? null : 'walk', { dir: 1 }); } }, h('b', {}, '🚶'), '走路'),
         h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺')),
-      h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。'),
-      h('h3', {}, 'VMD 動作檔'),
+      credits.map((c) => h('p', { class: 'hint credit' }, c)),
+      h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。桌寵的長按選單與隨機動作使用標 ★ 的動作。'),
+      hasStand ? toggle('以「少女初始站立」作為待機站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
+      h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },
         h('button', { class: 'primary', onclick: () => fileInput.click() }, '＋ 導入 .vmd'),
         h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(null); } }, '■ 回到待機')),
-      list);
+      h('p', { class: 'hint' }, '▶ 播放一次　☆ 加入桌寵選單　↻ 桌寵待機時循環播放'),
+      h('div', { class: 'list' }, known.map(row), imported.map(row)),
+      !known.length && !imported.length ? h('p', { class: 'hint' }, '還沒有 .vmd 動作檔。') : null,
+      others.length ? h('details', {},
+        h('summary', {}, `其他內建動作（${others.length}，為其他體型設計，可能不自然）`),
+        h('div', { class: 'list' }, others.map(row))) : null);
   }
 
   function morphPanel() {
@@ -544,9 +679,10 @@ function initApp() {
   $('#view').addEventListener('pointerup', (e) => {
     if (!down || Date.now() - down.t > 400 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
     if (viewer.state && viewer.state.name === 'sleep') { viewer.setState(null); viewer.play('wake'); return; }
-    if (viewer.motion) return;
+    if (viewer.top) return;
     if (viewer.hitHead(e.clientX, e.clientY)) viewer.play('pat');
-    else if (Math.random() < 0.5) viewer.tap(); else viewer.play(pick(['wave', 'tilt', 'jump', 'nod', 'spin', 'shy', 'dance']));
+    else if (Math.random() < 0.6) viewer.tap();
+    else gestureList().then((g) => { const m = pick(g); if (m && !viewer.busy) playGesture(m); else viewer.play('tilt'); });
   });
   $('#reset').onclick = () => { viewer.controls.userMoved = false; viewer.frameCamera(true); };
   viewer.controls.addEventListener('start', () => { viewer.controls.userMoved = true; });

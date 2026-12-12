@@ -15,3 +15,7 @@ web/node_modules/
 # 內建模型只在本機打包用：大部分 MMD 模型的使用規約禁止二次配布，不要提交到公開倉庫
 app/src/main/assets/models/*
 !app/src/main/assets/models/README.md
+
+# 內建動作同理：動作作者禁止二次傳播，只在本機打包個人使用的 APK
+app/src/main/assets/motions/*
+!app/src/main/assets/motions/README.md

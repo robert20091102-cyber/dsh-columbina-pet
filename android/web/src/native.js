@@ -13,7 +13,9 @@ export const DEFAULT_SETTINGS = {
   fps: 60,
   petFps: 30,
   petScale: 1,
-  petMotion: null,
+  petMotion: null, // 桌寵待機時循環播放的動作 id
+  gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
+  standPose: true, // 以內建「初始站立」動作作為待機姿勢
   snapScale: 2,
   petWalk: true, // 自己散步
   petGravity: false, // 放開後掉到螢幕底部
@@ -43,6 +45,16 @@ export const native = {
   },
   listBuiltinModels() {
     try { return A ? JSON.parse(A.listBuiltinModels()) : ['default.zip']; } catch (_) { return []; }
+  },
+  /** 內建動作（assets/motions/ 底下的 .vmd 相對路徑） */
+  listBuiltinMotions() {
+    try {
+      if (A && A.listBuiltinMotions) return JSON.parse(A.listBuiltinMotions());
+      const x = new XMLHttpRequest(); // 瀏覽器開發用：build.mjs 產生的清單
+      x.open('GET', '../motions/index.json', false);
+      x.send();
+      return x.status === 200 ? JSON.parse(x.responseText) : [];
+    } catch (_) { return []; }
   },
   hasOverlayPermission: () => (A ? A.hasOverlayPermission() : false),
   requestOverlayPermission: () => A && A.requestOverlayPermission(),

@@ -36,6 +36,22 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         return JSONArray(names.sorted()).toString()
     }
 
+    /** assets/motions 底下所有 .vmd（含子資料夾），回傳相對路徑 */
+    @JavascriptInterface
+    fun listBuiltinMotions(): String {
+        val out = mutableListOf<String>()
+        fun walk(dir: String, depth: Int) {
+            val names = try { context.assets.list(dir) } catch (_: Exception) { null } ?: return
+            for (n in names) {
+                val p = "$dir/$n"
+                if (n.endsWith(".vmd", true)) out += p.removePrefix("motions/")
+                else if (depth < 3 && !n.contains('.')) walk(p, depth + 1)
+            }
+        }
+        walk("motions", 0)
+        return JSONArray(out.sorted()).toString()
+    }
+
     @JavascriptInterface
     fun hasOverlayPermission(): Boolean = Settings.canDrawOverlays(context)
 

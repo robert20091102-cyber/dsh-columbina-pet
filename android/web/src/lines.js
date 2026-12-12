@@ -21,10 +21,7 @@ export const LINES = {
   lonely: ['好無聊…陪我玩嘛', '在忙嗎？', '……（看著你）'],
   sleep: ['Zzz…', '有點睏了…'],
   walk: ['去那邊看看～', '散步散步～', '♪'],
-  action: {
-    wave: '嗨～', nod: '嗯嗯！', tilt: '咦？', bow: '請多指教', jump: '嘿咻！', spin: '轉一圈～',
-    stretch: '嗯——伸個懶腰', shy: '不、不要一直看啦…', dance: '啦啦啦♪',
-  },
+  action: { tilt: '咦？' }, // VMD 手勢的台詞在 motions.js
   battery: {
     low: (n) => `電量只剩 ${n}% 了，記得充電喔`,
     connected: () => pick(['開始充電了～', '補充能量中…']),

@@ -46,6 +46,19 @@ const EXPRESSIONS = [
   ['笑い', 'あ'], ['にこり', 'ω'], ['ウィンク', 'にやり'], ['びっくり', 'お'], ['なごみ', 'ω'], ['ウィンク右', 'い'],
 ];
 
+/**
+ * AnimationMixer 只在數值「有變化」時才寫回骨骼；我們每格會先把骨骼重設成基準姿勢，
+ * 所以要強制把混合結果寫回去（靜止的影格 / dt=0 時也一樣）。
+ */
+function forceApply(mixer) {
+  const k = mixer._accuIndex;
+  const list = mixer._bindings;
+  for (let i = 0, n = mixer._nActiveBindings; i < n; i++) {
+    const pm = list[i];
+    pm.binding.setValue(pm.buffer, k * pm.valueSize + pm.valueSize);
+  }
+}
+
 export class Viewer {
   constructor(canvas, { mode = 'app', onStatus = () => { } } = {}) {
     this.mode = mode;
@@ -88,6 +101,12 @@ export class Viewer {
     this.stateFade = null; // 剛結束、正在淡出的狀態
     this.faceYaw = 0;
     this.onActionEnd = null;
+    // VMD 動作：base = 循環的待機動作（可無），top = 一次性的手勢動作；都以權重和程序姿勢混合
+    this.base = null;
+    this.top = null;
+    this.freeze = null; // 切換動作瞬間凍結的姿勢，短時間內淡出（避免跳格）
+    this.clipCache = new Map();
+    this.standClip = null;
 
     if (mode === 'app') {
       this.controls = new OrbitControls(this.camera, canvas);
@@ -187,6 +206,8 @@ export class Viewer {
     this.restPose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.relaxArms();
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    this.snapA = this.makeSnap();
+    this.snapB = this.makeSnap();
     this.poser = this.makePoser();
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
     this.morphDict = mesh.morphTargetDictionary || {};
@@ -195,6 +216,8 @@ export class Viewer {
     this.helper = new MMDAnimationHelper({ afterglow: 0 });
     this.helper.add(mesh, { physics: false });
     this.objects = this.helper.objects.get(mesh);
+    this.clipCache = new Map();
+    if (this.standClip) this.setStandPose(this.standClip, false);
     this.applyBase();
     mesh.updateMatrixWorld(true);
     // 物理在背景建立，不阻塞畫面
@@ -246,7 +269,10 @@ export class Viewer {
 
   unload() {
     if (!this.mesh) return;
-    this.stopMotion(false);
+    this.stopMotion({ fade: 0 });
+    this.endTop(false);
+    this.freeze = null;
+    this.clipCache = new Map();
     this.physToken = null;
     if (this.phys) { this.phys.dispose(); this.phys = null; }
     if (this.helper) this.helper.remove(this.mesh);
@@ -383,34 +409,170 @@ export class Viewer {
 
   // ------------------------------------------------------------ 動作
 
-  async playMotion(blob, { loop = true } = {}) {
-    if (!this.mesh) return;
+  /** 讀入 VMD（同一個 key 會快取） */
+  async loadClip(blob, key) {
+    if (!this.mesh) return null;
+    if (key && this.clipCache.has(key)) return this.clipCache.get(key);
+    const mesh = this.mesh;
     const url = URL.createObjectURL(blob);
     try {
-      const clip = await new Promise((res, rej) => this.loader.loadAnimation(url, this.mesh, res, undefined, rej));
-      this.stopMotion(false);
-      const mixer = new THREE.AnimationMixer(this.mesh);
-      const action = mixer.clipAction(clip);
-      action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
-      action.clampWhenFinished = true;
-      action.play();
-      this.motion = { mixer, clip, action, hasBlink: clip.tracks.some((t) => t.name.includes('まばたき')) };
-      mixer.addEventListener('loop', () => this.physReset(0));
-      mixer.addEventListener('finished', () => this.stopMotion());
-      // 先算出第一格姿勢，再重置物理，避免頭髮 / 裙擺爆開
-      this.physReset(20);
-      return clip.duration;
+      const clip = await new Promise((res, rej) => this.loader.loadAnimation(url, mesh, res, undefined, rej));
+      if (this.mesh !== mesh) return null;
+      clip.userData = { hasBlink: clip.tracks.some((t) => t.name.includes('まばたき')) };
+      if (key) this.clipCache.set(key, clip);
+      return clip;
     } finally {
       URL.revokeObjectURL(url);
     }
   }
 
-  stopMotion(resetPhysics = true) {
-    if (!this.motion) return;
-    this.motion.mixer.stopAllAction();
-    this.motion.mixer.uncacheRoot(this.mesh);
-    this.motion = null;
-    if (resetPhysics) this.physReset(20);
+  makeLayer(clip, loop) {
+    const mixer = new THREE.AnimationMixer(this.mesh);
+    const action = mixer.clipAction(clip);
+    action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+    action.clampWhenFinished = true;
+    action.play();
+    return { mixer, clip, action, hasBlink: clip.userData && clip.userData.hasBlink };
+  }
+
+  disposeLayer(l) {
+    if (!l) return;
+    l.mixer.stopAllAction();
+    l.mixer.uncacheRoot(this.mesh);
+  }
+
+  /** 以「從這一格」淡出的方式切換動作 */
+  freezeNow(dur = 0.35) {
+    if (!this.mesh) return;
+    if (!this.freeze) this.freeze = { snap: this.makeSnap(), w: 1, dur };
+    this.capture(this.freeze.snap);
+    this.freeze.w = 1;
+    this.freeze.dur = dur;
+  }
+
+  /** 播放 VMD：預設當成循環的待機動作（base），loop:false 則是一次性手勢（top） */
+  async playMotion(blob, { loop = true, key = null } = {}) {
+    if (!this.mesh) return;
+    const clip = await this.loadClip(blob, key);
+    if (!clip) return;
+    if (loop) {
+      this.freezeNow();
+      this.disposeLayer(this.base);
+      this.base = this.makeLayer(clip, true);
+      this.base.w = 1;
+      this.base.mixer.addEventListener('loop', () => { this.loopFreeze = true; });
+    } else {
+      this.playGesture(clip, {});
+    }
+    return clip.duration;
+  }
+
+  /**
+   * 播放一次性手勢：從目前姿勢淡入，結束前淡回待機。
+   * opts: { expr: {表情: 值}, eyes, key, onEnd, fadeIn, fadeOut }
+   */
+  playGesture(clip, opts = {}) {
+    if (!this.mesh || !clip) return false;
+    if (this.top && this.top.w > 0.01) this.freezeNow();
+    this.endTop(false);
+    this.action = null;
+    this.react = null;
+    if (this.state) this.setState(null);
+    const l = this.makeLayer(clip, false);
+    Object.assign(l, {
+      t: 0, w: 0, dur: clip.duration,
+      fadeIn: opts.fadeIn ?? 0.4, fadeOut: Math.min(opts.fadeOut ?? 0.6, clip.duration * 0.3),
+      expr: opts.expr || null, eyes: opts.eyes || 0, key: opts.key || null, onEnd: opts.onEnd || null,
+    });
+    this.top = l;
+    return true;
+  }
+
+  /** 結束手勢（fade=true 時淡出） */
+  endTop(fade = true) {
+    const l = this.top;
+    if (!l) return;
+    if (fade) { l.stopping = true; l.fadeOut = Math.min(l.fadeOut, 0.3); return; }
+    this.disposeLayer(l);
+    this.top = null;
+  }
+
+  /** 是否正在播放 VMD（待機循環或手勢） */
+  get motion() { return this.top || this.base; }
+  get busy() { return !!(this.top || this.action || (this.state && this.state.name !== 'walk')); }
+
+  /** 停止循環待機動作（以淡出方式） */
+  stopMotion({ fade = 0.35 } = {}) {
+    this.endTop(fade > 0);
+    if (!this.base) return;
+    if (fade > 0) this.freezeNow(fade);
+    this.disposeLayer(this.base);
+    this.base = null;
+  }
+
+  /** 以 VMD 的第一格作為待機基準姿勢（例如「初始站立」）；clip 傳 null 則恢復程序姿勢 */
+  setStandPose(clip, reset = true) {
+    this.standClip = clip;
+    if (!this.mesh) return;
+    const mesh = this.mesh;
+    if (clip) {
+      const l = this.makeLayer(clip, false);
+      this.restoreRest();
+      mesh.rotation.y = 0;
+      l.mixer.update(0);
+      forceApply(l.mixer);
+      mesh.updateMatrixWorld(true);
+      if (this.objects.ikSolver) this.objects.ikSolver.update();
+      this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+      this.disposeLayer(l);
+    } else {
+      this.restoreRest();
+      mesh.updateMatrixWorld(true);
+      this.relaxArms();
+      this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    }
+    if (reset) this.physReset(30);
+  }
+
+  // 姿勢快照（位置 + 旋轉），用來混合
+  makeSnap() {
+    const n = this.bones ? this.bones.length : 0;
+    return { p: new Float32Array(n * 3), q: new Float32Array(n * 4) };
+  }
+  capture(snap) {
+    const bs = this.bones;
+    if (snap.p.length !== bs.length * 3) { snap.p = new Float32Array(bs.length * 3); snap.q = new Float32Array(bs.length * 4); }
+    for (let i = 0; i < bs.length; i++) {
+      bs[i].position.toArray(snap.p, i * 3);
+      bs[i].quaternion.toArray(snap.q, i * 4);
+    }
+  }
+  /** 骨骼 = lerp(目前, snap, k) */
+  blendTo(snap, k) {
+    if (k <= 0) return;
+    const bs = this.bones;
+    for (let i = 0; i < bs.length; i++) {
+      const b = bs[i];
+      _v.fromArray(snap.p, i * 3);
+      _q.fromArray(snap.q, i * 4);
+      if (k >= 1) { b.position.copy(_v); b.quaternion.copy(_q); }
+      else { b.position.lerp(_v, k); b.quaternion.slerp(_q, k); }
+    }
+  }
+
+  /** 套用一層 VMD：從原始姿勢計算，再依權重和目前姿勢混合 */
+  applyLayer(l, dt, w) {
+    const mesh = this.mesh;
+    if (w < 1) this.capture(this.snapA);
+    const yaw = mesh.rotation.y;
+    this.restoreRest();
+    mesh.rotation.y = 0;
+    l.mixer.update(dt);
+    forceApply(l.mixer);
+    mesh.updateMatrixWorld(true);
+    if (this.objects.ikSolver) this.objects.ikSolver.update();
+    mesh.rotation.y = yaw;
+    if (w < 1) this.blendTo(this.snapA, 1 - S(w));
   }
 
   setMorphOverrides(map) { this.morphOverrides = map || {}; }
@@ -466,7 +628,7 @@ export class Viewer {
 
   /** 播放內建動作；回傳是否成功 */
   play(key) {
-    if (!this.mesh || this.motion || !ACTIONS[key]) return false;
+    if (!this.mesh || this.top || !ACTIONS[key]) return false;
     if (this.state && this.state.name !== 'walk') return false;
     this.action = { key, t: 0 };
     this.react = null;
@@ -479,7 +641,10 @@ export class Viewer {
     if (cur === name) { if (this.state) Object.assign(this.state, opts); return; }
     if (this.state) this.stateFade = { ...this.state, w: 1 };
     this.state = name ? { name, t: 0, w: 0, ...opts } : null;
-    if (name && name !== 'walk') { this.action = null; this.react = null; }
+    if (name && name !== 'walk') {
+      this.action = null; this.react = null;
+      if (this.top) { this.freezeNow(0.25); this.endTop(false); }
+    }
   }
 
   /** 螢幕座標（CSS px）是否點在頭上 */
@@ -497,7 +662,7 @@ export class Viewer {
 
   /** 點擊反應：隨機表情 + 小跳 */
   tap(nx = 0.5, ny = 0.3) {
-    if (!this.mesh || this.motion || (this.state && this.state.name !== 'walk') || this.action) return;
+    if (!this.mesh || this.top || (this.state && this.state.name !== 'walk') || this.action) return;
     const avail = EXPRESSIONS.filter(([e]) => this.morphDict[e] !== undefined);
     const [expr, mouth] = avail.length ? avail[(Math.random() * avail.length) | 0] : [null, null];
     this.react = { t: 0, expr, mouth, dur: 1.6 };
@@ -518,27 +683,52 @@ export class Viewer {
     this.dragVel.y = THREE.MathUtils.lerp(this.dragVel.y, dy, 0.5);
   }
 
-  /** 每格姿勢：基準姿勢 → VMD 或待機動作 → 表情 */
+  /** 每格姿勢：基準姿勢 → 程序待機 / 狀態 → 循環 VMD → 手勢 VMD → 表情 */
   pose(dt) {
     const mesh = this.mesh;
+    if (this.loopFreeze) { this.loopFreeze = false; this.freezeNow(0.3); } // 循環動作接回開頭
     this.applyBase();
     const inf = mesh.morphTargetInfluences;
     if (inf) inf.fill(0);
 
-    if (this.motion) {
-      this.restoreRest(); // VMD 以原始姿勢為基準
-      mesh.rotation.y = 0;
-      this.motion.mixer.update(dt);
-      mesh.updateMatrixWorld(true);
-      if (this.objects.ikSolver) this.objects.ikSolver.update();
-      if (this.objects.grantSolver) this.objects.grantSolver.update();
-      if (!this.motion.hasBlink) this.blink(dt);
-    } else {
-      this.idle(dt);
-      if (this.objects.grantSolver) { mesh.updateMatrixWorld(true); this.objects.grantSolver.update(); }
+    this.idle(dt);
+    let vmd = false;
+    // 循環待機 VMD：狀態 / 程序動作進行時淡出
+    if (this.base) {
+      const b = this.base;
+      const want = this.state || this.action ? 0 : 1;
+      b.w += Math.sign(want - b.w) * Math.min(Math.abs(want - b.w), dt * 4);
+      if (b.w > 0.001) { this.applyLayer(b, dt, b.w); vmd = true; }
     }
+    // 凍結姿勢淡出
+    if (this.freeze) {
+      const f = this.freeze;
+      this.blendTo(f.snap, S(f.w));
+      f.w -= dt / f.dur;
+      if (f.w <= 0) this.freeze = null;
+    }
+    // 手勢
+    const g = this.top;
+    if (g) {
+      g.t += dt;
+      if (!g.stopping && g.t >= g.dur) g.stopping = true;
+      if (g.stopping) g.w -= dt / Math.max(0.05, g.fadeOut);
+      else if (g.dur - g.t < g.fadeOut) g.w = Math.min(g.w, (g.dur - g.t) / g.fadeOut);
+      else g.w = Math.min(1, g.w + dt / g.fadeIn);
+      if (g.w <= 0) {
+        this.endTop(false);
+        if (g.onEnd) g.onEnd(g.key);
+      } else {
+        this.applyLayer(g, dt, g.w);
+        vmd = true;
+        if (g.expr) for (const n in g.expr) this.setMorph(n, g.expr[n] * S(g.w));
+        if (g.eyes) this.setMorph('まばたき', g.eyes * S(g.w));
+      }
+    }
+    if (this.objects.grantSolver) { mesh.updateMatrixWorld(true); this.objects.grantSolver.update(); }
     for (const [n, v] of Object.entries(this.morphOverrides)) if (v > 0) this.setMorph(n, v);
     mesh.updateMatrixWorld(true);
+    return vmd;
   }
 
   blink(dt) {
@@ -719,6 +909,7 @@ export class Viewer {
 
 const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
+const _v = new THREE.Vector3();
 const S = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 function waitTextures(mesh) {
