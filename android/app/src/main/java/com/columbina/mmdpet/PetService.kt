@@ -59,12 +59,15 @@ class PetService : Service() {
     private val prefs by lazy { getSharedPreferences("pet", Context.MODE_PRIVATE) }
     private var scale = 1f
     private var gravity = false
+    private var petFps = 30
+    private var appForeground = false
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
                 Intent.ACTION_SCREEN_OFF -> { send("""{"type":"pause"}"""); web.onPause(); stopMotion() }
-                Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_ON -> { web.onResume(); send("""{"type":"resume"}""") }
+                Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_ON ->
+                    if (!appForeground) { web.onResume(); send("""{"type":"resume"}""") }
             }
         }
     }
@@ -122,7 +125,7 @@ class PetService : Service() {
             registerReceiver(screenReceiver, screen)
             registerReceiver(batteryReceiver, power)
         }
-        if (gravity) main.postDelayed({ startFly(0f, 0f) }, 1500)
+        if (gravity) main.postDelayed({ if (!appForeground) startFly(0f, 0f) }, 1500)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -202,6 +205,10 @@ class PetService : Service() {
             y = prefs.getInt("y", sh - h - dp(120f).roundToInt())
         }
         clamp()
+        @Suppress("DEPRECATION")
+        Refresh.apply(params, wm.defaultDisplay, petFps)
+        appForeground = MainActivity.foreground
+        if (appForeground) { root.visibility = android.view.View.GONE; web.onPause() }
         wm.addView(root, params)
         web.loadUrl(WebSetup.PET_URL)
     }
@@ -246,13 +253,36 @@ class PetService : Service() {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: JSONObject()
         scale = o.optDouble("petScale", 1.0).toFloat().coerceIn(0.3f, 3f)
         gravity = o.optBoolean("petGravity", false)
+        petFps = o.optInt("petFps", 30)
+    }
+
+    /** App 在前景時隱藏並暫停桌寵，回到桌面再顯示 */
+    fun setAppForeground(fg: Boolean) {
+        if (fg == appForeground) return
+        appForeground = fg
+        if (fg) {
+            stopMotion()
+            send("""{"type":"pause"}""")
+            web.onPause()
+            root.visibility = android.view.View.GONE
+        } else {
+            root.visibility = android.view.View.VISIBLE
+            web.onResume()
+            send("""{"type":"resume"}""")
+        }
     }
 
     /** App 端修改了設定：調整視窗大小、重力，並通知網頁重新讀取 */
     fun onSettingsChanged(json: String) {
         val oldScale = scale
         val oldGravity = gravity
+        val oldFps = petFps
         readSettings(json)
+        if (petFps != oldFps) {
+            @Suppress("DEPRECATION")
+            Refresh.apply(params, wm.defaultDisplay, petFps)
+            wm.updateViewLayout(root, params)
+        }
         if (abs(scale - oldScale) > 0.01f) {
             val cx = params.x + params.width / 2
             val bottom = params.y + params.height
@@ -263,7 +293,7 @@ class PetService : Service() {
             clamp()
             wm.updateViewLayout(root, params)
         }
-        if (gravity && !oldGravity) startFly(0f, 0f)
+        if (gravity && !oldGravity && !appForeground) startFly(0f, 0f)
         send("""{"type":"settings"}""")
     }
 
@@ -311,7 +341,7 @@ class PetService : Service() {
 
     /** 散步：水平移動 dx（dp） */
     fun walkBy(dxDp: Float) {
-        if (touching || mode != Mode.NONE || dxDp == 0f) return
+        if (touching || appForeground || mode != Mode.NONE || dxDp == 0f) return
         val (sw, _) = screenSize()
         walkTarget = (params.x + dp(dxDp)).coerceIn(0f, (sw - params.width).toFloat())
         if (abs(walkTarget - params.x) < dp(10f)) return

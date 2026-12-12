@@ -109,14 +109,26 @@ class MainActivity : Activity() {
         }
     }
 
+    fun setRefreshRate(fps: Int) {
+        val lp = window.attributes
+        @Suppress("DEPRECATION")
+        Refresh.apply(lp, if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay, fps)
+        window.attributes = lp
+    }
+
     override fun onResume() {
         super.onResume()
+        foreground = true
+        // 打開 App 時暫停並隱藏桌寵，兩個 3D 畫面不同時渲染，操作更順
+        PetService.instance?.setAppForeground(true)
         web.onResume()
         // 從權限設定頁回來時刷新「桌寵」面板
         web.evaluateJavascript("window.renderPanel && window.renderPanel()", null)
     }
 
     override fun onPause() {
+        foreground = false
+        PetService.instance?.setAppForeground(false)
         web.onPause()
         super.onPause()
     }
@@ -127,6 +139,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        @Volatile
+        var foreground = false
+            private set
         private const val REQ_FILES = 1001
         private const val REQ_NOTIFY = 1002
     }

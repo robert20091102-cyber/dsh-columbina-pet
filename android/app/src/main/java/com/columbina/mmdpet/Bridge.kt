@@ -58,6 +58,7 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
             activity?.ensureNotificationPermission()
             val intent = Intent(context, PetService::class.java)
             context.startForegroundService(intent)
+            if (MainActivity.foreground) toast("桌寵已啟動，回到桌面就會出現")
         }
         return true
     }
@@ -69,6 +70,12 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
 
     @JavascriptInterface
     fun isPetRunning(): Boolean = PetService.instance != null
+
+    /** App 畫面的最高幀率（要求螢幕更新率） */
+    @JavascriptInterface
+    fun setRefreshRate(fps: Int) {
+        main.post { activity?.setRefreshRate(fps) }
+    }
 
     /** 桌寵散步：水平移動 dx（dp） */
     @JavascriptInterface

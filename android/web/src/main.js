@@ -30,7 +30,7 @@ window.viewer = viewer; // 除錯用
 function viewerSettings() {
   return {
     style: settings.style, outline: settings.outline, outlineScale: settings.outlineScale,
-    physics: settings.physics, fps: MODE === 'pet' ? settings.petFps : settings.fps,
+    physics: settings.physics, fps: MODE === 'pet' ? settings.petFps : settings.fps, quality: settings.quality,
   };
 }
 function save() {
@@ -38,19 +38,6 @@ function save() {
   viewer.setSettings(viewerSettings());
 }
 const modelKey = () => (settings.model ? settings.model.id + '|' + settings.model.variant : '');
-
-// ------------------------------------------------------------ 物理引擎
-
-async function initAmmo() {
-  if (typeof window.Ammo !== 'function') return;
-  try {
-    const lib = await Promise.race([window.Ammo(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
-    window.Ammo = lib;
-  } catch (e) {
-    console.warn('物理引擎載入失敗', e);
-    window.Ammo = undefined;
-  }
-}
 
 // ------------------------------------------------------------ 模型來源
 
@@ -435,8 +422,12 @@ function initApp() {
       toggle('描邊', settings.outline, (v) => { settings.outline = v; save(); }),
       slider('描邊粗細', settings.outlineScale, 0.2, 3, 0.1, (v) => { settings.outlineScale = v; save(); }, (v) => v.toFixed(1) + '×'),
       toggle('物理（頭髮、裙擺擺動）', settings.physics, (v) => { settings.physics = v; save(); }),
-      h('div', { class: 'row' }, h('span', {}, 'App 預覽幀率'),
-        seg([[30, '30'], [60, '60']], settings.fps, (v) => { settings.fps = v; save(); render(); })),
+      h('h3', {}, '效能'),
+      h('div', { class: 'row' }, h('span', {}, '畫質'),
+        seg([['low', '流暢'], ['medium', '標準'], ['high', '高清']], settings.quality, (v) => { settings.quality = v; save(); render(); })),
+      h('div', { class: 'row' }, h('span', {}, 'App 最高幀率'),
+        seg([[30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.fps, (v) => { settings.fps = v; save(); native.setRefreshRate(v); render(); })),
+      h('p', { class: 'hint' }, '90 / 120 需要手機螢幕支援高更新率。物理在背景執行緒計算，不會拖慢操作；仍覺得卡可以把畫質調成「流暢」。'),
       h('h3', {}, '3D → 2D 圖片'),
       h('div', { class: 'row' }, h('span', {}, '解析度'),
         seg([[1, '1×'], [2, '2×'], [3, '3×']], settings.snapScale, (v) => { settings.snapScale = v; save(); render(); })),
@@ -519,7 +510,8 @@ function initApp() {
       native.available && !perm ? h('p', { class: 'hint warn' }, '需要「顯示在其他應用程式上層」權限，點上方按鈕後在系統設定中開啟，再回到這裡。') : null,
       slider('桌寵大小', settings.petScale, 0.5, 2.5, 0.1, (v, done) => { settings.petScale = v; if (done) save(); }, (v) => v.toFixed(1) + '×'),
       h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越低越省電）'),
-        seg([[20, '20'], [30, '30'], [60, '60']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
+        seg([[20, '20'], [30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
+      h('p', { class: 'hint' }, '打開本 App 時桌寵會暫時隱藏以節省效能，回到桌面就會出現。'),
       h('h3', {}, '互動與行為'),
       toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
       toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),
@@ -545,6 +537,7 @@ function initApp() {
   }
 
   $('#snap').onclick = snapshot;
+  native.setRefreshRate(settings.fps);
   // 在預覽畫面點角色（沒有拖動）也能互動
   let down = null;
   $('#view').addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
@@ -579,8 +572,6 @@ function initApp() {
   let render = null;
   let greet = null;
   if (MODE === 'pet') greet = initPet(); else render = initApp();
-  setStatus('載入物理引擎…');
-  await initAmmo();
   await loadCurrent();
   if (render) render();
   if (greet && lastLoad) setTimeout(greet, 800);

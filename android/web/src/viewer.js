@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
 import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js';
+import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
+import { preparePhysicsWorker, PhysicsWorker } from './physics-client.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
@@ -51,7 +53,7 @@ export class Viewer {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mode === 'pet' ? 2.5 : 2));
+    this.renderer.setPixelRatio(this.pixelRatioFor('medium'));
     this.effect = new OutlineEffect(this.renderer);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.5, 2000);
@@ -62,7 +64,8 @@ export class Viewer {
     this.rig = new THREE.Group(); // 拖曳桌寵時整體平移，讓物理（頭髮、裙擺）產生甩動
     this.scene.add(this.rig);
 
-    this.settings = { style: 'cel', outline: true, outlineScale: 1, physics: true, fps: 60 };
+    this.settings = { style: 'mmd', outline: true, outlineScale: 1, physics: true, fps: 60, quality: 'medium' };
+    this.phys = null; // 物理（Worker 或主執行緒備援）
     this.mesh = null;
     this.helper = null;
     this.clock = new THREE.Clock();
@@ -104,13 +107,25 @@ export class Viewer {
   setInset(px) {
     if (Math.abs((this.inset || 0) - px) < 1) return;
     this.inset = px;
-    this.resize();
+    this.updateProjection(); // 只改鏡頭，不重建畫布（面板動畫時才不會卡）
+  }
+
+  /** 畫質：限制裝置像素比（越低越順） */
+  pixelRatioFor(q) {
+    const caps = this.mode === 'pet' ? { high: 3, medium: 2, low: 1.5 } : { high: 2.5, medium: 1.5, low: 1 };
+    return Math.min(window.devicePixelRatio || 1, caps[q] || caps.medium);
   }
 
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
+    this.updateProjection();
+  }
+
+  updateProjection() {
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
     this.camera.aspect = w / h;
     // 被面板擋住時：縮小畫面讓角色完整落在可見區域，並把中心往上移
     if (this.inset) {
@@ -176,17 +191,14 @@ export class Viewer {
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
     this.morphDict = mesh.morphTargetDictionary || {};
 
-    // 物理 + IK/付與親 求解器
-    this.helper = new MMDAnimationHelper({ afterglow: 0, resetPhysicsOnLoop: true });
-    const usePhysics = typeof window.Ammo === 'object' && !!mesh.geometry.userData.MMD.rigidBodies.length;
-    this.onStatus(usePhysics ? '建立物理…' : '');
-    this.restoreRest();
-    this.helper.add(mesh, { physics: usePhysics, warmup: 0, unitStep: 1 / 60, maxStepNum: 3 });
+    // IK / 付與親 求解器（物理另外處理）
+    this.helper = new MMDAnimationHelper({ afterglow: 0 });
+    this.helper.add(mesh, { physics: false });
     this.objects = this.helper.objects.get(mesh);
     this.applyBase();
     mesh.updateMatrixWorld(true);
-    if (this.objects.physics) { this.objects.physics.reset(); this.objects.physics.warmup(40); }
-    this.helper.enable('physics', !!this.settings.physics);
+    // 物理在背景建立，不阻塞畫面
+    if (mesh.geometry.userData.MMD.rigidBodies.length) this.startPhysics(mesh);
 
     this.applyStyle();
     this.frameCamera(true);
@@ -194,14 +206,50 @@ export class Viewer {
     return { missing: [...resolver.missing], morphs: this.morphList() };
   }
 
+  /** 建立物理：優先放到 Web Worker（不佔用畫面執行緒），失敗才在主執行緒跑 */
+  async startPhysics(mesh) {
+    const token = (this.physToken = {});
+    const alive = () => this.physToken === token && this.mesh === mesh;
+    // 剛體要以原始姿勢建立（下一幀 pose() 會恢復目前動作）
+    const atRest = (fn) => {
+      this.restoreRest(); mesh.rotation.y = 0; mesh.updateMatrixWorld(true);
+      return fn();
+    };
+    let phys = null;
+    if (await preparePhysicsWorker()) {
+      const w = new PhysicsWorker();
+      try {
+        await atRest(() => w.init(mesh));
+        phys = w;
+      } catch (e) {
+        console.warn('worker physics failed, fallback to main thread', e);
+        w.dispose();
+      }
+    }
+    if (!phys && alive()) {
+      try {
+        await ensureMainAmmo();
+        phys = atRest(() => new MainPhysics(mesh));
+      } catch (e) { console.warn('physics disabled', e); }
+    }
+    if (!alive()) { if (phys) phys.dispose(); return; }
+    this.phys = phys;
+    this.physReset(40);
+  }
+
+  /** 以目前姿勢重置物理（可預先模擬幾步讓頭髮 / 裙擺自然下垂） */
+  physReset(warmup = 0) {
+    if (!this.phys || !this.mesh || !this.settings.physics) return;
+    this.pose(0);
+    this.phys.reset(this.mesh, warmup);
+  }
+
   unload() {
     if (!this.mesh) return;
-    this.stopMotion();
-    if (this.helper) {
-      const ph = this.objects && this.objects.physics;
-      this.helper.remove(this.mesh);
-      if (ph && ph.world) { try { Ammo.destroy(ph.world); } catch (_) { } }
-    }
+    this.stopMotion(false);
+    this.physToken = null;
+    if (this.phys) { this.phys.dispose(); this.phys = null; }
+    if (this.helper) this.helper.remove(this.mesh);
     this.rig.remove(this.mesh);
     this.mesh.geometry.dispose();
     for (const m of this.materials()) {
@@ -268,14 +316,17 @@ export class Viewer {
   setSettings(s) {
     const prev = this.settings;
     this.settings = { ...prev, ...s };
-    if (this.helper) this.helper.enable('physics', !!this.settings.physics);
-    if (s.physics && !prev.physics && this.objects && this.objects.physics) this.objects.physics.reset();
+    if (s.physics && !prev.physics) this.physReset(10);
+    if (this.settings.quality !== prev.quality) {
+      this.renderer.setPixelRatio(this.pixelRatioFor(this.settings.quality));
+      this.resize();
+    }
     this.applyStyle();
     if (this.mesh && prev.style !== this.settings.style) this.frameCamera(false);
   }
 
   applyStyle() {
-    const st = STYLE[this.settings.style] || STYLE.cel;
+    const st = STYLE[this.settings.style] || STYLE.mmd;
     this.ambient.intensity = st.ambient;
     this.light.intensity = st.direct;
     for (const m of this.materials()) {
@@ -344,11 +395,10 @@ export class Viewer {
       action.clampWhenFinished = true;
       action.play();
       this.motion = { mixer, clip, action, hasBlink: clip.tracks.some((t) => t.name.includes('まばたき')) };
-      mixer.addEventListener('loop', () => this.objects.physics && this.objects.physics.reset());
+      mixer.addEventListener('loop', () => this.physReset(0));
       mixer.addEventListener('finished', () => this.stopMotion());
       // 先算出第一格姿勢，再重置物理，避免頭髮 / 裙擺爆開
-      this.pose(0);
-      if (this.objects.physics) { this.objects.physics.reset(); this.objects.physics.warmup(20); }
+      this.physReset(20);
       return clip.duration;
     } finally {
       URL.revokeObjectURL(url);
@@ -360,11 +410,7 @@ export class Viewer {
     this.motion.mixer.stopAllAction();
     this.motion.mixer.uncacheRoot(this.mesh);
     this.motion = null;
-    if (this.mesh && resetPhysics && this.objects && this.objects.physics) {
-      this.pose(0);
-      this.objects.physics.reset();
-      this.objects.physics.warmup(20);
-    }
+    if (resetPhysics) this.physReset(20);
   }
 
   setMorphOverrides(map) { this.morphOverrides = map || {}; }
@@ -382,6 +428,7 @@ export class Viewer {
     const pq = new THREE.Quaternion();
     const mq = new THREE.Quaternion();
     const dq = new THREE.Quaternion();
+    const iq = new THREE.Quaternion();
     const P = {
       w: 1,
       rot(name, x, y, z) {
@@ -397,7 +444,7 @@ export class Viewer {
         v.mesh.getWorldQuaternion(mq);
         pq.premultiply(mq.invert()); // 父骨骼在模型空間的旋轉
         dq.setFromAxisAngle(axes[axis], angle * P.w);
-        b.quaternion.premultiply(pq.clone().invert().multiply(dq).multiply(pq));
+        b.quaternion.premultiply(iq.copy(pq).invert().multiply(dq).multiply(pq));
       },
       morph(name, val) { v.setMorph(name, val * P.w); },
       center(dy) {
@@ -609,7 +656,10 @@ export class Viewer {
     }
     if (this.mesh) {
       this.pose(dt);
-      this.helper.update(dt); // 物理
+      if (this.phys && this.settings.physics) {
+        this.phys.tick(this.mesh, dt); // 送出目前姿勢（Worker 平行計算）
+        this.phys.apply(this.mesh); // 套用最新的物理結果
+      }
       if (this.mode === 'pet') this.recenterRig(dt);
     }
     this.effect.render(this.scene, this.camera);
@@ -622,7 +672,7 @@ export class Viewer {
       // 太遠了：直接整體歸位並重置物理
       this.camera.position.sub(r);
       r.set(0, 0, 0);
-      if (this.objects.physics) this.objects.physics.reset();
+      this.physReset(0);
     }
   }
 
@@ -680,4 +730,50 @@ function waitTextures(mesh) {
     t.readyCallbacks.push(() => res());
     setTimeout(res, 15000);
   })));
+}
+
+// ------------------------------------------------------------ 主執行緒物理（Worker 無法使用時的備援）
+
+let mainAmmo = null;
+function ensureMainAmmo() {
+  if (!mainAmmo) {
+    mainAmmo = new Promise((resolve, reject) => {
+      const go = () => window.Ammo().then((lib) => { window.Ammo = lib; resolve(); }, reject);
+      if (typeof window.Ammo === 'function') return go();
+      if (typeof window.Ammo === 'object') return resolve();
+      const sc = document.createElement('script');
+      sc.src = 'ammo.wasm.js';
+      sc.onload = go;
+      sc.onerror = () => reject(new Error('ammo load failed'));
+      document.head.append(sc);
+    });
+  }
+  return mainAmmo;
+}
+
+class MainPhysics {
+  constructor(mesh) {
+    const d = mesh.geometry.userData.MMD;
+    this.physics = new MMDPhysics(mesh, d.rigidBodies, d.constraints, { unitStep: 1 / 60, maxStepNum: 2 });
+    this.acc = 0;
+  }
+  tick(mesh, dt) {
+    // 與 Worker 版相同：最多 60Hz 更新，避免高幀率時物理跑太快
+    this.acc = Math.min(this.acc + dt, 2 / 60);
+    if (this.acc < 1 / 61) { this.reapply(); return; }
+    this.physics.update(this.acc);
+    this.acc = 0;
+    this.save();
+  }
+  save() {
+    this.last = this.physics.bodies.filter((b) => b.params.type !== 0 && b.bone)
+      .map((b) => [b.bone, b.bone.position.clone(), b.bone.quaternion.clone(), b.params.type === 1]);
+  }
+  reapply() {
+    if (!this.last) return;
+    for (const [bone, p, q, pos] of this.last) { if (pos) bone.position.copy(p); bone.quaternion.copy(q); }
+  }
+  apply() { }
+  reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.save(); }
+  dispose() { try { Ammo.destroy(this.physics.world); } catch (_) { } }
 }

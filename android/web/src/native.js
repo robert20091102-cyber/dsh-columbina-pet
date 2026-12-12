@@ -4,7 +4,9 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  style: 'cel', // mmd | cel | flat
+  v: 2, // 設定版本
+  style: 'mmd', // mmd | cel | flat
+  quality: 'medium', // low | medium | high
   outline: true,
   outlineScale: 1,
   physics: true,
@@ -28,7 +30,12 @@ export const native = {
   loadSettings() {
     let raw = null;
     try { raw = A ? A.loadSettings() : localStorage.getItem(KEY); } catch (_) { }
-    try { return { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) }; } catch (_) { return { ...DEFAULT_SETTINGS }; }
+    let saved = {};
+    try { saved = raw ? JSON.parse(raw) : {}; } catch (_) { }
+    const s = { ...DEFAULT_SETTINGS, ...saved };
+    // 1.2.0：預設渲染風格改為 MMD 原版（舊版存下的設定也改過來）
+    if (!saved.v || saved.v < 2) { s.style = 'mmd'; s.v = 2; }
+    return s;
   },
   saveSettings(s) {
     const j = JSON.stringify(s);
@@ -44,6 +51,8 @@ export const native = {
   isPetRunning: () => (A ? A.isPetRunning() : false),
   openApp: () => A && A.openApp(),
   petWalk: (dx) => A && A.petWalk(dx),
+  /** 要求螢幕以較高更新率執行（90 / 120Hz 螢幕） */
+  setRefreshRate: (fps) => A && A.setRefreshRate && A.setRefreshRate(fps),
   toast(msg) { if (A) A.toast(String(msg)); else console.log('[toast]', msg); },
   /** 儲存 PNG（base64 不含前綴），回傳儲存位置說明 */
   savePng(dataUrl, name) {
