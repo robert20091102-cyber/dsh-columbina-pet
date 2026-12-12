@@ -507,7 +507,7 @@ function initApp() {
     const tab = current;
     const content = await ({ model: modelPanel, style: stylePanel, motion: motionPanel, morph: morphPanel, pet: petPanel })[tab]();
     if (tab !== current) return;
-    body.replaceChildren(content);
+    body.replaceChildren(content, h('p', { class: 'author' }, '作者：傻逼陳'));
   }
   window.renderPanel = render;
 
