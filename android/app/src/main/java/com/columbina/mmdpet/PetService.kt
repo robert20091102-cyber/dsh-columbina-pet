@@ -11,26 +11,34 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.Choreographer
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import org.json.JSONObject
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
  * 桌寵：前景服務 + 懸浮窗中的透明 WebView。
- * 觸控由原生層處理：拖曳移動視窗、點擊互動、長按打開 App。
+ * 觸控、視窗移動（拖曳、拋擲、重力、散步）由原生層處理，再把狀態傳給網頁播放對應動作。
  */
 class PetService : Service() {
     companion object {
@@ -50,15 +58,42 @@ class PetService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private val prefs by lazy { getSharedPreferences("pet", Context.MODE_PRIVATE) }
     private var scale = 1f
+    private var gravity = false
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
-                Intent.ACTION_SCREEN_OFF -> { send("""{"type":"pause"}"""); web.onPause() }
+                Intent.ACTION_SCREEN_OFF -> { send("""{"type":"pause"}"""); web.onPause(); stopMotion() }
                 Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_ON -> { web.onResume(); send("""{"type":"resume"}""") }
             }
         }
     }
+
+    // 電量：只在跨過門檻、插拔電源、充滿時通知網頁
+    private var lastLevel = -1
+    private var lastCharging: Boolean? = null
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.action) {
+                Intent.ACTION_POWER_CONNECTED -> battery("connected", lastLevel)
+                Intent.ACTION_POWER_DISCONNECTED -> battery("disconnected", lastLevel)
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 /
+                        i.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+                    val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                    val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+                    if (lastLevel >= 0 && level != lastLevel) {
+                        if (!charging && level < lastLevel && level in listOf(20, 15, 10, 5)) battery("low", level)
+                        if (charging && level == 100) battery("full", level)
+                    }
+                    lastLevel = level
+                    lastCharging = charging
+                }
+            }
+        }
+    }
+
+    private fun battery(event: String, level: Int) = send("""{"type":"battery","event":"$event","level":$level}""")
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,15 +102,27 @@ class PetService : Service() {
         instance = this
         startAsForeground()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
-        scale = readScale(prefs.getString("settings", "") ?: "")
+        readSettings(prefs.getString("settings", "") ?: "")
         createWindow()
-        val filter = IntentFilter().apply {
+        val screen = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
         }
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, RECEIVER_NOT_EXPORTED)
-        else registerReceiver(screenReceiver, filter)
+        val power = IntentFilter().apply {
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        // 系統廣播在 NOT_EXPORTED 下仍會送達
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(screenReceiver, screen, RECEIVER_NOT_EXPORTED)
+            registerReceiver(batteryReceiver, power, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(screenReceiver, screen)
+            registerReceiver(batteryReceiver, power)
+        }
+        if (gravity) main.postDelayed({ startFly(0f, 0f) }, 1500)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -85,10 +132,23 @@ class PetService : Service() {
 
     override fun onDestroy() {
         instance = null
+        stopMotion()
         runCatching { unregisterReceiver(screenReceiver) }
+        runCatching { unregisterReceiver(batteryReceiver) }
         runCatching { wm.removeView(root) }
         runCatching { web.destroy() }
         super.onDestroy()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // 旋轉螢幕：重新限制位置，開啟重力時落回底部
+        main.postDelayed({
+            if (instance == null) return@postDelayed
+            clamp()
+            runCatching { wm.updateViewLayout(root, params) }
+            if (gravity) startFly(0f, 0f)
+        }, 300)
     }
 
     private fun startAsForeground() {
@@ -126,7 +186,7 @@ class PetService : Service() {
         root = TouchLayout(this)
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
-        val dm = resources.displayMetrics
+        val (sw, sh) = screenSize()
         val w = dp(BASE_W_DP * scale).roundToInt()
         val h = dp(BASE_H_DP * scale).roundToInt()
         params = WindowManager.LayoutParams(
@@ -138,43 +198,191 @@ class PetService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = prefs.getInt("x", dm.widthPixels - w - dp(8f).roundToInt())
-            y = prefs.getInt("y", dm.heightPixels - h - dp(120f).roundToInt())
+            x = prefs.getInt("x", sw - w - dp(8f).roundToInt())
+            y = prefs.getInt("y", sh - h - dp(120f).roundToInt())
         }
         clamp()
         wm.addView(root, params)
         web.loadUrl(WebSetup.PET_URL)
     }
 
+    /** 整個螢幕大小（px），懸浮窗座標以螢幕左上角為原點 */
+    private fun screenSize(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val b = wm.currentWindowMetrics.bounds
+            return b.width() to b.height()
+        }
+        val dm = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(dm)
+        return dm.widthPixels to dm.heightPixels
+    }
+
+    /** 地面：螢幕底部扣掉導覽列 */
+    private fun floorY(): Float {
+        val (_, sh) = screenSize()
+        val nav = if (Build.VERSION.SDK_INT >= 30) {
+            wm.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom
+        } else {
+            val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+            if (id > 0) resources.getDimensionPixelSize(id) else 0
+        }
+        return (sh - nav - params.height).toFloat()
+    }
+
     private fun clamp() {
-        val dm = resources.displayMetrics
+        val (sw, sh) = screenSize()
         // 至少保留一半在螢幕內
-        params.x = params.x.coerceIn(-params.width / 2, dm.widthPixels - params.width / 2)
-        params.y = params.y.coerceIn(-params.height / 3, dm.heightPixels - params.height / 2)
+        params.x = params.x.coerceIn(-params.width / 2, sw - params.width / 2)
+        params.y = params.y.coerceIn(-params.height / 3, sh - params.height / 2)
     }
 
     private fun send(json: String) {
+        if (instance == null) return
         web.evaluateJavascript("window.hostMessage && window.hostMessage($json)", null)
     }
 
-    private fun readScale(json: String): Float =
-        runCatching { JSONObject(json).optDouble("petScale", 1.0).toFloat() }.getOrDefault(1f).coerceIn(0.3f, 3f)
+    private fun readSettings(json: String) {
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: JSONObject()
+        scale = o.optDouble("petScale", 1.0).toFloat().coerceIn(0.3f, 3f)
+        gravity = o.optBoolean("petGravity", false)
+    }
 
-    /** App 端修改了設定：調整視窗大小並通知網頁重新讀取 */
+    /** App 端修改了設定：調整視窗大小、重力，並通知網頁重新讀取 */
     fun onSettingsChanged(json: String) {
-        val s = readScale(json)
-        if (abs(s - scale) > 0.01f) {
+        val oldScale = scale
+        val oldGravity = gravity
+        readSettings(json)
+        if (abs(scale - oldScale) > 0.01f) {
             val cx = params.x + params.width / 2
             val bottom = params.y + params.height
-            scale = s
-            params.width = dp(BASE_W_DP * s).roundToInt()
-            params.height = dp(BASE_H_DP * s).roundToInt()
+            params.width = dp(BASE_W_DP * scale).roundToInt()
+            params.height = dp(BASE_H_DP * scale).roundToInt()
             params.x = cx - params.width / 2
             params.y = bottom - params.height
             clamp()
             wm.updateViewLayout(root, params)
         }
+        if (gravity && !oldGravity) startFly(0f, 0f)
         send("""{"type":"settings"}""")
+    }
+
+    // ------------------------------------------------------------ 視窗運動：拋擲 / 重力 / 散步
+
+    private enum class Mode { NONE, FLY, WALK }
+
+    private var mode = Mode.NONE
+    private var fx = 0f
+    private var fy = 0f
+    private var vx = 0f
+    private var vy = 0f
+    private var walkTarget = 0f
+    private var walkDir = 1
+    private var lastFrame = 0L
+    private var touching = false
+    private val frameCallback = Choreographer.FrameCallback { now -> step(now) }
+
+    private fun startMotion(m: Mode) {
+        mode = m
+        fx = params.x.toFloat()
+        fy = params.y.toFloat()
+        lastFrame = 0L
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
+        Choreographer.getInstance().postFrameCallback(frameCallback)
+    }
+
+    private fun stopMotion() {
+        if (mode == Mode.WALK) send("""{"type":"walkEnd"}""")
+        mode = Mode.NONE
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
+    }
+
+    /** 放開後依速度（px/s）飛出去；開啟重力時會落到螢幕底部 */
+    fun startFly(velX: Float, velY: Float) {
+        if (touching) return
+        stopMotion()
+        vx = velX
+        vy = velY
+        if (!gravity && hypot(vx, vy) < dp(50f)) return
+        if (gravity && abs(params.y - floorY()) < 2 && hypot(vx, vy) < dp(50f)) return
+        startMotion(Mode.FLY)
+        send("""{"type":"fly"}""")
+    }
+
+    /** 散步：水平移動 dx（dp） */
+    fun walkBy(dxDp: Float) {
+        if (touching || mode != Mode.NONE || dxDp == 0f) return
+        val (sw, _) = screenSize()
+        walkTarget = (params.x + dp(dxDp)).coerceIn(0f, (sw - params.width).toFloat())
+        if (abs(walkTarget - params.x) < dp(10f)) return
+        walkDir = sign(walkTarget - params.x).toInt()
+        startMotion(Mode.WALK)
+        send("""{"type":"walk","dir":$walkDir}""")
+    }
+
+    private fun step(now: Long) {
+        if (mode == Mode.NONE) return
+        val dt = if (lastFrame == 0L) 1f / 60 else ((now - lastFrame) / 1e9f).coerceIn(0f, 0.05f)
+        lastFrame = now
+        val (sw, sh) = screenSize()
+        val w = params.width.toFloat()
+        val h = params.height.toFloat()
+        var finished: String? = null
+        when (mode) {
+            Mode.FLY -> {
+                if (gravity) {
+                    vy += dp(2600f) * dt
+                    vx *= exp(-dt * 0.8f)
+                } else {
+                    val f = exp(-dt * 3f)
+                    vx *= f; vy *= f
+                }
+                fx += vx * dt
+                fy += vy * dt
+                // 牆壁反彈
+                val minX = -w * 0.25f
+                val maxX = sw - w * 0.75f
+                if (fx < minX) { fx = minX; vx = -vx * 0.5f }
+                if (fx > maxX) { fx = maxX; vx = -vx * 0.5f }
+                if (fy < -h * 0.25f) { fy = -h * 0.25f; vy = -vy * 0.5f }
+                if (gravity) {
+                    val floor = floorY()
+                    if (fy >= floor) {
+                        fy = floor
+                        if (vy > dp(700f)) { vy = -vy * 0.32f; vx *= 0.7f } else finished = "land"
+                    }
+                } else {
+                    val maxY = sh - h * 0.5f
+                    if (fy > maxY) { fy = maxY; vy = -vy * 0.5f }
+                    if (hypot(vx, vy) < dp(40f)) finished = "flyEnd"
+                }
+            }
+            Mode.WALK -> {
+                fx += dp(52f) * dt * walkDir
+                if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
+                    fx = walkTarget
+                    finished = "walkEnd"
+                }
+                if (gravity) fy = floorY()
+            }
+            Mode.NONE -> {}
+        }
+        val ox = params.x
+        val oy = params.y
+        params.x = fx.roundToInt()
+        params.y = fy.roundToInt()
+        if (params.x != ox || params.y != oy) {
+            runCatching { wm.updateViewLayout(root, params) }
+            val d = resources.displayMetrics.density
+            send("""{"type":"drag","dx":${(params.x - ox) / d},"dy":${(params.y - oy) / d}}""")
+        }
+        if (finished != null) {
+            mode = Mode.NONE
+            prefs.edit().putInt("x", params.x).putInt("y", params.y).apply()
+            send("""{"type":"$finished"}""")
+        } else {
+            Choreographer.getInstance().postFrameCallback(frameCallback)
+        }
     }
 
     // ------------------------------------------------------------ 觸控
@@ -187,13 +395,11 @@ class PetService : Service() {
         private var startY = 0
         private var dragging = false
         private var longPressed = false
+        private var tracker: VelocityTracker? = null
         private val longPress = Runnable {
             longPressed = true
-            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            startActivity(
-                Intent(this@PetService, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
-            )
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            send("""{"type":"longpress"}""")
         }
 
         override fun onInterceptTouchEvent(ev: MotionEvent) = true
@@ -203,17 +409,23 @@ class PetService : Service() {
             val density = resources.displayMetrics.density
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    touching = true
+                    stopMotion() // 飛行中可以接住
                     downX = ev.rawX; downY = ev.rawY
                     startX = params.x; startY = params.y
                     dragging = false; longPressed = false
-                    main.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong() + 150)
+                    tracker?.recycle()
+                    tracker = VelocityTracker.obtain().apply { addMovement(ev) }
+                    main.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong() + 100)
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    tracker?.addMovement(ev)
                     val dx = ev.rawX - downX
                     val dy = ev.rawY - downY
                     if (!dragging && !longPressed && hypot(dx, dy) > slop) {
                         dragging = true
                         main.removeCallbacks(longPress)
+                        send("""{"type":"dragStart"}""")
                     }
                     if (dragging) {
                         val ox = params.x
@@ -229,16 +441,29 @@ class PetService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     main.removeCallbacks(longPress)
+                    touching = false
+                    tracker?.addMovement(ev)
                     if (dragging) {
+                        send("""{"type":"dragEnd"}""")
                         prefs.edit().putInt("x", params.x).putInt("y", params.y).apply()
+                        val t = tracker
+                        t?.computeCurrentVelocity(1000, dp(6000f))
+                        val velX = t?.xVelocity ?: 0f
+                        val velY = t?.yVelocity ?: 0f
+                        // 用力甩才會飛出去；開啟重力時放開就會往下掉
+                        if (gravity || hypot(velX, velY) > dp(900f)) startFly(velX, velY)
                     } else if (!longPressed) {
                         send("""{"type":"tap","x":${ev.x / density},"y":${ev.y / density}}""")
                     }
                     dragging = false
+                    tracker?.recycle(); tracker = null
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     main.removeCallbacks(longPress)
+                    touching = false
+                    if (dragging) send("""{"type":"dragEnd"}""")
                     dragging = false
+                    tracker?.recycle(); tracker = null
                 }
             }
             return true

@@ -70,6 +70,12 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
     @JavascriptInterface
     fun isPetRunning(): Boolean = PetService.instance != null
 
+    /** 桌寵散步：水平移動 dx（dp） */
+    @JavascriptInterface
+    fun petWalk(dxDp: Float) {
+        main.post { PetService.instance?.walkBy(dxDp) }
+    }
+
     @JavascriptInterface
     fun openApp() {
         main.post {

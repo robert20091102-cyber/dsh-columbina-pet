@@ -13,6 +13,13 @@ export const DEFAULT_SETTINGS = {
   petScale: 1,
   petMotion: null,
   snapScale: 2,
+  petWalk: true, // 自己散步
+  petGravity: false, // 放開後掉到螢幕底部
+  autoActions: true, // 偶爾自己做小動作
+  bubbles: true, // 對話氣泡
+  hourly: false, // 整點報時
+  battery: true, // 電量提醒
+  sleepAfter: 5, // 閒置幾分鐘後睡覺（0 = 不睡）
   morphs: {},
 };
 
@@ -36,6 +43,7 @@ export const native = {
   stopPet: () => A && A.stopPet(),
   isPetRunning: () => (A ? A.isPetRunning() : false),
   openApp: () => A && A.openApp(),
+  petWalk: (dx) => A && A.petWalk(dx),
   toast(msg) { if (A) A.toast(String(msg)); else console.log('[toast]', msg); },
   /** 儲存 PNG（base64 不含前綴），回傳儲存位置說明 */
   savePng(dataUrl, name) {

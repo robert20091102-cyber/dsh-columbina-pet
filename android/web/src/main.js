@@ -1,6 +1,8 @@
 import { Viewer } from './viewer.js';
 import { native } from './native.js';
 import * as vfs from './vfs.js';
+import { MENU_ACTIONS } from './actions.js';
+import { LINES, greeting, pick } from './lines.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.get('mode') === 'pet' ? 'pet' : 'app';
@@ -134,7 +136,60 @@ async function playStoredMotion(id, loop = true) {
 
 function initPet() {
   const fx = $('#fx');
+  const bubbleEl = $('#bubble');
+  const menuEl = $('#menu');
   const hearts = ['♡', '♪', '☆', '✧', '☾'];
+  let lastInteract = Date.now();
+  let lonelySaid = false;
+  let nextAuto = Date.now() + 20000 + Math.random() * 30000;
+  let nextWalk = Date.now() + 15000 + Math.random() * 30000;
+  let lastHour = new Date().getHours();
+  let bubbleTimer = 0;
+
+  const sleeping = () => viewer.state && viewer.state.name === 'sleep';
+  const busy = () => viewer.state && viewer.state.name !== 'sleep';
+
+  function say(text, ms = 3200) {
+    if (!settings.bubbles || !text) return;
+    bubbleEl.textContent = text;
+    bubbleEl.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubbleEl.classList.remove('show'), ms);
+  }
+  function particle(text, x, y, cls = 'heart') {
+    const s = h('span', { class: cls }, text);
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    fx.append(s);
+    setTimeout(() => s.remove(), 1800);
+  }
+  function wakeUp() {
+    if (!sleeping()) return false;
+    viewer.setState(null);
+    viewer.play('wake');
+    say(pick(LINES.wake));
+    return true;
+  }
+  function touched() {
+    lastInteract = Date.now();
+    lonelySaid = false;
+  }
+  function doAction(key) {
+    if (viewer.play(key)) say(LINES.action[key]);
+  }
+
+  // ---- 長按選單
+  const menuItems = [
+    ...MENU_ACTIONS.map((a) => ({ icon: a.icon, label: a.label, run: () => doAction(a.key) })),
+    { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
+    { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(pick(LINES.sleep)); } },
+    { icon: '⚙', label: '打開 App', run: () => native.openApp() },
+    { icon: '✕', label: '關閉桌寵', run: () => native.stopPet() },
+  ];
+  menuEl.replaceChildren(...menuItems.map((it, i) => h('button', { 'data-i': i }, h('b', {}, it.icon), it.label)));
+  const menuOpen = () => menuEl.classList.contains('show');
+  const closeMenu = () => menuEl.classList.remove('show');
+
   window.hostMessage = (msg) => {
     switch (msg.type) {
       case 'settings': {
@@ -152,20 +207,95 @@ function initPet() {
         break;
       }
       case 'tap': {
-        const w = innerWidth, hh = innerHeight;
-        viewer.tap(msg.x / w, msg.y / hh);
-        const s = h('span', { class: 'heart' }, hearts[(Math.random() * hearts.length) | 0]);
-        s.style.left = msg.x + 'px';
-        s.style.top = Math.max(20, msg.y - 20) + 'px';
-        fx.append(s);
-        setTimeout(() => s.remove(), 1300);
+        touched();
+        if (menuOpen()) {
+          const el = document.elementFromPoint(msg.x, msg.y);
+          const btn = el && el.closest('button');
+          closeMenu();
+          if (btn) menuItems[+btn.dataset.i].run();
+          break;
+        }
+        if (wakeUp()) break;
+        if (viewer.motion) { say(pick(LINES.tap)); break; }
+        if (viewer.hitHead(msg.x, msg.y)) {
+          if (viewer.play('pat')) say(pick(LINES.pat));
+          particle('♡', msg.x, Math.max(16, msg.y - 24));
+          break;
+        }
+        particle(hearts[(Math.random() * hearts.length) | 0], msg.x, Math.max(16, msg.y - 20));
+        if (Math.random() < 0.45) {
+          viewer.tap(msg.x / innerWidth, msg.y / innerHeight);
+          if (Math.random() < 0.6) say(pick(LINES.tap));
+        } else {
+          doAction(pick(['wave', 'tilt', 'jump', 'nod', 'spin', 'shy', 'dance']));
+        }
         break;
       }
+      case 'longpress': touched(); wakeUp(); menuEl.classList.add('show'); break;
+      case 'dragStart':
+        touched(); closeMenu();
+        if (sleeping()) say(pick(LINES.wake));
+        viewer.setState('held');
+        if (Math.random() < 0.3) say(pick(LINES.held), 2000);
+        break;
       case 'drag': viewer.drag(msg.dx, msg.dy); break;
+      case 'dragEnd': if (viewer.state && viewer.state.name === 'held') viewer.setState(null); break;
+      case 'fly': viewer.setState('fly'); say(pick(LINES.thrown), 1500); break;
+      case 'flyEnd': viewer.setState(null); break;
+      case 'land':
+        viewer.setState(null); viewer.play('land');
+        if (Math.random() < 0.5) say(pick(LINES.land));
+        break;
+      case 'walk':
+        viewer.setState('walk', { dir: msg.dir });
+        if (Math.random() < 0.25) say(pick(LINES.walk), 2000);
+        break;
+      case 'walkEnd': if (viewer.state && viewer.state.name === 'walk') viewer.setState(null); break;
+      case 'battery': {
+        if (!settings.battery) break;
+        const f = LINES.battery[msg.event];
+        if (f) { wakeUp(); say(f(msg.level), 4500); if (msg.event === 'full') doAction('jump'); }
+        break;
+      }
       case 'pause': viewer.paused = true; break;
       case 'resume': viewer.paused = false; viewer.clock.getDelta(); break;
     }
   };
+
+  // ---- 自主行為：每秒檢查一次
+  setInterval(() => {
+    if (viewer.paused || !viewer.mesh || menuOpen()) return;
+    const now = Date.now();
+    const hr = new Date().getHours();
+    if (hr !== lastHour) {
+      lastHour = hr;
+      if (settings.hourly) { wakeUp(); say(LINES.hourly(hr), 4500); }
+    }
+    if (busy() || viewer.action || viewer.motion) return;
+    if (sleeping()) {
+      if (Math.random() < 0.4) particle('z', innerWidth * (0.6 + Math.random() * 0.15), innerHeight * 0.12, 'zzz');
+      return;
+    }
+    const idleMs = now - lastInteract;
+    if (settings.sleepAfter > 0 && idleMs > settings.sleepAfter * 60000) {
+      viewer.setState('sleep');
+      say(pick(LINES.sleep));
+      return;
+    }
+    if (!lonelySaid && idleMs > 3 * 60000 && Math.random() < 0.02) { lonelySaid = true; say(pick(LINES.lonely)); }
+    if (settings.petWalk && now > nextWalk) {
+      nextWalk = now + 25000 + Math.random() * 45000;
+      native.petWalk((Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 180));
+      return;
+    }
+    if (settings.autoActions && now > nextAuto) {
+      nextAuto = now + 25000 + Math.random() * 50000;
+      const key = pick(['stretch', 'tilt', 'nod', 'dance', 'wave', 'spin']);
+      if (viewer.play(key) && Math.random() < 0.4) say(LINES.action[key]);
+    }
+  }, 1000);
+
+  return () => say(greeting());
 }
 
 // ------------------------------------------------------------ App 介面
@@ -332,12 +462,19 @@ function initApp() {
             }, '刪除'))),
         toggle('桌寵待機時循環播放', settings.petMotion === m.id, (v) => { settings.petMotion = v ? m.id : null; save(); render(); })));
     }
-    if (!motions.length) list.append(h('p', { class: 'hint' }, '沒有動作檔。沒有動作時角色會播放內建的待機動畫（呼吸、眨眼、看四周、點擊反應）。'));
+    if (!motions.length) list.append(h('p', { class: 'hint' }, '還沒有 .vmd 動作檔。沒有勾選循環動作時，桌寵會用內建動作與待機動畫。'));
+    const sleepBtn = () => viewer.state && viewer.state.name === 'sleep' ? viewer.setState(null) : viewer.setState('sleep');
     return h('div', {},
+      h('h3', {}, '內建動作（任何 MMD 模型通用）'),
+      h('div', { class: 'grid' },
+        MENU_ACTIONS.map((a) => h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(null); viewer.play(a.key); } }, h('b', {}, a.icon), a.label)),
+        h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(viewer.state && viewer.state.name === 'walk' ? null : 'walk', { dir: 1 }); } }, h('b', {}, '🚶'), '走路'),
+        h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺')),
+      h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。'),
+      h('h3', {}, 'VMD 動作檔'),
       h('div', { class: 'row gap' },
         h('button', { class: 'primary', onclick: () => fileInput.click() }, '＋ 導入 .vmd'),
-        h('button', { onclick: () => viewer.stopMotion() }, '■ 回到待機'),
-        h('button', { onclick: () => viewer.tap() }, '✦ 互動')),
+        h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(null); } }, '■ 回到待機')),
       list);
   }
 
@@ -383,11 +520,20 @@ function initApp() {
       slider('桌寵大小', settings.petScale, 0.5, 2.5, 0.1, (v, done) => { settings.petScale = v; if (done) save(); }, (v) => v.toFixed(1) + '×'),
       h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越低越省電）'),
         seg([[20, '20'], [30, '30'], [60, '60']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
+      h('h3', {}, '互動與行為'),
+      toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
+      toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),
+      toggle('重力（放開後掉到螢幕底部）', settings.petGravity, (v) => { settings.petGravity = v; save(); }),
+      toggle('對話氣泡', settings.bubbles, (v) => { settings.bubbles = v; save(); }),
+      toggle('整點報時', settings.hourly, (v) => { settings.hourly = v; save(); }),
+      toggle('電量提醒（低電量、充電、充滿）', settings.battery, (v) => { settings.battery = v; save(); }),
+      slider('閒置多久後睡覺', settings.sleepAfter, 0, 30, 1, (v, done) => { settings.sleepAfter = v; if (done) save(); }, (v) => (v ? v + ' 分鐘' : '不睡覺')),
+      h('h3', {}, '操作方式'),
       h('ul', { class: 'hint' },
-        h('li', {}, '拖曳：移動桌寵（頭髮、裙擺會跟著甩）'),
-        h('li', {}, '點一下：隨機表情 + 小跳'),
-        h('li', {}, '長按：打開本 App'),
-        h('li', {}, '通知列可隨時關閉桌寵')),
+        h('li', {}, '點頭部：摸頭；點身體：隨機表情或動作；睡著時點一下會叫醒她'),
+        h('li', {}, '拖曳：拿起來移動（頭髮、裙擺會甩動），用力甩出去會飛起來、撞牆反彈'),
+        h('li', {}, '長按：開啟選單（揮手、跳舞、轉圈、睡覺、散步、打開 App、關閉）'),
+        h('li', {}, '通知列也可以隨時關閉桌寵')),
       h('p', { class: 'hint' }, '桌寵使用此處選擇的模型、渲染風格、表情與「動作」頁勾選的循環動作。'));
   }
 
@@ -399,6 +545,16 @@ function initApp() {
   }
 
   $('#snap').onclick = snapshot;
+  // 在預覽畫面點角色（沒有拖動）也能互動
+  let down = null;
+  $('#view').addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+  $('#view').addEventListener('pointerup', (e) => {
+    if (!down || Date.now() - down.t > 400 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
+    if (viewer.state && viewer.state.name === 'sleep') { viewer.setState(null); viewer.play('wake'); return; }
+    if (viewer.motion) return;
+    if (viewer.hitHead(e.clientX, e.clientY)) viewer.play('pat');
+    else if (Math.random() < 0.5) viewer.tap(); else viewer.play(pick(['wave', 'tilt', 'jump', 'nod', 'spin', 'shy', 'dance']));
+  });
   $('#reset').onclick = () => { viewer.controls.userMoved = false; viewer.frameCamera(true); };
   viewer.controls.addEventListener('start', () => { viewer.controls.userMoved = true; });
   // App 退到背景而桌寵在執行時，釋放 App 內的模型以節省記憶體，回到前景再載入
@@ -421,10 +577,12 @@ function initApp() {
 
 (async () => {
   let render = null;
-  if (MODE === 'pet') initPet(); else render = initApp();
+  let greet = null;
+  if (MODE === 'pet') greet = initPet(); else render = initApp();
   setStatus('載入物理引擎…');
   await initAmmo();
   await loadCurrent();
-  if (render) { render(); }
+  if (render) render();
+  if (greet && lastLoad) setTimeout(greet, 800);
   if (MODE === 'app' && lastLoad && lastLoad.missing.length) console.warn('missing textures', lastLoad.missing);
 })();

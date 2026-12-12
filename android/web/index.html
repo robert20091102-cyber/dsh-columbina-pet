@@ -70,6 +70,29 @@
   details { margin: 8px 0; }
   summary { padding: 8px 0; color: var(--mute); }
 
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid button { padding: 8px 2px; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .grid b { font-size: 20px; font-weight: normal; }
+
+  /* 桌寵：對話氣泡 */
+  #bubble { position: fixed; left: 50%; top: 3px; transform: translate(-50%, -4px) scale(.9); max-width: 94%; width: max-content;
+    padding: 5px 9px; border-radius: 12px; background: rgba(255,255,255,.93); color: #3b2c5e; font-size: 12px; line-height: 1.35;
+    text-align: center; box-shadow: 0 2px 8px rgba(40,20,80,.25); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 5; }
+  #bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .mode-app #bubble { display: none; }
+
+  /* 桌寵：長按選單（觸控由原生層轉送座標，這裡只負責顯示） */
+  #menu { position: fixed; inset: 4px; display: none; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 4px;
+    padding: 6px; border-radius: 14px; background: rgba(24,19,42,.88); z-index: 6; }
+  #menu.show { display: grid; }
+  #menu button { padding: 5px 0; font-size: min(11px, 6vw); border-radius: 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  #menu b { font-size: min(17px, 9vw); font-weight: normal; }
+  .mode-app #menu { display: none !important; }
+  .zzz { position: absolute; color: #d9ccff; font: italic 600 15px system-ui; text-shadow: 0 0 4px #6a4fc0;
+    animation: zfloat 1.8s ease-out forwards; }
+  @keyframes zfloat { from { opacity: 0; transform: translate(0, 0) scale(.6); } 25% { opacity: 1; }
+    to { opacity: 0; transform: translate(18px, -34px) scale(1.2); } }
+
   /* 桌寵點擊特效 */
   #fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   .heart { position: absolute; color: #e7c8ff; font-size: 22px; text-shadow: 0 0 6px #8f6fe0, 0 0 2px #fff;
@@ -81,6 +104,8 @@
 <body>
 <canvas id="view"></canvas>
 <div id="fx"></div>
+<div id="bubble"></div>
+<div id="menu"></div>
 <div id="status" hidden></div>
 <div id="top" class="app-only">
   <button id="reset" title="重置視角">⟲</button>

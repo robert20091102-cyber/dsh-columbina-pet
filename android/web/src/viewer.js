@@ -5,6 +5,7 @@ import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHel
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
+import { ACTIONS, STATES } from './actions.js';
 
 // MMD 的 toon 貼圖是彩色的（膚色陰影偏粉等），three.js 預設只取 R 通道；改成取 RGB 更接近 MMD 原版效果。
 THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace(
@@ -79,6 +80,11 @@ export class Viewer {
     this.lean = 0;
     this.dragVel = new THREE.Vector2();
     this.morphOverrides = {};
+    this.action = null; // 內建動作 {key, t}
+    this.state = null; // 持續狀態 {name, t, dir}
+    this.stateFade = null; // 剛結束、正在淡出的狀態
+    this.faceYaw = 0;
+    this.onActionEnd = null;
 
     if (mode === 'app') {
       this.controls = new OrbitControls(this.camera, canvas);
@@ -166,6 +172,7 @@ export class Viewer {
     this.restPose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.relaxArms();
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    this.poser = this.makePoser();
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
     this.morphDict = mesh.morphTargetDictionary || {};
 
@@ -367,9 +374,83 @@ export class Viewer {
     if (i !== undefined) this.mesh.morphTargetInfluences[i] = Math.max(this.mesh.morphTargetInfluences[i], v);
   }
 
+  /** 動作用的姿勢操作介面（角度會乘上目前的權重 w） */
+  makePoser() {
+    const v = this;
+    const B = this.boneByName;
+    const axes = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+    const pq = new THREE.Quaternion();
+    const mq = new THREE.Quaternion();
+    const dq = new THREE.Quaternion();
+    const P = {
+      w: 1,
+      rot(name, x, y, z) {
+        const b = B[name];
+        if (b) b.quaternion.multiply(_q.setFromEuler(_e.set(x * P.w, y * P.w, z * P.w)));
+      },
+      /** 以模型空間的軸旋轉骨骼（不受父骨骼目前角度影響） */
+      rotW(name, axis, angle) {
+        const b = B[name];
+        if (!b || !angle) return;
+        b.parent.updateWorldMatrix(true, false);
+        b.parent.getWorldQuaternion(pq);
+        v.mesh.getWorldQuaternion(mq);
+        pq.premultiply(mq.invert()); // 父骨骼在模型空間的旋轉
+        dq.setFromAxisAngle(axes[axis], angle * P.w);
+        b.quaternion.premultiply(pq.clone().invert().multiply(dq).multiply(pq));
+      },
+      morph(name, val) { v.setMorph(name, val * P.w); },
+      center(dy) {
+        const c = B['センター'] || B['全ての親'];
+        if (c) c.position.y += dy * P.w * v.modelHeight;
+      },
+      /** 屈膝（0..1），搭配 center 往下 */
+      legs(k) {
+        for (const side of ['左', '右']) {
+          P.rotW(side + '足', 'x', -0.7 * k);
+          P.rotW(side + 'ひざ', 'x', 1.4 * k);
+          P.rotW(side + '足首', 'x', -0.7 * k);
+        }
+      },
+      yaw(a) { v.actionYaw += a * P.w; },
+    };
+    return P;
+  }
+
+  /** 播放內建動作；回傳是否成功 */
+  play(key) {
+    if (!this.mesh || this.motion || !ACTIONS[key]) return false;
+    if (this.state && this.state.name !== 'walk') return false;
+    this.action = { key, t: 0 };
+    this.react = null;
+    return true;
+  }
+
+  /** 設定持續狀態：held / fly / walk / sleep / null */
+  setState(name, opts = {}) {
+    const cur = this.state && this.state.name;
+    if (cur === name) { if (this.state) Object.assign(this.state, opts); return; }
+    if (this.state) this.stateFade = { ...this.state, w: 1 };
+    this.state = name ? { name, t: 0, w: 0, ...opts } : null;
+    if (name && name !== 'walk') { this.action = null; this.react = null; }
+  }
+
+  /** 螢幕座標（CSS px）是否點在頭上 */
+  hitHead(x, y) {
+    const head = this.boneByName['頭'];
+    if (!head || !this.mesh) return false;
+    const p = head.getWorldPosition(new THREE.Vector3());
+    const top = p.clone().add(new THREE.Vector3(0, this.modelHeight * 0.1, 0));
+    p.project(this.camera); top.project(this.camera);
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    const sx = (p.x + 1) / 2 * w, sy = (1 - p.y) / 2 * h;
+    const r = Math.abs((top.y - p.y) / 2 * h) * 1.3;
+    return Math.hypot(x - sx, y - (sy - r * 0.3)) < r;
+  }
+
   /** 點擊反應：隨機表情 + 小跳 */
   tap(nx = 0.5, ny = 0.3) {
-    if (!this.mesh || this.motion) return;
+    if (!this.mesh || this.motion || (this.state && this.state.name !== 'walk') || this.action) return;
     const avail = EXPRESSIONS.filter(([e]) => this.morphDict[e] !== undefined);
     const [expr, mouth] = avail.length ? avail[(Math.random() * avail.length) | 0] : [null, null];
     this.react = { t: 0, expr, mouth, dur: 1.6 };
@@ -399,6 +480,7 @@ export class Viewer {
 
     if (this.motion) {
       this.restoreRest(); // VMD 以原始姿勢為基準
+      mesh.rotation.y = 0;
       this.motion.mixer.update(dt);
       mesh.updateMatrixWorld(true);
       if (this.objects.ikSolver) this.objects.ikSolver.update();
@@ -438,6 +520,7 @@ export class Viewer {
       if (Math.random() < 0.35) this.lookTarget.set(0, 0);
       this.nextLook = 2.5 + Math.random() * 4;
     }
+    if (this.state && this.state.name === 'sleep') this.lookTarget.set(0, 0);
     this.look.lerp(this.lookTarget, 1 - Math.exp(-dt * 3));
 
     // 拖曳慣性 → 身體傾斜
@@ -473,6 +556,42 @@ export class Viewer {
       if (r.mouth) this.setMorph(r.mouth, exprV * 0.7);
       if (r.t >= r.dur) this.react = null;
     }
+
+    const P = this.poser;
+    this.actionYaw = 0;
+    // 持續狀態（淡入 / 淡出）
+    if (this.stateFade) {
+      const f = this.stateFade;
+      f.t += dt; f.w -= dt * 4;
+      if (f.w <= 0) this.stateFade = null;
+      else { P.w = S(f.w); STATES[f.name](P, f.t); }
+    }
+    if (this.state) {
+      const st = this.state;
+      st.t += dt; st.w = Math.min(1, st.w + dt * 4);
+      P.w = S(st.w);
+      STATES[st.name](P, st.t);
+      if (st.name === 'sleep') exprV = 1; // 睡覺時不眨眼
+    }
+    // 內建動作
+    if (this.action) {
+      const a = this.action;
+      const def = ACTIONS[a.key];
+      a.t += dt;
+      const fade = Math.min(0.35, def.dur * 0.25);
+      P.w = 1;
+      def.pose(P, a.t, S(Math.min(1, a.t / fade, Math.max(0, (def.dur - a.t) / fade))));
+      exprV = 1;
+      if (a.t >= def.dur) {
+        this.action = null;
+        if (this.onActionEnd) this.onActionEnd(a.key);
+      }
+    }
+    P.w = 1;
+    // 走路時轉向行進方向
+    const targetYaw = this.state && this.state.name === 'walk' ? (this.state.dir || 1) * 1.15 : 0;
+    this.faceYaw += (targetYaw - this.faceYaw) * (1 - Math.exp(-dt * 6));
+    this.mesh.rotation.y = this.faceYaw + this.actionYaw;
     if (exprV < 0.5) this.blink(dt);
   }
 
@@ -550,6 +669,7 @@ export class Viewer {
 
 const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
+const S = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 function waitTextures(mesh) {
   const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];

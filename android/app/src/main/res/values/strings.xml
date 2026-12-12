@@ -3,6 +3,6 @@
     <string name="app_name">哥倫比婭桌寵</string>
     <string name="pet_channel">桌寵</string>
     <string name="pet_running">桌寵運行中</string>
-    <string name="pet_running_hint">拖曳移動 · 點擊互動 · 長按打開 App</string>
+    <string name="pet_running_hint">拖曳移動 · 點擊互動 · 長按開啟選單</string>
     <string name="pet_stop">關閉桌寵</string>
 </resources>
