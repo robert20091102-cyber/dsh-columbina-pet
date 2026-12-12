@@ -887,6 +887,23 @@ export class Viewer {
     return true;
   }
 
+  /**
+   * 動作重置：停止手勢、循環動作、內建動作與狀態（走路、睡覺…），從目前姿勢平順回到待機站姿，
+   * 淡出後再把頭髮、衣服的物理重新擺好（卡住或纏在一起時也能恢復）
+   */
+  resetMotion() {
+    if (!this.mesh) return;
+    this.freezeNow(0.35);
+    this.endTop(false);
+    this.stopMotion({ fade: 0 });
+    this.state = null; this.stateFade = null;
+    this.action = null; this.react = null;
+    this.hopByWindow = false;
+    this.dragVel.set(0, 0); this.airVel.set(0, 0); this.airMove.set(0, 0);
+    clearTimeout(this._resetT);
+    this._resetT = setTimeout(() => this.physReset(30), 400);
+  }
+
   /** 設定持續狀態：held / fly / walk / sleep / null */
   setState(name, opts = {}) {
     const cur = this.state && this.state.name;

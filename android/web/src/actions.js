@@ -242,7 +242,8 @@ export const STATES = {
       const p = ph + off - Math.floor(ph + off);
       const swing = p > 0.26 && p < 0.54 ? Math.sin(((p - 0.26) / 0.28) * Math.PI) : 0;
       P.rotW(side + '足', 'x', -th);
-      P.rotW(side + '足', 'z', -sx * (0.1 + 0.05 * swing)); // 往中線收，兩腳交錯在同一直線（模特兒步）
+      // 腿放回中立後兩腳本來就靠得很近：兩腳各自稍微往外，擺動腳再往外繞一點經過站立腳，不會交疊穿過彼此
+      P.rotW(side + '足', 'z', sx * (0.02 + 0.03 * swing));
       P.rotW(side + '足', 'y', sx * 0.06 * swing);
       P.rotW(side + 'ひざ', 'x', kn);
       P.rotW(side + '足首', 'x', an);
