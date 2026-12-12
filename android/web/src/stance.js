@@ -1,5 +1,5 @@
 // 哥倫比婭風格的姿勢工具：以兩節 IK 把手放到指定位置（模型空間），
-// 以及參考遊戲內待機的「雙手放胸前、踮腳、單腳微彎交叉」站姿。
+// 以及參考遊戲內待機的站姿：雙手自然垂在身體兩側、稍微離開身體，手指放鬆微彎。
 import * as THREE from 'three';
 
 const _s = new THREE.Vector3();
@@ -78,10 +78,15 @@ export function measure(viewer) {
   const neck = B['首'] || B['頭'];
   if (!neck || !B['左腕'] || !B['右腕'] || !B['左手首'] || !B['右手首']) return null;
   const toe = B['左つま先'] || B['左足先EX'] || B['左足首'];
+  const sh = localPos(mesh, B['左腕'], new THREE.Vector3());
+  const el = localPos(mesh, B['左ひじ'], new THREE.Vector3());
+  const wr = localPos(mesh, B['左手首'], new THREE.Vector3());
   const out = {
     H: viewer.modelHeight,
     neck: localPos(mesh, neck, new THREE.Vector3()),
     toeY: toe ? localPos(mesh, toe, new THREE.Vector3()).y : 0,
+    shoulder: sh, // 左肩（右肩以 x 鏡像）
+    arm: sh.distanceTo(el) + el.distanceTo(wr),
   };
   return out;
 }
@@ -108,16 +113,6 @@ export function reach(viewer, side, pos, elbow = [0.32, -0.25, -0.12], w = 1) {
   solveLimb(viewer.mesh, upper, B[p + 'ひじ'], B[p + '手首'], _tg, _pl, w);
 }
 
-/**
- * 待機時手的位置（參考遊戲內：右手輕放在領口的蝴蝶結下方，左手在下方托著胸前的墜飾）。
- * x 為往角色外側的距離（右手為負 = 跨到身體中線另一側）。
- */
-export const HANDS = {
-  // pos：手腕位置；aim：手指方向（x 往角色外側為正）
-  右: { pos: [0.05, -0.112, 0.08], elbow: [0.2, -0.45, -0.05], aim: [-0.45, 1, 0.25] },
-  左: { pos: [0.06, -0.135, 0.085], elbow: [0.3, -0.32, -0.1], aim: [-1, 0.25, 0.15] },
-};
-
 const _hd = new THREE.Vector3();
 const _hw = new THREE.Vector3();
 const _hf = new THREE.Vector3();
@@ -135,13 +130,39 @@ export function aimHand(viewer, side, dir, w = 1) {
   rotateBone(viewer.mesh, wrist, _hf.sub(_hw), _hd, w);
 }
 
-/** 把基準姿勢的雙手放到胸前，手指自然微彎 */
-export function chestHands(viewer, w = 1) {
+const _sp = new THREE.Vector3();
+const _sl = new THREE.Vector3();
+/**
+ * 手臂往外張開：angle 為手臂離開垂直方向的角度（0 = 垂在身側），fwd 為往前（+）/往後（−）的角度，
+ * reachK 為手伸直的程度（<1 手肘微彎），bend 為手肘彎曲的方向（相對：外、下、前）。
+ */
+export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0.3, 0, -1], w = 1) {
+  const a = viewer.anchor;
+  const B = viewer.boneByName;
+  if (!a || !a.shoulder || w <= 0) return;
+  const sx = side === '左' ? 1 : -1;
+  const upper = B[side + '腕'];
+  if (!upper) return;
+  const s = localPos(viewer.mesh, upper, _sl);
+  const L = a.arm * reachK;
+  const c = Math.cos(angle);
+  _sp.set(s.x + sx * Math.sin(angle) * Math.cos(fwd) * L, s.y - c * Math.cos(fwd) * L, s.z + Math.sin(fwd) * L);
+  _pl.set(s.x + sx * bend[0] * a.H, s.y + bend[1] * a.H, s.z + bend[2] * a.H * 0.3);
+  solveLimb(viewer.mesh, upper, B[side + 'ひじ'], B[side + '手首'], _sp, _pl, w);
+}
+
+/**
+ * 待機基準姿勢的雙手（參考遊戲內）：手臂自然垂在身體兩側、稍微離開身體（袖子微微張開），
+ * 手在大腿外側，手指朝下、掌心朝內，手指放鬆微彎。
+ */
+export const SIDE_HANDS = { angle: 0.36, fwd: 0.15, reach: 0.97, aim: [0.1, -1, 0.14], curl: 0.6 };
+export function sideHands(viewer, w = 1) {
+  const h = SIDE_HANDS;
   for (const side of ['右', '左']) {
-    reach(viewer, side, HANDS[side].pos, HANDS[side].elbow, w);
-    aimHand(viewer, side, HANDS[side].aim, w);
+    spreadArm(viewer, side, h.angle, h.fwd, h.reach, [0.25, 0, -1], w);
+    aimHand(viewer, side, h.aim, w);
   }
-  curlFingers(viewer, 1);
+  curlFingers(viewer, h.curl);
 }
 
 const _cq = new THREE.Quaternion();

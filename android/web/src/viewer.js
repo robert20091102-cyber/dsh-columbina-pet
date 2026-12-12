@@ -7,7 +7,7 @@ import { preparePhysicsWorker, PhysicsWorker } from './physics-client.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
-import { ACTIONS, STATES, legStance } from './actions.js';
+import { ACTIONS, STATES, legStance, JUMP } from './actions.js';
 import * as stance from './stance.js';
 
 // MMD 的 toon 貼圖是彩色的（膚色陰影偏粉等），three.js 預設只取 R 通道；改成取 RGB 更接近 MMD 原版效果。
@@ -60,6 +60,24 @@ function forceApply(mixer) {
   }
 }
 
+/**
+ * 閉眼版本的模型（檔名含「闭眼 / 閉眼」）：眼睛本來就是閉著的，而「まばたき」「びっくり」
+ * 「じと目」「怒り目」「悲しむ」「ウィンク２」等眼部表情在這種模型上反而會把眼睛打開。
+ * 回傳要強制歸零的表情索引；只保留會讓眼睛維持閉著的眼部表情。
+ */
+const CLOSED_EYE_RE = /闭眼|閉眼|閉じ目|目閉じ|closed[ _-]?eyes?/i;
+const CLOSED_EYE_OK = new Set(['笑い', 'ウィンク', 'ウィンク右', 'なごみ', 'なごみ左', 'なごみ右', '眼角上', '眼角下', '下眼上', 'はぅ', 'はちゅ目']);
+const EYE_OPENERS = ['まばたき', 'びっくり', 'じと目', 'ジト目', '怒り目', '悲しむ', 'ウィンク２', 'ウィンク２右', 'キリッ', '瞳小', '瞳大', '星目', 'はぁと', '白目'];
+function closedEyeLock(pmxPath, dict, panels) {
+  const name = String(pmxPath || '').split('/').pop();
+  if (!CLOSED_EYE_RE.test(name)) return null;
+  const idx = new Set();
+  for (const [n, i] of Object.entries(dict)) {
+    if ((panels[n] === 2 && !CLOSED_EYE_OK.has(n)) || EYE_OPENERS.includes(n)) idx.add(i);
+  }
+  return idx.size ? [...idx] : null;
+}
+
 export class Viewer {
   constructor(canvas, { mode = 'app', onStatus = () => { } } = {}) {
     this.mode = mode;
@@ -108,7 +126,8 @@ export class Viewer {
     this.freeze = null; // 切換動作瞬間凍結的姿勢，短時間內淡出（避免跳格）
     this.clipCache = new Map();
     this.standClip = null;
-    this.stanceStyle = true; // 哥倫比婭風格待機（雙手胸前、踮腳）
+    this.stanceStyle = true; // 哥倫比婭風格待機（雙手垂在兩側、踮腳）
+    this.stanceLib = stance; // 方便除錯 / 調整
     this.anchor = null;
     this.legW = 0; // 踮腳站姿的權重
 
@@ -215,6 +234,7 @@ export class Viewer {
     this.poser = this.makePoser();
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
     this.morphDict = mesh.morphTargetDictionary || {};
+    this.eyeLock = closedEyeLock(pmxPath, this.morphDict, this.morphPanels);
 
     // IK / 付與親 求解器（物理另外處理）
     this.helper = new MMDAnimationHelper({ afterglow: 0 });
@@ -540,10 +560,10 @@ export class Viewer {
       mesh.updateMatrixWorld(true);
       this.relaxArms();
     }
-    // 哥倫比婭風格：雙手放在胸前（腿部的踮腳站姿在 idle 裡依狀態淡入淡出）
+    // 哥倫比婭風格：雙手自然垂在身體兩側（腿部的踮腳站姿在 idle 裡依狀態淡入淡出）
     mesh.updateMatrixWorld(true);
     this.anchor = stance.measure(this);
-    if (this.anchor && this.stanceStyle) stance.chestHands(this);
+    if (this.anchor && this.stanceStyle) stance.sideHands(this);
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.stanceLift = this.measureLift();
     if (!this.state) this.legW = this.stanceStyle ? 1 : 0;
@@ -676,6 +696,11 @@ export class Viewer {
       yaw(a) { v.actionYaw += a * P.w; },
       /** 把手放到相對位置（見 stance.reach） */
       reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
+      /** 手臂往外張開（見 stance.spreadArm） */
+      spread(side, angle, fwd, reachK) { stance.spreadArm(v, side, angle, fwd, reachK, [0.3, 0.05, -1], P.w); },
+      /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
+      air(k) { if (!v.hopByWindow) P.center(k * JUMP.height); },
+      lift: 0,
       aim(side, dir) { stance.aimHand(v, side, dir, P.w); },
     };
     return P;
@@ -687,6 +712,8 @@ export class Viewer {
     if (this.state && this.state.name !== 'walk') return false;
     this.action = { key, t: 0 };
     this.react = null;
+    // 跳躍：桌寵模式下讓視窗跟著往上跳（物理也會跟著反應），否則抬高模型
+    this.hopByWindow = !!(ACTIONS[key].hop && this.onHop && this.onHop(key));
     return true;
   }
 
@@ -781,6 +808,8 @@ export class Viewer {
       }
     }
     if (this.objects.grantSolver) { mesh.updateMatrixWorld(true); this.objects.grantSolver.update(); }
+    // 閉眼版本：不論做什麼動作（程序動作、VMD 手勢、點擊表情），會讓眼睛張開的表情一律歸零
+    if (this.eyeLock && inf) for (const i of this.eyeLock) inf[i] = 0;
     for (const [n, v] of Object.entries(this.morphOverrides)) if (v > 0) this.setMorph(n, v);
     mesh.updateMatrixWorld(true);
     return vmd;
@@ -850,6 +879,7 @@ export class Viewer {
     }
 
     const P = this.poser;
+    P.lift = this.stanceStyle ? this.stanceLift || 0 : 0;
     this.actionYaw = 0;
     // 踮腳站姿：走路 / 被拿起 / 飛行時淡出
     const wantLeg = this.stanceStyle && (!this.state || this.state.name === 'sleep') ? 1 : 0;
@@ -888,7 +918,7 @@ export class Viewer {
     const targetYaw = this.state && this.state.name === 'walk' ? (this.state.dir || 1) * 1.15 : 0;
     this.faceYaw += (targetYaw - this.faceYaw) * (1 - Math.exp(-dt * 6));
     this.mesh.rotation.y = this.faceYaw + this.actionYaw;
-    if (exprV < 0.5) this.blink(dt);
+    if (exprV < 0.5 && !this.eyeLock) this.blink(dt);
   }
 
   // ------------------------------------------------------------ 主迴圈

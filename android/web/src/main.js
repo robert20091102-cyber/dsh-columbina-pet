@@ -1,7 +1,7 @@
 import { Viewer } from './viewer.js';
 import { native } from './native.js';
 import * as vfs from './vfs.js';
-import { MENU_ACTIONS } from './actions.js';
+import { MENU_ACTIONS, JUMP } from './actions.js';
 import * as mot from './motions.js';
 import { LINES, greeting, pick } from './lines.js';
 
@@ -25,6 +25,8 @@ let settings = native.loadSettings();
 const statusEl = $('#status');
 const setStatus = (t) => { statusEl.textContent = t || ''; statusEl.hidden = !t; };
 const viewer = new Viewer($('#view'), { mode: MODE, onStatus: setStatus });
+// 桌寵模式的跳躍由視窗本身往上跳（不會被視窗邊緣切到，頭髮裙子的物理也會跟著飄）
+if (MODE === 'pet') viewer.onHop = () => native.petHop(Math.round(viewer.canvas.clientHeight / 1.04 * JUMP.height));
 viewer.setSettings(viewerSettings());
 window.viewer = viewer; // 除錯用
 
@@ -593,7 +595,7 @@ function initApp() {
         h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺')),
       credits.map((c) => h('p', { class: 'hint credit' }, c)),
       h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。桌寵的長按選單與隨機動作使用標 ★ 的動作。'),
-      toggle('哥倫比婭風格待機（雙手放胸前、踮腳）', settings.stance !== false, async (v) => { settings.stance = v; save(); await applyStandPose(); }),
+      toggle('哥倫比婭風格姿勢（雙手垂在兩側、踮腳、慢步走）', settings.stance !== false, async (v) => { settings.stance = v; save(); await applyStandPose(); }),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },

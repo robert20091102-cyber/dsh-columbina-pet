@@ -99,6 +99,15 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         main.post { PetService.instance?.walkBy(dxDp) }
     }
 
+    /** 桌寵跳躍：視窗往上跳 heightDp；回傳 false 表示目前不能跳（拖曳中、移動中…），由模型自己跳 */
+    @JavascriptInterface
+    fun petHop(heightDp: Float): Boolean {
+        val svc = PetService.instance ?: return false
+        if (!svc.canHop()) return false
+        main.post { PetService.instance?.hop(heightDp) }
+        return true
+    }
+
     @JavascriptInterface
     fun openApp() {
         main.post {

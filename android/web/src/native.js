@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   petMotion: null, // 桌寵待機時循環播放的動作 id
   gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
-  stance: true, // 哥倫比婭風格待機：雙手放胸前、踮腳交叉站
+  stance: true, // 哥倫比婭風格待機：雙手自然垂在兩側、踮腳站
   snapScale: 2,
   petWalk: true, // 自己散步
   petGravity: false, // 放開後掉到螢幕底部
@@ -64,6 +64,8 @@ export const native = {
   isPetRunning: () => (A ? A.isPetRunning() : false),
   openApp: () => A && A.openApp(),
   petWalk: (dx) => A && A.petWalk(dx),
+  /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */
+  petHop: (heightDp) => !!(A && A.petHop && A.petHop(heightDp)),
   /** 要求螢幕以較高更新率執行（90 / 120Hz 螢幕） */
   setRefreshRate: (fps) => A && A.setRefreshRate && A.setRefreshRate(fps),
   toast(msg) { if (A) A.toast(String(msg)); else console.log('[toast]', msg); },

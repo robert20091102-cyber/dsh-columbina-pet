@@ -49,6 +49,11 @@ class PetService : Service() {
         const val ACTION_STOP = "com.columbina.mmdpet.STOP"
         private const val BASE_W_DP = 170
         private const val BASE_H_DP = 290
+        // 跳躍曲線的時間點（秒），與 web/src/actions.js 的 JUMP 相同
+        private const val HOP_UP = 0.1f
+        private const val HOP_TOP = 0.7f
+        private const val HOP_FALL = 0.9f
+        private const val HOP_LAND = 1.65f
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -299,7 +304,7 @@ class PetService : Service() {
 
     // ------------------------------------------------------------ 視窗運動：拋擲 / 重力 / 散步
 
-    private enum class Mode { NONE, FLY, WALK }
+    private enum class Mode { NONE, FLY, WALK, HOP }
 
     private var mode = Mode.NONE
     private var fx = 0f
@@ -308,6 +313,9 @@ class PetService : Service() {
     private var vy = 0f
     private var walkTarget = 0f
     private var walkDir = 1
+    private var hopT = 0f
+    private var hopBaseY = 0f
+    private var hopHeight = 0f
     private var lastFrame = 0L
     private var touching = false
     private val frameCallback = Choreographer.FrameCallback { now -> step(now) }
@@ -350,6 +358,31 @@ class PetService : Service() {
         send("""{"type":"walk","dir":$walkDir}""")
     }
 
+    /** 跳躍動作時能不能由視窗本身往上跳（JS 執行緒呼叫） */
+    fun canHop(): Boolean = !touching && !appForeground && mode == Mode.NONE
+
+    /** 視窗往上跳 heightDp，曲線與 actions.js 的 jumpCurve 相同 */
+    fun hop(heightDp: Float) {
+        if (!canHop() || heightDp <= 0f) return
+        hopT = 0f
+        hopHeight = dp(heightDp)
+        startMotion(Mode.HOP)
+        hopBaseY = fy
+    }
+
+    private fun smooth(x: Float): Float {
+        val t = x.coerceIn(0f, 1f)
+        return t * t * (3 - 2 * t)
+    }
+
+    private fun hopCurve(t: Float): Float = when {
+        t < HOP_UP -> 0f
+        t < HOP_TOP -> smooth((t - HOP_UP) / (HOP_TOP - HOP_UP))
+        t < HOP_FALL -> 1f
+        t < HOP_LAND -> 1f - smooth((t - HOP_FALL) / (HOP_LAND - HOP_FALL))
+        else -> 0f
+    }
+
     private fun step(now: Long) {
         if (mode == Mode.NONE) return
         val dt = if (lastFrame == 0L) 1f / 60 else ((now - lastFrame) / 1e9f).coerceIn(0f, 0.05f)
@@ -388,12 +421,21 @@ class PetService : Service() {
                 }
             }
             Mode.WALK -> {
-                fx += dp(52f) * dt * walkDir
+                // 步伐約 1.22 秒一步、每步約 0.28 身高（與 actions.js 的走路關鍵格一致），隨桌寵大小縮放
+                fx += dp(58f * scale) * dt * walkDir
                 if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
                     fx = walkTarget
                     finished = "walkEnd"
                 }
                 if (gravity) fy = floorY()
+            }
+            Mode.HOP -> {
+                hopT += dt
+                fy = hopBaseY - hopHeight * hopCurve(hopT)
+                if (hopT >= HOP_LAND) {
+                    fy = hopBaseY
+                    finished = "hopEnd"
+                }
             }
             Mode.NONE -> {}
         }
