@@ -53,6 +53,8 @@ export const native = {
     if (!saved.v || saved.v < 2) { s.style = 'mmd'; s.v = 2; }
     // 1.6.13：描邊粗細預設改為最細（0.2×）
     if (s.v < 3) { s.outlineScale = 0.2; s.v = 3; }
+    // 1.6.14：「shoes off」不再提供滑桿，清掉之前存下的值
+    for (const k in s.morphs || {}) if (s.morphs[k]) delete s.morphs[k]['shoes off'];
     return s;
   },
   saveSettings(s) {

@@ -443,6 +443,8 @@ function initPet() {
 
 const STYLE_NAMES = [['mmd', 'MMD 原版'], ['cel', '三渲二'], ['flat', '平面 2D']];
 const PANEL_NAMES = { 1: '眉', 2: '眼', 3: '口', 4: '其他' };
+/** 不在「表情」頁顯示的表情：摘眼罩改用「模型」頁的開關，脫鞋不提供 */
+const HIDDEN_MORPH_RE = /^(mask|shoes) ?off$/i;
 
 function initApp() {
   const sheet = $('#sheet');
@@ -677,10 +679,14 @@ function initApp() {
     const cur = (settings.morphs[key] = settings.morphs[key] || {});
     const wrap = h('div', {},
       h('div', { class: 'row' },
-        h('p', { class: 'hint' }, '調整後會套用到 App 與桌寵（「Mask Off」可摘下眼罩，也可以在「模型」頁用開關切換）。'),
-        h('button', { class: 'ghost', onclick: () => { settings.morphs[key] = {}; viewer.setMorphOverrides({}); save(); render(); } }, '重置')));
+        h('p', { class: 'hint' }, '調整後會套用到 App 與桌寵（眼罩在「模型」頁用開關切換）。'),
+        h('button', { class: 'ghost', onclick: () => {
+          // 眼罩由「模型」頁的開關管，重置表情時保留
+          const keep = Object.fromEntries(Object.entries(cur).filter(([n]) => HIDDEN_MORPH_RE.test(n)));
+          settings.morphs[key] = keep; viewer.setMorphOverrides(keep); save(); render();
+        } }, '重置')));
     const groups = {};
-    for (const m of lastLoad.morphs) (groups[m.panel] = groups[m.panel] || []).push(m);
+    for (const m of lastLoad.morphs) if (!HIDDEN_MORPH_RE.test(m.name)) (groups[m.panel] = groups[m.panel] || []).push(m);
     for (const p of [4, 2, 3, 1, 0]) {
       if (!groups[p]) continue;
       const d = h('details', { open: p === 4 }, h('summary', {}, (PANEL_NAMES[p] || '其他') + `（${groups[p].length}）`));
