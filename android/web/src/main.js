@@ -161,7 +161,7 @@ async function playGesture(m, onEnd) {
     const clip = blob && (await viewer.loadClip(blob, m.id));
     if (!clip) return null;
     const meta = m.meta || {};
-    return viewer.playGesture(clip, { expr: meta.expr, eyes: meta.eyes, key: m.id, onEnd }) ? m : null;
+    return viewer.playGesture(clip, { expr: meta.expr, eyes: meta.eyes, key: m.id, onEnd, upperOnly: !!m.meta && viewer.stanceStyle }) ? m : null;
   } catch (e) {
     console.warn(e);
     native.toast('動作載入失敗：' + (e.message || e));
@@ -171,6 +171,8 @@ async function playGesture(m, onEnd) {
 
 /** 以內建「初始站立」作為待機姿勢 */
 async function applyStandPose() {
+  const style = settings.stance !== false;
+  if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
   let clip = null;
   if (settings.standPose) {
     const list = builtinMotionList();
@@ -179,7 +181,7 @@ async function applyStandPose() {
       try { const blob = await motionBlob(m.id); clip = blob && (await viewer.loadClip(blob, m.id)); } catch (e) { console.warn(e); }
     }
   }
-  if ((viewer.standClip || null) !== clip) viewer.setStandPose(clip);
+  if (viewer.standClip !== clip) viewer.setStandPose(clip);
 }
 
 /** 內建動作的出處說明 */
@@ -274,7 +276,7 @@ function initPet() {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
         const prevGest = JSON.stringify(settings.gestures);
-        const prevStand = settings.standPose;
+        const prevStand = settings.standPose + '|' + settings.stance;
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
         if (modelKey() !== prevKey) loadCurrent();
@@ -283,7 +285,7 @@ function initPet() {
           if (prevMotion !== settings.petMotion) {
             if (settings.petMotion) playStoredMotion(settings.petMotion, true); else viewer.stopMotion();
           }
-          if (prevStand !== settings.standPose) applyStandPose();
+          if (prevStand !== settings.standPose + '|' + settings.stance) applyStandPose();
         }
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         break;
@@ -591,7 +593,8 @@ function initApp() {
         h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺')),
       credits.map((c) => h('p', { class: 'hint credit' }, c)),
       h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。桌寵的長按選單與隨機動作使用標 ★ 的動作。'),
-      hasStand ? toggle('以「少女初始站立」作為待機站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
+      toggle('哥倫比婭風格待機（雙手放胸前、踮腳）', settings.stance !== false, async (v) => { settings.stance = v; save(); await applyStandPose(); }),
+      hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },
         h('button', { class: 'primary', onclick: () => fileInput.click() }, '＋ 導入 .vmd'),

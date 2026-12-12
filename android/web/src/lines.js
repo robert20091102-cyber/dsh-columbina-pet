@@ -21,7 +21,7 @@ export const LINES = {
   lonely: ['好無聊…陪我玩嘛', '在忙嗎？', '……（看著你）'],
   sleep: ['Zzz…', '有點睏了…'],
   walk: ['去那邊看看～', '散步散步～', '♪'],
-  action: { tilt: '咦？' }, // VMD 手勢的台詞在 motions.js
+  action: { tilt: '咦？', twirl: '♪～' }, // VMD 手勢的台詞在 motions.js
   battery: {
     low: (n) => `電量只剩 ${n}% 了，記得充電喔`,
     connected: () => pick(['開始充電了～', '補充能量中…']),

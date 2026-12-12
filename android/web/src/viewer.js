@@ -7,7 +7,8 @@ import { preparePhysicsWorker, PhysicsWorker } from './physics-client.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
-import { ACTIONS, STATES } from './actions.js';
+import { ACTIONS, STATES, legStance } from './actions.js';
+import * as stance from './stance.js';
 
 // MMD 的 toon 貼圖是彩色的（膚色陰影偏粉等），three.js 預設只取 R 通道；改成取 RGB 更接近 MMD 原版效果。
 THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace(
@@ -107,6 +108,9 @@ export class Viewer {
     this.freeze = null; // 切換動作瞬間凍結的姿勢，短時間內淡出（避免跳格）
     this.clipCache = new Map();
     this.standClip = null;
+    this.stanceStyle = true; // 哥倫比婭風格待機（雙手胸前、踮腳）
+    this.anchor = null;
+    this.legW = 0; // 踮腳站姿的權重
 
     if (mode === 'app') {
       this.controls = new OrbitControls(this.camera, canvas);
@@ -214,10 +218,11 @@ export class Viewer {
 
     // IK / 付與親 求解器（物理另外處理）
     this.helper = new MMDAnimationHelper({ afterglow: 0 });
+    this._legIdx = null;
     this.helper.add(mesh, { physics: false });
     this.objects = this.helper.objects.get(mesh);
     this.clipCache = new Map();
-    if (this.standClip) this.setStandPose(this.standClip, false);
+    this.setStandPose(this.standClip, false);
     this.applyBase();
     mesh.updateMatrixWorld(true);
     // 物理在背景建立，不阻塞畫面
@@ -437,8 +442,12 @@ export class Viewer {
 
   disposeLayer(l) {
     if (!l) return;
+    // 停用動作時 three.js 會把骨骼寫回「啟用前的原始值」，這裡保留目前姿勢
+    if (!this._keep) this._keep = this.makeSnap();
+    this.capture(this._keep);
     l.mixer.stopAllAction();
     l.mixer.uncacheRoot(this.mesh);
+    this.blendTo(this._keep, 1);
   }
 
   /** 以「從這一格」淡出的方式切換動作 */
@@ -483,6 +492,7 @@ export class Viewer {
       t: 0, w: 0, dur: clip.duration,
       fadeIn: opts.fadeIn ?? 0.4, fadeOut: Math.min(opts.fadeOut ?? 0.6, clip.duration * 0.3),
       expr: opts.expr || null, eyes: opts.eyes || 0, key: opts.key || null, onEnd: opts.onEnd || null,
+      upperOnly: !!opts.upperOnly,
     });
     this.top = l;
     return true;
@@ -515,23 +525,48 @@ export class Viewer {
     this.standClip = clip;
     if (!this.mesh) return;
     const mesh = this.mesh;
+    const yaw = mesh.rotation.y;
+    mesh.rotation.y = 0;
     if (clip) {
       const l = this.makeLayer(clip, false);
       this.restoreRest();
-      mesh.rotation.y = 0;
       l.mixer.update(0);
       forceApply(l.mixer);
       mesh.updateMatrixWorld(true);
       if (this.objects.ikSolver) this.objects.ikSolver.update();
-      this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
       this.disposeLayer(l);
     } else {
       this.restoreRest();
       mesh.updateMatrixWorld(true);
       this.relaxArms();
-      this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     }
+    // 哥倫比婭風格：雙手放在胸前（腿部的踮腳站姿在 idle 裡依狀態淡入淡出）
+    mesh.updateMatrixWorld(true);
+    this.anchor = stance.measure(this);
+    if (this.anchor && this.stanceStyle) stance.chestHands(this);
+    this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    this.stanceLift = this.measureLift();
+    if (!this.state) this.legW = this.stanceStyle ? 1 : 0;
+    mesh.rotation.y = yaw;
     if (reset) this.physReset(30);
+  }
+
+  /** 踮腳後支撐腳的腳尖會往下，量出身體要抬高多少才不會穿過地面 */
+  measureLift() {
+    const B = this.boneByName;
+    const toe = B['左つま先'] || B['左足先EX'];
+    if (!toe || !this.anchor) return 0;
+    const mesh = this.mesh;
+    const v = new THREE.Vector3();
+    mesh.updateMatrixWorld(true);
+    const y0 = stance.localPos(mesh, toe, v).y;
+    this.poser.w = 1;
+    legStance(this.poser, 0, 0);
+    mesh.updateMatrixWorld(true);
+    const y1 = stance.localPos(mesh, toe, v).y;
+    this.applyBase();
+    mesh.updateMatrixWorld(true);
+    return Math.max(0, y0 - y1) / this.modelHeight;
   }
 
   // 姿勢快照（位置 + 旋轉），用來混合
@@ -563,7 +598,7 @@ export class Viewer {
   /** 套用一層 VMD：從原始姿勢計算，再依權重和目前姿勢混合 */
   applyLayer(l, dt, w) {
     const mesh = this.mesh;
-    if (w < 1) this.capture(this.snapA);
+    if (w < 1 || l.upperOnly) this.capture(this.snapA);
     const yaw = mesh.rotation.y;
     this.restoreRest();
     mesh.rotation.y = 0;
@@ -573,6 +608,23 @@ export class Viewer {
     if (this.objects.ikSolver) this.objects.ikSolver.update();
     mesh.rotation.y = yaw;
     if (w < 1) this.blendTo(this.snapA, 1 - S(w));
+    if (l.upperOnly) this.restoreBones(this.snapA, this.legBones());
+  }
+
+  /** 腿部與重心骨骼的索引（只套用上半身動作時保留程序生成的踮腳站姿） */
+  legBones() {
+    if (!this._legIdx) {
+      const re = /^(左|右)(足|ひざ|足首|つま先)|^(センター|グルーブ|腰|全ての親)$|足ＩＫ|足IK|つま先ＩＫ|足先EX|ひざ補助|腰キャンセル/;
+      this._legIdx = this.bones.map((b, i) => (re.test(b.name) ? i : -1)).filter((i) => i >= 0);
+    }
+    return this._legIdx;
+  }
+  restoreBones(snap, idx) {
+    const bs = this.bones;
+    for (const i of idx) {
+      bs[i].position.fromArray(snap.p, i * 3);
+      bs[i].quaternion.fromArray(snap.q, i * 4);
+    }
   }
 
   setMorphOverrides(map) { this.morphOverrides = map || {}; }
@@ -622,6 +674,9 @@ export class Viewer {
         }
       },
       yaw(a) { v.actionYaw += a * P.w; },
+      /** 把手放到相對位置（見 stance.reach） */
+      reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
+      aim(side, dir) { stance.aimHand(v, side, dir, P.w); },
     };
     return P;
   }
@@ -796,6 +851,10 @@ export class Viewer {
 
     const P = this.poser;
     this.actionYaw = 0;
+    // 踮腳站姿：走路 / 被拿起 / 飛行時淡出
+    const wantLeg = this.stanceStyle && (!this.state || this.state.name === 'sleep') ? 1 : 0;
+    this.legW += Math.sign(wantLeg - this.legW) * Math.min(Math.abs(wantLeg - this.legW), dt * 4);
+    if (this.legW > 0.001) { P.w = S(this.legW); legStance(P, t, this.stanceLift || 0); }
     // 持續狀態（淡入 / 淡出）
     if (this.stateFade) {
       const f = this.stateFade;

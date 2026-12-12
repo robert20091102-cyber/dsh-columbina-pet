@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS = {
   petMotion: null, // 桌寵待機時循環播放的動作 id
   gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
+  stance: true, // 哥倫比婭風格待機：雙手放胸前、踮腳交叉站
   snapScale: 2,
   petWalk: true, // 自己散步
   petGravity: false, // 放開後掉到螢幕底部
