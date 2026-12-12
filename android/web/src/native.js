@@ -90,7 +90,22 @@ export const native = {
   imeHelperOn: () => !!(A && A.imeHelperOn && A.imeHelperOn()),
   /** 要求螢幕以較高更新率執行（90 / 120Hz 螢幕） */
   setRefreshRate: (fps) => A && A.setRefreshRate && A.setRefreshRate(fps),
-  toast(msg) { if (A) A.toast(String(msg)); else console.log('[toast]', msg); },
+  toast(msg) {
+    if (A) { A.toast(String(msg)); return; }
+    // 網頁版：畫面下方的小提示
+    let el = document.getElementById('webToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'webToast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);max-width:86vw;'
+        + 'padding:10px 16px;border-radius:12px;background:rgba(20,16,36,.88);color:#f3effa;font-size:14px;z-index:99;pointer-events:none;transition:opacity .3s;text-align:center';
+      document.body.append(el);
+    }
+    el.textContent = String(msg);
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+  },
   /** 儲存 PNG（base64 不含前綴），回傳儲存位置說明 */
   savePng(dataUrl, name) {
     if (A) return A.savePng(dataUrl.split(',')[1], name);

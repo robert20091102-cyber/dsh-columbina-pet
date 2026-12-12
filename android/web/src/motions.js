@@ -32,19 +32,20 @@ export function builtinMotions(paths) {
     .filter((p) => /\.vmd$/i.test(p))
     .map((p) => {
       const s = stem(p);
-      const k = KNOWN[s];
       return {
         id: 'builtin:' + p,
         path: p,
-        name: s,
         folder: p.includes('/') ? p.split('/')[0] : '',
-        label: k ? k.label : s,
-        icon: k ? k.icon : '🎞',
-        meta: k || null,
-        gesture: !NOT_GESTURE.test(s),
+        ...describeMotion(s),
         builtin: true,
       };
     });
+}
+
+/** 依檔名套上中文名稱、圖示等（使用者自己導入、檔名相同的動作也適用，例如網頁版） */
+export function describeMotion(name) {
+  const k = KNOWN[name];
+  return { name, label: k ? k.label : name, icon: k ? k.icon : '🎞', meta: k || null, gesture: !NOT_GESTURE.test(name) };
 }
 
 /** 預設加入選單 / 自動動作的內建動作 */

@@ -46,14 +46,16 @@ const modelKey = () => (settings.model ? settings.model.id + '|' + settings.mode
 // ------------------------------------------------------------ 模型來源
 
 const builtinCache = new Map();
+const builtinMissing = new Set();
 async function builtinModels() {
   const out = [];
   for (const name of native.listBuiltinModels()) {
     const id = 'builtin:' + name;
+    if (builtinMissing.has(id)) continue;
     if (!builtinCache.has(id)) {
       try {
         const res = await fetch('../models/' + encodeURIComponent(name));
-        if (!res.ok) continue;
+        if (!res.ok) { builtinMissing.add(id); continue; } // 網頁版沒有內建模型，之後不再重抓
         setStatus('解壓內建模型…');
         const files = vfs.unpackZip(new Uint8Array(await res.arrayBuffer()));
         const rec = vfs.buildModelRecord(files, name.replace(/\.zip$/i, ''));
@@ -124,6 +126,7 @@ async function loadCurrent() {
 // ------------------------------------------------------------ 動作庫
 
 let builtinMotionCache = null;
+let importedMotionCache = [];
 /** 內建動作（assets/motions/） */
 function builtinMotionList() {
   if (!builtinMotionCache) builtinMotionCache = mot.builtinMotions(native.listBuiltinMotions());
@@ -131,7 +134,8 @@ function builtinMotionList() {
 }
 /** 全部動作：內建 + 使用者導入 */
 async function allMotions() {
-  const imported = (await vfs.listMotions()).map((m) => ({ ...m, label: m.name, icon: '🎞', gesture: true }));
+  const imported = (await vfs.listMotions()).map((m) => ({ ...m, ...mot.describeMotion(m.name), gesture: true, builtin: false }));
+  importedMotionCache = imported;
   return [...builtinMotionList(), ...imported];
 }
 async function motionBlob(id) {
@@ -143,7 +147,8 @@ async function motionBlob(id) {
 }
 /** 加入選單 / 自動動作的手勢 id */
 function gestureIds() {
-  return settings.gestures || mot.defaultGestures(builtinMotionList());
+  // 網頁版沒有內建動作：使用者導入、檔名認得的動作也預設加入選單
+  return settings.gestures || mot.defaultGestures([...builtinMotionList(), ...importedMotionCache]);
 }
 async function gestureList() {
   const all = await allMotions();
@@ -201,7 +206,7 @@ async function applyStandPose() {
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
   let clip = null;
   if (settings.standPose) {
-    const list = builtinMotionList();
+    const list = builtinMotionList().length ? builtinMotionList() : await allMotions();
     const m = mot.STAND_POSES.map((n) => list.find((x) => x.name === n)).find(Boolean);
     if (m) {
       try { const blob = await motionBlob(m.id); clip = blob && (await viewer.loadClip(blob, m.id)); } catch (e) { console.warn(e); }
@@ -454,6 +459,7 @@ function initApp() {
   const body = $('#panel');
   let current = 'model';
   const panels = { model: '模型', style: '渲染', motion: '動作', morph: '表情', pet: '桌寵' };
+  if (!native.available) delete panels.pet; // 網頁版（iOS 等）不能懸浮在其他 App 上，沒有桌寵
   for (const [k, label] of Object.entries(panels)) {
     tabs.append(h('button', {
       'data-tab': k,
@@ -473,7 +479,8 @@ function initApp() {
 
   const fileInput = h('input', {
     type: 'file', multiple: true, hidden: true,
-    accept: '.zip,.pmx,.pmd,.vmd,.png,.jpg,.jpeg,.bmp,.tga,.spa,.sph,.dds,image/*,application/zip,application/octet-stream',
+    // iOS（網頁版）不認得 .pmx / .vmd 的檔案類型，限制類型會讓它們在選檔畫面變灰，所以不限制
+    accept: native.available ? '.zip,.pmx,.pmd,.vmd,.png,.jpg,.jpeg,.bmp,.tga,.spa,.sph,.dds,image/*,application/zip,application/octet-stream' : null,
     onchange: async () => {
       const files = [...fileInput.files];
       fileInput.value = '';
@@ -489,6 +496,8 @@ function initApp() {
           save();
           await loadCurrent();
           reportMissing();
+        } else if (res.motions.length) {
+          await applyStandPose(); // 網頁版：導入「少女初始站立」後立刻當作站姿
         }
         render();
       } catch (e) {
@@ -543,8 +552,10 @@ function initApp() {
           },
         }, v.name)))));
     }
-    if (!models.length) list.append(h('p', { class: 'hint' }, '還沒有模型。請導入 MMD 模型壓縮檔（.zip）。'));
-    const outerHint = h('p', { class: 'hint' }, '方便觀察被袖子、衣服遮住的手腳動作；只是不顯示，頭髮與衣服的物理照常計算。桌寵也會套用。');
+    if (!models.length) list.append(h('p', { class: 'hint' }, native.available
+      ? '還沒有模型。請導入 MMD 模型壓縮檔（.zip）。'
+      : '網頁版沒有內建模型：按上面的「導入」，從「檔案」選擇模型壓縮檔（.zip）。動作 .vmd 可以多選一起導入，或選整個動作庫的 .zip；檔名認得的動作（例如「少女初始站立」）會自動套用。導入一次就會記住。'));
+    const outerHint = h('p', { class: 'hint' }, '方便觀察被袖子、衣服遮住的手腳動作；只是不顯示，頭髮與衣服的物理照常計算。' + (native.available ? '桌寵也會套用。' : ''));
     const outerToggle = toggle('只顯示身體（隱藏袖子、披肩、裙擺）', !!settings.hideOuter, (v) => {
       settings.hideOuter = v; save();
       const n = viewer.setOuterHidden(v);
@@ -651,10 +662,10 @@ function initApp() {
             }, '✕'))));
     };
 
-    const known = all.filter((m) => m.builtin && m.meta);
+    const known = all.filter((m) => m.meta);
     const others = all.filter((m) => m.builtin && !m.meta);
-    const imported = all.filter((m) => !m.builtin);
-    const hasStand = builtinMotionList().some((m) => mot.STAND_POSES.includes(m.name));
+    const imported = all.filter((m) => !m.builtin && !m.meta);
+    const hasStand = all.some((m) => mot.STAND_POSES.includes(m.name));
 
     return h('div', {},
       h('h3', {}, '動作'),

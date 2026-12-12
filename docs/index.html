@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MMD 桌寵">
+<meta name="theme-color" content="#1d1830">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MMD 桌寵</title>
+<style>
+  :root {
+    --bg1: #1d1830; --bg2: #3a2f5c; --fg: #f3effa; --mute: #b9b0cf; --acc: #b79cf0; --acc2: #8f6fe0;
+    --card: rgba(255,255,255,.07); --line: rgba(255,255,255,.12); --danger: #ff8a9a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, "Noto Sans TC", "Noto Sans CJK TC", sans-serif; color: var(--fg); }
+  body.mode-app { background: radial-gradient(120% 80% at 50% 10%, var(--bg2), var(--bg1) 70%); }
+  body.mode-pet { background: transparent; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: fixed; left: 50%; top: 42%; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px;
+    background: rgba(20,16,36,.78); font-size: 14px; white-space: nowrap; pointer-events: none; }
+  .mode-pet #status { top: 45%; font-size: 12px; padding: 6px 10px; }
+  .mode-pet .app-only { display: none !important; }
+
+  /* 頂部按鈕 */
+  #top { position: fixed; top: calc(env(safe-area-inset-top) + 10px); right: 10px; display: flex; gap: 8px; }
+  #top button { width: 42px; height: 42px; border-radius: 50%; font-size: 18px; padding: 0; background: rgba(20,16,36,.55); }
+  #top button.lit { background: var(--acc); color: #1a1430; }
+
+  /* 底部面板 */
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 58vh; display: flex; flex-direction: column;
+    background: rgb(24,19,42); border-radius: 18px 18px 0 0; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom); transition: max-height .25s ease; }
+  #sheet.collapsed { max-height: 58px; }
+  #sheet.collapsed #panel { display: none; }
+  #tabs { display: flex; padding: 8px 8px 4px; gap: 4px; flex: none; }
+  #tabs button { flex: 1; background: none; border: none; color: var(--mute); font-size: 15px; padding: 10px 0; border-radius: 10px; }
+  #tabs button.on { color: var(--fg); background: var(--card); }
+  #sheet.collapsed #tabs button.on { background: none; color: var(--mute); }
+  #panel { overflow-y: auto; padding: 6px 16px 18px; -webkit-overflow-scrolling: touch; }
+
+  button { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; }
+  button:active { transform: scale(.97); }
+  button.primary { background: linear-gradient(135deg, var(--acc), var(--acc2)); border: none; color: #1a1430; font-weight: 600; }
+  button.ghost { background: none; border: none; padding: 6px 8px; color: var(--acc); white-space: nowrap; flex: none; }
+  button.danger { color: var(--danger); }
+  button.wide { width: 100%; margin: 8px 0; }
+  button.big { padding: 14px; font-size: 17px; }
+  h3 { font-size: 14px; color: var(--mute); margin: 14px 0 8px; font-weight: 500; }
+  .hint { color: var(--mute); font-size: 13px; line-height: 1.55; margin: 6px 0; }
+  .hint.warn { color: #ffd38a; }
+  ul.hint { padding-left: 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  .row.gap { justify-content: flex-start; flex-wrap: wrap; }
+  .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .card.on { border-color: var(--acc); }
+  .card .name { font-size: 15px; word-break: break-all; }
+  .card small { color: var(--acc); }
+  .card .sub { color: var(--mute); font-size: 11px; }
+  .card .acts { display: flex; flex: none; }
+  .card .acts button.ghost { padding: 6px 7px; font-size: 16px; color: var(--mute); }
+  .card .acts button.lit { color: var(--acc); }
+  .hint.credit { color: var(--acc); }
+  .author { color: var(--mute); font-size: 12px; text-align: center; margin: 18px 0 2px; opacity: .8; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { padding: 5px 11px; font-size: 13px; border-radius: 99px; }
+  .chip.on { background: var(--acc); color: #1a1430; border-color: var(--acc); }
+  .seg { display: flex; background: var(--card); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: none; background: none; padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+  .seg button.on { background: var(--acc); color: #1a1430; font-weight: 600; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .toggle input { width: 44px; height: 24px; appearance: none; background: #4b4366; border-radius: 99px; position: relative; transition: .2s; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+  .toggle input:checked { background: var(--acc2); }
+  .toggle input:checked::after { left: 23px; }
+  .slider { padding: 6px 0; }
+  .slider .val { color: var(--acc); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--acc); }
+  details { margin: 8px 0; }
+  summary { padding: 8px 0; color: var(--mute); }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid button { padding: 8px 2px; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .grid b { font-size: 20px; font-weight: normal; }
+
+  /* 桌寵：對話氣泡 */
+  #bubble { position: fixed; left: 50%; top: 3px; transform: translate(-50%, -4px) scale(.9); max-width: 94%; width: max-content;
+    padding: 5px 9px; border-radius: 12px; background: rgba(255,255,255,.93); color: #3b2c5e; font-size: 12px; line-height: 1.35;
+    text-align: center; box-shadow: 0 2px 8px rgba(40,20,80,.25); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 5; }
+  #bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .mode-app #bubble { display: none; }
+
+  /* 桌寵：長按選單（觸控由原生層轉送座標，這裡只負責顯示） */
+  #menu { position: fixed; inset: 4px; display: none; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 4px;
+    padding: 6px; border-radius: 14px; background: rgba(24,19,42,.88); z-index: 6; }
+  #menu.show { display: grid; }
+  #menu button { padding: 5px 0; font-size: min(11px, 6vw); border-radius: 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  #menu b { font-size: min(17px, 9vw); font-weight: normal; }
+  .mode-app #menu { display: none !important; }
+  .zzz { position: absolute; color: #d9ccff; font: italic 600 15px system-ui; text-shadow: 0 0 4px #6a4fc0;
+    animation: zfloat 1.8s ease-out forwards; }
+  @keyframes zfloat { from { opacity: 0; transform: translate(0, 0) scale(.6); } 25% { opacity: 1; }
+    to { opacity: 0; transform: translate(18px, -34px) scale(1.2); } }
+
+  /* 桌寵點擊特效 */
+  #fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .heart { position: absolute; color: #e7c8ff; font-size: 22px; text-shadow: 0 0 6px #8f6fe0, 0 0 2px #fff;
+    animation: float 1.3s ease-out forwards; transform: translate(-50%, 0); }
+  @keyframes float { from { opacity: 0; transform: translate(-50%, 6px) scale(.6); } 20% { opacity: 1; }
+    to { opacity: 0; transform: translate(-50%, -60px) scale(1.15); } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fx"></div>
+<div id="bubble"></div>
+<div id="menu"></div>
+<div id="status" hidden></div>
+<div id="top" class="app-only">
+  <button id="pause" title="暫停動作">⏸</button>
+  <button id="reset" title="重置視角">⟲</button>
+  <button id="snap" title="拍照">📷</button>
+</div>
+<div id="sheet" class="app-only">
+  <div id="tabs"></div>
+  <div id="panel"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

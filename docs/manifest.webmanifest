@@ -1,0 +1,16 @@
+{
+ "name": "MMD 桌寵（網頁版）",
+ "short_name": "MMD 桌寵",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1d1830",
+ "theme_color": "#1d1830",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
