@@ -4,11 +4,11 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  v: 2, // 設定版本
+  v: 3, // 設定版本
   style: 'mmd', // mmd | cel | flat
   quality: 'medium', // low | medium | high
   outline: true,
-  outlineScale: 1,
+  outlineScale: 0.2, // 描邊粗細（預設最細）
   physics: true,
   fps: 60,
   petFps: 30,
@@ -51,6 +51,8 @@ export const native = {
     const s = { ...DEFAULT_SETTINGS, ...saved };
     // 1.2.0：預設渲染風格改為 MMD 原版（舊版存下的設定也改過來）
     if (!saved.v || saved.v < 2) { s.style = 'mmd'; s.v = 2; }
+    // 1.6.13：描邊粗細預設改為最細（0.2×）
+    if (s.v < 3) { s.outlineScale = 0.2; s.v = 3; }
     return s;
   },
   saveSettings(s) {

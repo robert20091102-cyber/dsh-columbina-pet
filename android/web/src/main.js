@@ -546,9 +546,16 @@ function initApp() {
       const n = viewer.setOuterHidden(v);
       if (v && viewer.mesh && !n) outerHint.textContent = '這個模型找不到可以隱藏的衣物材質。';
     });
+    // 眼罩：用模型自帶的「Mask Off」表情切換（與「表情」頁的滑桿同步，每個模型分開記）
+    const maskMorph = lastLoad && lastLoad.morphs.find((m) => /^mask ?off$|眼罩|面罩/i.test(m.name));
+    const maskToggle = maskMorph ? toggle('保留眼罩', !((settings.morphs[lastLoad.key] || {})[maskMorph.name] > 0.5), (v) => {
+      const cur = (settings.morphs[lastLoad.key] = settings.morphs[lastLoad.key] || {});
+      if (v) delete cur[maskMorph.name]; else cur[maskMorph.name] = 1;
+      viewer.setMorphOverrides(cur); save();
+    }) : null;
     return h('div', {},
       h('button', { class: 'primary wide', onclick: () => fileInput.click() }, '＋ 導入模型 / 動作'),
-      outerToggle, outerHint,
+      outerToggle, outerHint, maskToggle,
       h('p', { class: 'hint' }, '支援：.zip（內含 .pmx / .pmd 與貼圖資料夾）、直接多選 .pmx + 貼圖、.vmd 動作檔。rar / 7z 請先轉成 zip。'),
       list);
   }
@@ -581,7 +588,7 @@ function initApp() {
         flat: '平面 2D：不受光、近正交鏡頭、粗描邊，像紙片立繪 / 貼紙。',
       }[settings.style]),
       toggle('描邊', settings.outline, (v) => { settings.outline = v; save(); }),
-      slider('描邊粗細', settings.outlineScale, 0.2, 3, 0.1, (v) => { settings.outlineScale = v; save(); }, (v) => v.toFixed(1) + '×'),
+      slider('描邊粗細', settings.outlineScale ?? 0.2, 0.2, 3, 0.1, (v) => { settings.outlineScale = v; save(); }, (v) => v.toFixed(1) + '×'),
       toggle('物理（頭髮、裙擺擺動）', settings.physics, (v) => { settings.physics = v; save(); }),
       h('h3', {}, '效能'),
       h('div', { class: 'row' }, h('span', {}, '畫質'),
@@ -670,7 +677,7 @@ function initApp() {
     const cur = (settings.morphs[key] = settings.morphs[key] || {});
     const wrap = h('div', {},
       h('div', { class: 'row' },
-        h('p', { class: 'hint' }, '調整後會套用到 App 與桌寵（例如「Mask Off」可摘下眼罩）。'),
+        h('p', { class: 'hint' }, '調整後會套用到 App 與桌寵（「Mask Off」可摘下眼罩，也可以在「模型」頁用開關切換）。'),
         h('button', { class: 'ghost', onclick: () => { settings.morphs[key] = {}; viewer.setMorphOverrides({}); save(); render(); } }, '重置')));
     const groups = {};
     for (const m of lastLoad.morphs) (groups[m.panel] = groups[m.panel] || []).push(m);

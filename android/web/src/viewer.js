@@ -174,7 +174,7 @@ export class Viewer {
     this.scene.add(this.rig);
     this.ripples = new Ripples(this.scene); // 腳尖點地時的漣漪
 
-    this.settings = { style: 'mmd', outline: true, outlineScale: 1, physics: true, fps: 60, quality: 'medium' };
+    this.settings = { style: 'mmd', outline: true, outlineScale: 0.2, physics: true, fps: 60, quality: 'medium' };
     this.phys = null; // 物理（Worker 或主執行緒備援）
     this.mesh = null;
     this.helper = null;
@@ -287,6 +287,7 @@ export class Viewer {
     const mesh = await new Promise((res, rej) => loader.load('vfs:' + pmxPath, res, undefined, rej));
     this.morphPanels = {};
     for (const m of (parsed && parsed.morphs) || []) this.morphPanels[m.name] = m.panel ?? m.type ?? 4;
+    const matMorphDefs = ((parsed && parsed.morphs) || []).filter((m) => m.type === 8);
     const meta = (parsed && parsed.metadata) || {};
     this.modelName = [meta.modelName, meta.englishModelName].filter(Boolean).join(' / ');
     parsed = null;
@@ -320,6 +321,16 @@ export class Viewer {
     this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
     this.cpuMorph = setupCpuMorphs(mesh);
     this.morphDict = mesh.morphTargetDictionary || {};
+    // PMX 材質表情（例如「Mask Off」摘眼罩、「shoes off」脫鞋）：three.js 不支援，自己套用透明度
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    this.matMorphs = matMorphDefs.map((m) => ({
+      i: this.morphDict[m.name],
+      els: m.elements.filter((e) => e.index >= 0 && mats[e.index]).map((e) => ({ mat: mats[e.index], add: e.type === 1, a: e.diffuse[3] })),
+    })).filter((m) => m.i !== undefined && m.els.length);
+    for (const mm of this.matMorphs) for (const e of mm.els) {
+      e.mat.userData.baseOpacity ??= e.mat.opacity;
+      e.mat.userData.baseTransparent ??= e.mat.transparent;
+    }
     this.eyeLock = closedEyeLock(pmxPath, this.morphDict, this.morphPanels);
     this.modelPath = pmxPath;
 
@@ -439,11 +450,12 @@ export class Viewer {
     for (const p of parts) {
       if (p.group) {
         // 連身裙：胸口、領口那塊仍留著，只隱藏裙片、肩飾等
-        p.mat.visible = true;
+        p.mat.userData.outerHidden = false;
         p.group.count = this.outerHidden ? p.keep : p.full;
       } else {
-        p.mat.visible = !this.outerHidden;
+        p.mat.userData.outerHidden = this.outerHidden;
       }
+      p.mat.visible = !p.mat.userData.outerHidden && !p.mat.userData.morphHidden;
     }
     return parts.length;
   }
@@ -488,6 +500,28 @@ export class Viewer {
     });
     this._outer = { mesh, parts };
     return parts;
+  }
+
+  /** 套用材質表情的不透明度（乘算 / 加算），完全透明時直接不畫（連描邊一起） */
+  applyMatMorphs(inf) {
+    const f = this._matF || (this._matF = new Map());
+    f.clear();
+    for (const mm of this.matMorphs) {
+      const w = inf[mm.i] || 0;
+      for (const e of mm.els) {
+        let k = f.has(e.mat) ? f.get(e.mat) : 1;
+        if (w > 0) k = e.add ? k + e.a * w : k * (1 + (e.a - 1) * w);
+        f.set(e.mat, k);
+      }
+    }
+    for (const [mat, k0] of f) {
+      const k = Math.max(0, Math.min(1, k0));
+      const ud = mat.userData;
+      ud.morphHidden = k < 0.02;
+      mat.opacity = ud.baseOpacity * k;
+      mat.transparent = ud.baseTransparent || k < 0.999;
+      mat.visible = !ud.morphHidden && !ud.outerHidden;
+    }
   }
 
   materials() {
@@ -1082,6 +1116,7 @@ export class Viewer {
     if (this.eyeLock && inf) for (const i of this.eyeLock) inf[i] = 0;
     for (const [n, v] of Object.entries(this.morphOverrides)) if (v > 0) this.setMorph(n, v);
     if (this.cpuMorph) applyCpuMorphs(mesh, this.cpuMorph);
+    if (this.matMorphs && this.matMorphs.length && inf) this.applyMatMorphs(inf);
     mesh.updateMatrixWorld(true);
     return vmd;
   }
