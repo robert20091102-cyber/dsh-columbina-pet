@@ -153,12 +153,12 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
 
 /**
  * 待機基準姿勢的雙手（參考使用者提供的示意圖 + 遊戲錄影；遊戲內手被袖子遮住）：
- * 上臂稍微往外張開（肩膀處的蓬袖才不會被身體擠皺），手肘微彎、朝外後方，前臂往內收，
+ * 上臂只稍微離開身體，手肘微彎（約 25°、手肘朝內後方），前臂再往外張，
  * 手腕約在胯下高度、離大腿有一段距離；手指順著前臂往外下方、放鬆微張，掌心微微朝前。
  * angle：肩→手腕離開垂直的角度；bend：手肘彎曲方向（相對：外、下、前；負 x = 朝身體內側）。
  */
 export const SIDE_HANDS = {
-  angle: 0.31, fwd: 0.17, reach: 0.915, bend: [0.65, 0, -0.85],
+  angle: 0.36, fwd: 0.17, reach: 0.965, bend: [-0.55, 0, -1],
   aim: [0.36, -0.92, 0.12], twist: 0.55, curl: 0.38,
 };
 export function sideHands(viewer, w = 1) {
