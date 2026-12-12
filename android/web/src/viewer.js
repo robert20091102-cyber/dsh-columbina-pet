@@ -964,6 +964,10 @@ export class Viewer {
     this.rig.position.y -= dy * k;
     this.camera.position.x += dx * k;
     this.camera.position.y -= dy * k;
+    // 模型在場景裡的移動量比視窗在螢幕上的移動量小（上面的縮小）：地上的漣漪要補回差額，
+    // 才會留在螢幕上腳踩到的地方，不會跟著桌寵一起滑走
+    const kScreen = 2 * this.camera.position.distanceTo(this.rig.position) * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) / h;
+    this.ripples.shift(dx * (k - kScreen), -dy * (k - kScreen));
     this.dragVel.x = THREE.MathUtils.lerp(this.dragVel.x, dx, 0.5);
     this.dragVel.y = THREE.MathUtils.lerp(this.dragVel.y, dy, 0.5);
   }
@@ -1191,6 +1195,7 @@ export class Viewer {
     if (r.lengthSq() > 1e4) {
       // 太遠了：直接整體歸位並重置物理
       this.camera.position.sub(r);
+      this.ripples.shift(-r.x, -r.y);
       r.set(0, 0, 0);
       this.physReset(0);
     }

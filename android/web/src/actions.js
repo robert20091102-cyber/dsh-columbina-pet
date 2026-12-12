@@ -253,7 +253,8 @@ export const STATES = {
     const u = ph * 2 - Math.floor(ph * 2);
     P.floor((P.float ?? 1) * WALK_FLOAT * walkLift(u));
     const step = Math.floor(ph * 2);
-    if (P.walkStep !== step) { P.walkStep = step; P.ripple(0.9, step % 2 ? '右' : '左'); }
+    // 漣漪出現在這一刻真正碰到地面的腳尖（兩腳中最低的那隻：剛從身體下方經過、點地的腳）
+    if (P.walkStep !== step) { P.walkStep = step; P.ripple(0.9); }
     P.rot('下半身', 0, 0.05 * Math.sin(ph * Math.PI * 2), 0);
     P.rot('上半身', 0.02, -0.03 * Math.sin(ph * Math.PI * 2), 0);
     P.morph('にこり', 0.3);

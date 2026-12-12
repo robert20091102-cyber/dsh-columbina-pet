@@ -61,6 +61,11 @@ export class Ripples {
     }
   }
 
+  /** 整批平移（世界座標）：桌寵視窗移動時讓漣漪留在螢幕上原本的位置 */
+  shift(dx, dy) {
+    for (const r of this.list) { r.m.position.x += dx; r.m.position.y += dy; }
+  }
+
   remove(r) {
     this.scene.remove(r.m);
     r.m.material.dispose();

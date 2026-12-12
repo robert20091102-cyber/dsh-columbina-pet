@@ -208,7 +208,7 @@ async function applyStandPose() {
   if (viewer.standClip !== clip) viewer.setStandPose(clip);
 }
 
-/** 內建動作的出處說明 */
+/** 內建動作的出處說明（目前不在 App 中顯示，之後另行處理） */
 function motionCredits() {
   const folders = new Set(builtinMotionList().map((m) => m.folder));
   return [...folders].map((f) => mot.CREDITS[f]).filter(Boolean);
@@ -610,7 +610,6 @@ function initApp() {
     const known = all.filter((m) => m.builtin && m.meta);
     const others = all.filter((m) => m.builtin && !m.meta);
     const imported = all.filter((m) => !m.builtin);
-    const credits = motionCredits();
     const hasStand = builtinMotionList().some((m) => mot.STAND_POSES.includes(m.name));
 
     return h('div', {},
@@ -621,7 +620,6 @@ function initApp() {
         h('button', { onclick: () => { viewer.stopMotion(); viewer.setState(viewer.state && viewer.state.name === 'walk' ? null : 'walk', { dir: 1 }); } }, h('b', {}, '🚶'), '走路'),
         h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺'),
         h('button', { onclick: () => viewer.resetMotion() }, h('b', {}, '🔄'), '重置動作')),
-      credits.map((c) => h('p', { class: 'hint credit' }, c)),
       h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。桌寵的長按選單與隨機動作使用標 ★ 的動作。'),
       toggle('哥倫比婭風格姿勢（雙手垂在兩側、踮腳、慢步走）', settings.stance !== false, async (v) => { settings.stance = v; save(); await applyStandPose(); }),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
