@@ -73,6 +73,7 @@ self.onmessage = async (e) => {
       case 'step':
         setPose(m.pose, m.world);
         tuner.follow(m.world[0], m.world[1], m.world[2]);
+        if (m.wind) tuner.setWind(m.wind[0], m.wind[1], m.wind[2]);
         physics.update(m.dt);
         result(m.id);
         break;

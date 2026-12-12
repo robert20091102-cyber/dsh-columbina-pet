@@ -192,6 +192,8 @@ export class Viewer {
     this.react = null; // 點擊反應 {t, expr, mouth}
     this.lean = 0;
     this.dragVel = new THREE.Vector2();
+    this.airMove = new THREE.Vector2(); // 這一格累積的移動（世界單位）
+    this.airVel = new THREE.Vector2(); // 平滑後的移動速度 → 空氣阻力
     this.morphOverrides = {};
     this.action = null; // 內建動作 {key, t}
     this.state = null; // 持續狀態 {name, t, dir}
@@ -794,6 +796,13 @@ export class Viewer {
         dq.setFromAxisAngle(axes[axis], angle * P.w);
         b.quaternion.premultiply(iq.copy(pq).invert().multiply(dq).multiply(pq));
       },
+      /** 腿部骨骼往初始姿勢（伸直、不旋轉）靠攏，權重 P.w */
+      restLegs() {
+        for (const n of ['左足', '左ひざ', '左足首', '右足', '右ひざ', '右足首']) {
+          const b = B[n];
+          if (b) b.quaternion.slerp(_qid, P.w);
+        }
+      },
       morph(name, val) { v.setMorph(name, val * P.w); },
       center(dy) {
         const c = B['センター'] || B['全ての親'];
@@ -913,11 +922,25 @@ export class Viewer {
     this.nextLook = 2.5;
   }
 
+  /** 移動速度（拖動、散步）平滑後交給物理當作空氣阻力 */
+  updateAir(dt) {
+    if (!this.phys || !this.phys.setWind || dt <= 0) return;
+    const f = 1 - Math.exp(-dt / 0.25);
+    this.airVel.x += (this.airMove.x / dt - this.airVel.x) * f;
+    this.airVel.y += (this.airMove.y / dt - this.airVel.y) * f;
+    this.airMove.set(0, 0);
+    if (Math.abs(this.airVel.x) + Math.abs(this.airVel.y) < 0.05) this.airVel.set(0, 0);
+    this.phys.setWind(this.airVel.x, this.airVel.y, 0);
+  }
+
   /** 拖曳桌寵視窗：dx/dy 為螢幕位移（CSS px） */
   drag(dx, dy) {
     if (!this.mesh) return;
     const h = this.canvas.clientHeight || 300;
     let k = (this.modelHeight * 1.05) / h * 0.6; // 世界單位 / px，稍微縮小避免甩過頭
+    // 空氣阻力用的實際移動量（不受下面散步縮小影響）
+    this.airMove.x += dx * k;
+    this.airMove.y -= dy * k;
     // 散步時視窗等速移動：物理的阻尼會讓頭髮一直往後飄，縮小才接近遊戲內（約往後 30°）
     if (this.state && this.state.name === 'walk') k *= 0.2;
     this.rig.position.x += dx * k;
@@ -1110,6 +1133,7 @@ export class Viewer {
     if (this.mesh) {
       this.pose(dt);
       if (this.phys && this.settings.physics) {
+        this.updateAir(dt);
         this.phys.tick(this.mesh, dt); // 送出目前姿勢（Worker 平行計算）
         this.phys.apply(this.mesh); // 套用最新的物理結果
       }
@@ -1197,6 +1221,7 @@ export class Viewer {
 }
 
 const _q = new THREE.Quaternion();
+const _qid = new THREE.Quaternion();
 const _e = new THREE.Euler();
 const _v = new THREE.Vector3();
 const S = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -1264,6 +1289,7 @@ class MainPhysics {
   apply() { }
   reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.tuner.forget(); this.follow(); this.save(); }
   setGravity(k) { this.tuner.set({ gravity: k }); }
+  setWind(x, y, z) { this.tuner.setWind(x, y, z); }
   tune(opts) { this.tuner.set(opts); }
   dispose() { try { Ammo.destroy(this.physics.world); } catch (_) { } }
 }

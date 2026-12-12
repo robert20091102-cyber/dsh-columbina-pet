@@ -102,11 +102,14 @@ export class PhysicsWorker {
     if (this.busy || this.failed || this.acc < 1 / 61) return;
     const pose = this.packPose(mesh);
     this.busy = true;
-    this.worker.postMessage({ type: 'step', id: ++this.seq, dt: this.acc, pose, world: this.packWorld(mesh) }, [pose.buffer]);
+    this.worker.postMessage({ type: 'step', id: ++this.seq, dt: this.acc, pose, world: this.packWorld(mesh), wind: this.wind }, [pose.buffer]);
     this.acc = 0;
   }
 
   setGravity(k) { this.worker.postMessage({ type: 'gravity', k }); }
+
+  /** 身體移動速度（世界單位 / 秒），隨下一步送出：空氣阻力 */
+  setWind(x, y, z) { this.wind = [x, y, z]; }
 
   /** {clothK, sleeveFollow}：見 physics-tune.js */
   tune(opts) { this.worker.postMessage({ type: 'tune', opts }); }

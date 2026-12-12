@@ -3,10 +3,14 @@
 // - 袖子不和前臂、手、頭髮的碰撞體碰撞：手往外張、頭髮甩動時袖子不會被卡住或撞開。
 // - 拖曳桌寵（整個模型在世界中平移）時，袖子跟著身體一起平移、不產生慣性，保持原本下垂的位置；
 //   其他衣物跟著 70%（仍輕輕甩動）；頭髮完全照物理甩動。
+// - 空氣阻力：移動（拖動、散步）時布料與頭髮往移動的反方向飄（setWind）。
 // 分類只看剛體 / 骨骼名稱與群組，其他模型也能用（找不到就不做事）。
 
 const HAIR = /髪|髮|hair|もみあげ|アホ毛|^[左右]?F\d*_/i;
 const SLEEVE = /袖|披肩|sleeve|^[左右](x|pj)_/i;
+// 包住前臂的袖管（不含披肩）：保留和前臂 / 手的碰撞，袖子才會撐開、不會整個塌下來貼在手上
+const SLEEVE_TUBE = /袖|披肩|sleeve|^[左右](x|pj)_/i;
+const ARM_PAD = 1.35;
 const LOWER_ARM = /^[左右](ひじ|手首|手捩|腕捩)$/;
 const ARM_GROUP = 15;
 
@@ -31,15 +35,27 @@ export function patchRigidBodies(rigidBodies, boneNames) {
   if (!bit && !rigidBodies.some(isSleeve)) return rigidBodies;
   return rigidBodies.map((rb, i) => {
     const p = { ...rb };
-    if (arms.has(i)) { p.groupIndex = ARM_GROUP; return p; }
+    if (arms.has(i)) {
+      p.groupIndex = ARM_GROUP;
+      // 前臂 / 手的碰撞體加粗一點：袖子和手之間留些空隙
+      if (/手首/.test(rb.name)) { p.width = rb.width * ARM_PAD; }
+      else { p.width = rb.width * 1.15; }
+      return p;
+    }
     if (isSleeve(rb)) {
-      if (!(hairBits & (1 << rb.groupIndex))) p.groupTarget = rb.groupTarget & ~bit & ~hairBits;
+      const tube = SLEEVE_TUBE.test(nameOf(rb, boneNames));
+      if (!(hairBits & (1 << rb.groupIndex))) p.groupTarget = (rb.groupTarget & ~hairBits & ~(tube ? 0 : bit)) | (tube ? bit : 0);
     } else if (bit && [...armGroups].some((g) => rb.groupTarget & (1 << g))) p.groupTarget = rb.groupTarget | bit;
     return p;
   });
 }
 
 const CLOTH_FOLLOW = 0.7;
+// 空氣阻力：加速度 = -AIR_K × 身體速度，最多到布料重力的 AIR_MAX 倍（約往後飄 50°）
+const AIR_K = 4;
+const AIR_MAX = 1.2;
+const AIR_CLOTH = 0.6;
+const AIR_HAIR = 0.35;
 
 function shift(list, dx, dy, dz) {
   for (const b of list) {
@@ -66,6 +82,26 @@ export class PhysicsTuner {
     this.kinematic = physics.bodies.filter((b) => b.params.type === 0);
     const sl = new Set(this.sleeves);
     this.otherCloth = this.cloth.filter((b) => !sl.has(b));
+    const cl = new Set(this.cloth);
+    this.hair = dyn.filter((b) => !cl.has(b));
+    this.air = [0, 0, 0]; // 目前套用的空氣阻力加速度（世界座標，給袖子的量）
+  }
+
+  /**
+   * 空氣阻力：身體以速度 v（世界單位 / 秒）移動時，布料和頭髮受到反方向的「風」。
+   * 物理裡袖子是跟著身體平移的（拖動時才不會卡到手），沒有這個就完全不會飄；
+   * 用額外的加速度（疊在重力上）模擬：袖子全額、其他衣物 0.6、頭髮 0.35（頭髮本身已有慣性）。
+   */
+  setWind(vx, vy, vz) {
+    const g = 98 * this.gravity * this.clothK;
+    const lim = g * AIR_MAX;
+    const a = [-vx * AIR_K, -vy * AIR_K, -vz * AIR_K];
+    const m = Math.hypot(a[0], a[1], a[2]);
+    if (m > lim) for (let i = 0; i < 3; i++) a[i] *= lim / m;
+    const d = Math.abs(a[0] - this.air[0]) + Math.abs(a[1] - this.air[1]) + Math.abs(a[2] - this.air[2]);
+    if (d < g * 0.02 && (m > 0 || !this.air.some((x) => x))) return;
+    this.air = m < g * 0.01 ? [0, 0, 0] : a;
+    this.applyGravity();
   }
 
   set(o) {
@@ -80,10 +116,18 @@ export class PhysicsTuner {
     const g = -98 * this.gravity;
     const v = new A.btVector3(0, g, 0);
     this.physics.world.setGravity(v); // 會把所有剛體的重力設成世界重力
-    if (this.clothK !== 1) {
-      v.setValue(0, g * this.clothK, 0);
-      for (const b of this.cloth) b.body.setGravity(v);
+    const [ax, ay, az] = this.air;
+    const set = (list, gy, k) => {
+      if (!list.length) return;
+      v.setValue(ax * k, gy + ay * k, az * k);
+      for (const b of list) b.body.setGravity(v);
+    };
+    const windy = ax || ay || az;
+    if (this.clothK !== 1 || windy) {
+      set(this.sleeves, g * this.clothK, 1);
+      set(this.otherCloth, g * this.clothK, AIR_CLOTH);
     }
+    if (windy) set(this.hair, g, AIR_HAIR);
     A.destroy(v);
     this.physics.gravity.set(0, g, 0);
   }
