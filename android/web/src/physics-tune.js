@@ -54,6 +54,7 @@ const CLOTH_FOLLOW = 0.7;
 // 空氣阻力：加速度 = -AIR_K × 身體速度，最多到布料重力的 AIR_MAX 倍（約往後飄 50°）
 const AIR_K = 4;
 const AIR_MAX = 1.2;
+const AIR_UP = 2.4;
 const AIR_CLOTH = 0.6;
 const AIR_HAIR = 0.35;
 
@@ -94,10 +95,12 @@ export class PhysicsTuner {
    */
   setWind(vx, vy, vz) {
     const g = 98 * this.gravity * this.clothK;
-    const lim = g * AIR_MAX;
     const a = [-vx * AIR_K, -vy * AIR_K, -vz * AIR_K];
+    // 水平最多到布料重力的 AIR_MAX 倍；往下掉時往上托的力可以更大（AIR_UP 倍，超過重力 → 袖子明顯往上飄起）
+    const h = Math.hypot(a[0], a[2]);
+    if (h > g * AIR_MAX) { a[0] *= g * AIR_MAX / h; a[2] *= g * AIR_MAX / h; }
+    a[1] = Math.max(-g * AIR_MAX, Math.min(g * AIR_UP, a[1]));
     const m = Math.hypot(a[0], a[1], a[2]);
-    if (m > lim) for (let i = 0; i < 3; i++) a[i] *= lim / m;
     const d = Math.abs(a[0] - this.air[0]) + Math.abs(a[1] - this.air[1]) + Math.abs(a[2] - this.air[2]);
     if (d < g * 0.02 && (m > 0 || !this.air.some((x) => x))) return;
     this.air = m < g * 0.01 ? [0, 0, 0] : a;
