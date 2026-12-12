@@ -181,6 +181,8 @@ export class Viewer {
     this.clock = new THREE.Clock();
     this.time = 0;
     this.paused = false;
+    this.motionPaused = false; // App 的「暫停動作」：姿勢與物理停住，畫面、視角照常
+    this.onPauseChange = null;
     this.lastFrame = 0;
 
     // 待機動畫狀態
@@ -440,30 +442,49 @@ export class Viewer {
   }
 
   /**
-   * 只顯示身體：隱藏外衣（袖子、披肩、披風、裙擺、腰帶、頭飾），方便觀察被衣服遮住的手腳動作。
-   * 只是不畫出來，物理照常計算；回傳被隱藏的材質數（0 = 這個模型找不到可隱藏的衣物）。
+   * 只顯示身體：隱藏外衣（袖子、披肩、披風、裙擺、腰帶），方便觀察被衣服遮住的手腳動作。
+   * 只是不畫出來，物理照常計算；回傳找到的外衣材質數（0 = 這個模型找不到可隱藏的衣物）。
    */
   setOuterHidden(on) {
     this.outerHidden = !!on;
-    if (!this.mesh) return 0;
+    return this._applyClothes().outer;
+  }
+
+  /** 顯示 / 隱藏頭飾；回傳找到的頭飾部件數 */
+  setHeadShown(on) {
+    this.headShown = on !== false;
+    return this._applyClothes().head;
+  }
+
+  _applyClothes() {
+    if (!this.mesh) return { outer: 0, head: 0 };
     const parts = this._outerParts();
+    const hideOuter = !!this.outerHidden, hideHead = this.headShown === false;
+    let outer = 0, head = 0;
     for (const p of parts) {
-      if (p.group) {
-        // 連身裙：胸口、領口那塊仍留著，只隱藏裙片、肩飾等
+      if (p.split) {
+        // 連身裙：上衣（胸口、領口）一律顯示，頭部飾品跟著頭飾開關，其餘（裙片、肩飾…）跟著只顯示身體
         p.mat.userData.outerHidden = false;
-        p.group.count = this.outerHidden ? p.keep : p.full;
+        p.split.head.count = hideHead ? 0 : p.split.head.full;
+        p.split.rest.count = hideOuter ? 0 : p.split.rest.full;
+        outer++;
+        if (p.split.head.full) head++;
+      } else if (p.head) {
+        p.mat.userData.outerHidden = hideHead;
+        head++;
       } else {
-        p.mat.userData.outerHidden = this.outerHidden;
+        p.mat.userData.outerHidden = hideOuter;
+        outer++;
       }
       p.mat.visible = !p.mat.userData.outerHidden && !p.mat.userData.morphHidden;
     }
-    return parts.length;
+    return { outer, head };
   }
 
   /**
-   * 找出外衣材質。連身裙類（DRESS_RE）的上衣常和裙子同一個材質，
-   * 所以把它的三角形依主要骨骼重新排列：綁在軀幹（上半身、首）上的放前面，
-   * 隱藏時只畫前面那段，胸口就不會跟著消失。
+   * 找出外衣與頭飾材質。連身裙類（DRESS_RE）的上衣常和裙子、甚至頭上的髮夾同一個材質，
+   * 所以把它的三角形依骨骼權重重新排列並拆成三段繪製：
+   * 上衣（綁在上半身、首）／頭部飾品（綁在頭）／其餘（裙片、肩飾、背後飾片）。
    */
   _outerParts() {
     const mesh = this.mesh;
@@ -472,37 +493,47 @@ export class Viewer {
     const g = mesh.geometry, mats = this.materials();
     const idx = g.index, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     const bones = mesh.skeleton?.bones || [];
-    const torso = bones.map(b => TORSO_RE.test(b.name));
-    const TH = 0.5, NV = 2;
-    // 軀幹權重：綁在上半身／首的比例
-    const torsoW = (v) => {
+    const torso = bones.map((b) => TORSO_RE.test(b.name));
+    const headB = bones.map((b) => HEAD_BONE_RE.test(b.name));
+    // 綁在某組骨骼上的權重比例
+    const weightOn = (set, v) => {
       let t = 0;
-      for (let k = 0; k < 4; k++) if (torso[si.getComponent(v, k)]) t += sw.getComponent(v, k);
+      for (let k = 0; k < 4; k++) if (set[si.getComponent(v, k)]) t += sw.getComponent(v, k);
       return t;
     };
+    const on = (set, tri) => tri.filter((v) => weightOn(set, v) >= 0.5).length >= 2;
     mats.forEach((mat, mi) => {
-      if (!OUTER_RE.test(mat.name || '')) return;
-      const group = g.groups.find(gr => gr.materialIndex === mi);
-      if (!DRESS_RE.test(mat.name || '') || !group || !idx || !si || !sw) { parts.push({ mat }); return; }
-      const keep = [], drop = [];
+      const name = mat.name || '';
+      if (HEAD_RE.test(name)) { parts.push({ mat, head: true }); return; }
+      if (!OUTER_RE.test(name)) return;
+      const gi = g.groups.findIndex((gr) => gr.materialIndex === mi);
+      const group = g.groups[gi];
+      if (!DRESS_RE.test(name) || !group || !idx || !si || !sw) { parts.push({ mat }); return; }
+      const keep = [], head = [], rest = [];
       for (let i = group.start; i < group.start + group.count; i += 3) {
         const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
-        let t = 0;
-        for (const v of tri) if (torsoW(v) >= TH) t++;
-        (t >= NV ? keep : drop).push(...tri);
+        (on(headB, tri) ? head : on(torso, tri) ? keep : rest).push(...tri);
       }
       // 背後的飾片（例如肩胛骨上那對小翅膀狀的布）：整塊都在背面、沒有和上衣連在一起的，也一起藏起來
       const back = this._backPieces(keep, g.attributes.position);
       if (back.size) {
         const k2 = [];
-        for (let j = 0; j < keep.length; j += 3) (back.has(j) ? drop : k2).push(keep[j], keep[j + 1], keep[j + 2]);
+        for (let j = 0; j < keep.length; j += 3) (back.has(j) ? rest : k2).push(keep[j], keep[j + 1], keep[j + 2]);
         keep.length = 0; keep.push(...k2);
       }
-      if (!keep.length) { parts.push({ mat }); return; }
-      const all = keep.concat(drop);
+      if (!keep.length && !head.length) { parts.push({ mat }); return; }
+      const all = keep.concat(head, rest);
       for (let j = 0; j < all.length; j++) idx.setX(group.start + j, all[j]);
       idx.needsUpdate = true;
-      parts.push({ mat, group, keep: keep.length, full: group.count });
+      // 原本一段拆成三段（同一個材質），各自控制要不要畫
+      const seg = (start, n) => ({ start, count: n, full: n, materialIndex: mi });
+      const split = {
+        body: seg(group.start, keep.length),
+        head: seg(group.start + keep.length, head.length),
+        rest: seg(group.start + keep.length + head.length, rest.length),
+      };
+      g.groups.splice(gi, 1, split.body, split.head, split.rest);
+      parts.push({ mat, split });
     });
     this._outer = { mesh, parts };
     return parts;
@@ -751,6 +782,7 @@ export class Viewer {
    * opts: { expr: {表情: 值}, eyes, key, onEnd, fadeIn, fadeOut }
    */
   playGesture(clip, opts = {}) {
+    this.setMotionPaused(false); // 下了新動作就自動繼續
     if (!this.mesh || !clip) return false;
     if (this.top && this.top.w > 0.01) this.freezeNow();
     this.endTop(false);
@@ -895,7 +927,15 @@ export class Viewer {
     }
   }
 
-  setMorphOverrides(map) { this.morphOverrides = map || {}; }
+  setMorphOverrides(map) { this.morphOverrides = map || {}; this.poseDirty = true; }
+
+  /** 暫停 / 繼續動作（姿勢、表情、物理全部停在當下，仍可轉動視角） */
+  setMotionPaused(on) {
+    on = !!on;
+    if (on === this.motionPaused) return;
+    this.motionPaused = on;
+    if (this.onPauseChange) this.onPauseChange(on);
+  }
 
   setMorph(name, v) {
     const i = this.morphDict[name];
@@ -1010,6 +1050,7 @@ export class Viewer {
 
   /** 播放內建動作；回傳是否成功 */
   play(key) {
+    this.setMotionPaused(false); // 下了新動作就自動繼續
     if (!this.mesh || this.top || !ACTIONS[key]) return false;
     if (this.state && this.state.name !== 'walk') return false;
     // 從還在淡出的狀態接續（例如下落 → 落地：手從目前張開的程度慢慢放下，不會先跳到全開）
@@ -1026,6 +1067,7 @@ export class Viewer {
    * 淡出後再把頭髮、衣服的物理重新擺好（卡住或纏在一起時也能恢復）
    */
   resetMotion() {
+    this.setMotionPaused(false); // 下了新動作就自動繼續
     if (!this.mesh) return;
     this.freezeNow(0.35);
     this.endTop(false);
@@ -1040,6 +1082,7 @@ export class Viewer {
 
   /** 設定持續狀態：held / fly / walk / sleep / null */
   setState(name, opts = {}) {
+    this.setMotionPaused(false); // 下了新動作就自動繼續
     const cur = this.state && this.state.name;
     if (cur === name) { if (this.state) Object.assign(this.state, opts); return; }
     // 從目前的權重開始淡出（還沒完全淡入就結束時不會先跳到全開）
@@ -1283,10 +1326,21 @@ export class Viewer {
     if (this.lastFrame) this.adaptResolution(now - this.lastFrame);
     this.lastFrame = now;
     const dt = Math.min(this.clock.getDelta(), 1 / 15);
-    this.time += dt;
     if (this.controls) {
       this.controls.update();
     }
+    if (this.motionPaused) {
+      // 暫停中：只重畫（可轉視角）；表情等設定改了就用同一個時間點重算一次姿勢
+      if (this.mesh && this.poseDirty) {
+        this.poseDirty = false;
+        this.pose(0);
+        if (this.phys && this.settings.physics) this.phys.apply(this.mesh);
+      }
+      this.effect.render(this.scene, this.camera);
+      return;
+    }
+    this.time += dt;
+    this.poseDirty = false;
     this.ripples.update(dt);
     if (this.mesh) {
       this.pose(dt);
@@ -1416,7 +1470,11 @@ function ensureMainAmmo() {
 }
 
 /** 外衣材質名稱（簡繁中文、日文、英文） */
-const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|头饰|頭飾|髪飾|sleeve|skirt|cape|cloak|coat|ribbon/i;
+const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|sleeve|skirt|cape|cloak|coat|ribbon/i;
+/** 頭飾材質 */
+const HEAD_RE = /头饰|頭飾|髪飾|帽|headdress|headwear|tiara|crown/i;
+/** 頭部骨骼（連身裙材質裡綁在頭上的部分算頭飾，例如側邊的髮夾） */
+const HEAD_BONE_RE = /^(頭|head)$/i;
 /** 上衣與裙子同材質的連身裙：只隱藏不在軀幹上的部分 */
 const DRESS_RE = /裙|dress|skirt/i;
 /** 軀幹骨骼（胸口、領口跟著它們動） */

@@ -106,6 +106,7 @@ async function loadCurrent() {
     if (info.missing.length) console.warn('找不到貼圖', info.missing);
     applyPhysicsSettings();
     viewer.setOuterHidden(settings.hideOuter);
+    viewer.setHeadShown(settings.showHead !== false);
     await applyStandPose();
     if (MODE === 'pet' && settings.petMotion) playStoredMotion(settings.petMotion, true);
     return lastLoad;
@@ -316,6 +317,7 @@ function initPet() {
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         applyPhysicsSettings();
         viewer.setOuterHidden(settings.hideOuter);
+        viewer.setHeadShown(settings.showHead !== false);
         break;
       }
       case 'tap': {
@@ -543,11 +545,15 @@ function initApp() {
     }
     if (!models.length) list.append(h('p', { class: 'hint' }, '還沒有模型。請導入 MMD 模型壓縮檔（.zip）。'));
     const outerHint = h('p', { class: 'hint' }, '方便觀察被袖子、衣服遮住的手腳動作；只是不顯示，頭髮與衣服的物理照常計算。桌寵也會套用。');
-    const outerToggle = toggle('只顯示身體（隱藏袖子、披肩、裙擺、頭飾）', !!settings.hideOuter, (v) => {
+    const outerToggle = toggle('只顯示身體（隱藏袖子、披肩、裙擺）', !!settings.hideOuter, (v) => {
       settings.hideOuter = v; save();
       const n = viewer.setOuterHidden(v);
       if (v && viewer.mesh && !n) outerHint.textContent = '這個模型找不到可以隱藏的衣物材質。';
     });
+    // 頭飾：翅膀頭飾、側邊髮夾等（與「只顯示身體」分開控制）
+    const headToggle = viewer.mesh && viewer.setHeadShown(settings.showHead !== false)
+      ? toggle('顯示頭飾', settings.showHead !== false, (v) => { settings.showHead = v; save(); viewer.setHeadShown(v); })
+      : null;
     // 眼罩：用模型自帶的「Mask Off」表情切換（與「表情」頁的滑桿同步，每個模型分開記）
     const maskMorph = lastLoad && lastLoad.morphs.find((m) => /^mask ?off$|眼罩|面罩/i.test(m.name));
     const maskToggle = maskMorph ? toggle('保留眼罩', !((settings.morphs[lastLoad.key] || {})[maskMorph.name] > 0.5), (v) => {
@@ -557,7 +563,7 @@ function initApp() {
     }) : null;
     return h('div', {},
       h('button', { class: 'primary wide', onclick: () => fileInput.click() }, '＋ 導入模型 / 動作'),
-      outerToggle, outerHint, maskToggle,
+      outerToggle, outerHint, headToggle, maskToggle,
       h('p', { class: 'hint' }, '支援：.zip（內含 .pmx / .pmd 與貼圖資料夾）、直接多選 .pmx + 貼圖、.vmd 動作檔。rar / 7z 請先轉成 zip。'),
       list);
   }
@@ -783,6 +789,16 @@ function initApp() {
     else if (Math.random() < 0.6) viewer.tap();
     else gestureList().then((g) => { const m = pick(g); if (m && !viewer.busy) playGesture(m); else viewer.play('tilt'); });
   });
+  // 暫停動作：姿勢、表情、物理停在當下，仍可轉動、縮放視角；點任何動作會自動繼續
+  const pauseBtn = $('#pause');
+  const syncPause = (on) => {
+    pauseBtn.textContent = on ? '▶' : '⏸';
+    pauseBtn.title = on ? '繼續動作' : '暫停動作';
+    pauseBtn.classList.toggle('lit', on);
+  };
+  viewer.onPauseChange = syncPause;
+  pauseBtn.onclick = () => viewer.setMotionPaused(!viewer.motionPaused);
+  syncPause(viewer.motionPaused);
   $('#reset').onclick = () => { viewer.controls.userMoved = false; viewer.frameCamera(true); };
   viewer.controls.addEventListener('start', () => { viewer.controls.userMoved = true; });
   // App 退到背景而桌寵在執行時，釋放 App 內的模型以節省記憶體，回到前景再載入

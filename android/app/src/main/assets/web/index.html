@@ -22,6 +22,7 @@
   /* 頂部按鈕 */
   #top { position: fixed; top: calc(env(safe-area-inset-top) + 10px); right: 10px; display: flex; gap: 8px; }
   #top button { width: 42px; height: 42px; border-radius: 50%; font-size: 18px; padding: 0; background: rgba(20,16,36,.55); }
+  #top button.lit { background: var(--acc); color: #1a1430; }
 
   /* 底部面板 */
   #sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 58vh; display: flex; flex-direction: column;
@@ -114,6 +115,7 @@
 <div id="menu"></div>
 <div id="status" hidden></div>
 <div id="top" class="app-only">
+  <button id="pause" title="暫停動作">⏸</button>
   <button id="reset" title="重置視角">⟲</button>
   <button id="snap" title="拍照">📷</button>
 </div>

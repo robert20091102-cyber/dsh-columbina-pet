@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
   hideOuter: false, // 只顯示身體（隱藏外衣）
+  showHead: true, // 顯示頭飾
   appReact: true, // 開啟其他 App 時有反應（需要開啟鍵盤偵測的輔助功能）
   petGravity: false, // 放開後掉到螢幕底部
   gravityScale: null, // 重力倍率（× 地球重力）；null = 自動：哥倫比婭 0.6×，其他模型 1×
