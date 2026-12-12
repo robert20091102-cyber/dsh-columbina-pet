@@ -689,17 +689,15 @@ export class Viewer {
 
   /** 踮腳後支撐腳的腳尖會往下，量出身體要抬高多少才不會穿過地面 */
   measureLift() {
-    const B = this.boneByName;
-    const toe = B['左つま先'] || B['左足先EX'];
-    if (!toe || !this.anchor) return 0;
+    const toes = this.toeBones();
+    if (!toes.length || !this.anchor) return 0;
     const mesh = this.mesh;
     const v = new THREE.Vector3();
-    mesh.updateMatrixWorld(true);
-    const y0 = stance.localPos(mesh, toe, v).y;
+    const low = () => { mesh.updateMatrixWorld(true); return Math.min(...toes.map((t) => stance.localPos(mesh, t, v).y)); };
+    const y0 = low();
     this.poser.w = 1;
     legStance(this.poser, 0, 0);
-    mesh.updateMatrixWorld(true);
-    const y1 = stance.localPos(mesh, toe, v).y;
+    const y1 = low();
     this.applyBase();
     mesh.updateMatrixWorld(true);
     return Math.max(0, y0 - y1) / this.modelHeight;

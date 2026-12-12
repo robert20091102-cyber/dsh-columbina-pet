@@ -136,14 +136,21 @@ export const MENU_ACTIONS = Object.entries(ACTIONS).filter(([, a]) => !a.hidden)
  */
 export function legStance(P, t, lift = 0) {
   const s = Math.sin(t * 0.7) * 0.012; // 重心輕輕晃動
+  // 「少女初始站立」的腿左右不對稱（左腳往外又往前、兩腳腳尖內八），再踮腳就像扭到腳：
+  // 先把腿放回中立，再擺出左右對稱的站姿——雙腳伸直約與腰同寬、腳尖朝前稍微往外、踮腳
+  P.restLegs();
   for (const side of ['左', '右']) {
     P.rotW(side + '足首', 'x', TIPTOE);
     P.rotW(side + 'ひざ', 'x', 0.03);
   }
-  P.rotW('左足', 'z', -0.015 + s); P.rotW('右足', 'z', 0.015 + s);
+  P.rotW('左足', 'z', STANCE_SPREAD + s); P.rotW('右足', 'z', -STANCE_SPREAD + s);
+  P.rotW('左足', 'y', -STANCE_TOE_IN); P.rotW('右足', 'y', STANCE_TOE_IN);
   P.rotW('下半身', 'z', -s);
   P.center(lift);
 }
+/** 站姿：雙腳往外張開的角度、腳尖往內收的角度（中立時腳尖約外八 13°，收成約 7°） */
+const STANCE_SPREAD = 0.03;
+const STANCE_TOE_IN = 0.25;
 /** 踮腳的腳踝角度（弧度） */
 export const TIPTOE = 0.5;
 
