@@ -1,0 +1,5 @@
+*.wasm binary
+*.zip binary
+*.jar binary
+*.png binary
+app/src/main/assets/web/app.js linguist-generated=true -diff

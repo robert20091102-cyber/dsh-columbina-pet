@@ -1,0 +1,114 @@
+package com.columbina.mmdpet
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.provider.Settings
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.widget.Toast
+import org.json.JSONArray
+import java.io.File
+
+/** 提供給網頁的 window.Android 介面（App 與桌寵共用）。 */
+class Bridge(private val context: Context, private val activity: MainActivity?) {
+    private val main = Handler(Looper.getMainLooper())
+    private val prefs = context.getSharedPreferences("pet", Context.MODE_PRIVATE)
+
+    @JavascriptInterface
+    fun loadSettings(): String = prefs.getString("settings", "") ?: ""
+
+    @JavascriptInterface
+    fun saveSettings(json: String) {
+        prefs.edit().putString("settings", json).apply()
+        main.post { PetService.instance?.onSettingsChanged(json) }
+    }
+
+    @JavascriptInterface
+    fun listBuiltinModels(): String {
+        val names = context.assets.list("models")?.filter { it.endsWith(".zip", true) } ?: emptyList()
+        return JSONArray(names.sorted()).toString()
+    }
+
+    @JavascriptInterface
+    fun hasOverlayPermission(): Boolean = Settings.canDrawOverlays(context)
+
+    @JavascriptInterface
+    fun requestOverlayPermission() {
+        main.post {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + context.packageName),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            toast("請允許「顯示在其他應用程式上層」")
+        }
+    }
+
+    @JavascriptInterface
+    fun startPet(): Boolean {
+        if (!Settings.canDrawOverlays(context)) return false
+        main.post {
+            activity?.ensureNotificationPermission()
+            val intent = Intent(context, PetService::class.java)
+            context.startForegroundService(intent)
+        }
+        return true
+    }
+
+    @JavascriptInterface
+    fun stopPet() {
+        main.post { context.stopService(Intent(context, PetService::class.java)) }
+    }
+
+    @JavascriptInterface
+    fun isPetRunning(): Boolean = PetService.instance != null
+
+    @JavascriptInterface
+    fun openApp() {
+        main.post {
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+            )
+        }
+    }
+
+    @JavascriptInterface
+    fun toast(msg: String) {
+        main.post { Toast.makeText(context, msg, Toast.LENGTH_LONG).show() }
+    }
+
+    /** 把 PNG 存到相簿（Pictures/MMDPet），回傳位置說明。 */
+    @JavascriptInterface
+    fun savePng(base64: String, name: String): String {
+        val bytes = Base64.decode(base64, Base64.DEFAULT)
+        val safe = name.replace(Regex("[^\\w.-]"), "_") + ".png"
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, safe)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MMDPet")
+                }
+                val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("無法建立檔案")
+                context.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                "相簿 / Pictures/MMDPet/$safe"
+            } else {
+                val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "MMDPet").apply { mkdirs() }
+                val f = File(dir, safe)
+                f.writeBytes(bytes)
+                f.absolutePath
+            }
+        } catch (e: Exception) {
+            "儲存失敗：" + e.message
+        }
+    }
+}

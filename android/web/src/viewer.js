@@ -1,0 +1,563 @@
+// 3D 檢視器：載入 PMX/PMD、三種渲染風格（MMD 原版 / 三渲二 / 平面 2D）、待機動作、物理、VMD 動作。
+import * as THREE from 'three';
+import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
+import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js';
+import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { createResolver, dirname } from './vfs.js';
+
+// MMD 的 toon 貼圖是彩色的（膚色陰影偏粉等），three.js 預設只取 R 通道；改成取 RGB 更接近 MMD 原版效果。
+THREE.ShaderChunk.gradientmap_pars_fragment = THREE.ShaderChunk.gradientmap_pars_fragment.replace(
+  'return vec3( texture2D( gradientMap, coord ).r );',
+  'return texture2D( gradientMap, coord ).rgb;'
+);
+
+function rampTexture(stops) {
+  // stops: [[位置 0..1, [r,g,b] 0..255], ...]，以最近點取樣形成色階
+  const w = 64;
+  const data = new Uint8Array(w * 4);
+  for (let i = 0; i < w; i++) {
+    const x = i / (w - 1);
+    let c = stops[0][1];
+    for (const [pos, col] of stops) if (x >= pos) c = col;
+    data.set([c[0], c[1], c[2], 255], i * 4);
+  }
+  const t = new THREE.DataTexture(data, w, 1, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+// 三渲二：硬邊兩階明暗，陰影帶一點冷紫色調（動畫賽璐珞風）
+const CEL_RAMP = rampTexture([[0, [188, 175, 216]], [0.52, [255, 255, 255]]]);
+// 平面 2D：完全不受光
+const FLAT_RAMP = rampTexture([[0, [255, 255, 255]]]);
+
+const STYLE = {
+  mmd: { ramp: null, outline: 1.0, specular: true, fov: 30, ambient: 2.1, direct: 2.3 },
+  cel: { ramp: CEL_RAMP, outline: 1.6, specular: false, fov: 30, ambient: 2.6, direct: 2.4 },
+  flat: { ramp: FLAT_RAMP, outline: 2.4, specular: false, fov: 6, ambient: 3.2, direct: 1.8 },
+};
+
+const EXPRESSIONS = [
+  ['笑い', 'あ'], ['にこり', 'ω'], ['ウィンク', 'にやり'], ['びっくり', 'お'], ['なごみ', 'ω'], ['ウィンク右', 'い'],
+];
+
+export class Viewer {
+  constructor(canvas, { mode = 'app', onStatus = () => { } } = {}) {
+    this.mode = mode;
+    this.onStatus = onStatus;
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
+    this.renderer.setClearColor(0x000000, 0);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mode === 'pet' ? 2.5 : 2));
+    this.effect = new OutlineEffect(this.renderer);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(30, 1, 0.5, 2000);
+    this.ambient = new THREE.AmbientLight(0xaaaaaa, 3);
+    this.light = new THREE.DirectionalLight(0xffffff, 3);
+    this.light.position.set(-1, 1.2, 1.6).normalize();
+    this.scene.add(this.ambient, this.light);
+    this.rig = new THREE.Group(); // 拖曳桌寵時整體平移，讓物理（頭髮、裙擺）產生甩動
+    this.scene.add(this.rig);
+
+    this.settings = { style: 'cel', outline: true, outlineScale: 1, physics: true, fps: 60 };
+    this.mesh = null;
+    this.helper = null;
+    this.clock = new THREE.Clock();
+    this.time = 0;
+    this.paused = false;
+    this.lastFrame = 0;
+
+    // 待機動畫狀態
+    this.look = new THREE.Vector2(); // 頭部朝向（目前值）
+    this.lookTarget = new THREE.Vector2();
+    this.nextLook = 2;
+    this.nextBlink = 2;
+    this.blinkT = -1;
+    this.react = null; // 點擊反應 {t, expr, mouth}
+    this.lean = 0;
+    this.dragVel = new THREE.Vector2();
+    this.morphOverrides = {};
+
+    if (mode === 'app') {
+      this.controls = new OrbitControls(this.camera, canvas);
+      this.controls.enableDamping = true;
+      this.controls.dampingFactor = 0.12;
+      this.controls.enablePan = true;
+    }
+    this._resize = () => this.resize();
+    window.addEventListener('resize', this._resize);
+    document.addEventListener('visibilitychange', () => { this.paused = document.hidden; if (!this.paused) this.clock.getDelta(); });
+    this.resize();
+    const loop = (now) => { requestAnimationFrame(loop); this.frame(now); };
+    requestAnimationFrame(loop);
+  }
+
+  /** 底部被面板遮住的高度（px）：把畫面中心往上移，讓角色不被擋住 */
+  setInset(px) {
+    if (Math.abs((this.inset || 0) - px) < 1) return;
+    this.inset = px;
+    this.resize();
+  }
+
+  resize() {
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    // 被面板擋住時：縮小畫面讓角色完整落在可見區域，並把中心往上移
+    if (this.inset) {
+      this.camera.zoom = Math.max(0.3, (h - this.inset) / h);
+      this.camera.setViewOffset(w, h, 0, this.inset / 2, w, h);
+    } else {
+      this.camera.zoom = 1;
+      this.camera.clearViewOffset();
+    }
+    this.camera.updateProjectionMatrix();
+    if (this.mesh) this.frameCamera(false);
+  }
+
+  // ------------------------------------------------------------ 載入
+
+  /**
+   * @param {Record<string, Blob>} files 模型所有檔案
+   * @param {string} pmxPath 模型檔路徑
+   */
+  async load(files, pmxPath) {
+    this.unload();
+    const resolver = createResolver(files);
+    this.resolver = resolver;
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier((u) => resolver.resolve(u));
+    const loader = new MMDLoader(manager);
+    const dir = dirname(pmxPath);
+    loader.setResourcePath('vfs:' + (dir ? dir + '/' : ''));
+    this.onStatus('解析模型…');
+    // 攔截解析結果，取得表情面板分類等 MMDLoader 沒保留的資訊
+    let parsed = null;
+    const build = loader.meshBuilder.build.bind(loader.meshBuilder);
+    loader.meshBuilder.build = (data, ...rest) => { parsed = data; return build(data, ...rest); };
+    const mesh = await new Promise((res, rej) => loader.load('vfs:' + pmxPath, res, undefined, rej));
+    this.morphPanels = {};
+    for (const m of (parsed && parsed.morphs) || []) this.morphPanels[m.name] = m.panel ?? m.type ?? 4;
+    parsed = null;
+    this.loader = loader;
+    await waitTextures(mesh);
+    mesh.castShadow = false;
+    this.mesh = mesh;
+    this.rig.add(mesh);
+
+    // 記錄原始材質參數（切換風格時還原）
+    for (const m of this.materials()) {
+      m.userData.orig = {
+        gradientMap: m.gradientMap,
+        specular: m.specular ? m.specular.clone() : null,
+        outline: m.userData.outlineParameters ? { ...m.userData.outlineParameters } : null,
+      };
+    }
+
+    // 骨骼：把 T/A 字形的手臂放下，作為待機基準姿勢
+    this.bones = mesh.skeleton.bones;
+    this.boneByName = {};
+    for (const b of this.bones) this.boneByName[b.name] = b;
+    mesh.pose();
+    mesh.updateMatrixWorld(true);
+    this.restPose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    this.relaxArms();
+    this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+    this.morphCount = mesh.morphTargetInfluences ? mesh.morphTargetInfluences.length : 0;
+    this.morphDict = mesh.morphTargetDictionary || {};
+
+    // 物理 + IK/付與親 求解器
+    this.helper = new MMDAnimationHelper({ afterglow: 0, resetPhysicsOnLoop: true });
+    const usePhysics = typeof window.Ammo === 'object' && !!mesh.geometry.userData.MMD.rigidBodies.length;
+    this.onStatus(usePhysics ? '建立物理…' : '');
+    this.restoreRest();
+    this.helper.add(mesh, { physics: usePhysics, warmup: 0, unitStep: 1 / 60, maxStepNum: 3 });
+    this.objects = this.helper.objects.get(mesh);
+    this.applyBase();
+    mesh.updateMatrixWorld(true);
+    if (this.objects.physics) { this.objects.physics.reset(); this.objects.physics.warmup(40); }
+    this.helper.enable('physics', !!this.settings.physics);
+
+    this.applyStyle();
+    this.frameCamera(true);
+    this.onStatus('');
+    return { missing: [...resolver.missing], morphs: this.morphList() };
+  }
+
+  unload() {
+    if (!this.mesh) return;
+    this.stopMotion();
+    if (this.helper) {
+      const ph = this.objects && this.objects.physics;
+      this.helper.remove(this.mesh);
+      if (ph && ph.world) { try { Ammo.destroy(ph.world); } catch (_) { } }
+    }
+    this.rig.remove(this.mesh);
+    this.mesh.geometry.dispose();
+    for (const m of this.materials()) {
+      for (const k of ['map', 'matcap', 'gradientMap']) {
+        const t = m[k];
+        if (t && t !== CEL_RAMP && t !== FLAT_RAMP) t.dispose();
+      }
+      if (m.userData.orig && m.userData.orig.gradientMap) m.userData.orig.gradientMap.dispose();
+      m.dispose();
+    }
+    if (this.resolver) this.resolver.dispose();
+    this.mesh = this.helper = this.objects = null;
+  }
+
+  materials() {
+    if (!this.mesh) return [];
+    return Array.isArray(this.mesh.material) ? this.mesh.material : [this.mesh.material];
+  }
+
+  morphList() {
+    // PMX 的 panel：1 眉 2 眼 3 口 4 其他（PMD 以 type 表示同樣的分類）
+    return Object.keys(this.morphDict).map((n) => ({ name: n, panel: this.morphPanels[n] || 4 }));
+  }
+
+  restoreRest() {
+    this.bones.forEach((b, i) => { b.position.copy(this.restPose[i][0]); b.quaternion.copy(this.restPose[i][1]); });
+  }
+  applyBase() {
+    this.bones.forEach((b, i) => { b.position.copy(this.basePose[i][0]); b.quaternion.copy(this.basePose[i][1]); });
+  }
+
+  /** 把手臂旋轉到身體兩側（約離垂直 22°），手肘微彎 */
+  relaxArms() {
+    const down = new THREE.Vector3(0, -1, 0);
+    for (const side of ['左', '右']) {
+      const arm = this.boneByName[side + '腕'];
+      const elbow = this.boneByName[side + 'ひじ'];
+      if (!arm || !elbow) continue;
+      this.mesh.updateMatrixWorld(true);
+      const a = new THREE.Vector3().setFromMatrixPosition(arm.matrixWorld);
+      const e = new THREE.Vector3().setFromMatrixPosition(elbow.matrixWorld);
+      const dir = e.sub(a).normalize();
+      const angle = dir.angleTo(down);
+      const target = THREE.MathUtils.degToRad(22);
+      if (angle < target + 0.15) continue; // 已經是放下的姿勢
+      const axis = new THREE.Vector3().crossVectors(dir, down).normalize();
+      const qWorld = new THREE.Quaternion().setFromAxisAngle(axis, angle - target);
+      const parentQ = new THREE.Quaternion();
+      arm.parent.getWorldQuaternion(parentQ);
+      const local = parentQ.clone().invert().multiply(qWorld).multiply(parentQ);
+      arm.quaternion.premultiply(local);
+      // 手肘向前微彎
+      this.mesh.updateMatrixWorld(true);
+      const bend = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, side === '左' ? 1 : -1, 0), 0.25);
+      const pq = new THREE.Quaternion();
+      elbow.parent.getWorldQuaternion(pq);
+      elbow.quaternion.premultiply(pq.clone().invert().multiply(bend).multiply(pq));
+    }
+    this.mesh.updateMatrixWorld(true);
+  }
+
+  // ------------------------------------------------------------ 渲染風格
+
+  setSettings(s) {
+    const prev = this.settings;
+    this.settings = { ...prev, ...s };
+    if (this.helper) this.helper.enable('physics', !!this.settings.physics);
+    if (s.physics && !prev.physics && this.objects && this.objects.physics) this.objects.physics.reset();
+    this.applyStyle();
+    if (this.mesh && prev.style !== this.settings.style) this.frameCamera(false);
+  }
+
+  applyStyle() {
+    const st = STYLE[this.settings.style] || STYLE.cel;
+    this.ambient.intensity = st.ambient;
+    this.light.intensity = st.direct;
+    for (const m of this.materials()) {
+      const o = m.userData.orig;
+      if (!o) continue;
+      if (o.gradientMap) m.gradientMap = st.ramp || o.gradientMap;
+      if (m.specular && o.specular) m.specular.copy(st.specular ? o.specular : new THREE.Color(0, 0, 0));
+      const op = m.userData.outlineParameters;
+      if (op && o.outline) {
+        op.thickness = o.outline.thickness * st.outline * (this.settings.outlineScale || 1);
+        op.visible = !!this.settings.outline && o.outline.visible !== false;
+      }
+    }
+    if (this.camera.fov !== st.fov) {
+      this.camera.fov = st.fov;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  /** 依模型包圍盒調整鏡頭 */
+  frameCamera(resetOrbit) {
+    const box = new THREE.Box3();
+    this.mesh.geometry.computeBoundingBox();
+    box.copy(this.mesh.geometry.boundingBox);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const fov = THREE.MathUtils.degToRad(this.camera.fov);
+    const aspect = this.camera.aspect;
+    const pad = this.mode === 'pet' ? 1.04 : 1.25;
+    const fitH = (size.y * pad) / 2 / Math.tan(fov / 2);
+    const fitW = (size.x * pad) / 2 / Math.tan(fov / 2) / aspect;
+    const dist = Math.max(fitH, fitW) + size.z / 2;
+    this.modelHeight = size.y;
+    this.camera.near = Math.max(0.1, dist / 50);
+    this.camera.far = dist * 20;
+    this.camera.updateProjectionMatrix();
+    const rig = this.rig.position;
+    if (this.mode === 'pet') {
+      this.camera.position.set(center.x + rig.x, center.y + rig.y, center.z + dist);
+      this.camera.lookAt(center.x + rig.x, center.y + rig.y, center.z);
+      this.lookCenter = center;
+    } else if (resetOrbit || !this.controls.userMoved) {
+      this.controls.target.copy(center);
+      this.camera.position.set(center.x, center.y + size.y * 0.04, center.z + dist);
+      this.controls.update();
+    } else {
+      // 只調整距離，保留使用者的旋轉角度
+      const off = this.camera.position.clone().sub(this.controls.target).setLength(dist);
+      this.camera.position.copy(this.controls.target).add(off);
+      this.controls.update();
+    }
+    this.camDist = dist;
+  }
+
+  // ------------------------------------------------------------ 動作
+
+  async playMotion(blob, { loop = true } = {}) {
+    if (!this.mesh) return;
+    const url = URL.createObjectURL(blob);
+    try {
+      const clip = await new Promise((res, rej) => this.loader.loadAnimation(url, this.mesh, res, undefined, rej));
+      this.stopMotion(false);
+      const mixer = new THREE.AnimationMixer(this.mesh);
+      const action = mixer.clipAction(clip);
+      action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+      action.clampWhenFinished = true;
+      action.play();
+      this.motion = { mixer, clip, action, hasBlink: clip.tracks.some((t) => t.name.includes('まばたき')) };
+      mixer.addEventListener('loop', () => this.objects.physics && this.objects.physics.reset());
+      mixer.addEventListener('finished', () => this.stopMotion());
+      // 先算出第一格姿勢，再重置物理，避免頭髮 / 裙擺爆開
+      this.pose(0);
+      if (this.objects.physics) { this.objects.physics.reset(); this.objects.physics.warmup(20); }
+      return clip.duration;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  stopMotion(resetPhysics = true) {
+    if (!this.motion) return;
+    this.motion.mixer.stopAllAction();
+    this.motion.mixer.uncacheRoot(this.mesh);
+    this.motion = null;
+    if (this.mesh && resetPhysics && this.objects && this.objects.physics) {
+      this.pose(0);
+      this.objects.physics.reset();
+      this.objects.physics.warmup(20);
+    }
+  }
+
+  setMorphOverrides(map) { this.morphOverrides = map || {}; }
+
+  setMorph(name, v) {
+    const i = this.morphDict[name];
+    if (i !== undefined) this.mesh.morphTargetInfluences[i] = Math.max(this.mesh.morphTargetInfluences[i], v);
+  }
+
+  /** 點擊反應：隨機表情 + 小跳 */
+  tap(nx = 0.5, ny = 0.3) {
+    if (!this.mesh || this.motion) return;
+    const avail = EXPRESSIONS.filter(([e]) => this.morphDict[e] !== undefined);
+    const [expr, mouth] = avail.length ? avail[(Math.random() * avail.length) | 0] : [null, null];
+    this.react = { t: 0, expr, mouth, dur: 1.6 };
+    this.lookTarget.set((nx - 0.5) * 1.2, (0.4 - ny) * 0.8);
+    this.nextLook = 2.5;
+  }
+
+  /** 拖曳桌寵視窗：dx/dy 為螢幕位移（CSS px） */
+  drag(dx, dy) {
+    if (!this.mesh) return;
+    const h = this.canvas.clientHeight || 300;
+    const k = (this.modelHeight * 1.05) / h * 0.6; // 世界單位 / px，稍微縮小避免甩過頭
+    this.rig.position.x += dx * k;
+    this.rig.position.y -= dy * k;
+    this.camera.position.x += dx * k;
+    this.camera.position.y -= dy * k;
+    this.dragVel.x = THREE.MathUtils.lerp(this.dragVel.x, dx, 0.5);
+    this.dragVel.y = THREE.MathUtils.lerp(this.dragVel.y, dy, 0.5);
+  }
+
+  /** 每格姿勢：基準姿勢 → VMD 或待機動作 → 表情 */
+  pose(dt) {
+    const mesh = this.mesh;
+    this.applyBase();
+    const inf = mesh.morphTargetInfluences;
+    if (inf) inf.fill(0);
+
+    if (this.motion) {
+      this.restoreRest(); // VMD 以原始姿勢為基準
+      this.motion.mixer.update(dt);
+      mesh.updateMatrixWorld(true);
+      if (this.objects.ikSolver) this.objects.ikSolver.update();
+      if (this.objects.grantSolver) this.objects.grantSolver.update();
+      if (!this.motion.hasBlink) this.blink(dt);
+    } else {
+      this.idle(dt);
+      if (this.objects.grantSolver) { mesh.updateMatrixWorld(true); this.objects.grantSolver.update(); }
+    }
+    for (const [n, v] of Object.entries(this.morphOverrides)) if (v > 0) this.setMorph(n, v);
+    mesh.updateMatrixWorld(true);
+  }
+
+  blink(dt) {
+    this.nextBlink -= dt;
+    if (this.nextBlink <= 0 && this.blinkT < 0) { this.blinkT = 0; this.nextBlink = 1.8 + Math.random() * 4; }
+    if (this.blinkT >= 0) {
+      this.blinkT += dt;
+      const d = 0.16;
+      const v = this.blinkT < d ? this.blinkT / d : Math.max(0, 1 - (this.blinkT - d) / d);
+      this.setMorph('まばたき', v);
+      if (this.blinkT > d * 2) this.blinkT = -1;
+    }
+  }
+
+  idle(dt) {
+    const t = this.time;
+    const B = this.boneByName;
+    const rot = (bone, x, y, z) => {
+      if (!bone) return;
+      bone.quaternion.multiply(_q.setFromEuler(_e.set(x, y, z)));
+    };
+    // 視線：隨機看看四周，或看向點擊處
+    this.nextLook -= dt;
+    if (this.nextLook <= 0) {
+      this.lookTarget.set((Math.random() - 0.5) * 0.7, (Math.random() - 0.4) * 0.35);
+      if (Math.random() < 0.35) this.lookTarget.set(0, 0);
+      this.nextLook = 2.5 + Math.random() * 4;
+    }
+    this.look.lerp(this.lookTarget, 1 - Math.exp(-dt * 3));
+
+    // 拖曳慣性 → 身體傾斜
+    this.dragVel.multiplyScalar(Math.exp(-dt * 6));
+    this.lean = THREE.MathUtils.lerp(this.lean, THREE.MathUtils.clamp(-this.dragVel.x * 0.02, -0.25, 0.25), 1 - Math.exp(-dt * 8));
+
+    const breath = Math.sin(t * Math.PI * 2 / 3.6);
+    const sway = Math.sin(t * 0.9);
+    rot(B['上半身'], -0.012 * breath, sway * 0.03, sway * 0.018 + this.lean * 0.5);
+    rot(B['上半身2'] || B['上半身1'], -0.01 * breath, 0, 0);
+    rot(B['下半身'], 0, -sway * 0.02, -this.lean * 0.2);
+    rot(B['首'], this.look.y * -0.3, this.look.x * 0.35, 0);
+    rot(B['頭'], this.look.y * -0.45, this.look.x * 0.5, Math.sin(t * 0.55) * 0.04 - this.look.x * 0.12);
+    rot(B['左肩'], 0, 0, 0.02 * breath);
+    rot(B['右肩'], 0, 0, -0.02 * breath);
+    rot(B['左腕'], 0, 0, Math.sin(t * 0.9 + 1) * 0.025);
+    rot(B['右腕'], 0, 0, -Math.sin(t * 0.9 + 1) * 0.025);
+    // 眼球跟隨
+    rot(B['両目'], this.look.y * -0.25, this.look.x * 0.35, 0);
+
+    // 點擊反應
+    let exprV = 0;
+    if (this.react) {
+      const r = this.react;
+      r.t += dt;
+      const p = r.t / r.dur;
+      exprV = p < 0.12 ? p / 0.12 : p > 0.8 ? Math.max(0, (1 - p) / 0.2) : 1;
+      const hop = r.t < 0.42 ? Math.sin((r.t / 0.42) * Math.PI) : 0;
+      const center = B['センター'] || B['全ての親'];
+      if (center) center.position.y += hop * this.modelHeight * 0.035;
+      rot(B['頭'], 0, 0, Math.sin(Math.min(1, r.t / 0.4) * Math.PI) * 0.12);
+      if (r.expr) this.setMorph(r.expr, exprV);
+      if (r.mouth) this.setMorph(r.mouth, exprV * 0.7);
+      if (r.t >= r.dur) this.react = null;
+    }
+    if (exprV < 0.5) this.blink(dt);
+  }
+
+  // ------------------------------------------------------------ 主迴圈
+
+  frame(now) {
+    if (this.paused) return;
+    const minGap = 1000 / (this.settings.fps || 60) - 2;
+    if (now - this.lastFrame < minGap) return;
+    this.lastFrame = now;
+    const dt = Math.min(this.clock.getDelta(), 1 / 15);
+    this.time += dt;
+    if (this.controls) {
+      this.controls.update();
+    }
+    if (this.mesh) {
+      this.pose(dt);
+      this.helper.update(dt); // 物理
+      if (this.mode === 'pet') this.recenterRig(dt);
+    }
+    this.effect.render(this.scene, this.camera);
+  }
+
+  /** 拖曳結束後，讓平移量緩慢歸零（避免浮點誤差累積），相機同步移動所以畫面不變 */
+  recenterRig(dt) {
+    const r = this.rig.position;
+    if (r.lengthSq() > 1e4) {
+      // 太遠了：直接整體歸位並重置物理
+      this.camera.position.sub(r);
+      r.set(0, 0, 0);
+      if (this.objects.physics) this.objects.physics.reset();
+    }
+  }
+
+  /** 拍照：以目前視角輸出透明背景 PNG（dataURL），自動裁掉四周空白 */
+  snapshot(scale = 2) {
+    const r = this.renderer;
+    const size = r.getSize(new THREE.Vector2());
+    const pr = r.getPixelRatio();
+    const max = r.capabilities.maxTextureSize || 4096;
+    const ratio = Math.min(scale * (window.devicePixelRatio > 1 ? 1.5 : 1), max / Math.max(size.x, size.y));
+    r.setPixelRatio(ratio);
+    r.setSize(size.x, size.y, false);
+    this.effect.render(this.scene, this.camera);
+    const src = r.domElement;
+    const full = document.createElement('canvas');
+    full.width = src.width; full.height = src.height;
+    const ctx = full.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0);
+    r.setPixelRatio(pr);
+    r.setSize(size.x, size.y, false);
+    this.effect.render(this.scene, this.camera);
+    // 依 alpha 找出角色範圍
+    const { data, width, height } = ctx.getImageData(0, 0, full.width, full.height);
+    let x0 = width, y0 = height, x1 = -1, y1 = -1;
+    for (let y = 0; y < height; y++) {
+      const row = y * width * 4;
+      for (let x = 0; x < width; x++) {
+        if (data[row + x * 4 + 3] > 8) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return full.toDataURL('image/png');
+    const pad = Math.round(Math.max(width, height) * 0.02);
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+    x1 = Math.min(width - 1, x1 + pad); y1 = Math.min(height - 1, y1 + pad);
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(full, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+}
+
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+
+function waitTextures(mesh) {
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const texs = new Set();
+  for (const m of mats) for (const k of ['map', 'matcap', 'gradientMap']) if (m[k]) texs.add(m[k]);
+  return Promise.all([...texs].map((t) => new Promise((res) => {
+    if (t.image || !t.readyCallbacks) return res();
+    t.readyCallbacks.push(() => res());
+    setTimeout(res, 15000);
+  })));
+}
