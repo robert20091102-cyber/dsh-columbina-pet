@@ -361,6 +361,13 @@ class PetService : Service() {
         params.y = params.y.coerceIn(-params.height / 3, sh - params.height / 2)
     }
 
+    /** 切換到其他 App（由輔助功能服務通知）：交給網頁決定要不要說話、做動作 */
+    fun onForegroundApp(pkg: String, label: String, category: Int, home: Boolean) {
+        if (appForeground || instance == null) return
+        val o = JSONObject().put("type", "appOpen").put("pkg", pkg).put("label", label).put("cat", category).put("home", home)
+        send(o.toString())
+    }
+
     private fun send(json: String) {
         if (instance == null) return
         web.evaluateJavascript("window.hostMessage && window.hostMessage($json)", null)

@@ -31,4 +31,52 @@ export const LINES = {
   hourly: (hr) => `現在 ${hr} 點囉` + (hr === 12 ? '，該吃午飯了' : hr >= 23 || hr < 5 ? '，早點休息吧' : ''),
 };
 
+/**
+ * 開啟其他 App 時的反應：依套件名稱與 Android 的 App 類型分類，回傳 { line, act }（null = 不反應）。
+ * act：'jump' 跳一下、'gesture:鍵' 做動作庫的手勢、'tap' 換個表情看過來。
+ * cat：ApplicationInfo.category（0 遊戲、1 音樂、2 影片、3 圖片、4 社群、5 新聞、6 地圖、7 工作）。
+ */
+const APP_KINDS = [
+  ['genshin', /genshin|yuanshen/i],
+  ['camera', /camera|snapchat|b612|snow|ulike/i],
+  ['chat', /whatsapp|telegram|line\.android|naver\.line|jp\.naver|messenger|orca|discord|tencent\.mm|kakao|slack|messaging|\.mms|signal|teams|wechat/i],
+  ['video', /youtube|netflix|bilibili|twitch|disney|hbo|primevideo|viu|iqiyi|tiktok|musically|ss\.android\.ugc/i],
+  ['music', /spotify|music|kkbox|soundcloud|podcast/i],
+  ['browser', /chrome|browser|firefox|mozilla|opera|brave|sbrowser|duckduckgo|edge/i],
+  ['social', /instagram|facebook|katana|twitter|threads|reddit|plurk|dcard|weibo|xiaohongshu|xhs/i],
+  ['shop', /shopee|momo|amazon|taobao|pchome|coupang|rakuten|aliexpress|temu|shein/i],
+  ['mail', /gmail|mail|outlook/i],
+  ['maps', /maps|uber|waze|navi|transit/i],
+  ['photos', /photos|gallery|album/i],
+  ['note', /notes|keep|docs|sheets|word|excel|office|notion|evernote|calendar/i],
+  ['settings', /\.settings$/i],
+];
+const BY_CAT = { 0: 'game', 1: 'music', 2: 'video', 3: 'photos', 4: 'social', 5: 'news', 6: 'maps', 7: 'note' };
+const APP_LINES = {
+  genshin: { act: 'gesture:heart', lines: ['要去提瓦特了嗎？', '那邊的月亮…今天也很漂亮吧', '一起去冒險嗎？'] },
+  game: { act: 'jump', lines: ['要玩遊戲嗎？加油！', '我在旁邊幫你加油～', '輸了也不可以生氣喔'] },
+  camera: { act: 'tap', lines: ['要拍照嗎？我也要入鏡！', '笑一個～'] },
+  chat: { act: 'tap', lines: ['在跟誰聊天呢？', '有人傳訊息給你嗎？'] },
+  video: { act: 'tap', lines: ['要看什麼？我也想看～', '一起看吧！'] },
+  music: { act: 'tap', lines: ['在聽什麼歌呀？', '♪～我也想聽'] },
+  browser: { act: 'tap', lines: ['在查什麼呢？', '要找什麼？'] },
+  social: { act: 'tap', lines: ['有什麼新鮮事嗎？', '滑太久眼睛會累喔'] },
+  shop: { act: 'gesture:think', lines: ['又要買東西了嗎？', '這個…真的需要嗎？'] },
+  mail: { act: 'tap', lines: ['有新信件嗎？'] },
+  maps: { act: 'tap', lines: ['要出門嗎？路上小心', '要去哪裡呀？'] },
+  photos: { act: 'tap', lines: ['在看照片嗎？讓我也看看', '有我的照片嗎？'] },
+  note: { act: 'tap', lines: ['工作辛苦了', '要記得休息喔'] },
+  news: { act: 'tap', lines: ['今天有什麼新聞呢？'] },
+  settings: { act: 'tap', lines: ['要調整什麼嗎？'] },
+};
+export function appReaction({ pkg = '', label = '', cat = -1, home = false }) {
+  if (home) return Math.random() < 0.3 ? { act: 'tap', line: pick(['回來了～', '歡迎回來']) } : null;
+  const kind = (APP_KINDS.find(([, re]) => re.test(pkg)) || [BY_CAT[cat]])[0];
+  const r = kind && APP_LINES[kind];
+  if (r) return { act: r.act, line: pick(r.lines) };
+  // 其他 App：不是每次都說話
+  if (!label || Math.random() < 0.6) return null;
+  return { act: 'tap', line: pick([`打開「${label}」了呢`, `「${label}」？`]) };
+}
+
 export { pick };

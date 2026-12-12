@@ -7,6 +7,18 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 開啟其他 App 時的反應：只需要看得到「可從桌面啟動的 App」與桌面本身（取得名稱與類型） -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <!-- 只用 OpenGL ES（WebGL），完全離線，不需要網路權限 -->
     <uses-feature android:glEsVersion="0x00030000" android:required="false" />
 

@@ -13,12 +13,16 @@ const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
  * 手肘、手腕的形狀與待機相同（見 stance.SIDE_HANDS），手指順著前臂往外。
  */
 function armsOpen(P, angle, fwd = 0) {
-  if (P.w <= 0.001 || angle <= 0.001) return;
-  const a = SIDE_HANDS.angle + angle;
+  if (P.w <= 0.001 || (angle <= 0.001 && Math.abs(fwd) <= 0.001)) return;
+  const a = SIDE_HANDS.angle + Math.max(0, angle);
+  // 張開角度很小時權重也跟著變小：從待機的手勢平順接過來，不會在門檻上一下子切換
+  const w0 = P.w;
+  P.w = w0 * Math.min(1, (Math.max(0, angle) + Math.abs(fwd)) / 0.06);
   for (const side of ['左', '右']) {
     P.spread(side, a, SIDE_HANDS.fwd + fwd, SIDE_HANDS.reach);
     P.aim(side, [Math.sin(a + 0.1), -Math.cos(a + 0.1), 0.1]);
   }
+  P.w = w0;
 }
 
 /** 跳躍的時間軸（秒）與高度曲線（0..1）；PetService.kt 的 hopCurve 必須與此相同 */
@@ -58,7 +62,7 @@ function jumpPose(P, t, e) {
   const fallK = k(J.fall + 0.2, J.land - 0.15) * (1 - k(J.land - 0.15, J.land));
   P.rotW('左ひざ', 'x', 0.25 * fallK); P.rotW('左足', 'x', -0.1 * fallK);
   // 手臂：起跳時往後下方，最高點張開約 40°，下落時張得更開（滑翔），落地後放下
-  const back = k(J.up - 0.05, J.up + 0.1) * (1 - k(J.up + 0.15, J.top));
+  const back = k(J.up - 0.08, J.up + 0.14) * (1 - k(J.up + 0.18, J.top));
   const open = k(J.up + 0.1, J.top + 0.15) * 0.3 + k(J.fall - 0.05, J.fall + 0.35) * 0.12
     - k(J.land - 0.4, J.land + 0.05) * 0.25 - k(J.land, J.dur - 0.05) * 0.17;
   P.w = w0 * e;
@@ -97,8 +101,12 @@ export const ACTIONS = {
       const k = Math.min(1, t / 0.8);
       const give = Math.sin(k * Math.PI) * (1 - k * 0.5);
       P.legs(0.22 * give); P.center(-0.012 * give);
-      const open = 1 - S(Math.min(1, t / 0.75));
+      // 手從下落時「目前」張開的程度開始慢慢放下（下落很短、手還沒全開時也連貫）
+      const from = P.fromState === 'fly' && P.from != null ? P.from : P.fromState ? 0 : 1;
+      const open = from * (1 - S(Math.min(1, t / 0.75)));
+      P.w = S(Math.min(1, t / 0.2)); // 前 0.2 秒從下落時（還在淡出）的手勢接過來
       armsOpen(P, 0.4 * open, -0.05 * open);
+      P.w = 1;
       P.rot('上半身', 0.05 * give, 0, 0);
       P.morph('困る', 0.5 * e); P.morph('ω', 0.4 * e);
     },

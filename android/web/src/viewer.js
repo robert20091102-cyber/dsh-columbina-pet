@@ -880,7 +880,9 @@ export class Viewer {
   play(key) {
     if (!this.mesh || this.top || !ACTIONS[key]) return false;
     if (this.state && this.state.name !== 'walk') return false;
-    this.action = { key, t: 0 };
+    // 從還在淡出的狀態接續（例如下落 → 落地：手從目前張開的程度慢慢放下，不會先跳到全開）
+    const f = this.stateFade;
+    this.action = { key, t: 0, from: f && f.w > 0 ? S(f.w) : null, fromState: f && f.name };
     this.react = null;
     // 跳躍：桌寵模式下讓視窗跟著往上跳（物理也會跟著反應），否則抬高模型
     this.hopByWindow = !!(ACTIONS[key].hop && this.onHop && this.onHop(key));
@@ -908,7 +910,8 @@ export class Viewer {
   setState(name, opts = {}) {
     const cur = this.state && this.state.name;
     if (cur === name) { if (this.state) Object.assign(this.state, opts); return; }
-    if (this.state) this.stateFade = { ...this.state, w: 1 };
+    // 從目前的權重開始淡出（還沒完全淡入就結束時不會先跳到全開）
+    if (this.state) this.stateFade = { ...this.state };
     this.state = name ? { name, t: 0, w: 0, ...opts } : null;
     if (name && name !== 'walk') {
       this.action = null; this.react = null;
@@ -1097,13 +1100,13 @@ export class Viewer {
     // 持續狀態（淡入 / 淡出）
     if (this.stateFade) {
       const f = this.stateFade;
-      f.t += dt; f.w -= dt * 4;
+      f.t += dt; f.w -= dt / stateFadeTime(f.name);
       if (f.w <= 0) this.stateFade = null;
       else { P.w = S(f.w); STATES[f.name](P, f.t); }
     }
     if (this.state) {
       const st = this.state;
-      st.t += dt; st.w = Math.min(1, st.w + dt * 4);
+      st.t += dt; st.w = Math.min(1, st.w + dt / stateFadeTime(st.name));
       P.w = S(st.w);
       STATES[st.name](P, st.t);
       if (st.name === 'sleep') exprV = 1; // 睡覺時不眨眼
@@ -1115,6 +1118,7 @@ export class Viewer {
       a.t += dt;
       const fade = Math.min(0.35, def.dur * 0.25);
       P.w = 1;
+      P.from = a.from; P.fromState = a.fromState;
       def.pose(P, a.t, S(Math.min(1, a.t / fade, Math.max(0, (def.dur - a.t) / fade))));
       exprV = 1;
       if (a.t >= def.dur) {
@@ -1277,6 +1281,10 @@ function ensureMainAmmo() {
   }
   return mainAmmo;
 }
+
+/** 狀態淡入 / 淡出的秒數：手臂動作大的狀態（下落張開雙手、飄浮）慢一點，手才會連貫地張開、放下 */
+const STATE_FADE = { fly: 0.6, float: 0.5, held: 0.35 };
+function stateFadeTime(name) { return STATE_FADE[name] || 0.25; }
 
 class MainPhysics {
   constructor(mesh) {

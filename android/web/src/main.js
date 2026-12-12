@@ -3,7 +3,7 @@ import { native } from './native.js';
 import * as vfs from './vfs.js';
 import { MENU_ACTIONS, JUMP } from './actions.js';
 import * as mot from './motions.js';
-import { LINES, greeting, pick } from './lines.js';
+import { LINES, greeting, pick, appReaction } from './lines.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.get('mode') === 'pet' ? 'pet' : 'app';
@@ -378,10 +378,29 @@ function initPet() {
         }
         break;
       }
+      case 'appOpen': reactToApp(msg); break;
       case 'pause': viewer.paused = true; break;
       case 'resume': viewer.paused = false; viewer.clock.getDelta(); break;
     }
   };
+
+  // ---- 開啟其他 App 時的反應（輔助功能服務只告訴我們 App 名稱與類型）
+  let nextAppReact = 0;
+  function reactToApp(m) {
+    if (settings.appReact === false || viewer.paused || !viewer.mesh || menuOpen()) return;
+    const now = Date.now();
+    touched(); // 使用者正在用手機：不算閒置
+    if (now < nextAppReact || sleeping() || busy() || viewer.action || viewer.top) return;
+    const r = appReaction(m);
+    if (!r) return;
+    nextAppReact = now + 20000; // 連續切換 App 時不要一直說話
+    say(r.line, 3500);
+    if (r.act === 'jump') viewer.play('jump');
+    else if (r.act && r.act.startsWith('gesture:')) {
+      const g = gestureByKey(r.act.slice(8));
+      if (g) playGesture(g); else viewer.tap(0.5, 0.35);
+    } else viewer.tap(0.5, 0.35);
+  }
 
   // ---- 自主行為：每秒檢查一次
   setInterval(() => {
@@ -711,6 +730,8 @@ function initApp() {
         seg([['above', '浮到鍵盤上方'], ['top', '浮到頂端'], ['off', '不動']], settings.imeFloat || 'above', (v) => { settings.imeFloat = v; save(); render(); })),
       h('p', { class: 'hint' }, '鍵盤收起後會回到原本的位置。若偵測不到鍵盤，可開啟下方的輔助功能偵測（只用來判斷鍵盤是否出現，不會讀取任何內容）。'),
       native.available ? h('button', { onclick: () => native.openImeHelper() }, native.imeHelperOn() ? '鍵盤偵測（輔助功能）：已開啟' : '開啟鍵盤偵測（輔助功能）') : null,
+      toggle('開啟其他 App 時有反應（說句話、做個小動作）', settings.appReact !== false, (v) => { settings.appReact = v; save(); }),
+      h('p', { class: 'hint' }, '需要開啟上面的「鍵盤偵測」輔助功能：它也會告訴桌寵目前切換到哪個 App（只有 App 名稱與類型，不讀取畫面內容；本 App 沒有網路權限，資料不會離開手機）。'),
       h('h3', {}, '操作方式'),
       h('ul', { class: 'hint' },
         h('li', {}, '點頭部：摸頭；點身體：隨機表情或動作；睡著時點一下會叫醒她'),

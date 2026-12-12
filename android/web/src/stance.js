@@ -26,7 +26,8 @@ export function localPos(mesh, bone, out) {
 /** 讓骨骼的子方向 from 轉到 to（皆為模型空間向量），以 w 混合 */
 function rotateBone(mesh, bone, from, to, w) {
   _dq.setFromUnitVectors(_a.copy(from).normalize(), _b.copy(to).normalize());
-  if (w < 1) _dq.slerpQuaternions(_id, _dq, w);
+  // 部分權重：只轉 w 的比例（slerpQuaternions(_id, _dq) 會先把 _dq 覆寫成 _id，以前權重 < 1 時完全不轉、到 1 才一次跳過去）
+  if (w < 1) _dq.slerp(_id, 1 - w);
   bone.parent.getWorldQuaternion(_pq);
   mesh.getWorldQuaternion(_mq);
   _pq.premultiply(_mq.invert()); // 父骨骼在模型空間的旋轉
