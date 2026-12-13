@@ -89,8 +89,32 @@ function decodeNames(entries, charset) {
 }
 
 /** 解壓 zip 成 {path: Uint8Array}，自動挑選讓 PMX 貼圖對得上的檔名編碼 */
+/** 只看 zip 的目錄與第一個模型檔的名稱（不解壓貼圖）：列出內建模型時用，省時間與記憶體 */
+export function peekZip(u8, fallbackName) {
+  const entries = readZipEntries(u8);
+  const names = zipNames(entries);
+  const pmx = names.map((n, i) => [n, i]).filter(([n]) => n && MODEL_EXT.test(n) && !n.startsWith('__MACOSX/')).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (!pmx.length) return null;
+  const variants = pmx.map(([p]) => ({ path: p, name: basename(p).replace(MODEL_EXT, '') }));
+  let name = fallbackName;
+  try { name = readModelInfo(entries[pmx[0][1]].data(), pmx[0][0]).modelName || fallbackName; } catch (_) { }
+  return { name: name || variants[0].name, variants };
+}
+
 export function unpackZip(u8) {
   const entries = readZipEntries(u8);
+  const names = zipNames(entries);
+  const files = {};
+  entries.forEach((e, i) => {
+    const n = names[i];
+    if (!n || n.startsWith('__MACOSX/') || basename(n).startsWith('._')) return;
+    files[n] = e.data();
+  });
+  return files;
+}
+
+/** 判斷 zip 檔名的編碼並解碼 */
+function zipNames(entries) {
   const ascii = entries.every((e) => e.utf8 || e.raw.every((b) => b < 0x80));
   let candidates = [];
   for (const cs of ascii ? ['utf-8'] : CHARSETS) {
@@ -120,14 +144,7 @@ export function unpackZip(u8) {
       candidates = [best.c];
     }
   }
-  const names = candidates[0].names;
-  const files = {};
-  entries.forEach((e, i) => {
-    const n = names[i];
-    if (!n || n.startsWith('__MACOSX/') || basename(n).startsWith('._')) return;
-    files[n] = e.data();
-  });
-  return files;
+  return candidates[0].names;
 }
 
 // ---------------------------------------------------------------- IndexedDB

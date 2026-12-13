@@ -70,23 +70,31 @@ const modelKey = () => (settings.model ? settings.model.id + '|' + settings.mode
 
 // ------------------------------------------------------------ 模型來源
 
-const builtinCache = new Map();
+const builtinCache = new Map(); // id → {name, variants}（只有清單，不含檔案）
 const builtinMissing = new Set();
-async function builtinModels() {
+let builtinLoaded = null; // 目前載入的內建模型 {id, files}：一次只解壓一個，省記憶體
+let builtinBytes = null; // 剛列清單時抓到的 zip（接著就要載入同一個時不必再抓一次）
+const fetchBuiltin = async (name) => {
+  if (builtinBytes && builtinBytes.name === name) { const u8 = builtinBytes.u8; builtinBytes = null; return u8; }
+  const res = await fetch('../models/' + encodeURIComponent(name));
+  return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+};
+async function builtinModels(onlyId = null) {
   const out = [];
   for (const name of native.listBuiltinModels()) {
     const id = 'builtin:' + name;
+    if (onlyId && id !== onlyId) continue;
     if (builtinMissing.has(id)) continue;
     if (!builtinCache.has(id)) {
       try {
-        const res = await fetch('../models/' + encodeURIComponent(name));
-        if (!res.ok) { builtinMissing.add(id); continue; } // 網頁版沒有內建模型，之後不再重抓
-        setStatus('解壓內建模型…');
-        const files = vfs.unpackZip(new Uint8Array(await res.arrayBuffer()));
-        const rec = vfs.buildModelRecord(files, name.replace(/\.zip$/i, ''));
-        if (!rec) continue;
-        rec.id = id;
-        rec.builtin = true;
+        const u8 = await fetchBuiltin(name);
+        if (!u8) { builtinMissing.add(id); continue; } // 網頁版沒有內建模型，之後不再重抓
+        if (onlyId) builtinBytes = { name, u8 };
+        const base = name.replace(/\.zip$/i, '');
+        const rec = vfs.peekZip(u8, base);
+        if (!rec) { builtinMissing.add(id); continue; }
+        // 檔名是中文（例如「桑多涅.zip」）時用檔名當顯示名稱：模型內的名稱常是英文或代號
+        if (/[^\x00-\x7f]/.test(base)) rec.name = base;
         builtinCache.set(id, rec);
       } catch (e) { console.warn(e); continue; }
     }
@@ -99,7 +107,17 @@ async function allModels() {
   return [...(await builtinModels()), ...(await vfs.listModels())];
 }
 async function modelFiles(id) {
-  if (id.startsWith('builtin:')) return builtinCache.get(id)?.files || null;
+  if (id.startsWith('builtin:')) {
+    if (builtinLoaded && builtinLoaded.id === id) return builtinLoaded.files;
+    builtinLoaded = null;
+    setStatus('解壓內建模型…');
+    const u8 = await fetchBuiltin(id.slice(8));
+    if (!u8) return null;
+    const rec = vfs.buildModelRecord(vfs.unpackZip(u8), '');
+    if (!rec) return null;
+    builtinLoaded = { id, files: rec.files };
+    return rec.files;
+  }
   return vfs.getModelFiles(id);
 }
 
@@ -110,7 +128,13 @@ async function loadCurrent() {
   // 已選的是使用者導入的模型時，不必解壓內建模型（省記憶體，桌寵模式尤其重要）
   const imported = await vfs.listModels();
   const sel0 = settings.model;
-  const models = sel0 && imported.some((m) => m.id === sel0.id) ? imported : [...(await builtinModels()), ...imported];
+  let models = sel0 && imported.some((m) => m.id === sel0.id) ? imported : null;
+  // 已選的是內建模型時只讀那一個的清單（其他內建模型等到 App 的模型頁才列出）
+  if (!models && sel0 && sel0.id.startsWith('builtin:')) {
+    const one = await builtinModels(sel0.id);
+    if (one.length) models = [...one, ...imported];
+  }
+  if (!models) models = [...(await builtinModels()), ...imported];
   if (seq !== loadSeq) return;
   let sel = settings.model;
   let m = sel && models.find((x) => x.id === sel.id);
