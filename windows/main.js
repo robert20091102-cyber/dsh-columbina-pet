@@ -50,7 +50,7 @@ let quitting = false;
 function openApp() {
   if (appWin && !appWin.isDestroyed()) { appWin.show(); appWin.focus(); return; }
   appWin = new BrowserWindow({
-    width: 460, height: 900, minWidth: 360, minHeight: 560,
+    width: 1080, height: 720, minWidth: 360, minHeight: 520,
     title: 'MMD 桌寵', icon: iconPath(), backgroundColor: '#1b1530', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, backgroundThrottling: true },
   });

@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   motionStyle: 'auto', // 動作風格：auto（哥倫比婭模型用哥倫比婭風格，其他角色用普通角色）| columbina | normal
   armPoses: {}, // 每個模型的手臂位置與跳躍幅度（key = 模型 id|variant；見 main.js armPose）
   snapScale: 2,
+  layout: 'auto', // App 介面排列：auto（橫向寬螢幕時左右，否則上下）| stack（上下）| right（設定在右）| left（設定在左）
+  viewPad: true, // 模型檢視區的縮放、移動按鈕
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
   walkTime: 0, // 每次散步的時長（秒，實際會在 ±25% 內隨機）；0 = 自動（隨機走一小段，約 1～4 秒）

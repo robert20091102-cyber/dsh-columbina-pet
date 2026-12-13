@@ -653,9 +653,56 @@ function initApp() {
       },
     }, label));
   }
-  const syncInset = () => viewer.setInset(Math.min(sheet.offsetHeight, innerHeight * 0.6));
+  // ---- 介面排列：上下（設定面板蓋在畫面下方）或左右（設定面板在一側，模型檢視在另一側）
+  let side = null; // null | 'right' | 'left'
+  const syncInset = () => {
+    const ins = side ? 0 : Math.min(sheet.offsetHeight, innerHeight * 0.6);
+    viewer.setInset(ins);
+    document.body.style.setProperty('--inset', ins + 'px');
+    document.body.style.setProperty('--side-w', side ? sheet.offsetWidth + 'px' : '0px');
+  };
+  const applyLayout = () => {
+    const l = settings.layout || 'auto';
+    side = l === 'right' || l === 'left' ? l : l === 'auto' && innerWidth >= 700 && innerWidth > innerHeight * 1.15 ? 'right' : null;
+    document.body.classList.toggle('side', !!side);
+    document.body.classList.toggle('side-right', side === 'right');
+    document.body.classList.toggle('side-left', side === 'left');
+    syncInset();
+  };
+  applyLayout();
+  window.addEventListener('resize', applyLayout);
   new ResizeObserver(syncInset).observe(sheet);
   sheet.addEventListener('transitionend', syncInset);
+
+  // ---- 縮放與移動按鈕（按住會連續動作）
+  const pad = $('#viewctl');
+  const padBtn = (label, title, fn) => {
+    if (!fn) return h('button', { class: 'blank', tabindex: -1 });
+    const b = h('button', { title }, label);
+    let t1 = 0, t2 = 0;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      stop();
+      fn(1);
+      t1 = setTimeout(() => { t2 = setInterval(() => fn(0.35), 40); }, 320);
+      try { b.setPointerCapture(e.pointerId); } catch (_) { }
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
+    return b;
+  };
+  const PAN = 0.06;
+  pad.append(
+    padBtn('＋', '放大', (k) => viewer.zoomView(Math.pow(0.88, k))),
+    padBtn('▲', '模型往上', (k) => viewer.panView(0, PAN * k)),
+    padBtn('－', '縮小', (k) => viewer.zoomView(Math.pow(1 / 0.88, k))),
+    padBtn('◀', '模型往左', (k) => viewer.panView(-PAN * k, 0)),
+    padBtn('⟲', '重置視角', () => { viewer.controls.userMoved = false; viewer.frameCamera(true); }),
+    padBtn('▶', '模型往右', (k) => viewer.panView(PAN * k, 0)),
+    padBtn(),
+    padBtn('▼', '模型往下', (k) => viewer.panView(0, -PAN * k)),
+    padBtn());
+  pad.hidden = settings.viewPad === false;
   window.onBack = () => {
     if (!sheet.classList.contains('collapsed')) { sheet.classList.add('collapsed'); return true; }
     return false;
@@ -802,6 +849,13 @@ function initApp() {
         seg([[30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.fps, (v) => { settings.fps = v; save(); native.setRefreshRate(v); render(); })),
       h('p', { class: 'hint' }, '90 / 120 需要手機螢幕支援高更新率。物理在背景執行緒計算，不會拖慢操作；仍覺得卡可以把畫質調成「流暢」。'),
       toggle('卡頓時自動降低解析度', settings.adaptiveRes !== false, (v) => { settings.adaptiveRes = v; save(); viewer.setSettings(viewerSettings()); }),
+      h('h3', {}, '介面'),
+      h('div', { class: 'row' }, h('span', {}, '模型檢視與設定的排列')),
+      seg([['auto', '自動'], ['stack', '上下'], ['right', '設定在右'], ['left', '設定在左']], settings.layout || 'auto', (v) => {
+        settings.layout = v; save(); applyLayout(); render();
+      }),
+      h('p', { class: 'hint' }, '「上下」：設定面板在畫面下方；「設定在右 / 在左」：左右排列，模型檢視在另一邊。「自動」：橫向的寬螢幕（平板橫放、電腦）左右排列，手機直向上下排列。左右排列時點目前的分頁可以把設定收成一條窄欄。'),
+      toggle('顯示縮放與移動按鈕（模型檢視區左下角）', settings.viewPad !== false, (v) => { settings.viewPad = v; save(); pad.hidden = !v; }),
       h('h3', {}, '3D → 2D 圖片'),
       h('div', { class: 'row' }, h('span', {}, '解析度'),
         seg([[1, '1×'], [2, '2×'], [3, '3×']], settings.snapScale, (v) => { settings.snapScale = v; save(); render(); })),
@@ -1098,7 +1152,8 @@ function initApp() {
     if (!down || Date.now() - down.t > 400 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
     if (viewer.state && viewer.state.name === 'sleep') { viewer.setState(null); viewer.play('wake'); return; }
     if (viewer.top) return;
-    if (viewer.hitHead(e.clientX, e.clientY)) viewer.play('pat');
+    const vr = e.currentTarget.getBoundingClientRect(); // 左右排列時畫布不在畫面左上角
+    if (viewer.hitHead(e.clientX - vr.left, e.clientY - vr.top)) viewer.play('pat');
     else if (Math.random() < 0.6) viewer.tap();
     else gestureList().then((g) => { const m = pick(g); if (m && !viewer.busy) playGesture(m); else viewer.play('tilt'); });
   });

@@ -229,6 +229,8 @@ export class Viewer {
     }
     this._resize = () => this.resize();
     window.addEventListener('resize', this._resize);
+    // 版面改變（設定面板改成左右排列、收合）時畫布大小會變，視窗大小不一定變
+    if (window.ResizeObserver) new ResizeObserver(() => this.resize()).observe(canvas);
     document.addEventListener('visibilitychange', () => { this.paused = document.hidden; if (!this.paused) this.clock.getDelta(); });
     this.resize();
     const loop = (now) => { requestAnimationFrame(loop); this.frame(now); };
@@ -288,6 +290,35 @@ export class Viewer {
     if (Math.abs(sh.x - x) < 0.01 && Math.abs(sh.y - y) < 0.01) return;
     sh.x = x; sh.y = y;
     this.applyViewOffset();
+  }
+
+  /** App：縮放（k < 1 拉近、> 1 拉遠），以目前注視點為中心 */
+  zoomView(k) {
+    const c = this.controls;
+    if (!c || !this.mesh) return;
+    const off = this.camera.position.clone().sub(c.target);
+    const base = this.camDist || off.length();
+    off.setLength(THREE.MathUtils.clamp(off.length() * k, base * 0.06, base * 6));
+    this.camera.position.copy(c.target).add(off);
+    c.userMoved = true;
+    c.update();
+  }
+
+  /** App：把整個模型在畫面上移動（dx 往右、dy 往上為正，單位 = 畫面高度的比例） */
+  panView(dx, dy) {
+    const c = this.controls;
+    if (!c || !this.mesh) return;
+    const dist = this.camera.position.distanceTo(c.target);
+    const viewH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) / (this.camera.zoom || 1);
+    this.camera.updateMatrixWorld();
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
+    // 模型往右 = 鏡頭往左
+    const move = right.multiplyScalar(-dx * viewH).add(up.multiplyScalar(-dy * viewH));
+    this.camera.position.add(move);
+    c.target.add(move);
+    c.userMoved = true;
+    c.update();
   }
 
   // ------------------------------------------------------------ 載入
