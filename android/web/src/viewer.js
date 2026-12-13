@@ -1002,13 +1002,13 @@ export class Viewer {
       /** 把手放到相對位置（見 stance.reach） */
       reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
       /** 手臂往外張開（見 stance.spreadArm） */
-      spread(side, angle, fwd, reachK, bend = stance.SIDE_HANDS.bend) { stance.spreadArm(v, side, angle, fwd, reachK, bend, P.w); },
+      spread(side, angle, fwd, reachK, bend = stance.handsFor(v).bend) { stance.spreadArm(v, side, angle, fwd, reachK, bend, P.w); },
       /** 待機基準的雙手（套用設定的張開角度），見 stance.handsFor */
       get hands() { return stance.handsFor(v); },
       /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
-      air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height * (v.jumpScale ?? 1)); },
+      air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height * v.jumpK); },
       /** 跳躍的姿勢幅度（設定「跳躍幅度」；姿勢最多放大到 1.5 倍，避免關節折過頭） */
-      get jumpPose() { return Math.min(1.5, Math.max(0, v.jumpScale ?? 1)); },
+      get jumpPose() { return Math.min(1.5, Math.max(0, v.jumpK)); },
       /** 讓最低的腳尖離地 h（身高比例）：h = 0 就是剛好踩在地上 */
       floor(h = 0) {
         const a = v.anchor;
@@ -1050,6 +1050,8 @@ export class Viewer {
   }
 
   /** 目前動作風格的持續狀態 / 內建動作（普通角色的走路、跳躍、下落、落地不同，其餘共用） */
+  /** 跳躍幅度（這個模型的設定） */
+  get jumpK() { return (this.armPose && this.armPose.jumpScale) || 1; }
   get stateDefs() { return this.stanceStyle ? STATES : NORMAL_STATE_DEFS; }
   get actionDefs() { return this.stanceStyle ? ACTIONS : NORMAL_ACTION_DEFS; }
 

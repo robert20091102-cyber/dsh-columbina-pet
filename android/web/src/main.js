@@ -3,6 +3,7 @@ import { native } from './native.js';
 import * as vfs from './vfs.js';
 import { MENU_ACTIONS, JUMP } from './actions.js';
 import { NORMAL_JUMP, NORMAL_WALK_SPEED } from './normal-motion.js';
+import { DEFAULT_ARM, COLUMBINA_ARM } from './stance.js';
 import * as mot from './motions.js';
 import { LINES, LINE_KINDS, customLinesFor, greeting, pick, appReaction } from './lines.js';
 
@@ -30,8 +31,7 @@ const viewer = new Viewer($('#view'), { mode: MODE, onStatus: setStatus });
 if (MODE === 'pet') {
   viewer.onHop = () => {
     const J = viewer.stanceStyle ? JUMP : NORMAL_JUMP; // 普通角色跳得較快、較高
-    const k = settings.jumpScale ?? 1; // 跳躍幅度
-    return native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * J.height * k), J);
+    return native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * J.height * viewer.jumpK), J); // 跳躍幅度：每個模型各自設定
   };
 }
 
@@ -42,8 +42,18 @@ function motionStyle() {
   return viewer.isColumbina ? 'columbina' : 'normal';
 }
 viewer.setSettings(viewerSettings());
-viewer.jumpScale = settings.jumpScale ?? 1;
-window.viewer = viewer; // 除錯用
+window.viewer = viewer;
+
+/** 目前模型的手臂與跳躍設定（每個模型各自儲存；沒設定過的用預設值，哥倫比婭的手肘預設稍微往內收） */
+function armPose() {
+  const base = viewer.isColumbina ? COLUMBINA_ARM : DEFAULT_ARM;
+  return { ...base, ...((settings.armPoses || {})[modelKey()] || {}) };
+}
+function setArmPose(patch) {
+  const all = { ...(settings.armPoses || {}) };
+  if (patch) all[modelKey()] = { ...(all[modelKey()] || {}), ...patch }; else delete all[modelKey()];
+  settings.armPoses = all;
+} // 除錯用
 
 function viewerSettings() {
   return {
@@ -221,10 +231,13 @@ async function applyStandPose() {
   // 桌寵散步的速度跟著步伐（普通角色走得比較快）
   native.setPetWalkSpeed(style ? 1 : NORMAL_WALK_SPEED);
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
-  // 雙手往兩側張開的角度（度；走路、待機等程序動作，VMD 動作不受影響）
-  const hand = (settings.armAngle ?? 14) * Math.PI / 180;
-  const fwd = (settings.armFwd ?? 8) * Math.PI / 180;
-  if (viewer.handAngle !== hand || viewer.handFwd !== fwd) { viewer.handAngle = hand; viewer.handFwd = fwd; viewer.standClip = undefined; }
+  // 這個模型的手臂位置與跳躍幅度（走路、待機等程序動作，VMD 動作不受影響）
+  const arm = armPose();
+  if (JSON.stringify(viewer.armPose) !== JSON.stringify(arm)) {
+    const sameHands = viewer.armPose && ['armAngle', 'armFwd', 'armBend', 'elbowIn'].every((k) => viewer.armPose[k] === arm[k]);
+    viewer.armPose = arm;
+    if (!sameHands) viewer.standClip = undefined;
+  }
   let clip = null;
   if (settings.standPose) {
     const list = builtinMotionList().length ? builtinMotionList() : await allMotions();
@@ -340,11 +353,10 @@ function initPet() {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
         const prevGest = JSON.stringify(settings.gestures);
-        const standKey = () => [settings.standPose, settings.motionStyle, settings.armAngle, settings.armFwd].join('|');
+        const standKey = () => [settings.standPose, settings.motionStyle, JSON.stringify((settings.armPoses || {})[modelKey()])].join('|');
         const prevStand = standKey();
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
-        viewer.jumpScale = settings.jumpScale ?? 1;
         if (modelKey() !== prevKey) loadCurrent();
         else {
           viewer.setMorphOverrides((settings.morphs || {})[modelKey()]);
@@ -720,19 +732,7 @@ function initApp() {
           async (v) => { settings.motionStyle = v; save(); await applyStandPose(); render(); })),
       h('p', { class: 'hint' }, '哥倫比婭：雙手垂在兩側、踮腳、慢步飄著走、輕輕跳。普通角色：三七步站姿、腳踩地正常走路並擺手、蹲下起跳與落地緩衝。'
         + '「自動」時哥倫比婭模型用哥倫比婭風格，其他角色用普通角色（目前：' + (motionStyle() === 'columbina' ? '哥倫比婭' : '普通角色') + '）。'),
-      slider('雙手往兩側張開', settings.armAngle ?? 14, 4, 40, 1, async (v, done) => {
-        settings.armAngle = v;
-        if (done) { save(); await applyStandPose(); }
-      }, (v) => v + '°'),
-      slider('雙手往前 / 往後', settings.armFwd ?? 8, -20, 30, 1, async (v, done) => {
-        settings.armFwd = v;
-        if (done) { save(); await applyStandPose(); }
-      }, (v) => (v > 0 ? '往前 ' + v + '°' : v < 0 ? '往後 ' + -v + '°' : '正下方')),
-      h('p', { class: 'hint' }, '待機、走路、跳躍等內建動作時手臂的位置（所有角色通用，預設張開 14°、往前 8°）；播放 .vmd 動作時不受影響。'),
-      slider('跳躍幅度', settings.jumpScale ?? 1, 0.3, 2, 0.1, (v, done) => {
-        settings.jumpScale = v; viewer.jumpScale = v;
-        if (done) save();
-      }, (v) => Math.round(v * 100) + '%'),
+      armPanel(),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },
@@ -744,6 +744,30 @@ function initApp() {
       others.length ? h('details', {},
         h('summary', {}, `其他內建動作（${others.length}，為其他體型設計，可能不自然）`),
         h('div', { class: 'list' }, others.map(row))) : null);
+  }
+
+  /** 這個模型的手臂位置與跳躍幅度（每個模型各自儲存） */
+  function armPanel() {
+    const arm = armPose();
+    const mname = (lastLoad && lastLoad.model && lastLoad.model.name) || '目前的角色';
+    const set = (key, apply = true) => async (v, done) => {
+      setArmPose({ [key]: v });
+      if (!done) return;
+      save();
+      if (apply) await applyStandPose(); else viewer.armPose = armPose();
+    };
+    const deg = (v) => v + '°';
+    return h('div', {},
+      h('h3', {}, '手臂與跳躍（' + mname + '）'),
+      slider('雙手往兩側張開', arm.armAngle, 4, 40, 1, set('armAngle'), deg),
+      slider('雙手往前 / 往後', arm.armFwd, -20, 30, 1, set('armFwd'), (v) => (v > 0 ? '往前 ' + v + '°' : v < 0 ? '往後 ' + -v + '°' : '正下方')),
+      slider('手肘彎曲', arm.armBend, 0, 60, 1, set('armBend'), (v) => (v ? v + '°' : '伸直')),
+      slider('手肘往內收', arm.elbowIn, 0, 100, 5, set('elbowIn'), (v) => (v ? v + '%' : '不內收')),
+      slider('跳躍幅度', arm.jumpScale, 0.3, 2, 0.1, set('jumpScale', false), (v) => Math.round(v * 100) + '%'),
+      h('div', { class: 'row gap' },
+        h('button', { onclick: async () => { setArmPose(null); save(); await applyStandPose(); render(); } }, '恢復這個角色的預設值')),
+      h('p', { class: 'hint' }, '每個角色各自儲存。待機、走路、跳躍等內建動作時的手臂位置（預設：張開 14°、往前 8°、手肘微彎 14°'
+        + (viewer.isColumbina ? '、哥倫比婭手肘往內收 ' + COLUMBINA_ARM.elbowIn + '%' : '') + '）；播放 .vmd 動作時不受影響。'));
   }
 
   function morphPanel() {

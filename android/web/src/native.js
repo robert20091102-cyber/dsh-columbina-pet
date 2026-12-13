@@ -4,7 +4,7 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  v: 6, // 設定版本
+  v: 7, // 設定版本
   style: 'mmd', // mmd | cel | flat
   quality: 'medium', // low | medium | high
   outline: true,
@@ -17,9 +17,7 @@ export const DEFAULT_SETTINGS = {
   gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
   motionStyle: 'auto', // 動作風格：auto（哥倫比婭模型用哥倫比婭風格，其他角色用普通角色）| columbina | normal
-  armAngle: 14, // 待機、走路等程序動作時雙手離開身體的角度（度）
-  armFwd: 8, // 待機、走路等程序動作時雙手往前（+）/ 往後（−）的角度（度）
-  jumpScale: 1, // 跳躍幅度（高度與動作大小的倍數）
+  armPoses: {}, // 每個模型的手臂位置與跳躍幅度（key = 模型 id|variant；見 main.js armPose）
   snapScale: 2,
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
@@ -66,6 +64,14 @@ export const native = {
     if (s.v < 5) { s.floorBounce = false; s.v = 5; }
     // 1.9.0：「哥倫比婭風格姿勢」開關改成動作風格（自動 / 哥倫比婭 / 普通角色）
     if (s.v < 6) { s.motionStyle = saved.stance === false ? 'normal' : 'auto'; delete s.stance; s.v = 6; }
+    // 1.9.4：手臂張開 / 前後角度、跳躍幅度改成每個模型各自設定（之前是所有角色共用，搬到目前的模型）
+    if (s.v < 7) {
+      const old = {};
+      for (const k of ['armAngle', 'armFwd', 'jumpScale']) if (saved[k] != null) old[k] = saved[k];
+      if (Object.keys(old).length && s.model) s.armPoses = { ...(s.armPoses || {}), [s.model.id + '|' + s.model.variant]: old };
+      delete s.armAngle; delete s.armFwd; delete s.jumpScale;
+      s.v = 7;
+    }
     // 1.6.14：「shoes off」不再提供滑桿，清掉之前存下的值
     for (const k in s.morphs || {}) if (s.morphs[k]) delete s.morphs[k]['shoes off'];
     return s;

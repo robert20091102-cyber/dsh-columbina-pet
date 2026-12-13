@@ -20,7 +20,7 @@ function armsOpen(P, angle, fwd = 0) {
   const w0 = P.w;
   P.w = w0 * Math.min(1, (Math.max(0, angle) + Math.abs(fwd)) / 0.06);
   for (const side of ['左', '右']) {
-    P.spread(side, a, H.fwd + fwd, H.reach);
+    P.spread(side, a, H.fwd + fwd, H.reach, H.bend);
     P.aim(side, [Math.sin(a + 0.1), -Math.cos(a + 0.1), 0.1]);
   }
   P.w = w0;

@@ -88,6 +88,8 @@ export function measure(viewer) {
     toeY: toe ? localPos(mesh, toe, new THREE.Vector3()).y : 0,
     shoulder: sh, // 左肩（右肩以 x 鏡像）
     arm: sh.distanceTo(el) + el.distanceTo(wr),
+    upper: sh.distanceTo(el),
+    fore: el.distanceTo(wr),
   };
   return out;
 }
@@ -153,22 +155,44 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
 }
 
 /**
- * 待機基準姿勢的雙手（哥倫比婭與普通角色共用，依一般角色的錄影）：雙手放鬆垂在身體兩側、稍微離開身體，
- * 手肘朝正後方微彎（和一般人手臂自然下垂時相同，前臂不另外扭轉），手指放鬆微彎（curlFingers）。
- * angle：肩→手腕離開垂直的角度（可在設定調整，見 handsFor）；fwd：往前；reach：手臂伸直程度；
- * bend：手肘彎曲方向（相對：外、下、前；負 z = 朝後）。
+ * 待機基準姿勢的雙手（所有角色共用，依一般角色的錄影與參考圖）：雙手自然下垂在身體兩側、稍微離開身體，
+ * 手臂幾乎伸直、手肘微彎（約 14°，朝正後方），前臂不另外扭轉，手指放鬆微彎（curlFingers）。
+ * angle：肩→手腕離開垂直的角度；fwd：往前；reach：肩→手腕距離 / 手臂全長；
+ * bend：手肘彎曲方向（相對：外、下、前；負 x = 手肘往身體內側收、負 z = 朝後）。
+ * 每個模型可在設定調整（viewer.armPose，見 handsFor）。
  */
-export const BASE_HANDS = { angle: 0.24, fwd: 0.14, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
-/** 舊名稱：哥倫比婭的手和普通角色使用相同的關節朝向與角度 */
+export const BASE_HANDS = { angle: 0.244, fwd: 0.14, reach: 0.992, bend: [0.05, 0, -1], curl: 1 };
+/** 舊名稱 */
 export const SIDE_HANDS = BASE_HANDS;
-/** 套用使用者設定的張開角度、前後角度（viewer.handAngle / handFwd，弧度）後的基準手部姿勢 */
+/**
+ * 每個模型的手臂與跳躍設定（角度為度；elbowIn：手肘往內收 0–100%；jumpScale：跳躍幅度倍數）。
+ * 哥倫比婭預設手肘稍微往內收（手腕以下仍順著前臂，不往外翻）。
+ */
+export const DEFAULT_ARM = { armAngle: 14, armFwd: 8, armBend: 14, elbowIn: 0, jumpScale: 1 };
+export const COLUMBINA_ARM = { ...DEFAULT_ARM, elbowIn: 35 };
+const RAD = Math.PI / 180;
+/** 手肘彎曲 flexDeg 度時，肩→手腕的距離占手臂全長的比例（依這個模型上臂、前臂的長度） */
+export function reachFor(anchor, flexDeg) {
+  const u = anchor && anchor.upper ? anchor.upper : 1;
+  const f = anchor && anchor.fore ? anchor.fore : 1;
+  const c = Math.cos(Math.max(0, flexDeg) * RAD);
+  return Math.sqrt(u * u + f * f + 2 * u * f * c) / (u + f);
+}
+let _hv = null, _hp = null, _ha = null, _hh = BASE_HANDS;
+/** 套用這個模型的設定（viewer.armPose）後的基準手部姿勢 */
 export function handsFor(viewer) {
-  const a = viewer && viewer.handAngle;
-  const f = viewer && viewer.handFwd;
-  const h = { ...BASE_HANDS };
-  if (Number.isFinite(a)) h.angle = a;
-  if (Number.isFinite(f)) h.fwd = f;
-  return h;
+  const p = viewer && viewer.armPose;
+  if (!p) return BASE_HANDS;
+  if (_hv === viewer && _hp === p && _ha === viewer.anchor) return _hh;
+  _hv = viewer; _hp = p; _ha = viewer.anchor;
+  _hh = {
+    ...BASE_HANDS,
+    angle: (p.armAngle ?? DEFAULT_ARM.armAngle) * RAD,
+    fwd: (p.armFwd ?? DEFAULT_ARM.armFwd) * RAD,
+    reach: reachFor(viewer.anchor, p.armBend ?? DEFAULT_ARM.armBend),
+    bend: [0.05 - 0.6 * (p.elbowIn ?? 0) / 100, 0, -1],
+  };
+  return _hh;
 }
 export function sideHands(viewer, w = 1) {
   const h = handsFor(viewer);

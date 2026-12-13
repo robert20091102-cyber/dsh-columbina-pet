@@ -177,7 +177,7 @@ function jumpPose(P, t, e) {
   const B = NORMAL_HANDS, H = P.hands;
   const [ang, fwd, reach] = keys(JUMP_ARMS, t);
   for (const side of ['左', '右']) {
-    P.spread(side, H.angle + (ang - B.angle) * a, H.fwd + (fwd - B.fwd) * a, B.reach + (reach - B.reach) * a, B.bend);
+    P.spread(side, H.angle + (ang - B.angle) * a, H.fwd + (fwd - B.fwd) * a, H.reach + (reach - B.reach) * a, H.bend);
   }
   // 上半身：預備、落地時前傾
   P.rot('上半身', 0.25 * crouch + 0.05 * tuck, 0, 0);
