@@ -467,6 +467,8 @@ class PetService : Service() {
     private var vx = 0f
     private var vy = 0f
     private var walkTarget = 0f
+    /** 依時間散步（秒）：剩下的時間；走到螢幕邊緣會轉身繼續走。< 0 = 依距離散步（walkBy） */
+    private var walkLeft = -1f
     /** 散步速度倍數（網頁依動作風格設定：哥倫比婭 1，普通角色較快） */
     var walkSpeedK = 1f
     // 跳躍的時間軸（秒）：與網頁的跳躍動作一致，依動作風格不同
@@ -519,6 +521,21 @@ class PetService : Service() {
         walkTarget = (params.x + dp(dxDp)).coerceIn(0f, (sw - params.width).toFloat())
         if (abs(walkTarget - params.x) < dp(10f)) return
         walkDir = sign(walkTarget - params.x).toInt()
+        walkLeft = -1f
+        startMotion(Mode.WALK)
+        send("""{"type":"walk","dir":$walkDir}""")
+    }
+
+    /** 散步 sec 秒（dir：1 往右、-1 往左、0 隨機）；碰到螢幕邊緣就轉身往回走 */
+    fun walkFor(sec: Float, dir: Int) {
+        if (touching || appForeground || mode != Mode.NONE || sec <= 0f) return
+        val (sw, _) = screenSize()
+        val hi = (sw - params.width).toFloat()
+        var d = if (dir != 0) sign(dir.toFloat()).toInt() else if (Math.random() < 0.5) -1 else 1
+        // 已經在邊緣、又面向牆壁時先轉身
+        if (d > 0 && params.x >= hi - dp(10f)) d = -1 else if (d < 0 && params.x <= dp(10f)) d = 1
+        walkDir = d
+        walkLeft = sec.coerceAtMost(600f)
         startMotion(Mode.WALK)
         send("""{"type":"walk","dir":$walkDir}""")
     }
@@ -601,7 +618,16 @@ class PetService : Service() {
                 // 哥倫比婭：約 1.22 秒一步、每步約 0.28 身高（與 actions.js 的走路關鍵格一致），隨桌寵大小縮放；
                 // 普通角色的步伐較快（walkSpeedK，見 normal-motion.js）
                 fx += dp(58f * scale * walkSpeedK) * dt * walkDir
-                if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
+                if (walkLeft >= 0f) {
+                    walkLeft -= dt
+                    val hi = (screenSize().first - params.width).toFloat()
+                    if ((walkDir > 0 && fx >= hi) || (walkDir < 0 && fx <= 0f)) {
+                        fx = fx.coerceIn(minOf(0f, hi), maxOf(0f, hi))
+                        walkDir = -walkDir
+                        send("""{"type":"walkTurn","dir":$walkDir}""")
+                    }
+                    if (walkLeft <= 0f) finished = "walkEnd"
+                } else if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
                     fx = walkTarget
                     finished = "walkEnd"
                 }

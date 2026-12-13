@@ -328,13 +328,20 @@ function initPet() {
   }
   const gestureByKey = (k) => gestures.find((g) => g.meta && g.meta.key === k);
 
+  /** 散步：有設定時長就走那麼久（±25%，碰到螢幕邊緣轉身）；自動則隨機走 autoDp 的距離 */
+  function startWalk(autoDp) {
+    const sec = +settings.walkTime || 0;
+    if (sec > 0) native.petWalkFor(sec * (0.75 + Math.random() * 0.5), 0);
+    else native.petWalk((Math.random() < 0.5 ? -1 : 1) * autoDp);
+  }
+
   // ---- 長按選單
   let menuItems = [];
   function buildMenu() {
     menuItems = [
       ...MENU_ACTIONS.map((a) => ({ icon: a.icon, label: a.label, run: () => doAction(a.key) })),
       ...gestures.slice(0, 11).map((g) => ({ icon: g.icon, label: g.label, run: () => doGesture(g) })),
-      { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
+      { icon: '🚶', label: '散步', run: () => startWalk(100 + Math.random() * 120) },
       { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(line('sleep', LINES.sleep)); } },
       { icon: '🔄', label: '重置動作', run: () => { viewer.resetMotion(); native.petSettle(); } },
       { icon: '⚙', label: '打開 App', run: () => native.openApp() },
@@ -422,6 +429,7 @@ function initPet() {
         viewer.setState('walk', { dir: msg.dir });
         if (Math.random() < 0.25) say(line('walk', LINES.walk), 2000);
         break;
+      case 'walkTurn': if (viewer.state && viewer.state.name === 'walk') viewer.state.dir = msg.dir; break; // 走到螢幕邊緣轉身
       case 'walkEnd': if (viewer.state && viewer.state.name === 'walk') viewer.setState(null); break;
       case 'battery': {
         if (!settings.battery) break;
@@ -485,7 +493,7 @@ function initPet() {
     }
     if (settings.petWalk && now > nextWalk) {
       nextWalk = now + 25000 + Math.random() * 45000;
-      native.petWalk((Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 180) * (viewer.stanceStyle ? 1 : 1.6));
+      startWalk((60 + Math.random() * 180) * (viewer.stanceStyle ? 1 : 1.6));
       return;
     }
     if (settings.autoActions && now > nextAuto) {
@@ -945,6 +953,8 @@ function initApp() {
       h('div', { class: 'row' }, h('span', {}, ''), h('button', { onclick: () => { settings.floorLift = 28; settings.imeLift = 0; save(); render(); } }, '恢復預設高度')),
       h('h3', {}, '互動與行為'),
       toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
+      slider('每次散步的時間', +settings.walkTime || 0, 0, 60, 1, (v, done) => { settings.walkTime = v; if (done) save(); }, (v) => (v ? '約 ' + v + ' 秒' : '自動（短短走幾步）')),
+      h('p', { class: 'hint' }, '自己散步與長按選單的「散步」都會走這麼久（每次在 ±25% 內隨機），走到螢幕邊緣會轉身往回走；點她或拖曳隨時可以讓她停下。'),
       toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),
       toggle('對話氣泡', settings.bubbles, (v) => { settings.bubbles = v; save(); }),
       toggle('整點報時', settings.hourly, (v) => { settings.hourly = v; save(); }),

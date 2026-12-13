@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   snapScale: 2,
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
+  walkTime: 0, // 每次散步的時長（秒，實際會在 ±25% 內隨機）；0 = 自動（隨機走一小段，約 1～4 秒）
   hideOuter: false, // 只顯示身體（隱藏外衣）
   showHead: true, // 顯示頭飾
   appReact: true, // 開啟其他 App 時有反應（需要開啟鍵盤偵測的輔助功能）
@@ -102,6 +103,7 @@ export const native = {
   isPetRunning: () => (A ? A.isPetRunning() : false),
   openApp: () => A && A.openApp(),
   petWalk: (dx) => A && A.petWalk(dx),
+  petWalkFor: (sec, dir = 0) => A && (A.petWalkFor ? A.petWalkFor(sec, dir) : A.petWalk((dir || 1) * sec * 58)),
   /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */
   petHop: (heightDp, J) => !!(A && A.petHop && A.petHop(heightDp, J.up, J.top, J.fall, J.land)),
   /** 桌寵散步的速度（哥倫比婭慢步的倍數） */

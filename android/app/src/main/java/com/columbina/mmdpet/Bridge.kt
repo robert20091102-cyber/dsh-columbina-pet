@@ -99,6 +99,12 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         main.post { PetService.instance?.walkBy(dxDp) }
     }
 
+    /** 桌寵散步 sec 秒（dir：1 右、-1 左、0 隨機），碰到螢幕邊緣會轉身 */
+    @JavascriptInterface
+    fun petWalkFor(sec: Float, dir: Int) {
+        main.post { PetService.instance?.walkFor(sec, dir) }
+    }
+
     /** 動作重置後：開啟重力時若停在半空中（例如跳到一半被長按），讓桌寵落回地面 */
     @JavascriptInterface
     fun petSettle() {
