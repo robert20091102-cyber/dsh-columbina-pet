@@ -1446,12 +1446,43 @@ export class Viewer {
         if (this.phys && this.settings.physics) this.phys.apply(this.mesh);
       }
       this.effect.render(this.scene, this.camera);
+      this.readProbes();
       return;
     }
     this.time += dt;
     this.poseDirty = false;
     this.simulate(dt);
     this.effect.render(this.scene, this.camera);
+    this.readProbes();
+  }
+
+  /**
+   * 畫面上 (x, y)（CSS px）附近有沒有畫到東西（不透明度 > 約 8%）；在下一次繪製後讀取。
+   * Windows 版用來讓透明的地方點下去穿透到後面的視窗。
+   */
+  probeAlpha(x, y, r = 3) {
+    return new Promise((resolve) => {
+      (this.probes ||= []).push({ x, y, r, resolve });
+      setTimeout(() => resolve(null), 300); // 沒在繪製（暫停等）就不判斷
+    });
+  }
+
+  readProbes() {
+    if (!this.probes || !this.probes.length) return;
+    const list = this.probes; this.probes = [];
+    const gl = this.renderer.getContext(), c = this.canvas;
+    const k = c.width / Math.max(1, c.clientWidth);
+    for (const p of list) {
+      const n = Math.max(1, Math.round(p.r * 2 * k));
+      const px = Math.round(p.x * k - n / 2), py = Math.round(c.height - p.y * k - n / 2);
+      const x0 = Math.max(0, px), y0 = Math.max(0, py), x1 = Math.min(c.width, px + n), y1 = Math.min(c.height, py + n);
+      if (x1 <= x0 || y1 <= y0) { p.resolve(false); continue; }
+      const buf = new Uint8Array((x1 - x0) * (y1 - y0) * 4);
+      gl.readPixels(x0, y0, x1 - x0, y1 - y0, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      let hit = false;
+      for (let i = 3; i < buf.length; i += 4) if (buf[i] > 20) { hit = true; break; }
+      p.resolve(hit);
+    }
   }
 
   /**

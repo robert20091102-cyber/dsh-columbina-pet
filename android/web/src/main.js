@@ -378,6 +378,12 @@ function initPet() {
   const menuOpen = () => menuEl.classList.contains('show');
   const closeMenu = () => menuEl.classList.remove('show');
 
+  // Windows 版：主程序問「滑鼠下面是不是角色」（選單、對話氣泡也算），不是的話點擊會穿透到後面的視窗
+  window.__petHit = async (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    if (el && el.closest('#menu.show, #bubble.show')) return true;
+    return viewer.probeAlpha(x, y);
+  };
   window.hostMessage = (msg) => {
     switch (msg.type) {
       case 'settings': {
@@ -954,6 +960,7 @@ function initApp() {
   function petPanel() {
     const running = native.isPetRunning();
     const perm = native.hasOverlayPermission();
+    const win = native.platform === 'windows'; // Windows 版沒有鍵盤偵測、輔助功能，桌寵也不會在開啟設定時隱藏
     return h('div', {},
       h('button', {
         class: 'primary wide big', onclick: () => {
@@ -968,11 +975,12 @@ function initApp() {
       slider('桌寵大小', settings.petScale, 0.5, 2.5, 0.1, (v, done) => { settings.petScale = v; if (done) save(); }, (v) => v.toFixed(1) + '×'),
       h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越高越順，越低越省電）'),
         seg([[20, '20'], [30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
-      h('p', { class: 'hint' }, '打開本 App 時桌寵會暫時隱藏以節省效能，回到桌面就會出現。'),
+      h('p', { class: 'hint' }, win ? '桌寵會一直浮在所有視窗上方；系統匣圖示可以隨時顯示 / 隱藏桌寵、開啟設定或結束。' : '打開本 App 時桌寵會暫時隱藏以節省效能，回到桌面就會出現。'),
       h('h3', {}, '位置高度'),
       slider('沒有鍵盤時：離螢幕底部', settings.floorLift ?? 28, 0, 400, 2, (v, done) => { settings.floorLift = v; if (done) save(); }, (v) => v + ' dp'),
-      slider('鍵盤彈出時：離鍵盤上緣', settings.imeLift ?? 0, -40, 300, 2, (v, done) => { settings.imeLift = v; if (done) save(); }, (v) => (v > 0 ? v + ' dp' : v < 0 ? '往下壓 ' + -v + ' dp' : '貼齊')),
-      h('p', { class: 'hint' }, '「離螢幕底部」是開啟重力時的地面、落地與散步的高度（預設 28 dp）；調整後回到桌面，桌寵會飄到新的高度。'
+      win ? null : slider('鍵盤彈出時：離鍵盤上緣', settings.imeLift ?? 0, -40, 300, 2, (v, done) => { settings.imeLift = v; if (done) save(); }, (v) => (v > 0 ? v + ' dp' : v < 0 ? '往下壓 ' + -v + ' dp' : '貼齊')),
+      h('p', { class: 'hint' }, win ? '「離螢幕底部」是開啟重力時的地面、落地與散步的高度（從工作列上緣算起，預設 28）。'
+        : '「離螢幕底部」是開啟重力時的地面、落地與散步的高度（預設 28 dp）；調整後回到桌面，桌寵會飄到新的高度。'
         + '「離鍵盤上緣」用在鍵盤彈出時「浮到鍵盤上方」（預設貼齊）。角色腳下本來就留有約 20 dp 給漣漪特效，想讓腳底更貼近鍵盤可以調成負值。'),
       h('div', { class: 'row' }, h('span', {}, ''), h('button', { onclick: () => { settings.floorLift = 28; settings.imeLift = 0; save(); render(); } }, '恢復預設高度')),
       h('h3', {}, '互動與行為'),
@@ -1006,19 +1014,20 @@ function initApp() {
       toggle('可以甩出去', settings.petThrow !== false, (v) => { settings.petThrow = v; save(); }),
       toggle('走路時浮空（只有腳尖點地時碰到地面）', settings.walkFloat !== false, (v) => { settings.walkFloat = v; save(); applyPhysicsSettings(); }),
       toggle('腳尖點地的漣漪特效', settings.ripples !== false, (v) => { settings.ripples = v; save(); applyPhysicsSettings(); }),
-      h('h3', {}, '鍵盤'),
-      h('div', { class: 'row' }, h('span', {}, '打字時鍵盤彈出'),
-        seg([['above', '浮到鍵盤上方'], ['top', '浮到頂端'], ['off', '不動']], settings.imeFloat || 'above', (v) => { settings.imeFloat = v; save(); render(); })),
-      h('p', { class: 'hint' }, '鍵盤收起後會回到原本的位置。若偵測不到鍵盤，可開啟下方的輔助功能偵測（只用來判斷鍵盤是否出現，不會讀取任何內容）。'),
-      native.available ? h('button', { onclick: () => native.openImeHelper() }, native.imeHelperOn() ? '鍵盤偵測（輔助功能）：已開啟' : '開啟鍵盤偵測（輔助功能）') : null,
-      toggle('開啟其他 App 時有反應（說句話、做個小動作）', settings.appReact !== false, (v) => { settings.appReact = v; save(); }),
-      h('p', { class: 'hint' }, '需要開啟上面的「鍵盤偵測」輔助功能：它也會告訴桌寵目前切換到哪個 App（只有 App 名稱與類型，不讀取畫面內容；本 App 沒有網路權限，資料不會離開手機）。'),
+      ...(win ? [] : [
+        h('h3', {}, '鍵盤'),
+        h('div', { class: 'row' }, h('span', {}, '打字時鍵盤彈出'),
+          seg([['above', '浮到鍵盤上方'], ['top', '浮到頂端'], ['off', '不動']], settings.imeFloat || 'above', (v) => { settings.imeFloat = v; save(); render(); })),
+        h('p', { class: 'hint' }, '鍵盤收起後會回到原本的位置。若偵測不到鍵盤，可開啟下方的輔助功能偵測（只用來判斷鍵盤是否出現，不會讀取任何內容）。'),
+        native.available ? h('button', { onclick: () => native.openImeHelper() }, native.imeHelperOn() ? '鍵盤偵測（輔助功能）：已開啟' : '開啟鍵盤偵測（輔助功能）') : null,
+        toggle('開啟其他 App 時有反應（說句話、做個小動作）', settings.appReact !== false, (v) => { settings.appReact = v; save(); }),
+        h('p', { class: 'hint' }, '需要開啟上面的「鍵盤偵測」輔助功能：它也會告訴桌寵目前切換到哪個 App（只有 App 名稱與類型，不讀取畫面內容；本 App 沒有網路權限，資料不會離開手機）。')]),
       h('h3', {}, '操作方式'),
       h('ul', { class: 'hint' },
         h('li', {}, '點頭部：摸頭；點身體：隨機表情或動作；睡著時點一下會叫醒她'),
         h('li', {}, '拖曳：拿起來移動（頭髮、裙擺會甩動），用力甩出去會飛起來、撞牆反彈'),
-        h('li', {}, '長按：開啟選單（揮手、跳舞、轉圈、睡覺、散步、打開 App、關閉）'),
-        h('li', {}, '通知列也可以隨時關閉桌寵')),
+        h('li', {}, (win ? '長按或按右鍵' : '長按') + '：開啟選單（揮手、跳舞、轉圈、睡覺、散步、打開 App、關閉）'),
+        h('li', {}, win ? '只有點在角色身上才算，透明的地方點下去會穿透到後面的視窗' : '通知列也可以隨時關閉桌寵')),
       h('p', { class: 'hint' }, '桌寵使用此處選擇的模型、渲染風格、表情與「動作」頁勾選的循環動作。'));
   }
 

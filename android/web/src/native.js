@@ -51,6 +51,8 @@ export const DEFAULT_SETTINGS = {
 
 export const native = {
   available: !!A,
+  /** android | windows | web */
+  platform: A ? (A.platform || 'android') : 'web',
   loadSettings() {
     let raw = null;
     try { raw = A ? A.loadSettings() : localStorage.getItem(KEY); } catch (_) { }

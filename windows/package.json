@@ -1,0 +1,17 @@
+{
+  "name": "columbina-pet",
+  "productName": "MMD 桌寵",
+  "version": "1.9.8",
+  "description": "MMD 3D 桌寵（Windows 版）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^39.0.0",
+    "resedit": "^2.0.3"
+  }
+}
