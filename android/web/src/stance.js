@@ -158,13 +158,17 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
  * angle：肩→手腕離開垂直的角度（可在設定調整，見 handsFor）；fwd：往前；reach：手臂伸直程度；
  * bend：手肘彎曲方向（相對：外、下、前；負 z = 朝後）。
  */
-export const BASE_HANDS = { angle: 0.24, fwd: 0.05, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
+export const BASE_HANDS = { angle: 0.24, fwd: 0.14, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
 /** 舊名稱：哥倫比婭的手和普通角色使用相同的關節朝向與角度 */
 export const SIDE_HANDS = BASE_HANDS;
-/** 套用使用者設定的張開角度（viewer.handAngle，弧度）後的基準手部姿勢 */
+/** 套用使用者設定的張開角度、前後角度（viewer.handAngle / handFwd，弧度）後的基準手部姿勢 */
 export function handsFor(viewer) {
   const a = viewer && viewer.handAngle;
-  return a == null || !Number.isFinite(a) ? BASE_HANDS : { ...BASE_HANDS, angle: a };
+  const f = viewer && viewer.handFwd;
+  const h = { ...BASE_HANDS };
+  if (Number.isFinite(a)) h.angle = a;
+  if (Number.isFinite(f)) h.fwd = f;
+  return h;
 }
 export function sideHands(viewer, w = 1) {
   const h = handsFor(viewer);

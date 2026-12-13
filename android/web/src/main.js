@@ -30,7 +30,8 @@ const viewer = new Viewer($('#view'), { mode: MODE, onStatus: setStatus });
 if (MODE === 'pet') {
   viewer.onHop = () => {
     const J = viewer.stanceStyle ? JUMP : NORMAL_JUMP; // 普通角色跳得較快、較高
-    return native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * J.height), J);
+    const k = settings.jumpScale ?? 1; // 跳躍幅度
+    return native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * J.height * k), J);
   };
 }
 
@@ -41,6 +42,7 @@ function motionStyle() {
   return viewer.isColumbina ? 'columbina' : 'normal';
 }
 viewer.setSettings(viewerSettings());
+viewer.jumpScale = settings.jumpScale ?? 1;
 window.viewer = viewer; // 除錯用
 
 function viewerSettings() {
@@ -221,7 +223,8 @@ async function applyStandPose() {
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
   // 雙手往兩側張開的角度（度；走路、待機等程序動作，VMD 動作不受影響）
   const hand = (settings.armAngle ?? 14) * Math.PI / 180;
-  if (viewer.handAngle !== hand) { viewer.handAngle = hand; viewer.standClip = undefined; }
+  const fwd = (settings.armFwd ?? 8) * Math.PI / 180;
+  if (viewer.handAngle !== hand || viewer.handFwd !== fwd) { viewer.handAngle = hand; viewer.handFwd = fwd; viewer.standClip = undefined; }
   let clip = null;
   if (settings.standPose) {
     const list = builtinMotionList().length ? builtinMotionList() : await allMotions();
@@ -337,10 +340,11 @@ function initPet() {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
         const prevGest = JSON.stringify(settings.gestures);
-        const standKey = () => settings.standPose + '|' + settings.motionStyle + '|' + settings.armAngle;
+        const standKey = () => [settings.standPose, settings.motionStyle, settings.armAngle, settings.armFwd].join('|');
         const prevStand = standKey();
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
+        viewer.jumpScale = settings.jumpScale ?? 1;
         if (modelKey() !== prevKey) loadCurrent();
         else {
           viewer.setMorphOverrides((settings.morphs || {})[modelKey()]);
@@ -720,7 +724,15 @@ function initApp() {
         settings.armAngle = v;
         if (done) { save(); await applyStandPose(); }
       }, (v) => v + '°'),
-      h('p', { class: 'hint' }, '待機、走路、跳躍等內建動作時，手臂離開身體的角度（所有角色通用，預設 14°）；播放 .vmd 動作時不受影響。'),
+      slider('雙手往前 / 往後', settings.armFwd ?? 8, -20, 30, 1, async (v, done) => {
+        settings.armFwd = v;
+        if (done) { save(); await applyStandPose(); }
+      }, (v) => (v > 0 ? '往前 ' + v + '°' : v < 0 ? '往後 ' + -v + '°' : '正下方')),
+      h('p', { class: 'hint' }, '待機、走路、跳躍等內建動作時手臂的位置（所有角色通用，預設張開 14°、往前 8°）；播放 .vmd 動作時不受影響。'),
+      slider('跳躍幅度', settings.jumpScale ?? 1, 0.3, 2, 0.1, (v, done) => {
+        settings.jumpScale = v; viewer.jumpScale = v;
+        if (done) save();
+      }, (v) => Math.round(v * 100) + '%'),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },

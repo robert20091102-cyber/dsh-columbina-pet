@@ -1006,7 +1006,9 @@ export class Viewer {
       /** 待機基準的雙手（套用設定的張開角度），見 stance.handsFor */
       get hands() { return stance.handsFor(v); },
       /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
-      air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height); },
+      air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height * (v.jumpScale ?? 1)); },
+      /** 跳躍的姿勢幅度（設定「跳躍幅度」；姿勢最多放大到 1.5 倍，避免關節折過頭） */
+      get jumpPose() { return Math.min(1.5, Math.max(0, v.jumpScale ?? 1)); },
       /** 讓最低的腳尖離地 h（身高比例）：h = 0 就是剛好踩在地上 */
       floor(h = 0) {
         const a = v.anchor;

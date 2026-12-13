@@ -158,23 +158,27 @@ function jumpPose(P, t, e) {
   const J = NORMAL_JUMP;
   const w0 = P.w;
   P.w = w0 * e;
-  const [crouch, tuck, point] = keys(JUMP_LEGS, t);
+  // 動作幅度（設定「跳躍幅度」）：蹲、收膝、手的擺動都跟著放大縮小，高度另外在 P.air 套用
+  const a = P.jumpPose;
+  const [crouch, tuck, point] = keys(JUMP_LEGS, t).map((x) => x * a);
   const air = clamp01((t - (J.up - 0.03)) / 0.06) * (1 - clamp01((t - (J.land - 0.02)) / 0.05));
   P.legs(crouch);
   // 收膝：兩腳大腿往前、小腿往後折（左腳多收一點，比較自然）
   P.rotW('左足', 'x', -0.6 * tuck); P.rotW('左ひざ', 'x', 1.35 * tuck);
   P.rotW('右足', 'x', -0.45 * tuck); P.rotW('右ひざ', 'x', 1.15 * tuck);
   // 下落時右膝留一點彎
-  const fallK = clamp01((t - J.fall) / 0.1) * (1 - clamp01((t - J.land) / 0.08));
+  const fallK = a * clamp01((t - J.fall) / 0.1) * (1 - clamp01((t - J.land) / 0.08));
   P.rotW('右ひざ', 'x', 0.35 * fallK); P.rotW('右足', 'x', -0.1 * fallK);
   for (const side of ['左', '右']) P.rotW(side + '足首', 'x', point);
   P.air(normalJumpCurve(t), J.height);
   // 在地上時腳踩地（蹲下時身體往下）
   if (air < 1) { const w1 = P.w; P.w = w1 * (1 - air); P.floor(0); P.w = w1; }
+  // 手：相對待機位置的擺動乘上幅度，再套用使用者調整的張開 / 前後角度
+  const B = NORMAL_HANDS, H = P.hands;
   const [ang, fwd, reach] = keys(JUMP_ARMS, t);
-  // 使用者調整的張開角度也套用到跳躍的手（整段平移）
-  const da = P.hands.angle - NORMAL_HANDS.angle;
-  for (const side of ['左', '右']) P.spread(side, ang + da, fwd, reach, NORMAL_HANDS.bend);
+  for (const side of ['左', '右']) {
+    P.spread(side, H.angle + (ang - B.angle) * a, H.fwd + (fwd - B.fwd) * a, B.reach + (reach - B.reach) * a, B.bend);
+  }
   // 上半身：預備、落地時前傾
   P.rot('上半身', 0.25 * crouch + 0.05 * tuck, 0, 0);
   P.rot('頭', -0.2 * crouch, 0, 0);

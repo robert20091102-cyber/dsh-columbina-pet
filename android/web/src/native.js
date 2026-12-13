@@ -18,6 +18,8 @@ export const DEFAULT_SETTINGS = {
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
   motionStyle: 'auto', // 動作風格：auto（哥倫比婭模型用哥倫比婭風格，其他角色用普通角色）| columbina | normal
   armAngle: 14, // 待機、走路等程序動作時雙手離開身體的角度（度）
+  armFwd: 8, // 待機、走路等程序動作時雙手往前（+）/ 往後（−）的角度（度）
+  jumpScale: 1, // 跳躍幅度（高度與動作大小的倍數）
   snapScale: 2,
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步

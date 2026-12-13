@@ -43,9 +43,11 @@ function jumpPose(P, t, e) {
   const k = (a, b) => S(Math.min(1, Math.max(0, (t - a) / (b - a))));
   const air = k(J.up - 0.06, J.up + 0.12) * (1 - k(J.land - 0.06, J.land + 0.04));
   // 起跳前一點點的預備（膝蓋微彎），落地後的緩衝
-  const prep = Math.sin(Math.min(1, t / J.up) * Math.PI) * 0.18;
+  // 動作幅度（設定「跳躍幅度」）：預備、收膝、張手都跟著放大縮小，高度另外在 P.air 套用
+  const a = P.jumpPose;
+  const prep = Math.sin(Math.min(1, t / J.up) * Math.PI) * 0.18 * a;
   const lt = (t - J.land) / (J.dur - J.land);
-  const give = lt > 0 ? Math.sin(Math.min(1, lt * 1.4) * Math.PI) * 0.22 : 0;
+  const give = lt > 0 ? Math.sin(Math.min(1, lt * 1.4) * Math.PI) * 0.22 * a : 0;
   P.w = w0 * e;
   P.legs(prep + give);
   P.air(jumpCurve(t));
@@ -53,23 +55,23 @@ function jumpPose(P, t, e) {
   if (t >= J.up && P.once('up')) P.ripple(1);
   if (t >= J.land && P.once('land')) P.ripple(1);
   // 空中：腳尖繃直；最高點右膝往上收（大腿往前、小腿往後折，腳尖靠近左膝）
-  const tuck = k(J.up + 0.15, J.top + 0.05) * (1 - k(J.fall - 0.05, J.fall + 0.35));
+  const tuck = a * k(J.up + 0.15, J.top + 0.05) * (1 - k(J.fall - 0.05, J.fall + 0.35));
   P.w = w0 * e * air;
-  for (const side of ['左', '右']) P.rotW(side + '足首', 'x', 0.45);
+  for (const side of ['左', '右']) P.rotW(side + '足首', 'x', 0.45 * Math.min(1, a));
   P.rotW('右足', 'x', -0.75 * tuck);
   P.rotW('右ひざ', 'x', 1.45 * tuck);
   P.rotW('右足', 'z', 0.12 * tuck);
   // 下落時左膝微彎、兩腳交錯
-  const fallK = k(J.fall + 0.2, J.land - 0.15) * (1 - k(J.land - 0.15, J.land));
+  const fallK = a * k(J.fall + 0.2, J.land - 0.15) * (1 - k(J.land - 0.15, J.land));
   P.rotW('左ひざ', 'x', 0.25 * fallK); P.rotW('左足', 'x', -0.1 * fallK);
   // 手臂：起跳時往後下方，最高點張開約 40°，下落時張得更開（滑翔），落地後放下
   const back = k(J.up - 0.08, J.up + 0.14) * (1 - k(J.up + 0.18, J.top));
   const open = k(J.up + 0.1, J.top + 0.15) * 0.3 + k(J.fall - 0.05, J.fall + 0.35) * 0.12
     - k(J.land - 0.4, J.land + 0.05) * 0.25 - k(J.land, J.dur - 0.05) * 0.17;
   P.w = w0 * e;
-  armsOpen(P, Math.max(0, open) + 0.12 * back, -0.35 * back);
-  P.rot('上半身', -0.06 * air, 0, 0);
-  P.rot('頭', -0.1 * k(J.up, J.top) * (1 - k(J.fall, J.land)), 0, 0);
+  armsOpen(P, a * (Math.max(0, open) + 0.12 * back), -0.35 * back * a);
+  P.rot('上半身', -0.06 * air * a, 0, 0);
+  P.rot('頭', -0.1 * a * k(J.up, J.top) * (1 - k(J.fall, J.land)), 0, 0);
   P.w = w0;
 }
 
