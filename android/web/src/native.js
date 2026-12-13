@@ -4,14 +4,14 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  v: 3, // 設定版本
+  v: 4, // 設定版本
   style: 'mmd', // mmd | cel | flat
   quality: 'medium', // low | medium | high
   outline: true,
   outlineScale: 0.2, // 描邊粗細（預設最細）
   physics: true,
   fps: 60,
-  petFps: 30,
+  petFps: 60, // 桌寵幀率（1.8.0 起預設 60，比較順）
   petScale: 1,
   petMotion: null, // 桌寵待機時循環播放的動作 id
   gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
@@ -39,6 +39,8 @@ export const DEFAULT_SETTINGS = {
   hourly: false, // 整點報時
   battery: true, // 電量提醒
   sleepAfter: 5, // 閒置幾分鐘後睡覺（0 = 不睡）
+  customLines: [], // 自訂台詞：{text, when（場合，見 lines.js LINE_KINDS）, model（null = 通用；否則綁定的模型 id）, modelName}
+  customOnly: false, // 有自訂台詞的場合只說自訂的
   morphs: {},
 };
 
@@ -54,6 +56,8 @@ export const native = {
     if (!saved.v || saved.v < 2) { s.style = 'mmd'; s.v = 2; }
     // 1.6.13：描邊粗細預設改為最細（0.2×）
     if (s.v < 3) { s.outlineScale = 0.2; s.v = 3; }
+    // 1.8.0：桌寵幀率預設改為 60（舊的預設 30 看起來不夠順）
+    if (s.v < 4) { if (s.petFps === 30) s.petFps = 60; s.v = 4; }
     // 1.6.14：「shoes off」不再提供滑桿，清掉之前存下的值
     for (const k in s.morphs || {}) if (s.morphs[k]) delete s.morphs[k]['shoes off'];
     return s;

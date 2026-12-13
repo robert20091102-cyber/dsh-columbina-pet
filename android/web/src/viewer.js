@@ -194,6 +194,9 @@ export class Viewer {
     this.react = null; // 點擊反應 {t, expr, mouth}
     this.lean = 0;
     this.dragVel = new THREE.Vector2();
+    this.rigPending = new THREE.Vector2(); // 拖曳 / 甩動要讓模型在物理世界裡移動的量（每格限速後套用）
+    this.calmT = 0; // 靜止（沒被拖、沒在飛）的時間：用來檢查頭髮是否纏住
+    this.untangle = { t: 0, tries: 0 };
     this.airMove = new THREE.Vector2(); // 這一格累積的移動（世界單位）
     this.airVel = new THREE.Vector2(); // 平滑後的移動速度 → 空氣阻力
     this.morphOverrides = {};
@@ -410,10 +413,10 @@ export class Viewer {
   }
 
   /** 以目前姿勢重置物理（可預先模擬幾步讓頭髮 / 裙擺自然下垂） */
-  physReset(warmup = 0) {
+  physReset(warmup = 0, blend = 0) {
     if (!this.phys || !this.mesh || !this.settings.physics) return;
     this.pose(0);
-    this.phys.reset(this.mesh, warmup);
+    this.phys.reset(this.mesh, warmup, blend);
   }
 
   unload() {
@@ -423,6 +426,7 @@ export class Viewer {
     this.freeze = null;
     this.clipCache = new Map();
     this.physToken = null;
+    this.untangle = { t: 0, tries: 0 }; // 換模型：重新記錄正常站姿的基準
     if (this.phys) { this.phys.dispose(); this.phys = null; }
     if (this.helper) this.helper.remove(this.mesh);
     this.ripples.clear();
@@ -1117,6 +1121,68 @@ export class Viewer {
     this.nextLook = 2.5;
   }
 
+  /**
+   * 把拖曳累積的移動套到模型（相機同步移動，所以畫面不變，只影響物理的慣性）。
+   * 每秒最多移動 RIG_MAX_SPEED 個身高：甩得再快，頭和身體的碰撞體一步也只前進一小段，不會穿過頭髮；
+   * 超過的部分丟掉（只是慣性小一點，空氣阻力仍照實際速度計算）。
+   */
+  stepRig(dt) {
+    const p = this.rigPending;
+    if (!p.x && !p.y) return;
+    const max = (this.modelHeight || 20) * RIG_MAX_SPEED * Math.max(dt, 1 / 120);
+    const len = Math.hypot(p.x, p.y);
+    const k = len > max ? max / len : 1;
+    const mx = p.x * k, my = p.y * k;
+    p.set(0, 0);
+    this.rig.position.x += mx; this.rig.position.y += my;
+    this.camera.position.x += mx; this.camera.position.y += my;
+    this.ripples.shift(mx, my);
+  }
+
+  /**
+   * 頭髮 / 衣物纏住時自動恢復：桌寵靜止一段時間後，若仍有不少受物理控制的骨骼和原本姿勢差了 100° 以上
+   * （例如頭髮被甩到臉前面卡住），就重新擺好物理，並在 0.4 秒內平順地過渡，不會一下子跳掉。
+   * 同一次靜止最多試兩次（有些模型本來就長這樣，避免一直重置）。
+   */
+  checkTangle(dt) {
+    const ph = this.phys;
+    if (!ph || !ph.tangle || !this.settings.physics) return;
+    const u = this.untangle;
+    u.t -= dt;
+    // 只在單純待機時檢查（做手勢、睡覺、走路時頭髮本來就會偏離）
+    const calm = !this.state && !this.action && !(this.top && this.top.w > 0.01)
+      && this.airVel.lengthSq() < 0.01 && this.rigPending.lengthSq() === 0;
+    if (!calm) { this.calmT = 0; u.tries = 0; return; }
+    this.calmT += dt;
+    if (this.calmT < 1.2) return;
+    const { big, avg } = ph.tangle;
+    // 這個模型「正常站著」時的偏離量（取靜止時的最小值）：每個模型的頭髮、衣物垂下來的樣子不同
+    u.baseAvg = Math.min(u.baseAvg ?? avg, avg);
+    u.baseBig = Math.min(u.baseBig ?? big, big);
+    if (u.t > 0 || u.tries >= 2) return;
+    if (big > u.baseBig + 0.02 || avg > u.baseAvg * 2.2 + 8) {
+      u.tries++;
+      u.t = 2.5;
+      this.physReset(30, 0.4);
+    }
+  }
+
+  /** 一格的模擬（姿勢 → 物理）；frame() 與測試共用。afterPose：姿勢算完、套用物理之前呼叫 */
+  simulate(dt, afterPose) {
+    this.ripples.update(dt);
+    if (!this.mesh) return;
+    this.stepRig(dt);
+    this.pose(dt);
+    if (afterPose) afterPose();
+    if (this.phys && this.settings.physics) {
+      this.updateAir(dt);
+      this.phys.tick(this.mesh, dt); // 送出目前姿勢（Worker 平行計算）
+      this.phys.apply(this.mesh); // 套用最新的物理結果
+      this.checkTangle(dt);
+    }
+    if (this.mode === 'pet') this.recenterRig(dt);
+  }
+
   /** 移動速度（拖動、散步）平滑後交給物理當作空氣阻力 */
   updateAir(dt) {
     if (!this.phys || !this.phys.setWind || dt <= 0) return;
@@ -1138,14 +1204,12 @@ export class Viewer {
     this.airMove.y -= dy * k;
     // 散步時視窗等速移動：物理的阻尼會讓頭髮一直往後飄，縮小才接近遊戲內（約往後 30°）
     if (this.state && this.state.name === 'walk') k *= 0.2;
-    this.rig.position.x += dx * k;
-    this.rig.position.y -= dy * k;
-    this.camera.position.x += dx * k;
-    this.camera.position.y -= dy * k;
-    // 模型在場景裡的移動量比視窗在螢幕上的移動量小（上面的縮小）：地上的漣漪要補回差額，
-    // 才會留在螢幕上腳踩到的地方，不會跟著桌寵一起滑走
+    // 實際移動在 stepRig() 裡限速後才套用（甩太快時頭、身體的碰撞體會一步穿過頭髮，頭髮就卡到臉前面）
+    this.rigPending.x += dx * k;
+    this.rigPending.y -= dy * k;
+    // 漣漪留在螢幕上腳踩到的地方：先扣掉視窗在螢幕上的移動，模型移動的部分在 stepRig() 補回
     const kScreen = 2 * this.camera.position.distanceTo(this.rig.position) * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) / h;
-    this.ripples.shift(dx * (k - kScreen), -dy * (k - kScreen));
+    this.ripples.shift(-dx * kScreen, dy * kScreen);
     this.dragVel.x = THREE.MathUtils.lerp(this.dragVel.x, dx, 0.5);
     this.dragVel.y = THREE.MathUtils.lerp(this.dragVel.y, dy, 0.5);
   }
@@ -1341,16 +1405,7 @@ export class Viewer {
     }
     this.time += dt;
     this.poseDirty = false;
-    this.ripples.update(dt);
-    if (this.mesh) {
-      this.pose(dt);
-      if (this.phys && this.settings.physics) {
-        this.updateAir(dt);
-        this.phys.tick(this.mesh, dt); // 送出目前姿勢（Worker 平行計算）
-        this.phys.apply(this.mesh); // 套用最新的物理結果
-      }
-      if (this.mode === 'pet') this.recenterRig(dt);
-    }
+    this.simulate(dt);
     this.effect.render(this.scene, this.camera);
   }
 
@@ -1469,6 +1524,15 @@ function ensureMainAmmo() {
   return mainAmmo;
 }
 
+/**
+ * 物理至少累積這麼多時間才送出一步。60Hz 螢幕的幀間隔會有 ±1ms 的抖動，門檻設在 1/61 秒時
+ * 約四分之一的幀會被跳過、下一幀再補兩步，頭髮看起來一頓一頓的；1/75 秒就不會。
+ */
+const MIN_STEP = 1 / 75;
+
+/** 拖曳 / 甩動時模型在物理世界裡每秒最多移動幾個身高（再快頭髮會被碰撞體穿過去而卡住） */
+const RIG_MAX_SPEED = 1.5;
+
 /** 外衣材質名稱（簡繁中文、日文、英文） */
 const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|sleeve|skirt|cape|cloak|coat|ribbon/i;
 /** 頭飾材質 */
@@ -1500,7 +1564,7 @@ class MainPhysics {
   tick(mesh, dt) {
     // 與 Worker 版相同：最多 60Hz 更新，避免高幀率時物理跑太快
     this.acc = Math.min(this.acc + dt, 2 / 60);
-    if (this.acc < 1 / 61) { this.reapply(); return; }
+    if (this.acc < MIN_STEP) { this.reapply(); return; }
     this.follow();
     this.physics.update(this.acc);
     this.acc = 0;

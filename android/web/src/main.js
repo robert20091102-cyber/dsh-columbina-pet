@@ -3,7 +3,7 @@ import { native } from './native.js';
 import * as vfs from './vfs.js';
 import { MENU_ACTIONS, JUMP } from './actions.js';
 import * as mot from './motions.js';
-import { LINES, greeting, pick, appReaction } from './lines.js';
+import { LINES, LINE_KINDS, customLinesFor, greeting, pick, appReaction } from './lines.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.get('mode') === 'pet' ? 'pet' : 'app';
@@ -232,6 +232,7 @@ function initPet() {
   let lonelySaid = false;
   let nextAuto = Date.now() + 20000 + Math.random() * 30000;
   let nextWalk = Date.now() + 15000 + Math.random() * 30000;
+  let nextChat = Date.now() + 45000 + Math.random() * 60000;
   let lastHour = new Date().getHours();
   let bubbleTimer = 0;
 
@@ -245,6 +246,16 @@ function initPet() {
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => bubbleEl.classList.remove('show'), ms);
   }
+  /**
+   * 挑一句台詞：這個場合有自訂台詞時，六成機率說自訂的（開了「只說自訂台詞」就一定說自訂的），
+   * 否則說內建的。builtin 可以是陣列或單一句。
+   */
+  function line(kind, builtin) {
+    const mine = customLinesFor(settings.customLines, kind, settings.model && settings.model.id);
+    const base = Array.isArray(builtin) ? builtin : builtin ? [builtin] : [];
+    if (mine.length && (settings.customOnly || !base.length || Math.random() < 0.6)) return pick(mine);
+    return base.length ? pick(base) : '';
+  }
   function particle(text, x, y, cls = 'heart') {
     const s = h('span', { class: cls }, text);
     s.style.left = x + 'px';
@@ -256,7 +267,7 @@ function initPet() {
     if (!sleeping()) return false;
     viewer.setState(null);
     viewer.play('wake');
-    say(pick(LINES.wake));
+    say(line('wake', LINES.wake));
     return true;
   }
   function touched() {
@@ -290,7 +301,7 @@ function initPet() {
       ...MENU_ACTIONS.map((a) => ({ icon: a.icon, label: a.label, run: () => doAction(a.key) })),
       ...gestures.slice(0, 11).map((g) => ({ icon: g.icon, label: g.label, run: () => doGesture(g) })),
       { icon: '🚶', label: '散步', run: () => native.petWalk((Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * 120)) },
-      { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(pick(LINES.sleep)); } },
+      { icon: '💤', label: '睡覺', run: () => { viewer.setState('sleep'); say(line('sleep', LINES.sleep)); } },
       { icon: '🔄', label: '重置動作', run: () => { viewer.resetMotion(); native.petSettle(); } },
       { icon: '⚙', label: '打開 App', run: () => native.openApp() },
       { icon: '✕', label: '關閉桌寵', run: () => native.stopPet() },
@@ -335,16 +346,16 @@ function initPet() {
           break;
         }
         if (wakeUp()) break;
-        if (viewer.top) { say(pick(LINES.tap)); break; }
+        if (viewer.top) { say(line('tap', LINES.tap)); break; }
         if (viewer.hitHead(msg.x, msg.y)) {
-          if (viewer.play('pat')) say(pick(LINES.pat));
+          if (viewer.play('pat')) say(line('pat', LINES.pat));
           particle('♡', msg.x, Math.max(16, msg.y - 24));
           break;
         }
         particle(hearts[(Math.random() * hearts.length) | 0], msg.x, Math.max(16, msg.y - 20));
         if (Math.random() < 0.45) {
           viewer.tap(msg.x / innerWidth, msg.y / innerHeight);
-          if (Math.random() < 0.6) say(pick(LINES.tap));
+          if (Math.random() < 0.6) say(line('tap', LINES.tap));
         } else {
           randomAction(0.7);
         }
@@ -353,13 +364,13 @@ function initPet() {
       case 'longpress': touched(); wakeUp(); menuEl.classList.add('show'); break;
       case 'dragStart':
         touched(); closeMenu();
-        if (sleeping()) say(pick(LINES.wake));
+        if (sleeping()) say(line('wake', LINES.wake));
         viewer.setState('held');
-        if (Math.random() < 0.3) say(pick(LINES.held), 2000);
+        if (Math.random() < 0.3) say(line('held', LINES.held), 2000);
         break;
       case 'drag': viewer.drag(msg.dx, msg.dy); break;
       case 'dragEnd': if (viewer.state && viewer.state.name === 'held') viewer.setState(null); break;
-      case 'fly': viewer.setState('fly'); say(pick(LINES.thrown), 1500); break;
+      case 'fly': viewer.setState('fly'); say(line('thrown', LINES.thrown), 1500); break;
       case 'flyEnd': viewer.setState(null); break;
       // 鍵盤彈出 / 收起：輕輕飄上去（或飄回原位）
       case 'float': if (!viewer.state || viewer.state.name === 'walk' || viewer.state.name === 'sleep') viewer.setState('float'); break;
@@ -367,14 +378,14 @@ function initPet() {
       case 'land':
         viewer.setState(null); viewer.play('land');
         if (Math.random() < 0.5) {
-          say(pick(LINES.land));
+          say(line('land', LINES.land));
           const g = gestureByKey('gloomy');
           if (g && Math.random() < 0.5) setTimeout(() => { if (!viewer.busy) playGesture(g); }, 800);
         }
         break;
       case 'walk':
         viewer.setState('walk', { dir: msg.dir });
-        if (Math.random() < 0.25) say(pick(LINES.walk), 2000);
+        if (Math.random() < 0.25) say(line('walk', LINES.walk), 2000);
         break;
       case 'walkEnd': if (viewer.state && viewer.state.name === 'walk') viewer.setState(null); break;
       case 'battery': {
@@ -403,7 +414,7 @@ function initPet() {
     const r = appReaction(m);
     if (!r) return;
     nextAppReact = now + 20000; // 連續切換 App 時不要一直說話
-    say(r.line, 3500);
+    say(line('app', r.line), 3500);
     if (r.act === 'jump') viewer.play('jump');
     else if (r.act && r.act.startsWith('gesture:')) {
       const g = gestureByKey(r.act.slice(8));
@@ -428,10 +439,15 @@ function initPet() {
     const idleMs = now - lastInteract;
     if (settings.sleepAfter > 0 && idleMs > settings.sleepAfter * 60000) {
       viewer.setState('sleep');
-      say(pick(LINES.sleep));
+      say(line('sleep', LINES.sleep));
       return;
     }
-    if (!lonelySaid && idleMs > 3 * 60000 && Math.random() < 0.02) { lonelySaid = true; say(pick(LINES.lonely)); }
+    if (!lonelySaid && idleMs > 3 * 60000 && Math.random() < 0.02) { lonelySaid = true; say(line('lonely', LINES.lonely)); }
+    // 隨機閒聊：只有設定了「隨機閒聊」的自訂台詞才會說（大約每 1～3 分鐘一句）
+    if (now > nextChat) {
+      nextChat = now + 60000 + Math.random() * 120000;
+      if (settings.bubbles && customLinesFor(settings.customLines, 'chat', settings.model && settings.model.id).length) { say(line('chat'), 4000); return; }
+    }
     if (settings.petWalk && now > nextWalk) {
       nextWalk = now + 25000 + Math.random() * 45000;
       native.petWalk((Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 180));
@@ -443,7 +459,7 @@ function initPet() {
     }
   }, 1000);
 
-  return () => say(greeting());
+  return () => say(line('greet', greeting()));
 }
 
 // ------------------------------------------------------------ App 介面
@@ -719,6 +735,45 @@ function initApp() {
     return wrap;
   }
 
+  /** 自訂台詞：場合 + 對象（通用 / 只給目前的角色） */
+  function customLinesSection() {
+    const list = settings.customLines || [];
+    const mid = settings.model && settings.model.id;
+    const mname = (lastLoad && lastLoad.model && lastLoad.model.name) || '目前的角色';
+    const kindName = Object.fromEntries(LINE_KINDS);
+    const text = h('input', { type: 'text', class: 'text', maxlength: 80, placeholder: '輸入台詞，例如：今天也辛苦了～', enterkeyhint: 'done' });
+    const when = h('select', {}, LINE_KINDS.map(([k, label]) => h('option', { value: k }, label)));
+    const scope = h('select', {},
+      h('option', { value: '' }, '通用（所有角色）'),
+      mid ? h('option', { value: mid }, '只給「' + mname + '」') : null);
+    const add = () => {
+      const t = text.value.trim();
+      if (!t) { text.focus(); return; }
+      settings.customLines = [...list, { text: t, when: when.value, model: scope.value || null, modelName: scope.value ? mname : '' }];
+      save();
+      native.toast('已加入：' + t);
+      render();
+    };
+    text.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+    const who = (c) => (!c.model ? '通用' : '「' + (c.modelName || '某個角色') + '」' + (c.model === mid ? '' : '（不是目前的角色）'));
+    // 依場合排列，方便找
+    const order = LINE_KINDS.map(([k]) => k);
+    const sorted = list.map((c, i) => ({ c, i })).sort((a, b) => order.indexOf(a.c.when) - order.indexOf(b.c.when) || a.i - b.i);
+    return h('div', {},
+      h('h3', {}, '自訂台詞'),
+      text,
+      h('div', { class: 'row' }, when, scope),
+      h('button', { class: 'primary wide', onclick: add }, '＋ 加入台詞'),
+      h('p', { class: 'hint' }, '「通用」每個角色都會說；「只給某角色」只有使用那個模型時才會說（同一個模型的不同版本共用）。有自訂台詞的場合，大約六成會說你寫的；「隨機閒聊」只說自訂台詞，大約每 1～3 分鐘一句。'),
+      toggle('有自訂台詞的場合只說自訂的', !!settings.customOnly, (v) => { settings.customOnly = v; save(); }),
+      list.length ? h('div', { class: 'list' }, sorted.map(({ c, i }) => h('div', { class: 'card row' },
+        h('div', {}, h('div', { class: 'name' }, c.text), h('div', { class: 'sub' }, (kindName[c.when] || c.when) + '・' + who(c))),
+        h('div', { class: 'acts' }, h('button', {
+          class: 'ghost danger', title: '刪除',
+          onclick: () => { settings.customLines = list.filter((_, j) => j !== i); save(); render(); },
+        }, '✕'))))) : h('p', { class: 'hint' }, '還沒有自訂台詞。'));
+  }
+
   function petPanel() {
     const running = native.isPetRunning();
     const perm = native.hasOverlayPermission();
@@ -734,7 +789,7 @@ function initApp() {
       }, running ? '關閉桌寵' : '啟動桌寵'),
       native.available && !perm ? h('p', { class: 'hint warn' }, '需要「顯示在其他應用程式上層」權限，點上方按鈕後在系統設定中開啟，再回到這裡。') : null,
       slider('桌寵大小', settings.petScale, 0.5, 2.5, 0.1, (v, done) => { settings.petScale = v; if (done) save(); }, (v) => v.toFixed(1) + '×'),
-      h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越低越省電）'),
+      h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越高越順，越低越省電）'),
         seg([[20, '20'], [30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
       h('p', { class: 'hint' }, '打開本 App 時桌寵會暫時隱藏以節省效能，回到桌面就會出現。'),
       h('h3', {}, '互動與行為'),
@@ -744,6 +799,7 @@ function initApp() {
       toggle('整點報時', settings.hourly, (v) => { settings.hourly = v; save(); }),
       toggle('電量提醒（低電量、充電、充滿）', settings.battery, (v) => { settings.battery = v; save(); }),
       slider('閒置多久後睡覺', settings.sleepAfter, 0, 30, 1, (v, done) => { settings.sleepAfter = v; if (done) save(); }, (v) => (v ? v + ' 分鐘' : '不睡覺')),
+      customLinesSection(),
       h('h3', {}, '重力與物理'),
       toggle('重力（放開後掉到螢幕底部）', settings.petGravity, (v) => { settings.petGravity = v; save(); }),
       slider('重力強度', gravityScale(), 0.1, 2, 0.05, (v, done) => {

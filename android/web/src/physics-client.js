@@ -1,6 +1,15 @@
 // 主執行緒端的物理代理：把骨骼姿勢送到 Worker，並把最新的物理結果套回骨骼。
 // 物理最多以 60Hz 更新（MMDPhysics 的最小步長），渲染可以更高；結果以「本地旋轉」套用，所以頭髮不會和頭分離。
 
+import { Quaternion } from 'three';
+
+const _qa = new Quaternion();
+const _qb = new Quaternion();
+/**
+ * 物理至少累積這麼多時間才送出一步。60Hz 螢幕的幀間隔會有 ±1ms 的抖動，門檻設在 1/61 秒時
+ * 約四分之一的幀會被跳過、下一幀再補兩步，頭髮看起來一頓一頓的；1/75 秒就不會。
+ */
+const MIN_STEP = 1 / 75;
 let shared = null; // {code: blob URL, wasm: WebAssembly.Module | ArrayBuffer}
 
 /** 準備 Worker 需要的程式碼與 wasm（只做一次）；失敗時回傳 false，由呼叫端改用主執行緒物理 */
@@ -99,7 +108,7 @@ export class PhysicsWorker {
   /** 每個渲染幀呼叫：累積時間，Worker 有空時送出一步 */
   tick(mesh, dt) {
     this.acc = Math.min(this.acc + dt, 3 / 60);
-    if (this.busy || this.failed || this.acc < 1 / 61) return;
+    if (this.busy || this.failed || this.acc < MIN_STEP) return;
     const pose = this.packPose(mesh);
     this.busy = true;
     this.worker.postMessage({ type: 'step', id: ++this.seq, dt: this.acc, pose, world: this.packWorld(mesh), wind: this.wind }, [pose.buffer]);
@@ -115,8 +124,12 @@ export class PhysicsWorker {
   tune(opts) { this.worker.postMessage({ type: 'tune', opts }); }
 
   /** 以目前姿勢重置剛體（動作切換、重新開啟物理時） */
-  reset(mesh, warmup = 0) {
+  reset(mesh, warmup = 0, blend = 0) {
     const pose = this.packPose(mesh);
+    // 平順過渡：記下目前畫面上的物理結果，新結果出來後在 blend 秒內從舊的轉過去
+    this.blendFrom = blend > 0 && this.latest ? this.latest.slice() : null;
+    this.blendDur = blend;
+    this.blendStart = 0;
     this.dropBefore = ++this.seq;
     this.latest = null;
     this.busy = true;
@@ -126,15 +139,42 @@ export class PhysicsWorker {
 
   /** 把最新物理結果套到骨骼上（在 pose() 之後、渲染之前） */
   apply(mesh) {
-    const r = this.latest;
+    let r = this.latest;
+    let from = this.blendFrom, w = 0;
+    if (from) {
+      if (!r) { r = from; } // 重置後的新結果還沒回來：先維持原樣
+      else {
+        const now = performance.now();
+        if (!this.blendStart) this.blendStart = now;
+        w = 1 - (now - this.blendStart) / 1000 / this.blendDur;
+        if (w <= 0) { this.blendFrom = from = null; w = 0; }
+        else w = w * w * (3 - 2 * w);
+      }
+    }
     if (!r) return false;
     const bones = mesh.skeleton.bones;
     const d = this.driven;
+    // 順便統計和動畫姿勢的偏離（纏住偵測用）：偏離 100° 以上的比例、平均角度
+    let big = 0, sum = 0;
     for (let k = 0, o = 0; k < d.length; k++, o += 7) {
       const b = bones[d[k].index];
-      if (d[k].pos) b.position.set(r[o], r[o + 1], r[o + 2]);
-      b.quaternion.set(r[o + 3], r[o + 4], r[o + 5], r[o + 6]);
+      const q = b.quaternion;
+      let x = r[o + 3], y = r[o + 4], z = r[o + 5], qw = r[o + 6];
+      if (w > 0) {
+        _qa.set(x, y, z, qw).slerp(_qb.set(from[o + 3], from[o + 4], from[o + 5], from[o + 6]), w);
+        x = _qa.x; y = _qa.y; z = _qa.z; qw = _qa.w;
+      }
+      const dot = Math.abs(q.x * x + q.y * y + q.z * z + q.w * qw);
+      const ang = dot >= 1 ? 0 : 2 * Math.acos(dot);
+      sum += ang;
+      if (ang > 1.745) big++;
+      if (d[k].pos) {
+        if (w > 0) b.position.set(r[o] + (from[o] - r[o]) * w, r[o + 1] + (from[o + 1] - r[o + 1]) * w, r[o + 2] + (from[o + 2] - r[o + 2]) * w);
+        else b.position.set(r[o], r[o + 1], r[o + 2]);
+      }
+      q.set(x, y, z, qw);
     }
+    if (d.length) this.tangle = { big: big / d.length, avg: (sum / d.length) * 57.3 };
     return true;
   }
 

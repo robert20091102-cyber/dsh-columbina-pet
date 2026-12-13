@@ -57,6 +57,8 @@ const AIR_MAX = 1.2;
 const AIR_UP = 2.4;
 const AIR_CLOTH = 0.6;
 const AIR_HAIR = 0.35;
+// 頭髮受到往上的風時，至少保留這個比例的重力
+const HAIR_MIN_G = 0.6;
 
 function shift(list, dx, dy, dz) {
   for (const b of list) {
@@ -120,9 +122,10 @@ export class PhysicsTuner {
     const v = new A.btVector3(0, g, 0);
     this.physics.world.setGravity(v); // 會把所有剛體的重力設成世界重力
     const [ax, ay, az] = this.air;
-    const set = (list, gy, k) => {
+    const set = (list, gy, k, minDown = 0) => {
       if (!list.length) return;
-      v.setValue(ax * k, gy + ay * k, az * k);
+      // minDown：往上的風最多抵銷到只剩這個比例的重力（頭髮不會在下落時變得沒重量、整個翻到頭上）
+      v.setValue(ax * k, Math.min(gy + ay * k, gy * minDown), az * k);
       for (const b of list) b.body.setGravity(v);
     };
     const windy = ax || ay || az;
@@ -130,7 +133,7 @@ export class PhysicsTuner {
       set(this.sleeves, g * this.clothK, 1);
       set(this.otherCloth, g * this.clothK, AIR_CLOTH);
     }
-    if (windy) set(this.hair, g, AIR_HAIR);
+    if (windy) set(this.hair, g, AIR_HAIR, HAIR_MIN_G);
     A.destroy(v);
     this.physics.gravity.set(0, g, 0);
   }

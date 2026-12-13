@@ -11,6 +11,27 @@ export function greeting(date = new Date()) {
   return pick(['很晚了，早點睡吧', '還在忙嗎？別太累了']);
 }
 
+/** 自訂台詞可以選的場合（key 對應下面 LINES 的分類；chat、app、greet 另外處理） */
+export const LINE_KINDS = [
+  ['tap', '點一下'],
+  ['pat', '摸頭'],
+  ['chat', '隨機閒聊'],
+  ['greet', '打招呼（開啟桌寵時）'],
+  ['held', '被拿起來'],
+  ['thrown', '被甩出去'],
+  ['land', '落地'],
+  ['walk', '散步'],
+  ['sleep', '要睡覺時'],
+  ['wake', '被吵醒'],
+  ['lonely', '很久沒理她'],
+  ['app', '開啟其他 App'],
+];
+
+/** 自訂台詞中，這個場合、這個角色能用的（通用 + 綁定此角色） */
+export function customLinesFor(list, kind, modelId) {
+  return (list || []).filter((c) => c && c.text && c.when === kind && (!c.model || c.model === modelId)).map((c) => c.text);
+}
+
 export const LINES = {
   tap: ['嗯？', '怎麼了？', '有什麼事嗎？', '要陪我玩嗎？', '♪～', '在這裡喔'],
   pat: ['嘿嘿…', '再摸一下也可以喔', '好舒服～', '……（瞇眼）'],
