@@ -212,6 +212,28 @@ function walkKey(p) {
   return out;
 }
 
+/**
+ * 走路時的擺手（參考遊戲內側後方錄影逐格比對）：雙手維持待機時垂在兩側的樣子，
+ * 和同側的腳相反、像鐘擺一樣輕輕前後擺——兩步擺一個來回（約 2.4 秒），
+ * 手從臀部後方擺到大腿前方（往前約 16°、往後約 11°），往前時手肘多彎一點；
+ * 手腕放鬆，手指大致順著前臂、稍微落後於手臂的擺動（往前擺時指尖還朝後一點，反之亦然）。
+ * 相位：右腳往前伸（左腳在身後）時左手在最前面。
+ */
+export const WALK_ARM = { fwd: 0.28, back: 0.19, lag: 0.07, bend: 0.035, follow: 0.75 };
+function walkArms(P, ph) {
+  const A = WALK_ARM;
+  const H = SIDE_HANDS;
+  for (const [side, off] of [['左', 0.25], ['右', 0.75]]) {
+    const c = Math.cos((ph - off) * Math.PI * 2); // 1 = 最前面、-1 = 最後面
+    const swing = c > 0 ? c * A.fwd : c * A.back;
+    const late = Math.cos((ph - off - A.lag) * Math.PI * 2);
+    const hand = (late > 0 ? late * A.fwd : late * A.back) * A.follow;
+    P.spread(side, H.angle, H.fwd + swing, H.reach - A.bend * Math.max(0, c));
+    const ax = H.aim[0], ay = H.aim[1] * Math.cos(hand) + H.aim[2] * Math.sin(hand), az = H.aim[2] * Math.cos(hand) - H.aim[1] * Math.sin(hand);
+    P.aim(side, [ax, ay, az]);
+  }
+}
+
 /** 持續狀態：被拿起、被丟出去、走路、睡覺 */
 export const STATES = {
   // 被拿起來：雙手自然垂下，兩腳踮著、交替輕輕晃
@@ -247,7 +269,7 @@ export const STATES = {
     P.morph('にこり', 0.3);
   },
   // 走路：參考遊戲內逐格分析——約 1.22 秒一步（很慢、像在飄），永遠踮著腳尖，
-  // 雙腳落在同一直線上（模特兒步），上半身挺直幾乎不晃，雙手垂在兩側不擺動
+  // 雙腳落在同一直線上（模特兒步），上半身挺直幾乎不晃，雙手垂在兩側、和腳相反地輕輕前後擺（walkArms）
   walk(P, t) {
     const ph = t / (WALK_STEP * 2);
     // 待機站姿（VMD）的兩腳一前一後、右膝微彎：走路時先把腿放回中立，左右兩步才會一樣大
@@ -272,6 +294,7 @@ export const STATES = {
     if (P.walkStep !== step) { P.walkStep = step; P.ripple(0.9); }
     P.rot('下半身', 0, 0.05 * Math.sin(ph * Math.PI * 2), 0);
     P.rot('上半身', 0.02, -0.03 * Math.sin(ph * Math.PI * 2), 0);
+    walkArms(P, ph);
     P.morph('にこり', 0.3);
   },
   sleep(P, t) {
