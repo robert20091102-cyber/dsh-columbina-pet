@@ -4,6 +4,7 @@
 // rotW 以模型空間的軸旋轉：手臂側舉 = 繞 Z（左 +、右 −），往前抬 = 繞 X 負方向。
 
 import { SIDE_HANDS } from './stance.js';
+import { swingArm } from './normal-motion.js';
 
 const S = (x) => x * x * (3 - 2 * x); // smoothstep
 const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
@@ -192,6 +193,8 @@ export function walkLift(u) {
   const r = Math.min(1, u / 0.3);
   return (1 - (1 - r) * (1 - r)) * S(Math.min(1, (1 - u) / 0.62));
 }
+/** 走路時兩腳的左右位置（大腿往外轉的角度）：in = 平常（負值往內收），clear = 擺動腳經過站立腳時往外繞 */
+export const WALK_FEET = { in: -0.012, clear: 0.045 };
 /** 每一步的時間（秒）：她走得很慢、像在飄，約 1.22 秒一步 */
 export const WALK_STEP = 1.22;
 function walkKey(p) {
@@ -213,22 +216,20 @@ function walkKey(p) {
 }
 
 /**
- * 走路時的擺手（參考遊戲內側後方錄影逐格比對）：雙手維持待機時垂在兩側的樣子，
- * 和同側的腳相反、像鐘擺一樣輕輕前後擺——兩步擺一個來回（約 2.4 秒），
- * 手從臀部後方擺到大腿前方（往前約 16°、往後約 11°），往前時手肘多彎一點；
- * 手腕放鬆，手指大致順著前臂、稍微落後於手臂的擺動（往前擺時指尖還朝後一點，反之亦然）。
+ * 走路時的擺手：以普通角色走路的擺手為範本（swingArm：往前大、往後小，手肘在往前擺時彎起、
+ * 稍微晚於手臂像雙擺，往前時手往身體中間收一點），換成哥倫比婭的節奏——兩步擺一個來回（約 2.44 秒，
+ * 普通角色約 1.08 秒），幅度依她的遊戲錄影稍微收小（往前約 17°、往後約 10°，比例和普通角色相同）。
+ * 雙手的基準維持她待機時垂在兩側的樣子（SIDE_HANDS）；手腕放鬆，手指大致順著前臂、
+ * 稍微落後於手臂的擺動（往前擺時指尖還朝後一點，反之亦然）。
  * 相位：右腳往前伸（左腳在身後）時左手在最前面。
  */
-export const WALK_ARM = { fwd: 0.28, back: 0.19, lag: 0.07, bend: 0.035, follow: 0.75 };
+export const WALK_ARM = { fwd: 0.3, back: 0.18, flex: 0.07, lag: 0.07, inward: 0.05, follow: 0.75 };
 function walkArms(P, ph) {
   const A = WALK_ARM;
   const H = SIDE_HANDS;
   for (const [side, off] of [['左', 0.25], ['右', 0.75]]) {
-    const c = Math.cos((ph - off) * Math.PI * 2); // 1 = 最前面、-1 = 最後面
-    const swing = c > 0 ? c * A.fwd : c * A.back;
-    const late = Math.cos((ph - off - A.lag) * Math.PI * 2);
+    const { late } = swingArm(P, side, ph - off, H, A);
     const hand = (late > 0 ? late * A.fwd : late * A.back) * A.follow;
-    P.spread(side, H.angle, H.fwd + swing, H.reach - A.bend * Math.max(0, c));
     const ax = H.aim[0], ay = H.aim[1] * Math.cos(hand) + H.aim[2] * Math.sin(hand), az = H.aim[2] * Math.cos(hand) - H.aim[1] * Math.sin(hand);
     P.aim(side, [ax, ay, az]);
   }
@@ -279,8 +280,9 @@ export const STATES = {
       const p = ph + off - Math.floor(ph + off);
       const swing = p > 0.26 && p < 0.54 ? Math.sin(((p - 0.26) / 0.28) * Math.PI) : 0;
       P.rotW(side + '足', 'x', -th);
-      // 腿放回中立後兩腳本來就靠得很近：兩腳各自稍微往外，擺動腳再往外繞一點經過站立腳，不會交疊穿過彼此
-      P.rotW(side + '足', 'z', sx * (0.02 + 0.03 * swing));
+      // 兩腳貼近、幾乎落在同一直線上（腿放回中立後兩腳稍微往內收），
+      // 擺動腳往外繞一點經過站立腳，不會交疊穿過彼此
+      P.rotW(side + '足', 'z', sx * (WALK_FEET.in + WALK_FEET.clear * swing));
       P.rotW(side + '足', 'y', sx * 0.06 * swing);
       P.rotW(side + 'ひざ', 'x', kn);
       P.rotW(side + '足首', 'x', an);

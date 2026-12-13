@@ -9,6 +9,7 @@ import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
 import { ACTIONS, STATES, legStance, JUMP } from './actions.js';
+import { NORMAL_STATES, NORMAL_ACTIONS, NORMAL_HANDS, normalLegs, normalArms } from './normal-motion.js';
 import * as stance from './stance.js';
 import { Ripples } from './ripple.js';
 
@@ -212,7 +213,7 @@ export class Viewer {
     this.freeze = null; // 切換動作瞬間凍結的姿勢，短時間內淡出（避免跳格）
     this.clipCache = new Map();
     this.standClip = null;
-    this.stanceStyle = true; // 哥倫比婭風格待機（雙手垂在兩側、踮腳）
+    this.stanceStyle = true; // 哥倫比婭風格待機（雙手垂在兩側、踮腳）；false = 普通角色（normal-motion.js）
     this.stanceLib = stance; // 方便除錯 / 調整
     this.anchor = null;
     this.legW = 0; // 踮腳站姿的權重
@@ -346,6 +347,9 @@ export class Viewer {
     this.helper.add(mesh, { physics: false });
     this.objects = this.helper.objects.get(mesh);
     this.clipCache = new Map();
+    // 身高要在擺基準姿勢之前量好（手的位置以身高比例計算；之前會沿用上一個模型的值或是空的）
+    mesh.geometry.computeBoundingBox();
+    this.modelHeight = mesh.geometry.boundingBox.getSize(new THREE.Vector3()).y;
     this.setStandPose(this.standClip, false);
     this.applyBase();
     mesh.updateMatrixWorld(true);
@@ -851,9 +855,10 @@ export class Viewer {
     mesh.updateMatrixWorld(true);
     this.anchor = stance.measure(this);
     if (this.anchor && this.stanceStyle) stance.sideHands(this);
+    else if (this.anchor) { const H = NORMAL_HANDS; for (const side of ['右', '左']) stance.spreadArm(this, side, H.angle, H.fwd, H.reach, H.bend, 1); }
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.stanceLift = this.measureLift();
-    if (!this.state) this.legW = this.stanceStyle ? 1 : 0;
+    if (!this.state) this.legW = 1;
     mesh.rotation.y = yaw;
     if (reset) this.physReset(30);
   }
@@ -997,9 +1002,9 @@ export class Viewer {
       /** 把手放到相對位置（見 stance.reach） */
       reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
       /** 手臂往外張開（見 stance.spreadArm） */
-      spread(side, angle, fwd, reachK) { stance.spreadArm(v, side, angle, fwd, reachK, stance.SIDE_HANDS.bend, P.w); },
+      spread(side, angle, fwd, reachK, bend = stance.SIDE_HANDS.bend) { stance.spreadArm(v, side, angle, fwd, reachK, bend, P.w); },
       /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
-      air(k) { if (!v.hopByWindow) P.center(k * JUMP.height); },
+      air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height); },
       /** 讓最低的腳尖離地 h（身高比例）：h = 0 就是剛好踩在地上 */
       floor(h = 0) {
         const a = v.anchor;
@@ -1040,6 +1045,10 @@ export class Viewer {
     return P;
   }
 
+  /** 目前動作風格的持續狀態 / 內建動作（普通角色的走路、跳躍、下落、落地不同，其餘共用） */
+  get stateDefs() { return this.stanceStyle ? STATES : NORMAL_STATE_DEFS; }
+  get actionDefs() { return this.stanceStyle ? ACTIONS : NORMAL_ACTION_DEFS; }
+
   /** 目前的模型是不是哥倫比婭（依模型內的名稱或檔名判斷） */
   get isColumbina() {
     return /columbina|哥[倫伦]比[婭娅亞亚]|コロンビーナ/i.test(this.modelName + ' ' + (this.modelPath || ''));
@@ -1056,14 +1065,15 @@ export class Viewer {
   /** 播放內建動作；回傳是否成功 */
   play(key) {
     this.setMotionPaused(false); // 下了新動作就自動繼續
-    if (!this.mesh || this.top || !ACTIONS[key]) return false;
+    const AC = this.actionDefs;
+    if (!this.mesh || this.top || !AC[key]) return false;
     if (this.state && this.state.name !== 'walk') return false;
     // 從還在淡出的狀態接續（例如下落 → 落地：手從目前張開的程度慢慢放下，不會先跳到全開）
     const f = this.stateFade;
     this.action = { key, t: 0, from: f && f.w > 0 ? S(f.w) : null, fromState: f && f.name };
     this.react = null;
     // 跳躍：桌寵模式下讓視窗跟著往上跳（物理也會跟著反應），否則抬高模型
-    this.hopByWindow = !!(ACTIONS[key].hop && this.onHop && this.onHop(key));
+    this.hopByWindow = !!(AC[key].hop && this.onHop && this.onHop(key));
     return true;
   }
 
@@ -1358,27 +1368,32 @@ export class Viewer {
     P.float = this.walkFloat ? 1 : 0;
     this.actionYaw = 0;
     // 踮腳站姿：走路 / 被拿起 / 飛行時淡出
-    const wantLeg = this.stanceStyle && (!this.state || this.state.name === 'sleep') ? 1 : 0;
+    const wantLeg = !this.state || this.state.name === 'sleep' ? 1 : 0;
     this.legW += Math.sign(wantLeg - this.legW) * Math.min(Math.abs(wantLeg - this.legW), dt * 4);
-    if (this.legW > 0.001) { P.w = S(this.legW); legStance(P, t, this.stanceLift || 0); }
+    if (this.legW > 0.001) {
+      P.w = S(this.legW);
+      if (this.stanceStyle) legStance(P, t, this.stanceLift || 0);
+      else { normalLegs(P, t); normalArms(P, t); }
+    }
+    const STS = this.stateDefs;
     // 持續狀態（淡入 / 淡出）
     if (this.stateFade) {
       const f = this.stateFade;
       f.t += dt; f.w -= dt / stateFadeTime(f.name);
       if (f.w <= 0) this.stateFade = null;
-      else { P.w = S(f.w); STATES[f.name](P, f.t); }
+      else { P.w = S(f.w); STS[f.name](P, f.t); }
     }
     if (this.state) {
       const st = this.state;
       st.t += dt; st.w = Math.min(1, st.w + dt / stateFadeTime(st.name));
       P.w = S(st.w);
-      STATES[st.name](P, st.t);
+      STS[st.name](P, st.t);
       if (st.name === 'sleep') exprV = 1; // 睡覺時不眨眼
     }
     // 內建動作
     if (this.action) {
       const a = this.action;
-      const def = ACTIONS[a.key];
+      const def = this.actionDefs[a.key];
       a.t += dt;
       const fade = Math.min(0.35, def.dur * 0.25);
       P.w = 1;
@@ -1555,6 +1570,8 @@ function ensureMainAmmo() {
 const MIN_STEP = 1 / 75;
 
 /** 拖曳 / 甩動時模型在物理世界裡每秒最多移動幾個身高（再快頭髮會被碰撞體穿過去而卡住） */
+const NORMAL_STATE_DEFS = { ...STATES, ...NORMAL_STATES };
+const NORMAL_ACTION_DEFS = { ...ACTIONS, ...NORMAL_ACTIONS };
 const RIG_MAX_SPEED = 1.5;
 const RIG_MAX_ACCEL = 8;
 /** 纏住偵測：骨骼比平常多轉 70° 以上算翻過去了，有 3 根以上就重新擺好物理 */

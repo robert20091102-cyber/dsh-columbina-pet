@@ -4,7 +4,7 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  v: 5, // 設定版本
+  v: 6, // 設定版本
   style: 'mmd', // mmd | cel | flat
   quality: 'medium', // low | medium | high
   outline: true,
@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   petMotion: null, // 桌寵待機時循環播放的動作 id
   gestures: null, // 加入選單 / 自動動作的 VMD id（null = 預設：內建動作庫）
   standPose: true, // 以內建「初始站立」動作作為待機姿勢
-  stance: true, // 哥倫比婭風格待機：雙手自然垂在兩側、踮腳站
+  motionStyle: 'auto', // 動作風格：auto（哥倫比婭模型用哥倫比婭風格，其他角色用普通角色）| columbina | normal
   snapScale: 2,
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
@@ -61,6 +61,8 @@ export const native = {
     if (s.v < 4) { if (s.petFps === 30) s.petFps = 60; s.v = 4; }
     // 1.8.1：落地反彈獨立成一個開關，預設關閉（撞到螢幕邊緣仍會反彈）
     if (s.v < 5) { s.floorBounce = false; s.v = 5; }
+    // 1.9.0：「哥倫比婭風格姿勢」開關改成動作風格（自動 / 哥倫比婭 / 普通角色）
+    if (s.v < 6) { s.motionStyle = saved.stance === false ? 'normal' : 'auto'; delete s.stance; s.v = 6; }
     // 1.6.14：「shoes off」不再提供滑桿，清掉之前存下的值
     for (const k in s.morphs || {}) if (s.morphs[k]) delete s.morphs[k]['shoes off'];
     return s;
@@ -90,7 +92,9 @@ export const native = {
   openApp: () => A && A.openApp(),
   petWalk: (dx) => A && A.petWalk(dx),
   /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */
-  petHop: (heightDp) => !!(A && A.petHop && A.petHop(heightDp)),
+  petHop: (heightDp, J) => !!(A && A.petHop && A.petHop(heightDp, J.up, J.top, J.fall, J.land)),
+  /** 桌寵散步的速度（哥倫比婭慢步的倍數） */
+  setPetWalkSpeed: (k) => A && A.setPetWalkSpeed && A.setPetWalkSpeed(k),
   petSettle: () => A && A.petSettle && A.petSettle(),
   setPetGravity: (k) => A && A.setPetGravity && A.setPetGravity(k),
   openImeHelper: () => A && A.openImeHelper && A.openImeHelper(),

@@ -128,13 +128,22 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
         PetService.instance?.gravityScale = k.coerceIn(0.05f, 3f)
     }
 
-    /** 桌寵跳躍：視窗往上跳 heightDp；回傳 false 表示目前不能跳（拖曳中、移動中…），由模型自己跳 */
+    /**
+     * 桌寵跳躍：視窗往上跳 heightDp，時間軸（秒）由網頁依動作風格傳來（與 actions.js / normal-motion.js 的跳躍曲線相同）；
+     * 回傳 false 表示目前不能跳（拖曳中、移動中…），由模型自己跳
+     */
     @JavascriptInterface
-    fun petHop(heightDp: Float): Boolean {
+    fun petHop(heightDp: Float, up: Float, top: Float, fall: Float, land: Float): Boolean {
         val svc = PetService.instance ?: return false
         if (!svc.canHop()) return false
-        main.post { PetService.instance?.hop(heightDp) }
+        main.post { PetService.instance?.hop(heightDp, up, top, fall, land) }
         return true
+    }
+
+    /** 桌寵散步的速度（哥倫比婭慢步的倍數；普通角色走得比較快） */
+    @JavascriptInterface
+    fun setPetWalkSpeed(k: Float) {
+        PetService.instance?.walkSpeedK = k.coerceIn(0.2f, 5f)
     }
 
     @JavascriptInterface

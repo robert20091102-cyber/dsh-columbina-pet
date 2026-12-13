@@ -11,8 +11,8 @@ android {
         applicationId = "com.columbina.mmdpet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "1.8.2"
+        versionCode = 27
+        versionName = "1.9.0"
     }
 
     buildTypes {

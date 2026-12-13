@@ -53,10 +53,6 @@ class PetService : Service() {
         private const val FLOOR_LIFT_DP = 28f
         // 跳躍曲線的時間點（秒），與 web/src/actions.js 的 JUMP 相同
         private const val TWEEN_DUR = 0.9f
-        private const val HOP_UP = 0.1f
-        private const val HOP_TOP = 0.7f
-        private const val HOP_FALL = 0.9f
-        private const val HOP_LAND = 1.65f
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -437,6 +433,13 @@ class PetService : Service() {
     private var vx = 0f
     private var vy = 0f
     private var walkTarget = 0f
+    /** 散步速度倍數（網頁依動作風格設定：哥倫比婭 1，普通角色較快） */
+    var walkSpeedK = 1f
+    // 跳躍的時間軸（秒）：與網頁的跳躍動作一致，依動作風格不同
+    private var hopUp = 0.1f
+    private var hopTop = 0.7f
+    private var hopFall = 0.9f
+    private var hopLand = 1.65f
     private var walkDir = 1
     private var hopT = 0f
     private var tweenFrom = 0f
@@ -496,9 +499,10 @@ class PetService : Service() {
     /** 跳躍動作時能不能由視窗本身往上跳（JS 執行緒呼叫） */
     fun canHop(): Boolean = !touching && !appForeground && mode == Mode.NONE
 
-    /** 視窗往上跳 heightDp，曲線與 actions.js 的 jumpCurve 相同 */
-    fun hop(heightDp: Float) {
+    /** 視窗往上跳 heightDp，曲線與網頁的跳躍曲線相同（up / top / fall / land 為時間點，秒） */
+    fun hop(heightDp: Float, up: Float, top: Float, fall: Float, land: Float) {
         if (!canHop() || heightDp <= 0f) return
+        if (up >= 0f && top > up && fall >= top && land > fall) { hopUp = up; hopTop = top; hopFall = fall; hopLand = land }
         hopT = 0f
         hopHeight = dp(heightDp)
         startMotion(Mode.HOP)
@@ -511,10 +515,10 @@ class PetService : Service() {
     }
 
     private fun hopCurve(t: Float): Float = when {
-        t < HOP_UP -> 0f
-        t < HOP_TOP -> smooth((t - HOP_UP) / (HOP_TOP - HOP_UP))
-        t < HOP_FALL -> 1f
-        t < HOP_LAND -> 1f - smooth((t - HOP_FALL) / (HOP_LAND - HOP_FALL))
+        t < hopUp -> 0f
+        t < hopTop -> smooth((t - hopUp) / (hopTop - hopUp))
+        t < hopFall -> 1f
+        t < hopLand -> 1f - smooth((t - hopFall) / (hopLand - hopFall))
         else -> 0f
     }
 
@@ -560,8 +564,9 @@ class PetService : Service() {
                 }
             }
             Mode.WALK -> {
-                // 步伐約 1.22 秒一步、每步約 0.28 身高（與 actions.js 的走路關鍵格一致），隨桌寵大小縮放
-                fx += dp(58f * scale) * dt * walkDir
+                // 哥倫比婭：約 1.22 秒一步、每步約 0.28 身高（與 actions.js 的走路關鍵格一致），隨桌寵大小縮放；
+                // 普通角色的步伐較快（walkSpeedK，見 normal-motion.js）
+                fx += dp(58f * scale * walkSpeedK) * dt * walkDir
                 if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
                     fx = walkTarget
                     finished = "walkEnd"
@@ -576,7 +581,7 @@ class PetService : Service() {
             Mode.HOP -> {
                 hopT += dt
                 fy = hopBaseY - hopHeight * hopCurve(hopT)
-                if (hopT >= HOP_LAND) {
+                if (hopT >= hopLand) {
                     fy = hopBaseY
                     finished = "hopEnd"
                 }

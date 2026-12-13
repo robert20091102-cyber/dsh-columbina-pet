@@ -2,6 +2,7 @@ import { Viewer } from './viewer.js';
 import { native } from './native.js';
 import * as vfs from './vfs.js';
 import { MENU_ACTIONS, JUMP } from './actions.js';
+import { NORMAL_JUMP, NORMAL_WALK_SPEED } from './normal-motion.js';
 import * as mot from './motions.js';
 import { LINES, LINE_KINDS, customLinesFor, greeting, pick, appReaction } from './lines.js';
 
@@ -26,7 +27,19 @@ const statusEl = $('#status');
 const setStatus = (t) => { statusEl.textContent = t || ''; statusEl.hidden = !t; };
 const viewer = new Viewer($('#view'), { mode: MODE, onStatus: setStatus });
 // 桌寵模式的跳躍由視窗本身往上跳（不會被視窗邊緣切到，頭髮裙子的物理也會跟著飄）
-if (MODE === 'pet') viewer.onHop = () => native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * JUMP.height));
+if (MODE === 'pet') {
+  viewer.onHop = () => {
+    const J = viewer.stanceStyle ? JUMP : NORMAL_JUMP; // 普通角色跳得較快、較高
+    return native.petHop(Math.round(viewer.canvas.clientHeight / 1.1 * J.height), J);
+  };
+}
+
+/** 目前模型套用的動作風格：columbina | normal（「自動」時哥倫比婭模型用哥倫比婭風格，其他角色用普通角色） */
+function motionStyle() {
+  const s = settings.motionStyle || 'auto';
+  if (s === 'columbina' || s === 'normal') return s;
+  return viewer.isColumbina ? 'columbina' : 'normal';
+}
 viewer.setSettings(viewerSettings());
 window.viewer = viewer; // 除錯用
 
@@ -202,7 +215,9 @@ function applyPhysicsSettings() {
 }
 
 async function applyStandPose() {
-  const style = settings.stance !== false;
+  const style = motionStyle() === 'columbina';
+  // 桌寵散步的速度跟著步伐（普通角色走得比較快）
+  native.setPetWalkSpeed(style ? 1 : NORMAL_WALK_SPEED);
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
   let clip = null;
   if (settings.standPose) {
@@ -319,7 +334,7 @@ function initPet() {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
         const prevGest = JSON.stringify(settings.gestures);
-        const prevStand = settings.standPose + '|' + settings.stance;
+        const prevStand = settings.standPose + '|' + settings.motionStyle;
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
         if (modelKey() !== prevKey) loadCurrent();
@@ -328,7 +343,7 @@ function initPet() {
           if (prevMotion !== settings.petMotion) {
             if (settings.petMotion) playStoredMotion(settings.petMotion, true); else viewer.stopMotion();
           }
-          if (prevStand !== settings.standPose + '|' + settings.stance) applyStandPose();
+          if (prevStand !== settings.standPose + '|' + settings.motionStyle) applyStandPose();
         }
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         applyPhysicsSettings();
@@ -450,7 +465,7 @@ function initPet() {
     }
     if (settings.petWalk && now > nextWalk) {
       nextWalk = now + 25000 + Math.random() * 45000;
-      native.petWalk((Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 180));
+      native.petWalk((Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 180) * (viewer.stanceStyle ? 1 : 1.6));
       return;
     }
     if (settings.autoActions && now > nextAuto) {
@@ -692,7 +707,11 @@ function initApp() {
         h('button', { onclick: () => { viewer.stopMotion(); sleepBtn(); } }, h('b', {}, '💤'), '睡覺'),
         h('button', { onclick: () => viewer.resetMotion() }, h('b', {}, '🔄'), '重置動作')),
       h('p', { class: 'hint' }, '在預覽畫面點角色也能互動：點頭部是摸頭，點身體會隨機反應。桌寵的長按選單與隨機動作使用標 ★ 的動作。'),
-      toggle('哥倫比婭風格姿勢（雙手垂在兩側、踮腳、慢步走）', settings.stance !== false, async (v) => { settings.stance = v; save(); await applyStandPose(); }),
+      h('div', { class: 'row' }, h('span', {}, '動作風格'),
+        seg([['auto', '自動'], ['columbina', '哥倫比婭'], ['normal', '普通角色']], settings.motionStyle || 'auto',
+          async (v) => { settings.motionStyle = v; save(); await applyStandPose(); render(); })),
+      h('p', { class: 'hint' }, '哥倫比婭：雙手垂在兩側、踮腳、慢步飄著走、輕輕跳。普通角色：三七步站姿、腳踩地正常走路並擺手、蹲下起跳與落地緩衝。'
+        + '「自動」時哥倫比婭模型用哥倫比婭風格，其他角色用普通角色（目前：' + (motionStyle() === 'columbina' ? '哥倫比婭' : '普通角色') + '）。'),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },
