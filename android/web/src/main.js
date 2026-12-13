@@ -937,6 +937,12 @@ function initApp() {
       h('div', { class: 'row' }, h('span', {}, '桌寵幀率（越高越順，越低越省電）'),
         seg([[20, '20'], [30, '30'], [60, '60'], [90, '90'], [120, '120']], settings.petFps, (v) => { settings.petFps = v; save(); render(); })),
       h('p', { class: 'hint' }, '打開本 App 時桌寵會暫時隱藏以節省效能，回到桌面就會出現。'),
+      h('h3', {}, '位置高度'),
+      slider('沒有鍵盤時：離螢幕底部', settings.floorLift ?? 28, 0, 400, 2, (v, done) => { settings.floorLift = v; if (done) save(); }, (v) => v + ' dp'),
+      slider('鍵盤彈出時：離鍵盤上緣', settings.imeLift ?? 0, -40, 300, 2, (v, done) => { settings.imeLift = v; if (done) save(); }, (v) => (v > 0 ? v + ' dp' : v < 0 ? '往下壓 ' + -v + ' dp' : '貼齊')),
+      h('p', { class: 'hint' }, '「離螢幕底部」是開啟重力時的地面、落地與散步的高度（預設 28 dp）；調整後回到桌面，桌寵會飄到新的高度。'
+        + '「離鍵盤上緣」用在鍵盤彈出時「浮到鍵盤上方」（預設貼齊）。角色腳下本來就留有約 20 dp 給漣漪特效，想讓腳底更貼近鍵盤可以調成負值。'),
+      h('div', { class: 'row' }, h('span', {}, ''), h('button', { onclick: () => { settings.floorLift = 28; settings.imeLift = 0; save(); render(); } }, '恢復預設高度')),
       h('h3', {}, '互動與行為'),
       toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
       toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),

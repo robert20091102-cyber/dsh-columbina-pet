@@ -36,6 +36,8 @@ export const DEFAULT_SETTINGS = {
   clothGravity: null, // 衣物（裙擺、披肩、袖子）的重力 = 目前重力 × 此值，越小越輕飄；null = 自動（哥倫比婭 0.45，其他 1）
   sleeveFollow: true, // 拖曳桌寵時袖子跟著身體，不甩動、不卡到手
   imeFloat: 'above', // 鍵盤彈出時：above = 浮到鍵盤上方、top = 浮到螢幕頂端、off = 不動
+  floorLift: 28, // 沒有鍵盤時（重力的地面、落地、散步的高度）：視窗底部離螢幕底部（扣掉導覽列）的距離，dp
+  imeLift: 0, // 鍵盤彈出、浮到鍵盤上方時：視窗底部離鍵盤上緣的距離，dp（負值 = 腳底更貼近鍵盤）
   autoActions: true, // 偶爾自己做小動作
   bubbles: true, // 對話氣泡
   hourly: false, // 整點報時

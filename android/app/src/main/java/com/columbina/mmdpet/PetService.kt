@@ -49,7 +49,7 @@ class PetService : Service() {
         const val ACTION_STOP = "com.columbina.mmdpet.STOP"
         private const val BASE_W_DP = 170
         private const val BASE_H_DP = 290
-        /** 地面往上抬的距離（dp） */
+        /** 地面往上抬的距離預設值（dp）；使用者可在「桌寵」頁調整 */
         private const val FLOOR_LIFT_DP = 28f
         // 跳躍曲線的時間點（秒），與 web/src/actions.js 的 JUMP 相同
         private const val TWEEN_DUR = 0.9f
@@ -70,6 +70,12 @@ class PetService : Service() {
     private var floorBounce = false
     private var throwable = true
     private var imeMode = "above"
+    /** 沒有鍵盤時，視窗底部離螢幕底部（扣掉導覽列）的距離（dp） */
+    private var floorLift = FLOOR_LIFT_DP
+    /** 鍵盤彈出時，視窗底部離鍵盤上緣的距離（dp；負值 = 稍微壓到鍵盤上，腳底剛好貼著鍵盤） */
+    private var imeLift = 0f
+    /** 高度設定改過了：回到桌面時移到新的高度 */
+    private var placePending = false
     /** 鍵盤上緣（螢幕座標 px），沒有鍵盤時為 -1 */
     private var imeTop = -1
     /** 因鍵盤上浮前的位置；使用者拖曳後就不再回去 */
@@ -292,8 +298,8 @@ class PetService : Service() {
         imeTop = top
         if (imeMode == "off" || touching || appForeground || instance == null) return
         if (top >= 0) {
-            val target = if (imeMode == "top") statusBarHeight().toFloat() else (top - params.height).toFloat()
-            val overlap = params.y + params.height > top
+            val target = if (imeMode == "top") statusBarHeight().toFloat() else imeFloorY(top)
+            val overlap = params.y > target + 2
             if (imeMode == "top" || overlap) {
                 if (imeRestoreY == null) imeRestoreY = params.y
                 if (mode != Mode.NONE) stopMotion()
@@ -346,9 +352,25 @@ class PetService : Service() {
             val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
             if (id > 0) resources.getDimensionPixelSize(id) else 0
         }
-        val floor = sh - nav - params.height - dp(FLOOR_LIFT_DP)
-        // 鍵盤彈出時，鍵盤上緣就是地面
-        return if (imeTop >= 0 && imeMode != "off") minOf(floor, (imeTop - params.height).toFloat()) else floor
+        val floor = sh - nav - params.height - dp(floorLift)
+        // 鍵盤彈出時，鍵盤上緣（再往上 imeLift）就是地面
+        return if (imeTop >= 0 && imeMode != "off") minOf(floor, imeFloorY(imeTop)) else floor
+    }
+
+    /** 浮在鍵盤上方時的位置：視窗底部在鍵盤上緣往上 imeLift dp */
+    private fun imeFloorY(top: Int): Float =
+        (top - params.height - dp(imeLift)).coerceAtLeast(statusBarHeight().toFloat())
+
+    /** 高度設定改變後移到新的高度：開啟重力或原本就站在地面上時飄到新的地面 */
+    private fun placeAtFloor(oldFloor: Float) {
+        if (touching || appForeground || instance == null) return
+        val target = floorY()
+        if (gravity || abs(params.y - oldFloor) < dp(12f) || placePending) {
+            placePending = false
+            if (mode != Mode.NONE) stopMotion()
+            imeRestoreY = null
+            tweenTo(target)
+        }
     }
 
     private fun clamp() {
@@ -379,6 +401,8 @@ class PetService : Service() {
         floorBounce = o.optBoolean("floorBounce", false)
         throwable = o.optBoolean("petThrow", true)
         imeMode = o.optString("imeFloat", "above").ifEmpty { "above" }
+        floorLift = o.optDouble("floorLift", FLOOR_LIFT_DP.toDouble()).toFloat().coerceIn(0f, 600f)
+        imeLift = o.optDouble("imeLift", 0.0).toFloat().coerceIn(-60f, 400f)
         petFps = o.optInt("petFps", 60)
     }
 
@@ -395,6 +419,7 @@ class PetService : Service() {
             root.visibility = android.view.View.VISIBLE
             web.onResume()
             send("""{"type":"resume"}""")
+            if (placePending) main.postDelayed({ placeAtFloor(Float.NaN) }, 250)
         }
     }
 
@@ -403,6 +428,9 @@ class PetService : Service() {
         val oldScale = scale
         val oldGravity = gravity
         val oldFps = petFps
+        val oldFloorLift = floorLift
+        val oldImeLift = imeLift
+        val oldFloor = floorY()
         readSettings(json)
         if (petFps != oldFps) {
             @Suppress("DEPRECATION")
@@ -420,6 +448,12 @@ class PetService : Service() {
             wm.updateViewLayout(root, params)
         }
         if (gravity && !oldGravity && !appForeground) startFly(0f, 0f)
+        if (abs(floorLift - oldFloorLift) > 0.5f) {
+            // 調整「離螢幕底部的高度」：在 App 裡調整時桌寵是隱藏的，回到桌面再移過去
+            if (appForeground) placePending = true else placeAtFloor(oldFloor)
+        } else if (abs(imeLift - oldImeLift) > 0.5f && imeTop >= 0 && imeMode == "above" && !appForeground) {
+            tweenTo(imeFloorY(imeTop))
+        }
         send("""{"type":"settings"}""")
     }
 
