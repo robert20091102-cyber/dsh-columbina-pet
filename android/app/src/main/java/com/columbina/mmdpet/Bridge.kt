@@ -14,6 +14,7 @@ import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.widget.Toast
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 
 /** 提供給網頁的 window.Android 介面（App 與桌寵共用）。 */
@@ -34,6 +35,24 @@ class Bridge(private val context: Context, private val activity: MainActivity?) 
     fun listBuiltinModels(): String {
         val names = context.assets.list("models")?.filter { it.endsWith(".zip", true) } ?: emptyList()
         return JSONArray(names.sorted()).toString()
+    }
+
+    /** 可以從桌面開啟的 App（自訂台詞指定 App 用），依名稱排序：[{pkg, label}] */
+    @JavascriptInterface
+    fun listApps(): String {
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val seen = HashSet<String>()
+        val out = runCatching { pm.queryIntentActivities(intent, 0) }.getOrDefault(emptyList())
+            .mapNotNull { ri ->
+                val pkg = ri.activityInfo?.packageName ?: return@mapNotNull null
+                if (pkg == context.packageName || !seen.add(pkg)) return@mapNotNull null
+                pkg to (runCatching { ri.loadLabel(pm).toString() }.getOrNull() ?: pkg)
+            }
+            .sortedWith(compareBy(java.text.Collator.getInstance()) { it.second })
+        val arr = JSONArray()
+        for ((pkg, label) in out) arr.put(JSONObject().put("pkg", pkg).put("label", label))
+        return arr.toString()
     }
 
     /** assets/motions 底下所有 .vmd（含子資料夾），回傳相對路徑 */

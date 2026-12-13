@@ -5,7 +5,7 @@ import { MENU_ACTIONS, JUMP } from './actions.js';
 import { NORMAL_JUMP, NORMAL_WALK_SPEED } from './normal-motion.js';
 import { DEFAULT_ARM, COLUMBINA_ARM } from './stance.js';
 import * as mot from './motions.js';
-import { LINES, LINE_KINDS, customLinesFor, greeting, pick, appReaction } from './lines.js';
+import { LINES, LINE_KINDS, APP_KIND_NAMES, customLinesFor, customAppLines, appTargetName, greeting, pick, appReaction } from './lines.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.get('mode') === 'pet' ? 'pet' : 'app';
@@ -441,6 +441,14 @@ function initPet() {
         if (Math.random() < 0.3) say(line('held', LINES.held), 2000);
         break;
       case 'drag': viewer.drag(msg.dx, msg.dy); break;
+      case 'offset': { // 視窗卡在螢幕邊緣時，模型在視窗裡往外移（對話氣泡跟著移，但留在視窗內）
+        viewer.setViewShift(msg.x, msg.y);
+        const bw = bubbleEl.offsetWidth || 0;
+        const mx = Math.max(0, (innerWidth - bw) / 2 - 2);
+        bubbleEl.style.marginLeft = Math.max(-mx, Math.min(mx, msg.x)) + 'px';
+        bubbleEl.style.marginTop = Math.max(0, Math.min(innerHeight * 0.5, msg.y)) + 'px';
+        break;
+      }
       case 'dragEnd': if (viewer.state && viewer.state.name === 'held') viewer.setState(null); break;
       case 'fly': viewer.setState('fly'); say(line('thrown', LINES.thrown), 1500); break;
       case 'flyEnd': viewer.setState(null); break;
@@ -483,11 +491,20 @@ function initPet() {
     if (settings.appReact === false || viewer.paused || !viewer.mesh || menuOpen()) return;
     const now = Date.now();
     touched(); // 使用者正在用手機：不算閒置
-    if (now < nextAppReact || sleeping() || busy() || viewer.action || viewer.top) return;
-    const r = appReaction(m);
+    // 自訂台詞：指定這個 App 的一定說（間隔只要 5 秒）；指定這類 App 的優先（約七成五），沒指定 App 的照一般規則（約六成）
+    const mine = customAppLines(settings.customLines, m, settings.model && settings.model.id);
+    if (now < nextAppReact - (mine.byPkg.length ? 15000 : 0) || sleeping() || busy() || viewer.action || viewer.top) return;
+    let r = appReaction(m);
+    if (mine.byPkg.length) r = { act: (r && r.act) || 'tap', line: pick(mine.byPkg) };
+    else if (mine.byKind.length || mine.any.length) {
+      const pool = [...mine.byKind, ...mine.any];
+      const k = mine.byKind.length ? 0.75 : 0.6;
+      if (!r) { if (mine.byKind.length || Math.random() < 0.4) r = { act: 'tap', line: pick(pool) }; }
+      else if (settings.customOnly || Math.random() < k) r = { ...r, line: pick(pool) };
+    }
     if (!r) return;
     nextAppReact = now + 20000; // 連續切換 App 時不要一直說話
-    say(line('app', r.line), 3500);
+    say(r.line, 3500);
     if (r.act === 'jump') viewer.play('jump');
     else if (r.act && r.act.startsWith('gesture:')) {
       const g = gestureByKey(r.act.slice(8));
@@ -925,14 +942,45 @@ function initApp() {
     const mname = (lastLoad && lastLoad.model && lastLoad.model.name) || '目前的角色';
     const kindName = Object.fromEntries(LINE_KINDS);
     const text = h('input', { type: 'text', class: 'text', maxlength: 80, placeholder: '輸入台詞，例如：今天也辛苦了～', enterkeyhint: 'done' });
-    const when = h('select', {}, LINE_KINDS.map(([k, label]) => h('option', { value: k }, label)));
+    const kinds = native.platform === 'windows' ? LINE_KINDS.filter(([k]) => k !== 'app') : LINE_KINDS; // Windows 版不知道開了哪個 App
+    const when = h('select', {}, kinds.map(([k, label]) => h('option', { value: k }, label)));
+    // 「開啟其他 App」：任何 App / 某類 App / 指定的 App
+    const appSel = h('select', {},
+      h('option', { value: '' }, '任何 App'),
+      h('optgroup', { label: 'App 類型' }, APP_KIND_NAMES.map(([k, label]) => h('option', { value: 'kind:' + k }, label))),
+      h('option', { value: 'pick' }, '指定某個 App…'));
+    let apps = null;
+    const pkgSel = h('select', {});
+    const appRow = h('div', { class: 'row' }, appSel);
+    const pkgRow = h('div', { class: 'row' }, pkgSel);
+    const syncApp = () => {
+      const isApp = when.value === 'app';
+      appRow.hidden = !isApp;
+      pkgRow.hidden = !isApp || appSel.value !== 'pick';
+      if (!pkgRow.hidden && !apps) {
+        apps = native.listApps();
+        pkgSel.replaceChildren(...(apps.length ? apps.map((a) => h('option', { value: a.pkg }, a.label)) : [h('option', { value: '' }, '（找不到可選的 App）')]));
+      }
+    };
+    when.addEventListener('change', syncApp);
+    appSel.addEventListener('change', syncApp);
+    syncApp();
     const scope = h('select', {},
       h('option', { value: '' }, '通用（所有角色）'),
       mid ? h('option', { value: mid }, '只給「' + mname + '」') : null);
     const add = () => {
       const t = text.value.trim();
       if (!t) { text.focus(); return; }
-      settings.customLines = [...list, { text: t, when: when.value, model: scope.value || null, modelName: scope.value ? mname : '' }];
+      let app = null;
+      if (when.value === 'app') {
+        if (appSel.value.startsWith('kind:')) app = { kind: appSel.value.slice(5) };
+        else if (appSel.value === 'pick') {
+          const a = (apps || []).find((x) => x.pkg === pkgSel.value);
+          if (!a) { native.toast('請先選擇 App'); return; }
+          app = { pkg: a.pkg, label: a.label };
+        }
+      }
+      settings.customLines = [...list, { text: t, when: when.value, model: scope.value || null, modelName: scope.value ? mname : '', ...(app ? { app } : {}) }];
       save();
       native.toast('已加入：' + t);
       render();
@@ -946,11 +994,14 @@ function initApp() {
       h('h3', {}, '自訂台詞'),
       text,
       h('div', { class: 'row' }, when, scope),
+      appRow,
+      pkgRow,
       h('button', { class: 'primary wide', onclick: add }, '＋ 加入台詞'),
-      h('p', { class: 'hint' }, '「通用」每個角色都會說；「只給某角色」只有使用那個模型時才會說（同一個模型的不同版本共用）。有自訂台詞的場合，大約六成會說你寫的；「隨機閒聊」只說自訂台詞，大約每 1～3 分鐘一句。'),
+      h('p', { class: 'hint' }, '「通用」每個角色都會說；「只給某角色」只有使用那個模型時才會說（同一個模型的不同版本共用）。有自訂台詞的場合，大約六成會說你寫的；「隨機閒聊」只說自訂台詞，大約每 1～3 分鐘一句。'
+        + (native.platform === 'windows' ? '' : '「開啟其他 App」可以指定 App 類型（例如遊戲、影片、回到桌面）或某個 App：指定某個 App 的台詞打開它時一定會說，指定類型的比沒指定的優先（需要開啟「鍵盤偵測」輔助功能）。')),
       toggle('有自訂台詞的場合只說自訂的', !!settings.customOnly, (v) => { settings.customOnly = v; save(); }),
       list.length ? h('div', { class: 'list' }, sorted.map(({ c, i }) => h('div', { class: 'card row' },
-        h('div', {}, h('div', { class: 'name' }, c.text), h('div', { class: 'sub' }, (kindName[c.when] || c.when) + '・' + who(c))),
+        h('div', {}, h('div', { class: 'name' }, c.text), h('div', { class: 'sub' }, (kindName[c.when] || c.when) + (c.when === 'app' && c.app ? '：' + appTargetName(c.app) : '') + '・' + who(c))),
         h('div', { class: 'acts' }, h('button', {
           class: 'ghost danger', title: '刪除',
           onclick: () => { settings.customLines = list.filter((_, j) => j !== i); save(); render(); },

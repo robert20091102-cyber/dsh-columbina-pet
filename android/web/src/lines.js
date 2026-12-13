@@ -27,9 +27,55 @@ export const LINE_KINDS = [
   ['app', '開啟其他 App'],
 ];
 
-/** 自訂台詞中，這個場合、這個角色能用的（通用 + 綁定此角色） */
+/** 自訂台詞中，這個場合、這個角色能用的（通用 + 綁定此角色）；「開啟其他 App」只算沒指定 App 的 */
 export function customLinesFor(list, kind, modelId) {
-  return (list || []).filter((c) => c && c.text && c.when === kind && (!c.model || c.model === modelId)).map((c) => c.text);
+  return (list || []).filter((c) => c && c.text && c.when === kind && (!c.model || c.model === modelId) && !(kind === 'app' && c.app)).map((c) => c.text);
+}
+
+/** 「開啟其他 App」的台詞可以指定 App 類型（c.app = {kind}）或某個 App（c.app = {pkg, label}） */
+export const APP_KIND_NAMES = [
+  ['home', '回到桌面'],
+  ['genshin', '原神'],
+  ['game', '遊戲'],
+  ['chat', '聊天通訊'],
+  ['video', '影片'],
+  ['music', '音樂'],
+  ['social', '社群'],
+  ['browser', '瀏覽器'],
+  ['shop', '購物'],
+  ['mail', '郵件'],
+  ['maps', '地圖、交通'],
+  ['camera', '相機'],
+  ['photos', '相簿'],
+  ['note', '工作、筆記、行事曆'],
+  ['news', '新聞'],
+  ['settings', '系統設定'],
+];
+
+/** 依套件名稱與 Android 的 App 類型判斷是哪一類 App（null = 其他） */
+export function appKindOf({ pkg = '', cat = -1, home = false }) {
+  if (home) return 'home';
+  return (APP_KINDS.find(([, re]) => re.test(pkg)) || [BY_CAT[cat]])[0] || null;
+}
+
+/** 這次開啟的 App 可以用的自訂台詞：指定這個 App 的、指定這類 App 的、沒指定的（回到桌面不算「開啟 App」） */
+export function customAppLines(list, m, modelId) {
+  const ok = (c) => c && c.text && c.when === 'app' && (!c.model || c.model === modelId);
+  const kind = appKindOf(m);
+  const all = (list || []).filter(ok);
+  return {
+    byPkg: all.filter((c) => c.app && c.app.pkg && c.app.pkg === m.pkg).map((c) => c.text),
+    byKind: all.filter((c) => c.app && c.app.kind && c.app.kind === kind).map((c) => c.text),
+    any: m.home ? [] : all.filter((c) => !c.app).map((c) => c.text),
+  };
+}
+
+/** 自訂台詞指定的 App 說明（列表顯示用） */
+export function appTargetName(app) {
+  if (!app) return '任何 App';
+  if (app.pkg) return '「' + (app.label || app.pkg) + '」';
+  const k = APP_KIND_NAMES.find(([key]) => key === app.kind);
+  return k ? (app.kind === 'home' ? k[1] : k[1] + '類 App') : '某類 App';
 }
 
 export const LINES = {
@@ -92,7 +138,7 @@ const APP_LINES = {
 };
 export function appReaction({ pkg = '', label = '', cat = -1, home = false }) {
   if (home) return Math.random() < 0.3 ? { act: 'tap', line: pick(['回來了～', '歡迎回來']) } : null;
-  const kind = (APP_KINDS.find(([, re]) => re.test(pkg)) || [BY_CAT[cat]])[0];
+  const kind = appKindOf({ pkg, cat });
   const r = kind && APP_LINES[kind];
   if (r) return { act: r.act, line: pick(r.lines) };
   // 其他 App：不是每次都說話

@@ -76,6 +76,15 @@ class PetService : Service() {
     private var imeLift = 0f
     /** 高度設定改過了：回到桌面時移到新的高度 */
     private var placePending = false
+    /**
+     * 桌寵的邏輯位置（px，視窗左上角）：甩出去、拖曳時可以部分超出螢幕。
+     * 視窗本身一律留在螢幕內（很多系統不允許懸浮窗移出螢幕，視窗會卡在邊緣，
+     * 模型離螢幕邊緣還有一段距離就停住，像撞到空氣牆），超出的距離（offX / offY）交給網頁把模型往外移著畫。
+     */
+    private var posX = 0
+    private var posY = 0
+    private var offX = 0
+    private var offY = 0
     /** 鍵盤上緣（螢幕座標 px），沒有鍵盤時為 -1 */
     private var imeTop = -1
     /** 因鍵盤上浮前的位置；使用者拖曳後就不再回去 */
@@ -172,8 +181,10 @@ class PetService : Service() {
         // 旋轉螢幕：重新限制位置，開啟重力時落回底部
         main.postDelayed({
             if (instance == null) return@postDelayed
-            clamp()
-            runCatching { wm.updateViewLayout(root, params) }
+            val (nx, ny) = clamped(posX, posY)
+            posX = nx
+            posY = ny
+            applyPos()
             if (gravity) startFly(0f, 0f)
         }, 300)
     }
@@ -228,7 +239,10 @@ class PetService : Service() {
             x = prefs.getInt("x", sw - w - dp(8f).roundToInt())
             y = prefs.getInt("y", sh - h - dp(120f).roundToInt())
         }
-        clamp()
+        // 啟動時整個視窗放在螢幕內（不必平移模型）
+        posX = params.x.coerceIn(0, maxOf(0, sw - w))
+        posY = params.y.coerceIn(0, maxOf(0, sh - h))
+        applyPos(layout = false)
         @Suppress("DEPRECATION")
         Refresh.apply(params, wm.defaultDisplay, petFps)
         appForeground = MainActivity.foreground
@@ -299,9 +313,9 @@ class PetService : Service() {
         if (imeMode == "off" || touching || appForeground || instance == null) return
         if (top >= 0) {
             val target = if (imeMode == "top") statusBarHeight().toFloat() else imeFloorY(top)
-            val overlap = params.y > target + 2
+            val overlap = posY > target + 2
             if (imeMode == "top" || overlap) {
-                if (imeRestoreY == null) imeRestoreY = params.y
+                if (imeRestoreY == null) imeRestoreY = posY
                 if (mode != Mode.NONE) stopMotion()
                 tweenTo(target)
             }
@@ -323,7 +337,7 @@ class PetService : Service() {
 
     /** 輕輕飄到 y（px） */
     private fun tweenTo(y: Float) {
-        if (abs(y - params.y) < 2) return
+        if (abs(y - posY) < 2) return
         startMotion(Mode.TWEEN)
         tweenFrom = fy
         tweenTo = y
@@ -365,7 +379,7 @@ class PetService : Service() {
     private fun placeAtFloor(oldFloor: Float) {
         if (touching || appForeground || instance == null) return
         val target = floorY()
-        if (gravity || abs(params.y - oldFloor) < dp(12f) || placePending) {
+        if (gravity || abs(posY - oldFloor) < dp(12f) || placePending) {
             placePending = false
             if (mode != Mode.NONE) stopMotion()
             imeRestoreY = null
@@ -373,11 +387,41 @@ class PetService : Service() {
         }
     }
 
-    private fun clamp() {
+    /** 拖曳時的範圍：至少保留一半在螢幕內 */
+    private fun clamped(x: Int, y: Int): Pair<Int, Int> {
         val (sw, sh) = screenSize()
-        // 至少保留一半在螢幕內
-        params.x = params.x.coerceIn(-params.width / 2, sw - params.width / 2)
-        params.y = params.y.coerceIn(-params.height / 3, sh - params.height / 2)
+        return x.coerceIn(-params.width / 2, sw - params.width / 2) to y.coerceIn(-params.height / 3, sh - params.height / 2)
+    }
+
+    /** 依邏輯位置擺放視窗：視窗夾在螢幕內，超出的距離通知網頁平移模型 */
+    private fun applyPos(layout: Boolean = true) {
+        val (sw, sh) = screenSize()
+        val wx = posX.coerceIn(0, maxOf(0, sw - params.width))
+        val wy = posY.coerceIn(0, maxOf(0, sh - params.height))
+        val changed = wx != params.x || wy != params.y
+        params.x = wx
+        params.y = wy
+        if (changed && layout) runCatching { wm.updateViewLayout(root, params) }
+        val ox = posX - wx
+        val oy = posY - wy
+        if (ox != offX || oy != offY) {
+            offX = ox
+            offY = oy
+            val d = resources.displayMetrics.density
+            send("""{"type":"offset","x":${ox / d},"y":${oy / d}}""")
+        }
+    }
+
+    /** 移到邏輯位置 (x, y)，並把移動量告訴網頁（頭髮、衣服的慣性） */
+    private fun moveTo(x: Int, y: Int) {
+        if (x == posX && y == posY) return
+        val dx = x - posX
+        val dy = y - posY
+        posX = x
+        posY = y
+        applyPos()
+        val d = resources.displayMetrics.density
+        send("""{"type":"drag","dx":${dx / d},"dy":${dy / d}}""")
     }
 
     /** 切換到其他 App（由輔助功能服務通知）：交給網頁決定要不要說話、做動作 */
@@ -438,13 +482,14 @@ class PetService : Service() {
             wm.updateViewLayout(root, params)
         }
         if (abs(scale - oldScale) > 0.01f) {
-            val cx = params.x + params.width / 2
-            val bottom = params.y + params.height
+            val cx = posX + params.width / 2
+            val bottom = posY + params.height
             params.width = dp(BASE_W_DP * scale).roundToInt()
             params.height = dp(BASE_H_DP * scale).roundToInt()
-            params.x = cx - params.width / 2
-            params.y = bottom - params.height
-            clamp()
+            val (nx, ny) = clamped(cx - params.width / 2, bottom - params.height)
+            posX = nx
+            posY = ny
+            applyPos(layout = false)
             wm.updateViewLayout(root, params)
         }
         if (gravity && !oldGravity && !appForeground) startFly(0f, 0f)
@@ -489,8 +534,8 @@ class PetService : Service() {
 
     private fun startMotion(m: Mode) {
         mode = m
-        fx = params.x.toFloat()
-        fy = params.y.toFloat()
+        fx = posX.toFloat()
+        fy = posY.toFloat()
         lastFrame = 0L
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         Choreographer.getInstance().postFrameCallback(frameCallback)
@@ -509,7 +554,7 @@ class PetService : Service() {
         vx = if (throwable) velX else 0f
         vy = if (throwable) velY else 0f
         if (!gravity && hypot(vx, vy) < dp(50f)) return
-        if (gravity && abs(params.y - floorY()) < 2 && hypot(vx, vy) < dp(50f)) return
+        if (gravity && abs(posY - floorY()) < 2 && hypot(vx, vy) < dp(50f)) return
         startMotion(Mode.FLY)
         send("""{"type":"fly"}""")
     }
@@ -518,9 +563,9 @@ class PetService : Service() {
     fun walkBy(dxDp: Float) {
         if (touching || appForeground || mode != Mode.NONE || dxDp == 0f) return
         val (sw, _) = screenSize()
-        walkTarget = (params.x + dp(dxDp)).coerceIn(0f, (sw - params.width).toFloat())
-        if (abs(walkTarget - params.x) < dp(10f)) return
-        walkDir = sign(walkTarget - params.x).toInt()
+        walkTarget = (posX + dp(dxDp)).coerceIn(0f, (sw - params.width).toFloat())
+        if (abs(walkTarget - posX) < dp(10f)) return
+        walkDir = sign(walkTarget - posX).toInt()
         walkLeft = -1f
         startMotion(Mode.WALK)
         send("""{"type":"walk","dir":$walkDir}""")
@@ -533,7 +578,7 @@ class PetService : Service() {
         val hi = (sw - params.width).toFloat()
         var d = if (dir != 0) sign(dir.toFloat()).toInt() else if (Math.random() < 0.5) -1 else 1
         // 已經在邊緣、又面向牆壁時先轉身
-        if (d > 0 && params.x >= hi - dp(10f)) d = -1 else if (d < 0 && params.x <= dp(10f)) d = 1
+        if (d > 0 && posX >= hi - dp(10f)) d = -1 else if (d < 0 && posX <= dp(10f)) d = 1
         walkDir = d
         walkLeft = sec.coerceAtMost(600f)
         startMotion(Mode.WALK)
@@ -544,7 +589,7 @@ class PetService : Service() {
     fun settle() {
         if (touching) return
         if (mode != Mode.NONE) stopMotion()
-        if (gravity && params.y < floorY() - 2) startFly(0f, 0f)
+        if (gravity && posY < floorY() - 2) startFly(0f, 0f)
     }
 
     /** 跳躍動作時能不能由視窗本身往上跳（JS 執行緒呼叫） */
@@ -648,18 +693,10 @@ class PetService : Service() {
             }
             Mode.NONE -> {}
         }
-        val ox = params.x
-        val oy = params.y
-        params.x = fx.roundToInt()
-        params.y = fy.roundToInt()
-        if (params.x != ox || params.y != oy) {
-            runCatching { wm.updateViewLayout(root, params) }
-            val d = resources.displayMetrics.density
-            send("""{"type":"drag","dx":${(params.x - ox) / d},"dy":${(params.y - oy) / d}}""")
-        }
+        moveTo(fx.roundToInt(), fy.roundToInt())
         if (finished != null) {
             mode = Mode.NONE
-            prefs.edit().putInt("x", params.x).putInt("y", params.y).apply()
+            prefs.edit().putInt("x", posX).putInt("y", posY).apply()
             send("""{"type":"$finished"}""")
         } else {
             Choreographer.getInstance().postFrameCallback(frameCallback)
@@ -693,7 +730,7 @@ class PetService : Service() {
                     touching = true
                     stopMotion() // 飛行中可以接住
                     downX = ev.rawX; downY = ev.rawY
-                    startX = params.x; startY = params.y
+                    startX = posX; startY = posY
                     dragging = false; longPressed = false
                     tracker?.recycle()
                     tracker = VelocityTracker.obtain().apply { addMovement(ev) }
@@ -710,15 +747,8 @@ class PetService : Service() {
                         send("""{"type":"dragStart"}""")
                     }
                     if (dragging) {
-                        val ox = params.x
-                        val oy = params.y
-                        params.x = startX + dx.roundToInt()
-                        params.y = startY + dy.roundToInt()
-                        clamp()
-                        if (params.x != ox || params.y != oy) {
-                            wm.updateViewLayout(this, params)
-                            send("""{"type":"drag","dx":${(params.x - ox) / density},"dy":${(params.y - oy) / density}}""")
-                        }
+                        val (nx, ny) = clamped(startX + dx.roundToInt(), startY + dy.roundToInt())
+                        moveTo(nx, ny)
                     }
                 }
                 MotionEvent.ACTION_UP -> {
@@ -727,7 +757,7 @@ class PetService : Service() {
                     tracker?.addMovement(ev)
                     if (dragging) {
                         send("""{"type":"dragEnd"}""")
-                        prefs.edit().putInt("x", params.x).putInt("y", params.y).apply()
+                        prefs.edit().putInt("x", posX).putInt("y", posY).apply()
                         val t = tracker
                         t?.computeCurrentVelocity(1000, dp(6000f))
                         val velX = t?.xVelocity ?: 0f

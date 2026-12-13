@@ -104,6 +104,10 @@ export const native = {
   stopPet: () => A && A.stopPet(),
   isPetRunning: () => (A ? A.isPetRunning() : false),
   openApp: () => A && A.openApp(),
+  /** 手機上可以開啟的 App（自訂台詞指定 App 用）：[{pkg, label}] */
+  listApps() {
+    try { return A && A.listApps ? JSON.parse(A.listApps()) : []; } catch (_) { return []; }
+  },
   petWalk: (dx) => A && A.petWalk(dx),
   petWalkFor: (sec, dir = 0) => A && (A.petWalkFor ? A.petWalkFor(sec, dir) : A.petWalk((dir || 1) * sec * 58)),
   /** 桌寵跳躍：視窗往上跳 heightDp（曲線與 actions.js 的 jumpCurve 相同）；回傳是否由視窗執行 */

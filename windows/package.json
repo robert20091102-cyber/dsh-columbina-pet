@@ -1,7 +1,7 @@
 {
   "name": "columbina-pet",
   "productName": "MMD 桌寵",
-  "version": "1.9.8",
+  "version": "1.9.9",
   "description": "MMD 3D 桌寵（Windows 版）",
   "main": "main.js",
   "private": true,

@@ -259,16 +259,35 @@ export class Viewer {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     this.camera.aspect = w / h;
+    this.applyViewOffset(w, h);
+    if (this.mesh) this.frameCamera(false);
+  }
+
+  applyViewOffset(w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight) {
+    const sh = this.viewShift;
     // 被面板擋住時：縮小畫面讓角色完整落在可見區域，並把中心往上移
     if (this.inset) {
       this.camera.zoom = Math.max(0.3, (h - this.inset) / h);
       this.camera.setViewOffset(w, h, 0, this.inset / 2, w, h);
+    } else if (sh && (sh.x || sh.y)) {
+      this.camera.zoom = 1;
+      this.camera.setViewOffset(w, h, -sh.x, -sh.y, w, h);
     } else {
       this.camera.zoom = 1;
       this.camera.clearViewOffset();
     }
     this.camera.updateProjectionMatrix();
-    if (this.mesh) this.frameCamera(false);
+  }
+
+  /**
+   * 桌寵：把模型在視窗裡平移 (x, y)（CSS px）。視窗不能移出螢幕時，
+   * 超出的距離由這裡把模型往外移著畫，看起來和視窗移出螢幕一樣。
+   */
+  setViewShift(x, y) {
+    const sh = this.viewShift || (this.viewShift = { x: 0, y: 0 });
+    if (Math.abs(sh.x - x) < 0.01 && Math.abs(sh.y - y) < 0.01) return;
+    sh.x = x; sh.y = y;
+    this.applyViewOffset();
   }
 
   // ------------------------------------------------------------ 載入
@@ -714,8 +733,11 @@ export class Viewer {
       this.camera.position.set(center.x, center.y + size.y * 0.04, center.z + dist);
       this.controls.update();
     } else {
-      // 只調整距離，保留使用者的旋轉角度
-      const off = this.camera.position.clone().sub(this.controls.target).setLength(dist);
+      // 使用者轉過 / 縮放過視角：保留旋轉角度與縮放比例（相對於「剛好放得下」的距離），
+      // 畫面大小改變（切換分頁、面板收合、動態解析度）時才不會突然跳回預設大小
+      const off = this.camera.position.clone().sub(this.controls.target);
+      const k = this.camDist > 0 ? off.length() / this.camDist : 1;
+      off.setLength(dist * k);
       this.camera.position.copy(this.controls.target).add(off);
       this.controls.update();
     }
