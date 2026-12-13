@@ -4,7 +4,7 @@ const KEY = 'mmdpet.settings';
 
 export const DEFAULT_SETTINGS = {
   model: null, // {id, variant}
-  v: 4, // 設定版本
+  v: 5, // 設定版本
   style: 'mmd', // mmd | cel | flat
   quality: 'medium', // low | medium | high
   outline: true,
@@ -27,7 +27,8 @@ export const DEFAULT_SETTINGS = {
   gravityScale: null, // 重力倍率（× 地球重力）；null = 自動：哥倫比婭 0.6×，其他模型 1×
   physGravity: true, // 頭髮、衣服的物理也套用重力倍率
   bounce: 0.55, // 反彈程度（0 = 不彈，0.9 = 很彈）
-  wallBounce: true, // 撞到螢幕邊緣反彈
+  wallBounce: true, // 撞到螢幕邊緣（左右、上方）反彈
+  floorBounce: false, // 開啟重力時，落地反彈（1.8.1 起預設關閉）
   petThrow: true, // 可以甩出去
   walkFloat: true, // 走路時兩步之間輕輕浮起（引力較弱）
   ripples: true, // 腳尖點地時的漣漪特效
@@ -58,6 +59,8 @@ export const native = {
     if (s.v < 3) { s.outlineScale = 0.2; s.v = 3; }
     // 1.8.0：桌寵幀率預設改為 60（舊的預設 30 看起來不夠順）
     if (s.v < 4) { if (s.petFps === 30) s.petFps = 60; s.v = 4; }
+    // 1.8.1：落地反彈獨立成一個開關，預設關閉（撞到螢幕邊緣仍會反彈）
+    if (s.v < 5) { s.floorBounce = false; s.v = 5; }
     // 1.6.14：「shoes off」不再提供滑桿，清掉之前存下的值
     for (const k in s.morphs || {}) if (s.morphs[k]) delete s.morphs[k]['shoes off'];
     return s;

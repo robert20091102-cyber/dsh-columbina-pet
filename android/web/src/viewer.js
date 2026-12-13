@@ -195,6 +195,7 @@ export class Viewer {
     this.lean = 0;
     this.dragVel = new THREE.Vector2();
     this.rigPending = new THREE.Vector2(); // 拖曳 / 甩動要讓模型在物理世界裡移動的量（每格限速後套用）
+    this.rigVel = new THREE.Vector2(); // 模型在物理世界裡實際的移動速度（限制加速度）
     this.calmT = 0; // 靜止（沒被拖、沒在飛）的時間：用來檢查頭髮是否纏住
     this.untangle = { t: 0, tries: 0 };
     this.airMove = new THREE.Vector2(); // 這一格累積的移動（世界單位）
@@ -1079,7 +1080,7 @@ export class Viewer {
     this.state = null; this.stateFade = null;
     this.action = null; this.react = null;
     this.hopByWindow = false;
-    this.dragVel.set(0, 0); this.airVel.set(0, 0); this.airMove.set(0, 0);
+    this.dragVel.set(0, 0); this.airVel.set(0, 0); this.airMove.set(0, 0); this.rigVel.set(0, 0); this.rigPending.set(0, 0);
     clearTimeout(this._resetT);
     this._resetT = setTimeout(() => this.physReset(30), 400);
   }
@@ -1123,25 +1124,36 @@ export class Viewer {
 
   /**
    * 把拖曳累積的移動套到模型（相機同步移動，所以畫面不變，只影響物理的慣性）。
-   * 每秒最多移動 RIG_MAX_SPEED 個身高：甩得再快，頭和身體的碰撞體一步也只前進一小段，不會穿過頭髮；
-   * 超過的部分丟掉（只是慣性小一點，空氣阻力仍照實際速度計算）。
+   * - 速度最多每秒 RIG_MAX_SPEED 個身高：甩得再快，頭和身體的碰撞體一步也只前進一小段，不會穿過頭髮；
+   *   超過的部分丟掉（只是慣性小一點，空氣阻力仍照實際速度計算）。
+   * - 加速度最多每秒² RIG_MAX_ACCEL 個身高：左右急甩、撞牆反彈時速度不會一格之內整個反過來，
+   *   裙擺、頭髮不會被猛力一拉就翻到另一邊；手指拖動時每格位移忽大忽小的抖動也一併抹平。
    */
   stepRig(dt) {
-    const p = this.rigPending;
-    if (!p.x && !p.y) return;
-    const max = (this.modelHeight || 20) * RIG_MAX_SPEED * Math.max(dt, 1 / 120);
-    const len = Math.hypot(p.x, p.y);
-    const k = len > max ? max / len : 1;
-    const mx = p.x * k, my = p.y * k;
+    const p = this.rigPending, v = this.rigVel;
+    if (!p.x && !p.y && !v.x && !v.y) return;
+    if (!(dt > 0)) return;
+    const H = this.modelHeight || 20;
+    let tx = p.x / dt, ty = p.y / dt;
     p.set(0, 0);
+    const vmax = H * RIG_MAX_SPEED, tl = Math.hypot(tx, ty);
+    if (tl > vmax) { tx *= vmax / tl; ty *= vmax / tl; }
+    let ax = tx - v.x, ay = ty - v.y;
+    const al = Math.hypot(ax, ay), amax = H * RIG_MAX_ACCEL * dt;
+    if (al > amax) { ax *= amax / al; ay *= amax / al; }
+    v.x += ax; v.y += ay;
+    if (Math.hypot(v.x, v.y) < H * 1e-3) { v.set(0, 0); return; }
+    const mx = v.x * dt, my = v.y * dt;
     this.rig.position.x += mx; this.rig.position.y += my;
     this.camera.position.x += mx; this.camera.position.y += my;
     this.ripples.shift(mx, my);
   }
 
   /**
-   * 頭髮 / 衣物纏住時自動恢復：桌寵靜止一段時間後，若仍有不少受物理控制的骨骼和原本姿勢差了 100° 以上
-   * （例如頭髮被甩到臉前面卡住），就重新擺好物理，並在 0.4 秒內平順地過渡，不會一下子跳掉。
+   * 頭髮 / 衣物纏住時自動恢復：桌寵靜止一段時間後，和這個模型「正常站著」時比起來
+   * - 偏離原本姿勢 100° 以上的骨骼明顯變多、或平均偏離大很多（例如頭髮被甩到臉前面卡住），或
+   * - 有幾根骨骼比它自己平常的樣子多轉了 TANGLE_BONE 以上（例如裙擺一角翻到另一邊、卡在腿後面），
+   * 就重新擺好物理，並在 0.4 秒內平順地過渡，不會一下子跳掉。
    * 同一次靜止最多試兩次（有些模型本來就長這樣，避免一直重置）。
    */
   checkTangle(dt) {
@@ -1151,7 +1163,7 @@ export class Viewer {
     u.t -= dt;
     // 只在單純待機時檢查（做手勢、睡覺、走路時頭髮本來就會偏離）
     const calm = !this.state && !this.action && !(this.top && this.top.w > 0.01)
-      && this.airVel.lengthSq() < 0.01 && this.rigPending.lengthSq() === 0;
+      && this.airVel.lengthSq() < 0.01 && this.rigPending.lengthSq() === 0 && this.rigVel.lengthSq() === 0;
     if (!calm) { this.calmT = 0; u.tries = 0; return; }
     this.calmT += dt;
     if (this.calmT < 1.2) return;
@@ -1159,8 +1171,20 @@ export class Viewer {
     // 這個模型「正常站著」時的偏離量（取靜止時的最小值）：每個模型的頭髮、衣物垂下來的樣子不同
     u.baseAvg = Math.min(u.baseAvg ?? avg, avg);
     u.baseBig = Math.min(u.baseBig ?? big, big);
+    // 每根骨骼各自的基準（靜止時的最小偏離）
+    // 循環播放 VMD 時骨骼一直在大動作，頭髮本來就會落後很多，不做逐根的檢查
+    const ang = this.base ? null : ph.tangleAng;
+    let flipped = 0;
+    if (ang) {
+      if (!u.base || u.base.length !== ang.length) u.base = Float32Array.from(ang);
+      const b = u.base;
+      for (let k = 0; k < ang.length; k++) {
+        if (ang[k] < b[k]) b[k] = ang[k];
+        else if (ang[k] - b[k] > TANGLE_BONE) flipped++;
+      }
+    }
     if (u.t > 0 || u.tries >= 2) return;
-    if (big > u.baseBig + 0.02 || avg > u.baseAvg * 2.2 + 8) {
+    if (big > u.baseBig + 0.02 || avg > u.baseAvg * 2.2 + 8 || flipped >= TANGLE_BONES) {
       u.tries++;
       u.t = 2.5;
       this.physReset(30, 0.4);
@@ -1532,6 +1556,10 @@ const MIN_STEP = 1 / 75;
 
 /** 拖曳 / 甩動時模型在物理世界裡每秒最多移動幾個身高（再快頭髮會被碰撞體穿過去而卡住） */
 const RIG_MAX_SPEED = 1.5;
+const RIG_MAX_ACCEL = 8;
+/** 纏住偵測：骨骼比平常多轉 70° 以上算翻過去了，有 3 根以上就重新擺好物理 */
+const TANGLE_BONE = 70 / 57.3;
+const TANGLE_BONES = 3;
 
 /** 外衣材質名稱（簡繁中文、日文、英文） */
 const OUTER_RE = /袖|披肩|披风|披風|斗篷|裙|带|帶|sleeve|skirt|cape|cloak|coat|ribbon/i;

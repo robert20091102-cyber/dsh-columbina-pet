@@ -11,6 +11,8 @@ let tuner = null;
 let mesh = null;
 let bones = [];
 let driven = []; // [{index, pos}] pos=true 時連位置也由物理決定（剛體類型 1）
+let lastWorld = null; // 上一步模型的世界座標：一次補算好幾步時，每一小步把模型移動一小段
+const UNIT = 1 / 60;
 
 function initAmmo(wasm) {
   const opts = {};
@@ -70,13 +72,25 @@ self.onmessage = async (e) => {
         build(m);
         self.postMessage({ type: 'ready', driven, tuneInfo: { cloth: tuner.cloth.length, sleeves: tuner.sleeves.length } });
         break;
-      case 'step':
-        setPose(m.pose, m.world);
-        tuner.follow(m.world[0], m.world[1], m.world[2]);
+      case 'step': {
         if (m.wind) tuner.setWind(m.wind[0], m.wind[1], m.wind[2]);
-        physics.update(m.dt);
+        // 手機忙不過來時一次會送來 2～3 格的時間。MMDPhysics 會讓身體的碰撞體一次瞬移整段距離、
+        // 再補算好幾小步，甩動時裙擺、頭髮容易穿過腿和身體（裙擺翻到另一邊卡住）；
+        // 改成每一小步只把模型移動一小段，和順暢的時候一樣
+        const n = Math.max(1, Math.min(3, Math.round(m.dt / UNIT)));
+        const w = m.world, l = lastWorld;
+        const far = !l || Math.abs(w[0] - l[0]) + Math.abs(w[1] - l[1]) + Math.abs(w[2] - l[2]) > 50;
+        for (let i = 1; i <= n; i++) {
+          const t = far ? 1 : i / n;
+          const ww = t === 1 ? w : [l[0] + (w[0] - l[0]) * t, l[1] + (w[1] - l[1]) * t, l[2] + (w[2] - l[2]) * t, w[3], w[4], w[5], w[6]];
+          setPose(m.pose, ww);
+          tuner.follow(ww[0], ww[1], ww[2]);
+          physics.update(m.dt / n);
+        }
+        lastWorld = w;
         result(m.id);
         break;
+      }
       case 'gravity': // 重力倍率（1 = 地球；MMD 單位的 9.8 × 10）
         if (tuner) tuner.set({ gravity: m.k });
         break;
@@ -89,6 +103,7 @@ self.onmessage = async (e) => {
         if (m.warmup) physics.warmup(m.warmup);
         tuner.forget();
         tuner.follow(m.world[0], m.world[1], m.world[2]);
+        lastWorld = m.world;
         result(m.id);
         break;
     }

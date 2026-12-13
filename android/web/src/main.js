@@ -817,6 +817,7 @@ function initApp() {
       toggle('拖動時袖子保持原位（不甩動、不卡到手）', settings.sleeveFollow !== false, (v) => { settings.sleeveFollow = v; save(); applyPhysicsSettings(); }),
       slider('反彈程度', settings.bounce ?? 0.55, 0, 0.9, 0.05, (v, done) => { settings.bounce = v; if (done) save(); }, (v) => (v ? Math.round(v * 100) + '%' : '不反彈')),
       toggle('撞到螢幕邊緣反彈', settings.wallBounce !== false, (v) => { settings.wallBounce = v; save(); }),
+      toggle('落地反彈（開啟重力時）', !!settings.floorBounce, (v) => { settings.floorBounce = v; save(); }),
       toggle('可以甩出去', settings.petThrow !== false, (v) => { settings.petThrow = v; save(); }),
       toggle('走路時浮空（只有腳尖點地時碰到地面）', settings.walkFloat !== false, (v) => { settings.walkFloat = v; save(); applyPhysicsSettings(); }),
       toggle('腳尖點地的漣漪特效', settings.ripples !== false, (v) => { settings.ripples = v; save(); applyPhysicsSettings(); }),

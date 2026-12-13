@@ -78,7 +78,15 @@ export class PhysicsWorker {
       if (this.onReady) this.onReady();
     } else if (m.type === 'result') {
       this.busy = false;
-      if (m.id >= this.dropBefore) this.latest = m.data;
+      if (m.id >= this.dropBefore) {
+        // 保留上一個結果：apply() 在兩個結果之間依時間內插，渲染比物理快（90 / 120 幀）
+        // 或結果有時一幀來兩個、有時一個都沒有時，頭髮、衣服仍然連續地動
+        this.prev = this.latest;
+        this.prevAt = this.latestAt;
+        this.latest = m.data;
+        this.latestAt = performance.now();
+        this.latestDt = this.sentDt;
+      }
     } else if (m.type === 'error') {
       console.warn('physics worker:', m.message);
       this.busy = false;
@@ -112,6 +120,7 @@ export class PhysicsWorker {
     const pose = this.packPose(mesh);
     this.busy = true;
     this.worker.postMessage({ type: 'step', id: ++this.seq, dt: this.acc, pose, world: this.packWorld(mesh), wind: this.wind }, [pose.buffer]);
+    this.sentDt = this.acc;
     this.acc = 0;
   }
 
@@ -132,6 +141,7 @@ export class PhysicsWorker {
     this.blendStart = 0;
     this.dropBefore = ++this.seq;
     this.latest = null;
+    this.prev = null;
     this.busy = true;
     this.acc = 0;
     this.worker.postMessage({ type: 'reset', id: this.seq, warmup, pose, world: this.packWorld(mesh) }, [pose.buffer]);
@@ -152,14 +162,28 @@ export class PhysicsWorker {
       }
     }
     if (!r) return false;
+    // 上一個結果 → 最新結果的內插比例：最新結果到了之後，經過它模擬的那段時間才完全轉過去
+    // （畫面上的物理大約晚一步，但每一幀都在動，不會一頓一頓的）
+    let pv = null, a = 1;
+    if (r === this.latest && this.prev && this.prev.length === r.length && !w) {
+      const span = Math.min(3 / 60, Math.max(1 / 240, this.latestDt || 1 / 60)) * 1000;
+      a = (performance.now() - this.latestAt) / span;
+      if (a < 1) pv = this.prev;
+    }
     const bones = mesh.skeleton.bones;
     const d = this.driven;
-    // 順便統計和動畫姿勢的偏離（纏住偵測用）：偏離 100° 以上的比例、平均角度
+    // 順便統計和動畫姿勢的偏離（纏住偵測用）：每根骨骼的偏離角度、偏離 100° 以上的比例、平均角度
     let big = 0, sum = 0;
+    if (!this.tangleAng || this.tangleAng.length !== d.length) this.tangleAng = new Float32Array(d.length);
+    const angs = this.tangleAng;
     for (let k = 0, o = 0; k < d.length; k++, o += 7) {
       const b = bones[d[k].index];
       const q = b.quaternion;
       let x = r[o + 3], y = r[o + 4], z = r[o + 5], qw = r[o + 6];
+      if (pv) {
+        _qa.set(pv[o + 3], pv[o + 4], pv[o + 5], pv[o + 6]).slerp(_qb.set(x, y, z, qw), a);
+        x = _qa.x; y = _qa.y; z = _qa.z; qw = _qa.w;
+      }
       if (w > 0) {
         _qa.set(x, y, z, qw).slerp(_qb.set(from[o + 3], from[o + 4], from[o + 5], from[o + 6]), w);
         x = _qa.x; y = _qa.y; z = _qa.z; qw = _qa.w;
@@ -167,9 +191,11 @@ export class PhysicsWorker {
       const dot = Math.abs(q.x * x + q.y * y + q.z * z + q.w * qw);
       const ang = dot >= 1 ? 0 : 2 * Math.acos(dot);
       sum += ang;
+      angs[k] = ang;
       if (ang > 1.745) big++;
       if (d[k].pos) {
         if (w > 0) b.position.set(r[o] + (from[o] - r[o]) * w, r[o + 1] + (from[o + 1] - r[o + 1]) * w, r[o + 2] + (from[o + 2] - r[o + 2]) * w);
+        else if (pv) b.position.set(pv[o] + (r[o] - pv[o]) * a, pv[o + 1] + (r[o + 1] - pv[o + 1]) * a, pv[o + 2] + (r[o + 2] - pv[o + 2]) * a);
         else b.position.set(r[o], r[o + 1], r[o + 2]);
       }
       q.set(x, y, z, qw);

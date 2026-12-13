@@ -71,6 +71,7 @@ class PetService : Service() {
     @Volatile var gravityScale = 1f
     private var bounce = 0.55f
     private var wallBounce = true
+    private var floorBounce = false
     private var throwable = true
     private var imeMode = "above"
     /** 鍵盤上緣（螢幕座標 px），沒有鍵盤時為 -1 */
@@ -379,9 +380,10 @@ class PetService : Service() {
         gravity = o.optBoolean("petGravity", false)
         bounce = o.optDouble("bounce", 0.55).toFloat().coerceIn(0f, 0.95f)
         wallBounce = o.optBoolean("wallBounce", true)
+        floorBounce = o.optBoolean("floorBounce", false)
         throwable = o.optBoolean("petThrow", true)
         imeMode = o.optString("imeFloat", "above").ifEmpty { "above" }
-        petFps = o.optInt("petFps", 30)
+        petFps = o.optInt("petFps", 60)
     }
 
     /** App 在前景時隱藏並暫停桌寵，回到桌面再顯示 */
@@ -548,8 +550,8 @@ class PetService : Service() {
                     val floor = floorY()
                     if (fy >= floor) {
                         fy = floor
-                        // 撞到地面夠快就彈起來（反彈程度 0 = 不彈）
-                        if (bounce > 0f && vy * bounce > dp(120f)) { vy = -vy * bounce; vx *= 0.75f } else finished = "land"
+                        // 撞到地面夠快就彈起來（落地反彈預設關閉；反彈程度 0 = 不彈）
+                        if (floorBounce && bounce > 0f && vy * bounce > dp(120f)) { vy = -vy * bounce; vx *= 0.75f } else finished = "land"
                     }
                 } else {
                     val maxY = sh - h * 0.5f
