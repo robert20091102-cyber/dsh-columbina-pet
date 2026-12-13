@@ -504,6 +504,84 @@ const PANEL_NAMES = { 1: '眉', 2: '眼', 3: '口', 4: '其他' };
 /** 不在「表情」頁顯示的表情：摘眼罩改用「模型」頁的開關，脫鞋不提供 */
 const HIDDEN_MORPH_RE = /^(mask|shoes) ?off$/i;
 
+/**
+ * 防誤觸的滑桿：手指要左右拖動才會調整（以拖動的距離改變數值，不會跳到點下去的位置），
+ * 上下滑動則照常捲動面板；點一下不會改變數值。
+ */
+function guardRange(input) {
+  const wrap = h('div', { class: 'range' }, input);
+  let st = null;
+  const end = (commit) => {
+    if (st && st.drag && commit) input.dispatchEvent(new Event('change'));
+    st = null;
+    wrap.classList.remove('drag');
+  };
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, v: +input.value, drag: false };
+  });
+  wrap.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { st = null; return; } // 上下：交給面板捲動
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      st.drag = true; st.x = e.clientX;
+      wrap.classList.add('drag');
+      try { wrap.setPointerCapture(e.pointerId); } catch (_) { }
+    }
+    const min = +input.min, max = +input.max, step = +input.step || 1;
+    const w = input.getBoundingClientRect().width || 1;
+    let v = st.v + ((e.clientX - st.x) / w) * (max - min);
+    v = Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+    v = +v.toFixed(6);
+    if (+input.value !== v) { input.value = v; input.dispatchEvent(new Event('input')); }
+  });
+  wrap.addEventListener('pointerup', () => end(true));
+  wrap.addEventListener('pointercancel', () => end(true));
+  return wrap;
+}
+
+/** 面板右側的捲動滾輪：拖動滑塊（或點軌道）捲動設定面板，手指不必碰到設定內容 */
+function initScroller(panel) {
+  const track = $('#scroller'), thumb = $('#thumb');
+  if (!track || !thumb) return;
+  const update = () => {
+    const H = panel.scrollHeight, h0 = panel.clientHeight, th = track.clientHeight;
+    const scrollable = H > h0 + 2;
+    track.classList.toggle('off', !scrollable);
+    if (!scrollable) return;
+    const size = Math.max(40, th * h0 / H);
+    thumb.style.height = size + 'px';
+    thumb.style.transform = `translateY(${(th - size) * panel.scrollTop / (H - h0)}px)`;
+  };
+  panel.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(panel);
+  new MutationObserver(() => requestAnimationFrame(update)).observe(panel, { childList: true, subtree: true });
+  let drag = null;
+  const scrollTo = (clientY) => {
+    const r = track.getBoundingClientRect();
+    const size = thumb.offsetHeight;
+    const k = Math.min(1, Math.max(0, (clientY - r.top - drag.grab) / Math.max(1, r.height - size)));
+    panel.scrollTop = k * (panel.scrollHeight - panel.clientHeight);
+  };
+  track.addEventListener('pointerdown', (e) => {
+    const tr = thumb.getBoundingClientRect();
+    const onThumb = e.clientY >= tr.top && e.clientY <= tr.bottom;
+    // 按在滑塊上：保持按住的位置；按在軌道上：滑塊中心移到手指處
+    drag = { grab: onThumb ? e.clientY - tr.top : thumb.offsetHeight / 2 };
+    track.classList.add('drag');
+    try { track.setPointerCapture(e.pointerId); } catch (_) { }
+    scrollTo(e.clientY);
+    e.preventDefault();
+  });
+  track.addEventListener('pointermove', (e) => { if (drag) scrollTo(e.clientY); });
+  const stop = () => { drag = null; track.classList.remove('drag'); };
+  track.addEventListener('pointerup', stop);
+  track.addEventListener('pointercancel', stop);
+  update();
+}
+
 function initApp() {
   const sheet = $('#sheet');
   const tabs = $('#tabs');
@@ -565,6 +643,8 @@ function initApp() {
       native.toast('有 ' + lastLoad.missing.length + ' 張貼圖找不到，以白色代替：' + lastLoad.missing.slice(0, 3).join('、'));
     }
   }
+
+  initScroller(body);
 
   async function render() {
     for (const b of tabs.children) b.classList.toggle('on', b.dataset.tab === current);
@@ -641,11 +721,11 @@ function initApp() {
   function slider(label, value, min, max, step, onInput, fmt = (v) => v) {
     const out = h('span', { class: 'val' }, fmt(value));
     const input = h('input', {
-      type: 'range', min, max, step, value,
+      type: 'range', min, max, step, value, tabindex: -1,
       oninput: () => { out.textContent = fmt(+input.value); onInput(+input.value, false); },
       onchange: () => onInput(+input.value, true),
     });
-    return h('div', { class: 'slider' }, h('div', { class: 'row' }, h('span', {}, label), out), input);
+    return h('div', { class: 'slider' }, h('div', { class: 'row' }, h('span', {}, label), out), guardRange(input));
   }
 
   function stylePanel() {
@@ -767,7 +847,8 @@ function initApp() {
       h('div', { class: 'row gap' },
         h('button', { onclick: async () => { setArmPose(null); save(); await applyStandPose(); render(); } }, '恢復這個角色的預設值')),
       h('p', { class: 'hint' }, '每個角色各自儲存。待機、走路、跳躍等內建動作時的手臂位置（預設：張開 14°、往前 8°、手肘微彎 14°'
-        + (viewer.isColumbina ? '、哥倫比婭手肘往內收 ' + COLUMBINA_ARM.elbowIn + '%' : '') + '）；播放 .vmd 動作時不受影響。'));
+        + (viewer.isColumbina ? '、哥倫比婭手肘往內收 ' + COLUMBINA_ARM.elbowIn + '%' : '') + '）；播放 .vmd 動作時不受影響。'),
+      h('p', { class: 'hint' }, '滑桿要按住後左右拖動才會調整，點一下或上下滑動都不會改到數值；也可以拖右側的滾輪捲動面板。'));
   }
 
   function morphPanel() {
