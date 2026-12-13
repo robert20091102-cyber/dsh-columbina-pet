@@ -9,12 +9,14 @@
 // - 下落（被甩出去）：一腳伸直、一腳膝蓋彎起，雙手往前外側張開保持平衡；落地時蹲低緩衝。
 // 角度單位為弧度；「左」是角色的左手。P 的介面見 viewer.js makePoser()。
 
+import { BASE_HANDS } from './stance.js';
+
 const S = (x) => x * x * (3 - 2 * x);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
 
-/** 普通角色待機時雙手的位置（spreadArm 的參數）：手臂貼近身體、手肘朝後微彎 */
-export const NORMAL_HANDS = { angle: 0.24, fwd: 0.05, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
+/** 待機時雙手的位置（spreadArm 的參數，與哥倫比婭共用，見 stance.BASE_HANDS）；實際張開角度用 P.hands（可在設定調整） */
+export const NORMAL_HANDS = BASE_HANDS;
 
 /** 走路時兩腳的左右位置（大腿往外轉的角度）：in = 平常（負值往內收），clear = 擺動腳往外繞 */
 export const NORMAL_FEET = { in: -0.03, clear: 0.05 };
@@ -112,7 +114,7 @@ export function normalLegs(P, t) {
 /** 普通角色待機的雙手（加在基準姿勢上，隨呼吸輕輕動） */
 export function normalArms(P, t) {
   const b = Math.sin(t * Math.PI * 2 / 3.6);
-  const H = NORMAL_HANDS;
+  const H = P.hands;
   P.spread('左', H.angle + 0.01 * b, H.fwd, H.reach, H.bend);
   P.spread('右', H.angle + 0.01 * b, H.fwd + 0.02, H.reach - 0.01, H.bend);
 }
@@ -170,7 +172,9 @@ function jumpPose(P, t, e) {
   // 在地上時腳踩地（蹲下時身體往下）
   if (air < 1) { const w1 = P.w; P.w = w1 * (1 - air); P.floor(0); P.w = w1; }
   const [ang, fwd, reach] = keys(JUMP_ARMS, t);
-  for (const side of ['左', '右']) P.spread(side, ang, fwd, reach, NORMAL_HANDS.bend);
+  // 使用者調整的張開角度也套用到跳躍的手（整段平移）
+  const da = P.hands.angle - NORMAL_HANDS.angle;
+  for (const side of ['左', '右']) P.spread(side, ang + da, fwd, reach, NORMAL_HANDS.bend);
   // 上半身：預備、落地時前傾
   P.rot('上半身', 0.25 * crouch + 0.05 * tuck, 0, 0);
   P.rot('頭', -0.2 * crouch, 0, 0);
@@ -197,8 +201,8 @@ export const NORMAL_STATES = {
     P.rot('上半身', 0.03, -0.09 * c, 0);
     P.floor(0);
     // 手和同側的腳相反：右腳往前（相位 0.5 著地）時左手在最前面
-    swingArm(P, '左', ph - 0.5, NORMAL_HANDS, NORMAL_ARM_SWING);
-    swingArm(P, '右', ph, NORMAL_HANDS, NORMAL_ARM_SWING);
+    swingArm(P, '左', ph - 0.5, P.hands, NORMAL_ARM_SWING);
+    swingArm(P, '右', ph, P.hands, NORMAL_ARM_SWING);
     P.morph('にこり', 0.2);
   },
   // 下落 / 被甩出去：一腳伸直、一腳膝蓋彎起，雙手往前外側張開
@@ -235,7 +239,7 @@ export const NORMAL_ACTIONS = {
       P.floor(0);
       const from = P.fromState === 'fly' ? 1 : 0;
       const open = from * (1 - S(clamp01(t / 0.3)));
-      const H = NORMAL_HANDS;
+      const H = P.hands;
       for (const side of ['左', '右']) {
         P.spread(side, H.angle + 0.34 * open + 0.08 * k, H.fwd + 0.3 * open + 0.5 * k, H.reach - 0.1 * k, H.bend);
       }

@@ -9,7 +9,7 @@ import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
 import { ACTIONS, STATES, legStance, JUMP } from './actions.js';
-import { NORMAL_STATES, NORMAL_ACTIONS, NORMAL_HANDS, normalLegs, normalArms } from './normal-motion.js';
+import { NORMAL_STATES, NORMAL_ACTIONS, normalLegs, normalArms } from './normal-motion.js';
 import * as stance from './stance.js';
 import { Ripples } from './ripple.js';
 
@@ -854,8 +854,8 @@ export class Viewer {
     // 哥倫比婭風格：雙手自然垂在身體兩側（腿部的踮腳站姿在 idle 裡依狀態淡入淡出）
     mesh.updateMatrixWorld(true);
     this.anchor = stance.measure(this);
-    if (this.anchor && this.stanceStyle) stance.sideHands(this);
-    else if (this.anchor) { const H = NORMAL_HANDS; for (const side of ['右', '左']) stance.spreadArm(this, side, H.angle, H.fwd, H.reach, H.bend, 1); stance.curlFingers(this, H.curl); }
+    // 雙手自然垂在身體兩側（哥倫比婭與普通角色相同；張開角度可在設定調整：handAngle）
+    if (this.anchor) stance.sideHands(this);
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.stanceLift = this.measureLift();
     if (!this.state) this.legW = 1;
@@ -1003,6 +1003,8 @@ export class Viewer {
       reach(side, pos, elbow) { stance.reach(v, side, pos, elbow, P.w); },
       /** 手臂往外張開（見 stance.spreadArm） */
       spread(side, angle, fwd, reachK, bend = stance.SIDE_HANDS.bend) { stance.spreadArm(v, side, angle, fwd, reachK, bend, P.w); },
+      /** 待機基準的雙手（套用設定的張開角度），見 stance.handsFor */
+      get hands() { return stance.handsFor(v); },
       /** 跳躍高度（0..1）：桌寵模式由視窗本身往上移動，App 內則抬高模型 */
       air(k, height = JUMP.height) { if (!v.hopByWindow) P.center(k * height); },
       /** 讓最低的腳尖離地 h（身高比例）：h = 0 就是剛好踩在地上 */

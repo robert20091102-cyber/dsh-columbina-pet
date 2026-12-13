@@ -3,7 +3,6 @@
 // 角度單位為弧度；「左」是角色的左手（畫面右側，+X）。
 // rotW 以模型空間的軸旋轉：手臂側舉 = 繞 Z（左 +、右 −），往前抬 = 繞 X 負方向。
 
-import { SIDE_HANDS } from './stance.js';
 import { swingArm } from './normal-motion.js';
 
 const S = (x) => x * x * (3 - 2 * x); // smoothstep
@@ -11,16 +10,17 @@ const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
 
 /**
  * 雙臂往兩側張開（angle：在待機角度之外再多張開的角度，fwd：往前 + / 往後 −），
- * 手肘、手腕的形狀與待機相同（見 stance.SIDE_HANDS），手指順著前臂往外。
+ * 手肘的形狀與待機相同（見 stance.BASE_HANDS），手指順著前臂往外。
  */
 function armsOpen(P, angle, fwd = 0) {
   if (P.w <= 0.001 || (angle <= 0.001 && Math.abs(fwd) <= 0.001)) return;
-  const a = SIDE_HANDS.angle + Math.max(0, angle);
+  const H = P.hands;
+  const a = H.angle + Math.max(0, angle);
   // 張開角度很小時權重也跟著變小：從待機的手勢平順接過來，不會在門檻上一下子切換
   const w0 = P.w;
   P.w = w0 * Math.min(1, (Math.max(0, angle) + Math.abs(fwd)) / 0.06);
   for (const side of ['左', '右']) {
-    P.spread(side, a, SIDE_HANDS.fwd + fwd, SIDE_HANDS.reach);
+    P.spread(side, a, H.fwd + fwd, H.reach);
     P.aim(side, [Math.sin(a + 0.1), -Math.cos(a + 0.1), 0.1]);
   }
   P.w = w0;
@@ -219,20 +219,12 @@ function walkKey(p) {
  * 走路時的擺手：以普通角色走路的擺手為範本（swingArm：往前大、往後小，手肘在往前擺時彎起、
  * 稍微晚於手臂像雙擺，往前時手往身體中間收一點），換成哥倫比婭的節奏——兩步擺一個來回（約 2.44 秒，
  * 普通角色約 1.08 秒），幅度依她的遊戲錄影稍微收小（往前約 17°、往後約 10°，比例和普通角色相同）。
- * 雙手的基準維持她待機時垂在兩側的樣子（SIDE_HANDS）；手腕放鬆，手指大致順著前臂、
- * 稍微落後於手臂的擺動（往前擺時指尖還朝後一點，反之亦然）。
+ * 雙手的基準維持待機時垂在兩側的樣子（stance.BASE_HANDS，關節朝向與普通角色相同）。
  * 相位：右腳往前伸（左腳在身後）時左手在最前面。
  */
-export const WALK_ARM = { fwd: 0.3, back: 0.18, flex: 0.07, lag: 0.07, inward: 0.05, follow: 0.75 };
+export const WALK_ARM = { fwd: 0.3, back: 0.18, flex: 0.07, lag: 0.07, inward: 0.05 };
 function walkArms(P, ph) {
-  const A = WALK_ARM;
-  const H = SIDE_HANDS;
-  for (const [side, off] of [['左', 0.25], ['右', 0.75]]) {
-    const { late } = swingArm(P, side, ph - off, H, A);
-    const hand = (late > 0 ? late * A.fwd : late * A.back) * A.follow;
-    const ax = H.aim[0], ay = H.aim[1] * Math.cos(hand) + H.aim[2] * Math.sin(hand), az = H.aim[2] * Math.cos(hand) - H.aim[1] * Math.sin(hand);
-    P.aim(side, [ax, ay, az]);
-  }
+  for (const [side, off] of [['左', 0.25], ['右', 0.75]]) swingArm(P, side, ph - off, P.hands, WALK_ARM);
 }
 
 /** 持續狀態：被拿起、被丟出去、走路、睡覺 */

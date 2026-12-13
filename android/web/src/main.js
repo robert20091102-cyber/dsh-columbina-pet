@@ -219,6 +219,9 @@ async function applyStandPose() {
   // 桌寵散步的速度跟著步伐（普通角色走得比較快）
   native.setPetWalkSpeed(style ? 1 : NORMAL_WALK_SPEED);
   if (viewer.stanceStyle !== style) { viewer.stanceStyle = style; viewer.standClip = undefined; }
+  // 雙手往兩側張開的角度（度；走路、待機等程序動作，VMD 動作不受影響）
+  const hand = (settings.armAngle ?? 14) * Math.PI / 180;
+  if (viewer.handAngle !== hand) { viewer.handAngle = hand; viewer.standClip = undefined; }
   let clip = null;
   if (settings.standPose) {
     const list = builtinMotionList().length ? builtinMotionList() : await allMotions();
@@ -334,7 +337,8 @@ function initPet() {
         const prevKey = modelKey();
         const prevMotion = settings.petMotion;
         const prevGest = JSON.stringify(settings.gestures);
-        const prevStand = settings.standPose + '|' + settings.motionStyle;
+        const standKey = () => settings.standPose + '|' + settings.motionStyle + '|' + settings.armAngle;
+        const prevStand = standKey();
         settings = native.loadSettings();
         viewer.setSettings(viewerSettings());
         if (modelKey() !== prevKey) loadCurrent();
@@ -343,7 +347,7 @@ function initPet() {
           if (prevMotion !== settings.petMotion) {
             if (settings.petMotion) playStoredMotion(settings.petMotion, true); else viewer.stopMotion();
           }
-          if (prevStand !== settings.standPose + '|' + settings.motionStyle) applyStandPose();
+          if (prevStand !== standKey()) applyStandPose();
         }
         if (prevGest !== JSON.stringify(settings.gestures)) refreshGestures();
         applyPhysicsSettings();
@@ -712,6 +716,11 @@ function initApp() {
           async (v) => { settings.motionStyle = v; save(); await applyStandPose(); render(); })),
       h('p', { class: 'hint' }, '哥倫比婭：雙手垂在兩側、踮腳、慢步飄著走、輕輕跳。普通角色：三七步站姿、腳踩地正常走路並擺手、蹲下起跳與落地緩衝。'
         + '「自動」時哥倫比婭模型用哥倫比婭風格，其他角色用普通角色（目前：' + (motionStyle() === 'columbina' ? '哥倫比婭' : '普通角色') + '）。'),
+      slider('雙手往兩側張開', settings.armAngle ?? 14, 4, 40, 1, async (v, done) => {
+        settings.armAngle = v;
+        if (done) { save(); await applyStandPose(); }
+      }, (v) => v + '°'),
+      h('p', { class: 'hint' }, '待機、走路、跳躍等內建動作時，手臂離開身體的角度（所有角色通用，預設 14°）；播放 .vmd 動作時不受影響。'),
       hasStand ? toggle('以「少女初始站立」作為基準站姿', settings.standPose, async (v) => { settings.standPose = v; save(); await applyStandPose(); }) : null,
       h('h3', {}, '動作庫'),
       h('div', { class: 'row gap' },

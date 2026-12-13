@@ -153,22 +153,22 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
 }
 
 /**
- * 待機基準姿勢的雙手（參考使用者提供的示意圖 + 遊戲錄影；遊戲內手被袖子遮住）：
- * 上臂只稍微離開身體，手肘微彎（約 25°、手肘朝內後方），前臂再往外張，
- * 手腕約在胯下高度、離大腿有一段距離；手指順著前臂往外下方、放鬆微張，掌心微微朝前。
- * angle：肩→手腕離開垂直的角度；bend：手肘彎曲方向（相對：外、下、前；負 x = 朝身體內側）。
+ * 待機基準姿勢的雙手（哥倫比婭與普通角色共用，依一般角色的錄影）：雙手放鬆垂在身體兩側、稍微離開身體，
+ * 手肘朝正後方微彎（和一般人手臂自然下垂時相同，前臂不另外扭轉），手指放鬆微彎（curlFingers）。
+ * angle：肩→手腕離開垂直的角度（可在設定調整，見 handsFor）；fwd：往前；reach：手臂伸直程度；
+ * bend：手肘彎曲方向（相對：外、下、前；負 z = 朝後）。
  */
-export const SIDE_HANDS = {
-  angle: 0.42, fwd: 0.17, reach: 0.965, bend: [-0.55, 0, -1],
-  aim: [0.36, -0.92, 0.12], twist: 0.55, curl: 0.85,
-};
+export const BASE_HANDS = { angle: 0.24, fwd: 0.05, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
+/** 舊名稱：哥倫比婭的手和普通角色使用相同的關節朝向與角度 */
+export const SIDE_HANDS = BASE_HANDS;
+/** 套用使用者設定的張開角度（viewer.handAngle，弧度）後的基準手部姿勢 */
+export function handsFor(viewer) {
+  const a = viewer && viewer.handAngle;
+  return a == null || !Number.isFinite(a) ? BASE_HANDS : { ...BASE_HANDS, angle: a };
+}
 export function sideHands(viewer, w = 1) {
-  const h = SIDE_HANDS;
-  for (const side of ['右', '左']) {
-    spreadArm(viewer, side, h.angle, h.fwd, h.reach, h.bend, w);
-    twistForearm(viewer, side, h.twist, w);
-    aimHand(viewer, side, h.aim, w);
-  }
+  const h = handsFor(viewer);
+  for (const side of ['右', '左']) spreadArm(viewer, side, h.angle, h.fwd, h.reach, h.bend, w);
   curlFingers(viewer, h.curl);
 }
 
