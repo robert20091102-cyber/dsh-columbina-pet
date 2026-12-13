@@ -194,7 +194,7 @@ export function walkLift(u) {
   return (1 - (1 - r) * (1 - r)) * S(Math.min(1, (1 - u) / 0.62));
 }
 /** 走路時兩腳的左右位置（大腿往外轉的角度）：in = 平常（負值往內收），clear = 擺動腳經過站立腳時往外繞 */
-export const WALK_FEET = { in: -0.012, clear: 0.045 };
+export const WALK_FEET = { in: -0.024, clear: 0.066 };
 /** 每一步的時間（秒）：她走得很慢、像在飄，約 1.22 秒一步 */
 export const WALK_STEP = 1.22;
 function walkKey(p) {

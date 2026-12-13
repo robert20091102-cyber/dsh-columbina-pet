@@ -159,8 +159,8 @@ export function spreadArm(viewer, side, angle, fwd = 0, reachK = 0.96, bend = [0
  * angle：肩→手腕離開垂直的角度；bend：手肘彎曲方向（相對：外、下、前；負 x = 朝身體內側）。
  */
 export const SIDE_HANDS = {
-  angle: 0.36, fwd: 0.17, reach: 0.965, bend: [-0.55, 0, -1],
-  aim: [0.36, -0.92, 0.12], twist: 0.55, curl: 0.38,
+  angle: 0.42, fwd: 0.17, reach: 0.965, bend: [-0.55, 0, -1],
+  aim: [0.36, -0.92, 0.12], twist: 0.55, curl: 0.85,
 };
 export function sideHands(viewer, w = 1) {
   const h = SIDE_HANDS;
@@ -196,24 +196,39 @@ export function twistForearm(viewer, side, angle, w = 1) {
 
 const _cq = new THREE.Quaternion();
 const _zx = new THREE.Vector3(0, 0, 1);
+const _yx = new THREE.Vector3(0, 1, 0);
 /**
- * 手指微彎。MMD 標準骨骼的手指在初始姿勢沿 ±X 方向，彎曲是繞骨骼本地的 Z 軸
- * （左手負、右手正），所以直接乘在本地旋轉上即可。
+ * 放鬆的手指（參考遊戲錄影與一般人手自然下垂的樣子）：
+ * - 每根手指由根部往指尖微彎（第二節最彎），食指最直、越往小指越彎；
+ * - 手指稍微呈扇形散開（食指往拇指側、小指往外），不會四指併成一片；
+ * - 拇指放鬆地靠在食指旁、稍微往掌心收。
+ * MMD 標準骨骼的初始姿勢手指沿 ±X、掌心朝下：彎曲繞本地 Z 軸（左手負、右手正），
+ * 散開繞本地 Y 軸。k = 整體彎曲程度（1 = 放鬆），spread = 散開程度。
  */
-export function curlFingers(viewer, k = 1) {
+export const RELAXED_FINGERS = {
+  curl: { 人指: [0.22, 0.38, 0.22], 中指: [0.28, 0.46, 0.26], 薬指: [0.33, 0.52, 0.3], 小指: [0.4, 0.56, 0.32] },
+  fan: { 人指: 0.07, 中指: 0.015, 薬指: -0.04, 小指: -0.1 },
+  thumb: { bend: [0.1, 0.2, 0.3], toward: 0.22 },
+};
+export function curlFingers(viewer, k = 1, spread = 1) {
   const B = viewer.boneByName;
-  const curl = { 人指: [0.35, 0.5, 0.35], 中指: [0.45, 0.6, 0.4], 薬指: [0.55, 0.65, 0.45], 小指: [0.65, 0.7, 0.5] };
+  const F = RELAXED_FINGERS;
   for (const side of ['左', '右']) {
     const sign = side === '左' ? -1 : 1;
-    for (const [f, angles] of Object.entries(curl)) {
+    for (const [f, angles] of Object.entries(F.curl)) {
       angles.forEach((a, i) => {
-        const b = B[side + f + (i + 1)];
-        if (b) b.quaternion.multiply(_cq.setFromAxisAngle(_zx, sign * a * k));
+        // 骨骼名稱通常是全形數字（左人指１），也有模型用半形
+        const b = B[side + f + '１２３'[i]] || B[side + f + (i + 1)];
+        if (!b) return;
+        if (i === 0 && spread) b.quaternion.multiply(_cq.setFromAxisAngle(_yx, sign * F.fan[f] * spread));
+        b.quaternion.multiply(_cq.setFromAxisAngle(_zx, sign * a * k));
       });
     }
-    const t = B[side + '親指１'];
-    const t2 = B[side + '親指２'];
-    if (t) t.quaternion.multiply(_cq.setFromAxisAngle(_zx, sign * 0.15 * k));
-    if (t2) t2.quaternion.multiply(_cq.setFromAxisAngle(_zx, sign * 0.25 * k));
+    ['０', '１', '２'].forEach((d, i) => {
+      const t = B[side + '親指' + d] || B[side + '親指' + i];
+      if (!t) return;
+      if (i === 1 && spread) t.quaternion.multiply(_cq.setFromAxisAngle(_yx, sign * F.thumb.toward * spread));
+      t.quaternion.multiply(_cq.setFromAxisAngle(_zx, sign * F.thumb.bend[i] * k));
+    });
   }
 }

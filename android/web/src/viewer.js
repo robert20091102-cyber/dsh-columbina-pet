@@ -855,7 +855,7 @@ export class Viewer {
     mesh.updateMatrixWorld(true);
     this.anchor = stance.measure(this);
     if (this.anchor && this.stanceStyle) stance.sideHands(this);
-    else if (this.anchor) { const H = NORMAL_HANDS; for (const side of ['右', '左']) stance.spreadArm(this, side, H.angle, H.fwd, H.reach, H.bend, 1); }
+    else if (this.anchor) { const H = NORMAL_HANDS; for (const side of ['右', '左']) stance.spreadArm(this, side, H.angle, H.fwd, H.reach, H.bend, 1); stance.curlFingers(this, H.curl); }
     this.basePose = this.bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
     this.stanceLift = this.measureLift();
     if (!this.state) this.legW = 1;

@@ -14,7 +14,10 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const wave = (t, hz) => Math.sin(t * Math.PI * 2 * hz);
 
 /** 普通角色待機時雙手的位置（spreadArm 的參數）：手臂貼近身體、手肘朝後微彎 */
-export const NORMAL_HANDS = { angle: 0.16, fwd: 0.05, reach: 0.955, bend: [0.05, 0, -1] };
+export const NORMAL_HANDS = { angle: 0.24, fwd: 0.05, reach: 0.955, bend: [0.05, 0, -1], curl: 1 };
+
+/** 走路時兩腳的左右位置（大腿往外轉的角度）：in = 平常（負值往內收），clear = 擺動腳往外繞 */
+export const NORMAL_FEET = { in: -0.03, clear: 0.05 };
 
 /** 每一步的時間（秒） */
 export const NORMAL_WALK_STEP = 0.54;
@@ -180,8 +183,11 @@ export const NORMAL_STATES = {
     P.restLegs();
     for (const [side, off, sx] of [['左', 0, 1], ['右', 0.5, -1]]) {
       const [th, kn, an] = cyclicKeys(NORMAL_WALK_KEYS, ph + off);
+      const p = ph + off - Math.floor(ph + off);
+      const swing = p > 0.54 && p < 0.9 ? Math.sin(((p - 0.54) / 0.36) * Math.PI) : 0;
       P.rotW(side + '足', 'x', -th);
-      P.rotW(side + '足', 'z', sx * 0.025);
+      // 兩腳貼近、幾乎踩在同一直線上；擺動腳經過支撐腳時往外繞一點，不會穿過彼此
+      P.rotW(side + '足', 'z', sx * (NORMAL_FEET.in + NORMAL_FEET.clear * swing));
       P.rotW(side + 'ひざ', 'x', kn);
       P.rotW(side + '足首', 'x', an);
     }
