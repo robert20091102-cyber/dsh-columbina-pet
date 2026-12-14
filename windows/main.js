@@ -138,7 +138,9 @@ function clampPos() {
 
 let mode = 'none';
 let fx = 0, fy = 0, vx = 0, vy = 0;
-let walkTarget = 0, walkDir = 1, walkLeft = -1, walkSpeedK = 1;
+let walkTarget = 0, walkDir = 1, walkLeft = -1, walkSpeedK = 1, walkStopping = false;
+/** 散步轉身所需秒數（設定「轉身時間」）：起步加速、停下減速都用這麼久 */
+const walkRamp = () => Math.min(2.5, Math.max(0.25, +opt('turnTime', 0.8) || 0.8));
 let hopT = 0, hopBaseY = 0, hopHeight = 0, hopUp = 0.1, hopTop = 0.7, hopFall = 0.9, hopLand = 1.65;
 let tweenFrom = 0, tweenTo = 0, tweenT = 0;
 let gravityScale = 1;
@@ -178,6 +180,7 @@ function walkBy(dx) {
   walkDir = Math.sign(walkTarget - pos.x);
   walkLeft = -1;
   startMotion('walk');
+  vx = 0; walkStopping = false;
   send({ type: 'walk', dir: walkDir });
 }
 
@@ -190,6 +193,7 @@ function walkFor(sec, dir) {
   walkDir = d;
   walkLeft = Math.min(sec, 600);
   startMotion('walk');
+  vx = 0; walkStopping = false;
   send({ type: 'walk', dir: walkDir });
 }
 
@@ -260,18 +264,25 @@ function step() {
       if (Math.hypot(vx, vy) < 40) finished = 'flyEnd';
     }
   } else if (mode === 'walk') {
-    fx += 58 * scale() * walkSpeedK * dt * walkDir;
+    // 起步慢慢加速、到螢幕邊緣（或目的地、時間到）前慢慢減速，停下來轉身後再加速（與 Android 版相同）
+    const full = 58 * scale() * walkSpeedK;
+    const acc = full / walkRamp();
+    const lo = wa.x, hi = wa.x + wa.width - w;
+    const stopAt = walkLeft >= 0 ? (walkDir > 0 ? Math.max(lo, hi) : Math.min(lo, hi)) : walkTarget;
+    const dist = walkDir > 0 ? stopAt - fx : fx - stopAt;
+    const brake = walkStopping || dist <= vx * vx / (2 * acc) + 0.5;
+    const want = brake ? 0 : walkDir * full;
+    vx = vx < want ? Math.min(want, vx + acc * dt) : Math.max(want, vx - acc * dt);
+    fx += vx * dt;
+    if ((walkDir > 0 && fx > stopAt) || (walkDir < 0 && fx < stopAt)) { fx = stopAt; vx = 0; }
     if (walkLeft >= 0) {
       walkLeft -= dt;
-      const lo = wa.x, hi = wa.x + wa.width - w;
-      if ((walkDir > 0 && fx >= hi) || (walkDir < 0 && fx <= lo)) {
-        fx = Math.min(Math.max(fx, Math.min(lo, hi)), Math.max(lo, hi));
-        walkDir = -walkDir;
-        send({ type: 'walkTurn', dir: walkDir });
-      }
-      if (walkLeft <= 0) finished = 'walkEnd';
-    } else if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
-      fx = walkTarget; finished = 'walkEnd';
+      if (walkLeft <= 0) walkStopping = true;
+    }
+    if (brake && Math.abs(vx) < 1) {
+      vx = 0;
+      if (walkStopping || walkLeft < 0) finished = 'walkEnd';
+      else { walkDir = -walkDir; send({ type: 'walkTurn', dir: walkDir }); }
     }
     if (gravity) fy = floorY();
   } else if (mode === 'tween') {

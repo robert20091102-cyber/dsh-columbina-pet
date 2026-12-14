@@ -157,3 +157,257 @@ export class PhysicsTuner {
 
   forget() { this.last = null; }
 }
+
+/**
+ * 卡住抽動的防護：有些剛體一直深深卡在另一個碰撞體裡（例如手垂在身側時前臂的碰撞體插進內裙、
+ * 手臂上的小飾品塞在袖子的碰撞體裡），關節想把它拉回原位、碰撞又把它推出去，每一格來回彈，
+ * 看起來就是飾品、裙擺不停抽動。物理引擎解不開，加多迭代次數也沒用。
+ * 這裡每隔幾步檢查一次接觸：同一對剛體約 0.6 秒都深深重疊（超過較小那個的 GUARD_DEPTH 倍大小），
+ * 就讓這一對不再互相碰撞（其他碰撞照舊）。
+ * 另外也直接看症狀：剛體的骨骼幾乎每一步都在來回反向（抽動；正常甩動不會這樣）持續約 1 秒，
+ * 而且正碰著別的剛體（一下碰到、一下彈開，不會一直深深重疊，上面的規則抓不到）：小飾品碰到什麼都處理，
+ * 衣物只處理和其他衣物互碰的（衣物貼著身體的碰撞保留）。
+ * 袖子和手臂的碰撞不動（袖子靠它撐開）。
+ * 卡住的一方是小飾品（不是頭髮）時，不是放開碰撞，而是讓它直接跟著骨骼、不再算物理也不碰撞任何東西：
+ * 飾品原本是靠袖子之類的碰撞體撐在手臂上，單純放開碰撞它會整個翻過去垂下來。
+ * Bullet 只能用 16 個群組位元過濾，沒有「單獨一對」的開關：把其中一個剛體搬到沒用到的群組，
+ * 原本會和它碰撞的剛體一起加上新群組位元，只有卡住的那一方不加。沒有空的群組時，只在其中一方的群組
+ * 沒有身體碰撞體（純衣物 / 飾品）時讓另一方整組不碰；否則不處理。
+ */
+const GUARD_DEPTH = 0.2;
+const GUARD_EVERY = 3; // 幾步檢查一次
+const GUARD_HITS = 12; // 累計幾次檢查卡住（約 0.6 秒；沒卡住的時候每次扣 0.5）
+// 身體的碰撞體：跟著標準骨骼（上半身、腳、手臂、頭…）的運動學剛體；跟著裙子之類骨骼的運動學剛體算衣物
+const BODY_BONE = /^(上半身|下半身|首|頭|[左右]?(肩|腕|ひじ|手首|手|足|ひざ|足首|つま先)|センター|グルーブ|腰|胸|upper ?body|lower ?body|neck|head|chest|spine|hips?|pelvis|(left|right)? ?(shoulder|arm|elbow|wrist|hand|leg|knee|ankle|foot|toe))/i;
+const SMALL = 0.013; // 小飾品：碰撞體大小不到身高的 1.3%
+const CHATTER = 0.3; // 逐步反向的頻率（0～1）超過這個值算抽動
+const CHATTER_CHECKS = 20; // 連續幾次檢查都在抽動（約 1 秒）
+
+function bodySize(p) {
+  if (p.shapeType === 1) return Math.max(p.width, p.height, p.depth); // 方塊：半邊長
+  return p.width; // 球、膠囊：半徑
+}
+
+export class PenetrationGuard {
+  constructor(physics) {
+    this.physics = physics;
+    this.bodies = physics.bodies;
+    const A = globalThis.Ammo;
+    this.byPtr = new Map(this.bodies.map((b, i) => [A.getPointer(b.body), i]));
+    this.group = this.bodies.map((b) => 1 << b.params.groupIndex);
+    this.mask = this.bodies.map((b) => b.params.groupTarget & 0xffff);
+    let used = 0;
+    for (const g of this.group) used |= g;
+    this.free = [];
+    for (let i = 0; i < 16; i++) if (!(used & (1 << i))) this.free.push(1 << i);
+    this.hits = new Map();
+    this.offends = new Map(); // 每個剛體累計卡住幾次：常常卡住的那一方搬到新群組
+    this.n = 0;
+    this.ignored = [];
+    // 抽動偵測：每個有骨骼的物理剛體記錄上一步的骨骼旋轉、旋轉變化、反向頻率
+    this.dyn = this.bodies.map((b, i) => (b.params.type !== 0 && b.bone && b.params.groupTarget ? i : -1)).filter((i) => i >= 0);
+    const n = this.dyn.length;
+    this.pq = new Float32Array(n * 4);
+    this.pd = new Float32Array(n * 3);
+    this.rev = new Float32Array(n);
+    this.chat = new Uint16Array(n);
+    this.primed = false;
+    // 身高（所有剛體的高低差）：判斷小飾品用
+    let lo = Infinity, hi = -Infinity;
+    for (const b of this.bodies) {
+      const y = b.body.getCenterOfMassTransform().getOrigin().y();
+      lo = Math.min(lo, y); hi = Math.max(hi, y);
+    }
+    this.small = Math.max(0, hi - lo) * SMALL;
+    this.frozen = [];
+    this.trinket = this.dyn.map((i) => this.isTrinket(i));
+  }
+
+  /** 小飾品（不是頭髮、不是身體的碰撞體） */
+  isTrinket(k) {
+    const b = this.bodies[k], p = b.params;
+    return p.type !== 0 && bodySize(p) < this.small && !HAIR.test(p.name + ' ' + (b.bone ? b.bone.name : ''));
+  }
+
+  /** 讓剛體 k 直接跟著骨骼（變成和身體碰撞體一樣的運動學剛體），並且不再碰撞任何東西 */
+  freeze(k) {
+    const A = globalThis.Ammo, b = this.bodies[k], body = b.body, w = this.physics.world;
+    w.removeRigidBody(body);
+    const zero = new A.btVector3(0, 0, 0);
+    body.setLinearVelocity(zero);
+    body.setAngularVelocity(zero);
+    body.setMassProps(0, zero);
+    body.updateInertiaTensor();
+    A.destroy(zero);
+    body.setCollisionFlags(body.getCollisionFlags() | 2);
+    body.setActivationState(4);
+    b.params = { ...b.params, type: 0 }; // MMDPhysics 對 type 0 每一步依骨骼擺放、不回寫骨骼
+    this.mask[k] = 0;
+    w.addRigidBody(body, this.group[k], 0);
+    b.reset();
+    this.frozen.push(b.params.name);
+    this.ignored.push([b.params.name, '*']);
+  }
+
+  /** 每一步：更新各剛體骨骼的逐步反向頻率 */
+  trackChatter() {
+    const P = this.pq, D = this.pd, R = this.rev;
+    for (let k = 0; k < this.dyn.length; k++) {
+      const q = this.bodies[this.dyn[k]].bone.quaternion, o = k * 4, o3 = k * 3;
+      if (this.primed) {
+        const pw = P[o + 3], px = -P[o], py = -P[o + 1], pz = -P[o + 2];
+        let x = pw * q.x + px * q.w + py * q.z - pz * q.y;
+        let y = pw * q.y - px * q.z + py * q.w + pz * q.x;
+        let z = pw * q.z + px * q.y - py * q.x + pz * q.w;
+        if (pw * q.w - px * q.x - py * q.y - pz * q.z < 0) { x = -x; y = -y; z = -z; }
+        const m = Math.hypot(x, y, z), pm = Math.hypot(D[o3], D[o3 + 1], D[o3 + 2]);
+        // 和上一步的變化方向相反，而且都超過約 0.3°
+        const r = m > 0.0026 && pm > 0.0026 && x * D[o3] + y * D[o3 + 1] + z * D[o3 + 2] < -0.3 * m * pm;
+        R[k] = R[k] * 0.9 + (r ? 0.1 : 0);
+        D[o3] = x; D[o3 + 1] = y; D[o3 + 2] = z;
+      }
+      P[o] = q.x; P[o + 1] = q.y; P[o + 2] = q.z; P[o + 3] = q.w;
+    }
+    this.primed = true;
+  }
+
+  /** 重置物理後：抽動偵測重新開始 */
+  forget() { this.primed = false; this.rev.fill(0); this.chat.fill(0); this.pd.fill(0); }
+
+  isBody(k) {
+    const b = this.bodies[k];
+    return b.params.type === 0 && (BODY_BONE.test(b.bone ? b.bone.name : '') || BODY_BONE.test(b.params.name));
+  }
+
+  /** 袖子和手臂的碰撞要保留（袖子靠它撐開，見 patchRigidBodies） */
+  protectedPair(i, j) {
+    const a = this.bodies[i], b = this.bodies[j];
+    const arm = (x) => x.params.type === 0 && /腕|ひじ|手首|肩|arm|elbow|wrist/i.test(x.params.name);
+    const sleeve = (x) => x.params.type !== 0 && SLEEVE.test(x.params.name + ' ' + (x.bone ? x.bone.name : ''));
+    return (arm(a) && sleeve(b)) || (arm(b) && sleeve(a));
+  }
+
+  collides(i, j) { return !!(this.group[i] & this.mask[j]) && !!(this.group[j] & this.mask[i]); }
+
+  /** 每一步模擬之後呼叫 */
+  check() {
+    this.trackChatter();
+    if (++this.n % GUARD_EVERY) return;
+    // 抽動中的剛體（剛體索引 → true）
+    const chatter = new Set();
+    for (let k = 0; k < this.dyn.length; k++) {
+      if (this.bodies[this.dyn[k]].params.type === 0) continue; // 已經固定
+      if (this.rev[k] > CHATTER) { if (++this.chat[k] >= CHATTER_CHECKS) chatter.add(this.dyn[k]); } else this.chat[k] = 0;
+    }
+    const A = globalThis.Ammo;
+    const d = this.physics.world.getDispatcher();
+    const seen = new Set();
+    const due = [];
+    const touching = [];
+    const handled = new Set();
+    for (let k = 0, n = d.getNumManifolds(); k < n; k++) {
+      const m = d.getManifoldByIndexInternal(k);
+      const c = m.getNumContacts();
+      if (!c) continue;
+      const i = this.byPtr.get(A.getPointer(m.getBody0()));
+      const j = this.byPtr.get(A.getPointer(m.getBody1()));
+      if (i === undefined || j === undefined) continue;
+      const pi = this.bodies[i].params, pj = this.bodies[j].params;
+      if (pi.type === 0 && pj.type === 0) continue;
+      if (this.protectedPair(i, j)) continue;
+      let depth = 0;
+      for (let q = 0; q < c; q++) depth = Math.max(depth, -m.getContactPoint(q).getDistance());
+      // 抽動中：小飾品碰到任何東西都處理（固定在骨骼上）；衣物只處理和衣物互碰的（例如裙片夾在兩片裙子之間來回彈），
+      // 衣物貼著身體的碰撞不動
+      const ci = chatter.has(i) && (this.trinket[this.dyn.indexOf(i)] || !this.isBody(j));
+      const cj = chatter.has(j) && (this.trinket[this.dyn.indexOf(j)] || !this.isBody(i));
+      if (depth > 0 && (ci || cj)) {
+        due.push([Math.min(i, j), Math.max(i, j)]);
+        handled.add(ci ? i : j);
+        continue;
+      }
+      // 也被壓進去一些（不只是貼著）的：和卡住的那一對同群組時一起放開
+      if (depth > GUARD_DEPTH * 0.5 * Math.min(bodySize(pi), bodySize(pj))) touching.push([i, j]);
+      if (depth < GUARD_DEPTH * Math.min(bodySize(pi), bodySize(pj))) continue;
+      const key = i < j ? i * 65536 + j : j * 65536 + i;
+      seen.add(key);
+      const h = (this.hits.get(key) || 0) + 1;
+      this.hits.set(key, h);
+      if (h >= GUARD_HITS) due.push([Math.min(i, j), Math.max(i, j)]);
+    }
+    // 沒卡住的那幾次慢慢扣回去（不是馬上歸零）：一下卡住、一下彈開的抽動也抓得到
+    for (const [key, h] of this.hits) if (!seen.has(key)) { if (h <= 0.5) this.hits.delete(key); else this.hits.set(key, h - 0.5); }
+    if (due.length) this.separate(due, touching);
+    // 處理過的重新觀察；抽動中但這一刻沒碰到東西的，下次檢查再試
+    for (const i of handled) this.chat[this.dyn.indexOf(i)] = 0;
+  }
+
+  separate(pairs, touching) {
+    // 搬到新群組的一方：累計卡住比較多次的（一個群組位元就能解決它和好幾個剛體的卡住），
+    // 一樣多時搬骨骼碰撞體（不會動的那一方），再一樣就搬比較小的（飾品）
+    for (const [i, j] of pairs) for (const k of [i, j]) this.offends.set(k, (this.offends.get(k) || 0) + 1);
+    const score = (k) => this.offends.get(k) * 1000 + (this.bodies[k].params.type === 0 ? 500 : 0) - Math.min(499, bodySize(this.bodies[k].params) * 100);
+    const moved = new Set();
+    pairs.sort((a, b) => Math.max(score(b[0]), score(b[1])) - Math.max(score(a[0]), score(a[1])));
+    for (const [i, j] of pairs) {
+      this.hits.delete(i * 65536 + j);
+      if (!this.collides(i, j)) continue;
+      // 小飾品：直接跟著骨骼（兩個都是就固定比較小的那個）
+      const ti = this.isTrinket(i), tj = this.isTrinket(j);
+      if (ti || tj) {
+        this.freeze(ti && (!tj || bodySize(this.bodies[i].params) <= bodySize(this.bodies[j].params)) ? i : j);
+        continue;
+      }
+      let u = score(i) >= score(j) ? i : j;
+      let o = u === i ? j : i;
+      if (!this.isAlone(u) && this.isAlone(o)) [u, o] = [o, u]; // 另一方已經是獨立群組：直接用它
+      if (!this.isAlone(u)) {
+        if (!this.free.length) {
+          // 沒有空的群組了：其中一方所在的群組只有衣物 / 飾品（沒有身體的碰撞體）時，
+          // 另一方整個不和那個群組碰撞（例如袖子不再碰手臂上的所有飾品）；否則不處理
+          if (this.softGroup(u)) this.drop(u, o, moved);
+          else if (this.softGroup(o)) this.drop(o, u, moved);
+          continue;
+        }
+        this.isolate(u, moved);
+      }
+      // 只要其中一個方向不符合就不會碰撞：o 的遮罩去掉 u 的群組位元
+      this.drop(u, o, moved);
+      // 和 o 同群組、現在也被 u 壓進去的剛體（例如同一片裙子的其他格；只是貼著的袖子不算）一起放開：不必一格一格慢慢卡住才處理
+      const g = this.group[o];
+      for (const [a, b] of touching) {
+        const other = a === u ? b : b === u ? a : -1;
+        if (other >= 0 && this.group[other] === g && this.collides(u, other)) this.drop(u, other, moved);
+      }
+    }
+    for (const k of moved) this.readd(k);
+  }
+
+  drop(u, o, moved) {
+    this.mask[o] &= ~this.group[u];
+    moved.add(o);
+    this.ignored.push([this.bodies[u].params.name, this.bodies[o].params.name]);
+  }
+
+  softGroup(k) { const g = this.group[k]; return this.bodies.every((b, i) => this.group[i] !== g || b.params.type !== 0); }
+
+  isAlone(k) { const g = this.group[k]; return this.group.every((x, i) => i === k || x !== g); }
+
+  /** 把剛體 k 搬到一個沒用到的群組；原本會和它碰撞的剛體也加上新位元 */
+  isolate(k, moved) {
+    const bit = this.free.shift();
+    const old = this.group[k];
+    this.group[k] = bit;
+    // 遮罩不變（原本不和同群組碰撞，搬走後也不會，因為它的遮罩沒有舊群組位元）
+    for (let i = 0; i < this.bodies.length; i++) {
+      if (i !== k && (this.mask[i] & old)) { this.mask[i] |= bit; moved.add(i); }
+    }
+    moved.add(k);
+  }
+
+  readd(k) {
+    const w = this.physics.world, body = this.bodies[k].body;
+    w.removeRigidBody(body);
+    w.addRigidBody(body, this.group[k], this.mask[k]);
+  }
+}

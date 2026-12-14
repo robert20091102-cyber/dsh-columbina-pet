@@ -4,7 +4,7 @@ import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
 import { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js';
 import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
 import { preparePhysicsWorker, PhysicsWorker } from './physics-client.js';
-import { patchRigidBodies, PhysicsTuner } from './physics-tune.js';
+import { patchRigidBodies, PhysicsTuner, PenetrationGuard } from './physics-tune.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createResolver, dirname } from './vfs.js';
@@ -206,6 +206,8 @@ export class Viewer {
     this.state = null; // 持續狀態 {name, t, dir}
     this.stateFade = null; // 剛結束、正在淡出的狀態
     this.faceYaw = 0;
+    this.faceYawV = 0;
+    this.turnTime = 0.8; // 散步轉身所需秒數
     this.onActionEnd = null;
     // VMD 動作：base = 循環的待機動作（可無），top = 一次性的手勢動作；都以權重和程序姿勢混合
     this.base = null;
@@ -1465,9 +1467,15 @@ export class Viewer {
       }
     }
     P.w = 1;
-    // 走路時轉向行進方向
+    // 走路時轉向行進方向：臨界阻尼彈簧（從靜止慢慢加速、到位前慢慢減速，不會一開始就猛轉，
+    // 身體的碰撞體也不會一下子甩開頭髮和裙擺）；約 turnTime 秒轉完（設定「轉身時間」）
     const targetYaw = this.state && this.state.name === 'walk' ? (this.state.dir || 1) * 1.15 : 0;
-    this.faceYaw += (targetYaw - this.faceYaw) * (1 - Math.exp(-dt * 6));
+    const om = 4.7 / Math.max(0.1, this.turnTime || 0.8);
+    { // 解析解（任何幀率都穩定）
+      const e = this.faceYaw - targetYaw, v = this.faceYawV, c = (v + om * e) * dt, x = Math.exp(-om * dt);
+      this.faceYaw = targetYaw + (e + c) * x;
+      this.faceYawV = (v - om * c) * x;
+    }
     this.mesh.rotation.y = this.faceYaw + this.actionYaw;
     if (exprV < 0.5 && !this.eyeLock) this.blink(dt);
   }
@@ -1689,6 +1697,7 @@ class MainPhysics {
     const names = mesh.skeleton.bones.map((b) => b.name);
     this.physics = new MMDPhysics(mesh, patchRigidBodies(d.rigidBodies, names), d.constraints, { unitStep: 1 / 60, maxStepNum: 2 });
     this.tuner = new PhysicsTuner(this.physics, names);
+    this.guard = new PenetrationGuard(this.physics);
     this.acc = 0;
     this.mesh = mesh;
   }
@@ -1702,6 +1711,8 @@ class MainPhysics {
     if (this.acc < MIN_STEP) { this.reapply(); return; }
     this.follow();
     this.physics.update(this.acc);
+    this.guard.check();
+    this.guarded = this.guard.ignored;
     this.acc = 0;
     this.save();
   }
@@ -1714,7 +1725,7 @@ class MainPhysics {
     for (const [bone, p, q, pos] of this.last) { if (pos) bone.position.copy(p); bone.quaternion.copy(q); }
   }
   apply() { }
-  reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.tuner.forget(); this.follow(); this.save(); }
+  reset(mesh, warmup) { this.physics.reset(); if (warmup) this.physics.warmup(warmup); this.tuner.forget(); this.guard.forget(); this.follow(); this.save(); }
   setGravity(k) { this.tuner.set({ gravity: k }); }
   setWind(x, y, z) { this.tuner.setWind(x, y, z); }
   tune(opts) { this.tuner.set(opts); }

@@ -448,6 +448,7 @@ class PetService : Service() {
         floorLift = o.optDouble("floorLift", FLOOR_LIFT_DP.toDouble()).toFloat().coerceIn(0f, 600f)
         imeLift = o.optDouble("imeLift", 0.0).toFloat().coerceIn(-60f, 400f)
         petFps = o.optInt("petFps", 60)
+        turnTime = o.optDouble("turnTime", 0.8).toFloat().coerceIn(0.1f, 3f)
     }
 
     /** App 在前景時隱藏並暫停桌寵，回到桌面再顯示 */
@@ -522,6 +523,10 @@ class PetService : Service() {
     private var hopFall = 0.9f
     private var hopLand = 1.65f
     private var walkDir = 1
+    /** 散步時間到：減速停下 */
+    private var walkStopping = false
+    /** 散步轉身所需秒數（設定「轉身時間」）：起步加速、停下減速都用這麼久 */
+    private var turnTime = 0.8f
     private var hopT = 0f
     private var tweenFrom = 0f
     private var tweenTo = 0f
@@ -568,6 +573,8 @@ class PetService : Service() {
         walkDir = sign(walkTarget - posX).toInt()
         walkLeft = -1f
         startMotion(Mode.WALK)
+        vx = 0f
+        walkStopping = false
         send("""{"type":"walk","dir":$walkDir}""")
     }
 
@@ -582,6 +589,8 @@ class PetService : Service() {
         walkDir = d
         walkLeft = sec.coerceAtMost(600f)
         startMotion(Mode.WALK)
+        vx = 0f
+        walkStopping = false
         send("""{"type":"walk","dir":$walkDir}""")
     }
 
@@ -604,6 +613,8 @@ class PetService : Service() {
         startMotion(Mode.HOP)
         hopBaseY = fy
     }
+
+    private fun walkRamp() = turnTime.coerceIn(0.25f, 2.5f)
 
     private fun smooth(x: Float): Float {
         val t = x.coerceIn(0f, 1f)
@@ -661,20 +672,33 @@ class PetService : Service() {
             }
             Mode.WALK -> {
                 // 哥倫比婭：約 1.22 秒一步、每步約 0.28 身高（與 actions.js 的走路關鍵格一致），隨桌寵大小縮放；
-                // 普通角色的步伐較快（walkSpeedK，見 normal-motion.js）
-                fx += dp(58f * scale * walkSpeedK) * dt * walkDir
+                // 普通角色的步伐較快（walkSpeedK，見 normal-motion.js）。
+                // 起步慢慢加速、到螢幕邊緣（或目的地、時間到）前慢慢減速，停下來轉身後再加速：
+                // 不會一邊轉身一邊全速衝出去，頭髮和衣服也不會被突然的速度變化甩動
+                val full = dp(58f * scale * walkSpeedK)
+                val acc = full / walkRamp()
+                val stopAt = if (walkLeft >= 0f) {
+                    val hi = (screenSize().first - params.width).toFloat()
+                    if (walkDir > 0) maxOf(0f, hi) else minOf(0f, hi)
+                } else walkTarget
+                val dist = if (walkDir > 0) stopAt - fx else fx - stopAt
+                val brake = walkStopping || dist <= vx * vx / (2 * acc) + 0.5f
+                val want = if (brake) 0f else walkDir * full
+                vx = if (vx < want) minOf(want, vx + acc * dt) else maxOf(want, vx - acc * dt)
+                fx += vx * dt
+                if ((walkDir > 0 && fx > stopAt) || (walkDir < 0 && fx < stopAt)) { fx = stopAt; vx = 0f }
                 if (walkLeft >= 0f) {
                     walkLeft -= dt
-                    val hi = (screenSize().first - params.width).toFloat()
-                    if ((walkDir > 0 && fx >= hi) || (walkDir < 0 && fx <= 0f)) {
-                        fx = fx.coerceIn(minOf(0f, hi), maxOf(0f, hi))
+                    if (walkLeft <= 0f) walkStopping = true
+                }
+                if (brake && abs(vx) < 1f) {
+                    vx = 0f
+                    if (walkStopping || walkLeft < 0f) finished = "walkEnd"
+                    else {
+                        // 走到螢幕邊緣：停下來轉身往回走
                         walkDir = -walkDir
                         send("""{"type":"walkTurn","dir":$walkDir}""")
                     }
-                    if (walkLeft <= 0f) finished = "walkEnd"
-                } else if ((walkDir > 0 && fx >= walkTarget) || (walkDir < 0 && fx <= walkTarget)) {
-                    fx = walkTarget
-                    finished = "walkEnd"
                 }
                 if (gravity) fy = floorY()
             }

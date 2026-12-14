@@ -87,6 +87,8 @@ export class PhysicsWorker {
         this.latestAt = performance.now();
         this.latestDt = this.sentDt;
       }
+    } else if (m.type === 'guard') {
+      (this.guarded ||= []).push(...m.pairs); // 已經不再互相碰撞的剛體（卡住抽動）
     } else if (m.type === 'error') {
       console.warn('physics worker:', m.message);
       this.busy = false;
@@ -208,3 +210,4 @@ export class PhysicsWorker {
     this.worker.terminate();
   }
 }
+

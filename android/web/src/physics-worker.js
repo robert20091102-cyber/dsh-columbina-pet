@@ -3,11 +3,12 @@
 // 本檔在建置時會接在 ammo.wasm.js 後面，以 blob 方式啟動（不需要額外網路請求）。
 import { Bone, Object3D } from 'three';
 import { MMDPhysics } from 'three/examples/jsm/animation/MMDPhysics.js';
-import { patchRigidBodies, PhysicsTuner } from './physics-tune.js';
+import { patchRigidBodies, PhysicsTuner, PenetrationGuard } from './physics-tune.js';
 
 /* global Ammo */
 let physics = null;
 let tuner = null;
+let guard = null;
 let mesh = null;
 let bones = [];
 let driven = []; // [{index, pos}] pos=true 時連位置也由物理決定（剛體類型 1）
@@ -35,6 +36,7 @@ function build(m) {
   setPose(m.pose, m.world);
   physics = new MMDPhysics(mesh, patchRigidBodies(m.rigidBodies, m.boneNames), m.constraints, { unitStep: 1 / 60, maxStepNum: 3 });
   tuner = new PhysicsTuner(physics, m.boneNames);
+  guard = new PenetrationGuard(physics);
   const seen = new Map();
   for (const rb of m.rigidBodies) {
     if (rb.type === 0 || rb.boneIndex < 0 || rb.boneIndex >= bones.length) continue;
@@ -86,6 +88,9 @@ self.onmessage = async (e) => {
           setPose(m.pose, ww);
           tuner.follow(ww[0], ww[1], ww[2]);
           physics.update(m.dt / n);
+          const before = guard.ignored.length;
+          guard.check();
+          if (guard.ignored.length > before) self.postMessage({ type: 'guard', pairs: guard.ignored.slice(before) });
         }
         lastWorld = w;
         result(m.id);
@@ -102,6 +107,7 @@ self.onmessage = async (e) => {
         physics.reset();
         if (m.warmup) physics.warmup(m.warmup);
         tuner.forget();
+        guard.forget();
         tuner.follow(m.world[0], m.world[1], m.world[2]);
         lastWorld = m.world;
         result(m.id);

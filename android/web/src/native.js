@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = {
   viewPad: true, // 模型檢視區的縮放、移動按鈕
   adaptiveRes: true, // 卡頓時自動降低解析度
   petWalk: true, // 自己散步
+  turnTime: 0.8, // 散步轉身所需的秒數
   walkTime: 0, // 每次散步的時長（秒，實際會在 ±25% 內隨機）；0 = 自動（隨機走一小段，約 1～4 秒）
   hideOuter: false, // 只顯示身體（隱藏外衣）
   showHead: true, // 顯示頭飾

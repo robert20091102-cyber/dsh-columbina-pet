@@ -246,6 +246,7 @@ function applyPhysicsSettings() {
   viewer.setGravity(settings.physGravity !== false ? g : 1);
   viewer.ripples.enabled = settings.ripples !== false;
   viewer.walkFloat = settings.walkFloat !== false;
+  viewer.turnTime = +settings.turnTime || 0.8;
   viewer.setPhysTune({ clothK: clothGravity(), sleeveFollow: settings.sleeveFollow !== false });
   if (MODE === 'pet') native.setPetGravity(g);
 }
@@ -1092,6 +1093,8 @@ function initApp() {
       toggle('自己散步', settings.petWalk, (v) => { settings.petWalk = v; save(); }),
       slider('每次散步的時間', +settings.walkTime || 0, 0, 60, 1, (v, done) => { settings.walkTime = v; if (done) save(); }, (v) => (v ? '約 ' + v + ' 秒' : '自動（短短走幾步）')),
       h('p', { class: 'hint' }, '自己散步與長按選單的「散步」都會走這麼久（每次在 ±25% 內隨機），走到螢幕邊緣會轉身往回走；點她或拖曳隨時可以讓她停下。'),
+      slider('轉身時間（越短轉得越快）', +settings.turnTime || 0.8, 0.2, 2.5, 0.1, (v, done) => { settings.turnTime = v; viewer.turnTime = v; if (done) save(); }, (v) => '約 ' + v.toFixed(1) + ' 秒'),
+      h('p', { class: 'hint' }, '開始散步、走到螢幕邊緣往回走、停下來轉回正面時的轉身速度（預設 0.8 秒）。轉身時會先放慢、轉好了再慢慢加速，不會一下子衝出去。'),
       toggle('偶爾自己做小動作', settings.autoActions, (v) => { settings.autoActions = v; save(); }),
       toggle('對話氣泡', settings.bubbles, (v) => { settings.bubbles = v; save(); }),
       toggle('整點報時', settings.hourly, (v) => { settings.hourly = v; save(); }),
