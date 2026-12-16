@@ -1,7 +1,7 @@
 你現在接手一個已在開發中的專案：離線的 3D MMD 桌面寵物 App（Android 版 + Windows Electron 版），目前版本 1.11.0（Android versionCode 38）。請一律用繁體中文回覆我。
 
 【你拿到的檔案】
-1. dsh-columbina-pet-source-1.11.0.zip：完整原始碼（含 git 歷史，不含模型與動作檔）。
+1. dsh-columbina-pet-source-1.11.0.zip：完整原始碼（不含 git 歷史、模型與動作檔；根目錄 assets/webm 舊網頁版影片已省略，安卓與 Windows 版用不到）。
 2. dsh-columbina-pet-private-assets-1.11.0.zip：我私人的模型、動作檔與圖示。解壓到原始碼根目錄即可（路徑已對好）。
 
 請先完整閱讀原始碼根目錄的 HANDOFF.md，以及 android/README.md、windows/README.md，再開始動手。
