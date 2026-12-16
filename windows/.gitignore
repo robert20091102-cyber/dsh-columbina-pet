@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# 建置時從 android/ 複製過來（內建模型、動作不得二次配布，不進版本控制）
+assets/
+# 由個人圖示產生（可能有著作權）
+icon.png
+icon.ico
