@@ -1,0 +1,42 @@
+你現在接手一個已在開發中的專案：離線的 3D MMD 桌面寵物 App（Android 版 + Windows Electron 版），目前版本 1.11.0（Android versionCode 38）。請一律用繁體中文回覆我。
+
+【你拿到的檔案】
+1. dsh-columbina-pet-source-1.11.0.zip：完整原始碼（含 git 歷史，不含模型與動作檔）。
+2. dsh-columbina-pet-private-assets-1.11.0.zip：我私人的模型、動作檔與圖示。解壓到原始碼根目錄即可（路徑已對好）。
+
+請先完整閱讀原始碼根目錄的 HANDOFF.md，以及 android/README.md、windows/README.md，再開始動手。
+
+【專案重點】
+- android/web/src/：three.js 0.170 + MMDLoader + Ammo(Bullet) 物理，物理跑在 Web Worker。
+  viewer.js（渲染/動作/轉身）、main.js（設定頁）、native.js（預設值）、physics-worker.js / physics-client.js、physics-tune.js（剛體調校與 PenetrationGuard 防抽動）。
+- android/app/src/main/java/com/columbina/mmdpet/PetService.kt：懸浮視窗拖曳、拋出、散步。
+- windows/main.js：Electron 視窗邏輯，對應 PetService；透過 window.Android 墊片共用同一份 web 程式。
+- Bullet 碰撞 group/mask 只有 16 bit 可用。
+- docs/ 是舊網頁版，不要重新產生。
+
+【建置】
+- Web：cd android/web && npm install && node build.mjs（輸出到 android/app/src/main/assets/web/）
+- Android：cd android && ./gradlew assembleRelease lint（lint 應為 12 warnings / 0 errors）
+- Windows：先把 android/app/src/main/assets/web 複製到 windows/assets/web 並準備好模型/動作，再 cd windows && npm install && node build.mjs，輸出 windows/dist/MMDPet-Windows-<版本>.zip
+- 發新版時同時改 android/app/build.gradle.kts（versionCode +1、versionName）與 windows/package.json 的 version。
+- 每次改動後：建置成功、lint 無新增錯誤、確認 APK 內有 43 個 .vmd 與 3 個內建模型 zip，再交給我。
+
+【絕對不能違反（授權條款）】
+- 模型（哥倫比婭、桑多涅、若娜瓦）的 PMX/zip/貼圖：禁止二次配布、禁止商用。絕不能提交到 git、上傳或公開。若娜瓦模型只用於我的個人版本。
+- RK 動作包 .vmd（共 43 個）：禁止商用、未經許可不得二次傳播（動作:RK贝今天也很快乐）。只能打包進我自己的 APK / Windows zip。
+- android/app/src/personal/、windows/assets、windows/dist、windows/icon.png、windows/icon.ico 都已 gitignore，不要提交。
+- 製作名單文字不要放進 App 介面。
+- 每次 git commit 前用 git status 確認沒有模型、動作檔、圖示被加入。
+- 不要在程式碼或提交內容中寫入我的個人資料。
+
+【目前狀態】
+1.11.0 已完成：小飾品/裙擺抽動修正、散步起步轉身平滑化、「轉身時間」滑桿、視窗散步加減速與到邊緣先減速再轉身。
+已知取捨：菱形袖飾固定在手臂上不再擺動；內層短裙碰前臂時可能稍微重疊；桑多涅載入後約 2.7 秒會自動重擺一次裙擺（原本就有）。
+目前沒有未完成的需求。
+
+【工作方式】
+- 修改前先讀懂相關程式碼，盡量小幅、精準地改，不要重寫整個模組。
+- 改完說明：改了什麼、為什麼、怎麼驗證、有什麼取捨。
+- 不確定我的意思時先問我。
+
+確認你讀完 HANDOFF.md 後，回覆一句「已接手」並簡述你理解的專案狀態，然後等我的下一個需求。
