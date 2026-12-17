@@ -23,9 +23,9 @@ const FACTIONS = [
 // ai: melee 近戰 / ranged 遠程 / support 支援（跟在友軍後方）
 const UNIT_LIST = [
   // ── 石器部族 ──
-  { id: 't_club', f: 'tribe', name: '棍棒小子', cost: 70, hp: 90, dmg: 16, rate: 1.0, range: 1.3, spd: 4.5, kb: 3, w: 'club', hat: 'band',
+  { id: 't_club', f: 'tribe', name: '棍棒小子', cost: 70, hp: 75, dmg: 14, rate: 1.0, range: 1.3, spd: 4.5, kb: 3, w: 'club', hat: 'band',
     desc: '撿起路邊最粗的樹枝就上戰場。便宜，數量是他唯一的戰術。' },
-  { id: 't_sling', f: 'tribe', name: '投石手', cost: 110, hp: 60, ai: 'ranged', proj: 'rock', dmg: 14, range: 20, rate: 1.6, pspd: 19, acc: 0.08, w: 'sling', hat: 'band',
+  { id: 't_sling', f: 'tribe', name: '投石手', cost: 110, hp: 60, ai: 'ranged', proj: 'rock', dmg: 17, range: 20, rate: 1.6, pspd: 19, acc: 0.08, w: 'sling', hat: 'band',
     desc: '用皮帶甩出石頭，準頭普普通通，但打到頭會很痛。' },
   { id: 't_spear', f: 'tribe', name: '骨矛獵人', cost: 140, hp: 100, dmg: 24, range: 2.5, rate: 1.3, spd: 4.3, kb: 4, w: 'spear', hat: 'feather',
     desc: '長矛讓他能比敵人先出手，專門對付衝過來的騎兵。', bonus: { mount: 1.8, beast: 1.5 } },
@@ -33,13 +33,13 @@ const UNIT_LIST = [
     desc: '跳著奇怪的舞，替周圍的族人回復體力。' },
   { id: 't_boar', f: 'tribe', name: '野豬騎手', cost: 450, kind: 'mount', mount: 'boar', hp: 380, dmg: 34, range: 1.9, rate: 1.1, spd: 8, mass: 4, kb: 9, charge: 1, w: 'club', hat: 'band',
     desc: '野豬自己知道要往哪衝，騎手只負責尖叫。' },
-  { id: 't_mammoth', f: 'tribe', name: '長毛象', cost: 2200, kind: 'beast', beast: 'mammoth', size: 3, hp: 3000, dmg: 90, range: 3.4, rate: 2.0, spd: 3.3, mass: 40, kb: 26, stomp: 4, armor: 0.1,
+  { id: 't_mammoth', f: 'tribe', name: '長毛象', cost: 2200, kind: 'beast', beast: 'mammoth', size: 3, hp: 2400, dmg: 75, range: 3.4, rate: 2.0, spd: 3.3, mass: 40, kb: 26, stomp: 4, armor: 0.1,
     desc: '每一步都讓地面發抖。象牙一甩，前排直接起飛。' },
 
   // ── 鐵騎王國 ──
   { id: 'i_peasant', f: 'iron', name: '農奴', cost: 50, hp: 60, dmg: 10, rate: 1.1, range: 1.9, spd: 4, w: 'pitchfork', hat: 'straw',
     desc: '本來在種田，被領主叫來湊人數。' },
-  { id: 'i_archer', f: 'iron', name: '長弓手', cost: 190, hp: 70, ai: 'ranged', proj: 'arrow', dmg: 18, range: 34, rate: 2.0, pspd: 34, acc: 0.035, w: 'bow', hat: 'hood',
+  { id: 'i_archer', f: 'iron', name: '長弓手', cost: 190, hp: 70, ai: 'ranged', proj: 'arrow', dmg: 24, range: 34, rate: 2.0, pspd: 34, acc: 0.035, w: 'bow', hat: 'hood',
     desc: '射程極遠的長弓，排成一列時箭雨能遮住太陽。' },
   { id: 'i_knight', f: 'iron', name: '騎士', cost: 650, hp: 600, dmg: 45, rate: 1.2, range: 2.0, spd: 3.3, armor: 0.4, mass: 2, shield: 'kite', w: 'sword', hat: 'greathelm',
     desc: '全身板甲加上鳶盾，正面的箭幾乎傷不了他。' },
@@ -47,7 +47,7 @@ const UNIT_LIST = [
     desc: '衝鋒時速度越快，騎槍的威力就越驚人。' },
   { id: 'i_catapult', f: 'iron', name: '投石機', cost: 1100, kind: 'mach', mach: 'catapult', hp: 450, ai: 'ranged', proj: 'boulder', aoe: 3.5, dmg: 90, range: 60, rate: 5, pspd: 30, high: true, kb: 14, spd: 1.2, mass: 20, acc: 0.06,
     desc: '把大石頭高高拋過整個戰場，落點附近的人都會滾成一團。' },
-  { id: 'i_king', f: 'iron', name: '國王', cost: 1600, hp: 1100, dmg: 80, rate: 1.4, range: 2.7, size: 1.3, armor: 0.3, mass: 3, kb: 12, aura: { r: 10, dmg: 1.3 }, w: 'greatsword', hat: 'crown', arc: 1,
+  { id: 'i_king', f: 'iron', name: '國王', cost: 1600, hp: 950, dmg: 60, rate: 1.4, range: 2.7, size: 1.3, armor: 0.3, mass: 3, kb: 12, aura: { r: 10, dmg: 1.3 }, w: 'greatsword', hat: 'crown', arc: 1,
     desc: '親自上陣的國王。附近的部下傷害提高 30%。' },
 
   // ── 青銅軍團 ──
@@ -57,7 +57,7 @@ const UNIT_LIST = [
     desc: '沉重的標槍能一次穿透兩個敵人。' },
   { id: 'b_glad', f: 'bronze', name: '角鬥士', cost: 420, hp: 330, dmg: 30, rate: 0.9, range: 2.2, spd: 4.6, slow: 1.5, dodge: 0.1, w: 'trident', shield: 'small', hat: 'gladhelm',
     desc: '競技場的明星。三叉戟會纏住敵人，讓對方行動變慢。' },
-  { id: 'b_chariot', f: 'bronze', name: '鐮刀戰車', cost: 900, kind: 'mount', mount: 'chariot', hp: 700, armor: 0.2, dmg: 30, range: 2.0, rate: 0.9, spd: 9, mass: 9, kb: 12, charge: 1, blades: 2.2, w: 'sword', hat: 'crest',
+  { id: 'b_chariot', f: 'bronze', name: '鐮刀戰車', cost: 1000, kind: 'mount', mount: 'chariot', hp: 600, armor: 0.2, dmg: 30, range: 2.0, rate: 0.9, spd: 9, mass: 9, kb: 12, charge: 1, blades: 2.2, w: 'sword', hat: 'crest',
     desc: '車輪上綁著鐮刀，衝過人群時沿路每個人都會被割到。' },
   { id: 'b_ballista', f: 'bronze', name: '巨型弩砲', cost: 1000, kind: 'mach', mach: 'ballista', hp: 400, ai: 'ranged', proj: 'bolt', dmg: 120, pierce: 5, range: 45, rate: 3.5, pspd: 55, kb: 10, spd: 1.5, mass: 15, acc: 0.01,
     desc: '一根巨箭能把一整排敵人串成烤肉串。' },
@@ -75,7 +75,7 @@ const UNIT_LIST = [
     desc: '一次齊射八枚火箭，落點全看運氣，但範圍很大。' },
   { id: 'j_lion', f: 'jade', name: '舞獅', cost: 750, kind: 'beast', beast: 'lion', size: 1.3, hp: 700, dmg: 30, range: 2.1, spd: 7, kb: 12, charge: 1, rate: 0.8, mass: 5,
     desc: '兩個人扛著獅頭在戰場上狂奔，鑼鼓聲就是衝鋒號。' },
-  { id: 'j_general', f: 'jade', name: '大將軍', cost: 1700, hp: 1300, dmg: 70, range: 3.1, rate: 1.6, whirl: 3.2, armor: 0.3, size: 1.25, mass: 3, kb: 12, w: 'guandao', hat: 'generalhelm',
+  { id: 'j_general', f: 'jade', name: '大將軍', cost: 1700, hp: 1100, dmg: 60, range: 3.1, rate: 1.6, whirl: 3.2, armor: 0.3, size: 1.25, mass: 3, kb: 12, w: 'guandao', hat: 'generalhelm',
     desc: '大刀一轉，周圍一圈的敵人都會被掃到。' },
 
   // ── 霜北掠奪者 ──

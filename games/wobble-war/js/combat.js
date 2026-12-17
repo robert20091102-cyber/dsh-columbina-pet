@@ -24,6 +24,7 @@ const B = {
     this.units = []; this.alive = [[], []]; this.corpses = []; this.proj = []; this.zones = []; this.floaters = [];
     this.time = 0; this.over = false; this.shake = 0; this.hazardT = 6; this.vipDead = false; this.running = false;
     this.stats = [0, 1].map(() => ({ spent: 0, lost: 0, kills: 0, dmg: 0, count: 0, startCount: 0 }));
+    this.ev = { kills: 0, falls: 0, lava: 0, revives: 0, possKills: 0, lost: 0, highFly: false };
     FX.clear();
   },
   spawn(def, team, x, z, opt) {
@@ -146,7 +147,7 @@ const B = {
       if (poi) { u.poisonT = Math.max(u.poisonT, poi.t); u.poisonDps = Math.max(u.poisonDps, poi.dps); }
       u.lastHitBy = src;
     }
-    if (u.hp <= 0) this.kill(u, src || u.lastHitBy);
+    if (u.hp <= 0) this.kill(u, src || u.lastHitBy, opt.cause);
     return amt;
   },
   floater(u, text, color, big) {
@@ -160,6 +161,9 @@ const B = {
     if (!u.summoned) st.lost += u.def.cost;
     if (src && src !== u && src.team !== u.team) { src.kills++; this.stats[src.team].kills++; }
     if (u.vip) this.vipDead = true;
+    const ev = this.ev;
+    if (u.team === 1) { ev.kills++; if (cause === 'fall') ev.falls++; if (cause === 'lava') ev.lava++; if (src && src.possessed) ev.possKills++; }
+    else if (!u.summoned) ev.lost++;
     const d = u.def;
     if (u.hasSkel) {
       u.rag = true;
@@ -189,6 +193,7 @@ const B = {
     for (const v of c.Pv) v.y += 4;
     this.alive[c.team].push(c);
     if (!c.summoned) this.stats[c.team].lost -= c.def.cost;
+    if (c.team === 0) { this.ev.revives++; if (!c.summoned) this.ev.lost--; }
     FX.emit(c.pos.x, c.pos.y + 0.5, c.pos.z, 30, { color: '#ffe07a', speed: 2, up: true, life: 1.2, size: 0.4, g: -4 });
     FX.flash(c.pos.x, c.pos.y + 1, c.pos.z, 1.6, 0xffe07a);
     SFX.heal();

@@ -273,11 +273,11 @@ class Unit {
     // 環境
     const gy = H(this.pos.x, this.pos.z);
     if (inLava(this.pos.x, this.pos.z) && this.pos.y < gy + 0.6 && !d.fly) {
-      B.damage(this, 45 * dt, null, { dot: 1 }); this.burnT = Math.max(this.burnT, 1.5); this.burnDps = Math.max(this.burnDps, 8);
+      B.damage(this, 45 * dt, this.lastHitBy, { dot: 1, cause: 'lava' }); this.burnT = Math.max(this.burnT, 1.5); this.burnDps = Math.max(this.burnDps, 8);
       if (Math.random() < dt * 3) this.impulse(0, 6 * this.mass, 0);
       if (!this.alive) return;
     }
-    if (this.pos.y < -12) { B.kill(this, null, 'fall'); return; }
+    if (this.pos.y < -12) { B.kill(this, this.lastHitBy, 'fall'); return; }
     if (this.rag) {
       this.ragStep(dt);
       this.stun -= dt;
@@ -286,7 +286,8 @@ class Unit {
         this.pos.y = H(this.pos.x, this.pos.z) + (d.fly || 0) * 0.3;
         this.stunRecover = 1;
       }
-      if (this.P[0].y < -12) B.kill(this, null, 'fall');
+      if (this.P[0].y < -12) B.kill(this, this.lastHitBy, 'fall');
+      if (this.P[0].y - H(this.P[0].x, this.P[0].z) > 15) B.ev.highFly = true;
       return;
     }
     this.think(dt, B);
@@ -568,7 +569,7 @@ class Unit {
       if (A.blades <= 0 && this.vel.lengthSq() > 9) {
         A.blades = 0.3;
         B.forEachEnemyNear(this, this.pos.x, this.pos.z, d.blades + this.r, e => {
-          B.damage(e, d.dmg * 0.5, this, {});
+          B.damage(e, d.dmg * 0.35, this, {});
           const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z, dl = Math.hypot(dx, dz) || 1;
           e.impulse(dx / dl * 5 * e.mass, 3 * e.mass, dz / dl * 5 * e.mass);
         });

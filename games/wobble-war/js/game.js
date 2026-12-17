@@ -219,11 +219,14 @@ function enterPrep() {
   const facs = availableFactions();
   if (!facs.includes(G.faction)) G.faction = facs[0];
   renderShop();
-  Cam.set(new V3(0, 0, -8), Math.PI, 0.62, 62);
+  if (innerWidth < 820 && innerHeight > innerWidth) Cam.set(new V3(0, 0, -14), Math.PI, 0.9, 92);
+  else Cam.set(new V3(0, 0, -8), Math.PI, 0.62, 62);
   for (const u of B.units) u.snapPose();
   updateHUD();
 }
 function availableFactions() {
+  const r = G.level && G.level.rule;
+  if (r && r.faction) return [r.faction];
   const u = unlockedFactions();
   return u;
 }
@@ -273,15 +276,22 @@ function endBattle(res) {
         if (WORLDS[L.wi + 1]) extra += ` 新世界開放：<b>${esc(WORLDS[L.wi + 1].name)}</b>`;
       }
     }
+  } else if (G.mode === 'daily') {
+    const key = dailyKey();
+    SAVE.daily = SAVE.daily || {};
+    if (win) { const prev = SAVE.daily[key]; SAVE.daily[key] = { spent: Math.min(prev ? prev.spent : Infinity, st[0].spent) }; writeSave(); extra = `今日挑戰完成！花費 ${st[0].spent}，明天會有新的挑戰。`; }
+    else extra = '再調整一下布陣試試看。';
   } else if (G.mode === 'endless') {
     if (win) { SAVE.endless = Math.max(SAVE.endless || 0, G.wave); writeSave(); extra = `撐過第 ${G.wave} 波！最佳紀錄：第 ${SAVE.endless} 波`; }
     else extra = `止步於第 ${G.wave} 波。最佳紀錄：第 ${SAVE.endless || 0} 波`;
   }
   if (G.mode === 'sandbox') { win ? SFX.win() : SFX.win(); }
   else win ? SFX.win() : SFX.lose();
+  achOnBattleEnd({ mode: G.mode, win, level: G.level, spent: st[0].spent, stars, count: B.units.filter(u => u.team === 0 && !u.summoned && !u.fixed).length, total: st[0].startCount + st[1].startCount, ev: B.ev });
   // 最有價值單位
   let mvp = null;
-  for (const u of B.units) if (!mvp || u.kills * 100 + u.dmgDone > mvp.kills * 100 + mvp.dmgDone) mvp = u;
+  const mvpTeam = G.mode === 'sandbox' ? (res === 1 ? 1 : 0) : 0;
+  for (const u of B.units) if (u.team === mvpTeam && !u.fixed) if (!mvp || u.kills * 100 + u.dmgDone > mvp.kills * 100 + mvp.dmgDone) mvp = u;
   const title = G.mode === 'sandbox' ? (res === 0 ? '藍軍勝利' : '紅軍勝利') : win ? '勝利！' : B.vipDead ? '國王倒下了…' : '戰敗';
   $('resTitle').textContent = title;
   $('resTitle').className = win || (G.mode === 'sandbox' && res === 0) ? 'win' : 'lose';
@@ -330,6 +340,7 @@ function unitAllowed(u, rule) {
   if (rule.noRanged && (u.ranged || u.kind === 'mach')) return false;
   if (rule.only && !rule.only.includes(u.kind)) return false;
   if (rule.maxCost && u.cost > rule.maxCost) return false;
+  if (rule.faction && u.f !== rule.faction) return false;
   return true;
 }
 function selectUnit(u) {
@@ -359,6 +370,7 @@ function showTip(text, rule) {
     if (rule.only) rs.push('只能用騎兵與巨獸');
     if (rule.maxCost) rs.push(`單價上限 ${rule.maxCost}`);
     if (rule.vip) rs.push('保護國王');
+    if (rule.faction) rs.push('只能用' + factionById(rule.faction).name);
   }
   if (!text && !rs.length) { el.classList.add('hidden'); return; }
   el.innerHTML = (rs.length ? `<b>規則：${esc(rs.join('、'))}</b><br>` : '') + esc(text || '');
@@ -530,7 +542,7 @@ function initInput() {
   cv.addEventListener('pointerleave', () => { if (G.phase === 'prep' && !ptr.down) clearGhosts(); });
   cv.addEventListener('wheel', e => { e.preventDefault(); Cam.dist = Math.max(4, Math.min(150, Cam.dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
   addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     Cam.keys[e.code] = true;
     if (e.code === 'Space') { e.preventDefault(); if (G.possess) G.wantAttack = true; else if (G.phase === 'prep') startBattle(); else if (G.phase === 'battle') togglePause(); }
     if (e.code === 'KeyG' && G.phase === 'battle') togglePossess();
@@ -539,7 +551,11 @@ function initInput() {
     if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); }
     if (e.code === 'KeyH') { SAVE.set.hp = !SAVE.set.hp; writeSave(); }
     if (e.code === 'KeyC' && G.phase === 'battle') cycleCam();
-    if (e.code === 'Escape') { if (G.sel) selectUnit(null); else if (!$('result').classList.contains('hidden')) { } }
+    if (e.code === 'Escape') {
+      const open = ['share', 'achs', 'slots', 'help', 'settings', 'codex', 'campaign'].find(id => !$(id).classList.contains('hidden'));
+      if (open) { const btn = document.querySelector(`[data-close="${open}"]`); if (btn) btn.click(); }
+      else if (G.sel) selectUnit(null);
+    }
     if (e.code === 'Digit1') setBrush(1); if (e.code === 'Digit2') setBrush(5); if (e.code === 'Digit3') setBrush(9);
     if (e.code === 'Tab' && G.mode === 'sandbox' && G.phase === 'prep') { e.preventDefault(); toggleTeam(); }
   });
@@ -608,7 +624,7 @@ function updateBattleHUD() {
 // ── 主選單、戰役選單、圖鑑、設定 ──
 function showMenu() {
   G.mode = 'menu'; G.phase = 'menu';
-  ['hud', 'campaign', 'codex', 'settings', 'help', 'result', 'slots'].forEach(hide);
+  ['hud', 'campaign', 'codex', 'settings', 'help', 'result', 'slots', 'achs', 'share'].forEach(hide);
   show('menu');
   document.body.classList.remove('prep', 'battle');
   clearGhosts();
@@ -810,6 +826,7 @@ function resize() {
 
 // ── 綁定介面事件 ──
 function bindUI() {
+  bindExtras();
   const on = (id, fn) => $(id).addEventListener('click', e => { SFX.init(); SFX.click(); fn(e); });
   on('btnCampaign', showCampaign);
   on('btnSandbox', () => { hide('menu'); startSandbox('grass'); $('mapSel').value = 'grass'; });
@@ -824,6 +841,7 @@ function bindUI() {
   $('facTabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { SFX.click(); G.faction = b.dataset.f; renderShop(); } });
   $('cards').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) { SFX.init(); SFX.click(); selectUnit(UNITS[b.dataset.u]); } });
   on('startBtn', startBattle);
+  $('tip').addEventListener('click', () => hide('tip'));
   on('undoBtn', undo);
   on('clearBtn', () => { clearTeam(G.mode === 'sandbox' ? G.team : 0); });
   on('eraseBtn', () => { G.erase = !G.erase; $('eraseBtn').classList.toggle('on', G.erase); if (G.erase) { G.sel = null; renderShop(); showInfo(null); clearGhosts(); } });
