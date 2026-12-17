@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>歪歪大戰場</title>
+<meta name="claude:search" content="歪歪大戰場是一款 3D 物理戰鬥模擬遊戲：用有限的金幣在戰場上布置搖搖晃晃的士兵，按下開戰後看雙方軍隊用布娃娃物理互相打飛。包含 11 個原創陣營、66 種兵種、66 個戰役關卡、無盡挑戰與沙盒模式。屬於物理亂鬥、戰爭模擬器、自走棋式部署策略類型的遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#20232a;--paper:#fffdf7;--blue:#3d7be0;--red:#e0453d;--gold:#ffc233;--line:3px solid var(--ink);--pop:0 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3ff;color:var(--ink);font:15px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:var(--line);background:var(--paper);border-radius:12px;padding:8px 14px;font-weight:700;box-shadow:var(--pop);transition:transform .08s,box-shadow .08s;min-height:40px}
+button:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold)}
+button.primary{background:var(--gold);font-weight:900}
+.panel{background:var(--paper);border:var(--line);border-radius:16px;box-shadow:0 6px 0 var(--ink)}
+h1,h2,h3,h4{margin:0;line-height:1.1;font-weight:900}
+
+/* 載入 */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#9fd3ff;font-size:22px;font-weight:900;z-index:50}
+
+/* 主選單 */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(20,24,40,.35))}
+#menu>*{pointer-events:auto}
+.logo{text-align:center}
+.logo h1{font-size:clamp(46px,9vw,96px);color:#fff;letter-spacing:.02em;paint-order:stroke fill;-webkit-text-stroke:10px var(--ink);text-shadow:0 8px 0 var(--ink)}
+.logo h1 span{display:inline-block;animation:wob 2.2s ease-in-out infinite}
+.logo h1 span:nth-child(2){animation-delay:.15s;color:#ffd23f}.logo h1 span:nth-child(3){animation-delay:.3s}.logo h1 span:nth-child(4){animation-delay:.45s;color:#ff8a7a}.logo h1 span:nth-child(5){animation-delay:.6s}
+@keyframes wob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+.logo p{margin:10px 0 0;font-size:18px;font-weight:900;color:#fff;paint-order:stroke fill;-webkit-text-stroke:5px var(--ink)}
+.menuBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(640px,92vw)}
+.menuBtns button{font-size:19px;padding:14px 10px;min-height:64px}
+.menuBtns button small{display:block;font-size:12px;font-weight:500;opacity:.75}
+#btnCampaign{grid-column:span 3;background:var(--gold);font-size:24px}
+#menuStars{font-weight:900;color:#fff;paint-order:stroke fill;-webkit-text-stroke:4px var(--ink)}
+@media(max-width:560px){.menuBtns{grid-template-columns:repeat(2,minmax(0,1fr))}#btnCampaign{grid-column:span 2}}
+
+/* 全螢幕面板 */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,24,40,.35);z-index:20}
+.screen>.panel{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.phead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:var(--line);background:var(--gold)}
+.phead h2{font-size:28px;flex:1}
+.pbody{overflow:auto;padding:16px 18px;flex:1}
+
+/* 戰役 */
+#campaign .pbody{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+#worldList{display:flex;flex-direction:column;gap:8px}
+.world{display:flex;justify-content:space-between;align-items:center;text-align:left;border-left:12px solid var(--fc)}
+.world .ws{font-size:12px;font-weight:700;opacity:.8;white-space:nowrap;margin-left:6px}
+.world.lock{opacity:.55}
+#worldInfo h2{font-size:30px}
+#worldInfo p{margin:6px 0}
+#levelGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.lvl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;text-align:left;min-height:120px}
+.lvl .ln{font-size:32px;font-weight:900;line-height:1;color:var(--blue)}
+.lvl .lt{font-size:18px;font-weight:900}
+.lvl .lb{font-size:12px;opacity:.8}
+.lvl .ls i{font-style:normal;color:#ccc;font-size:20px;-webkit-text-stroke:1px var(--ink)}
+.lvl .ls i.on{color:var(--gold)}
+.lvl.boss{background:#ffe6e0}.lvl.boss .ln{color:var(--red)}
+.lvl .tag{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px;border:2px solid var(--ink)}
+.lvl .tag.m{top:auto;bottom:8px;background:var(--blue)}
+.lvl.lock{opacity:.45;cursor:not-allowed}
+.lockmsg{font-size:18px;font-weight:700;padding:30px;text-align:center;grid-column:1/-1}
+@media(max-width:760px){#campaign .pbody{grid-template-columns:minmax(0,1fr)}#worldList{flex-direction:row;overflow-x:auto}.world{flex:none}#levelGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 圖鑑 */
+#codexTabs,#facTabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{border-left:8px solid var(--fc);padding:6px 10px;font-size:13px;min-height:36px}
+.fdesc{font-size:16px;margin:12px 0}
+.centry{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px;border:var(--line);border-radius:14px;margin-bottom:10px;background:#fff}
+.centry img{width:96px;height:96px;background:#dfefff;border-radius:10px;border:2px solid var(--ink)}
+.centry h4{font-size:19px}.centry small{font-size:13px;font-weight:700;color:var(--blue)}
+.centry p{margin:4px 0}.nums{font-size:13px;opacity:.8}
+.traits{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.traits span{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#eef2ff;border:2px solid var(--ink)}
+
+/* 戰鬥介面 */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud>*{pointer-events:auto}
+#topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#topbar .panel{padding:6px 12px;display:flex;align-items:center;gap:10px}
+#lvTitle{font-size:17px;font-weight:900}
+.budgetBox{flex-direction:column;align-items:stretch!important;gap:2px!important;min-width:170px}
+#budget{font-size:18px;font-weight:900}#budget .b{color:var(--blue)}#budget .r{color:var(--red)}
+.bbar{height:8px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#eee}
+#budgetBar{height:100%;width:0;transition:width .15s}
+#starHint{color:#d89a00;font-weight:900;letter-spacing:2px}
+#unitCount{font-size:13px;font-weight:700}
+#topbar .grow{flex:1}
+#mapSel{font:inherit;font-weight:700;border:var(--line);border-radius:10px;padding:6px;background:#fff;min-height:40px;font-size:16px}
+#counts{align-items:center;gap:8px;min-width:260px}
+body:not(.battle) #counts{display:none!important}
+body.battle .prepOnly{display:none!important}
+body.prep .battleOnly{display:none!important}
+#cntA,#cntB{font-weight:900;font-size:20px;width:36px;text-align:center}#cntA{color:var(--blue)}#cntB{color:var(--red)}
+.cbar{flex:1;height:14px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--red)}
+#cntBarA{height:100%;background:var(--blue);transition:width .3s}
+#timer{font-weight:900;font-variant-numeric:tabular-nums}
+
+#shop{position:absolute;left:10px;top:76px;max-height:calc(100% - 160px);width:300px;display:flex;flex-direction:column;padding:10px;gap:10px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;padding:2px 2px 8px}
+.card{display:flex;flex-direction:column;align-items:center;padding:4px 4px 6px;gap:0;border-radius:12px;min-height:0}
+.card img{width:100%;aspect-ratio:1;background:#dfefff;border-radius:8px;border:2px solid var(--ink);min-height:40px}
+.card .nm{font-size:12px;font-weight:900;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.card .cost{font-size:12px;font-weight:900;color:#b07a00}
+.card.bad{opacity:.4}
+#info{position:absolute;right:10px;top:76px;width:270px;padding:12px;max-height:calc(100% - 170px);overflow:auto}
+.ihead{display:flex;gap:10px;align-items:center}.ihead img{width:64px;height:64px;border-radius:10px;border:2px solid var(--ink);background:#dfefff}
+.ihead h3{font-size:20px}.fac{margin:2px 0 0;font-weight:700;font-size:13px}
+.desc{margin:8px 0;font-size:14px}
+.stat{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:6px;align-items:center;font-size:12px;font-weight:700;margin:3px 0}
+.stat i{height:8px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#eee}.stat b{display:block;height:100%;background:var(--blue)}.stat em{font-style:normal;text-align:right}
+#tip{position:absolute;left:50%;top:76px;transform:translateX(-50%);max-width:min(520px,60vw);padding:10px 16px;font-size:14px;text-align:center}
+#bottom{position:absolute;bottom:12px;left:10px;right:10px;display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap;pointer-events:none}
+#bottom>*{pointer-events:auto}
+.grp{display:flex;gap:6px;padding:6px;align-items:center}
+.grp button{padding:6px 10px;font-size:14px}
+#startBtn{font-size:24px;padding:10px 34px;min-height:58px;background:var(--gold)}
+#teamSw{color:#fff;-webkit-text-stroke:0}
+#fps{position:fixed;right:8px;bottom:4px;font-size:11px;color:#fff;opacity:.6;pointer-events:none;z-index:11;text-shadow:0 1px 2px #000}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.15s;background:var(--ink);color:#fff;font-weight:900;padding:10px 20px;border-radius:12px;pointer-events:none;z-index:40}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#viewBack{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:15}
+
+/* 結果 */
+#result .panel{width:min(520px,100%);text-align:center}
+#resTitle{font-size:48px;padding:18px 10px 4px;paint-order:stroke fill;-webkit-text-stroke:8px var(--ink);color:#fff}
+#resTitle.win{color:var(--gold)}#resTitle.lose{color:#ff8a7a}
+#resStars{font-size:52px;line-height:1;height:56px}
+.star{display:inline-block;color:#ddd;-webkit-text-stroke:3px var(--ink);transform:scale(0);animation:pop .4s forwards}
+.star.on{color:var(--gold)}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+#resStats table{margin:10px auto;border-collapse:collapse;font-size:15px}
+#resStats th{text-align:right;padding:3px 12px;font-weight:700}
+#resStats td{padding:3px 14px;font-weight:900;font-variant-numeric:tabular-nums}
+#resStats td.b{color:var(--blue)}#resStats td.r{color:var(--red)}
+.small{font-size:12px;opacity:.75;margin:4px}.mvp{margin:8px}.extra{font-weight:700;color:#6a3fc4;font-size:16px}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+
+/* 設定、說明、存檔 */
+.dlg .panel{width:min(560px,100%)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px dashed #ddd;font-weight:700}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
+.row input[type=range]{width:180px;accent-color:var(--blue)}
+.row select{font:inherit;font-size:16px;border:var(--line);border-radius:10px;padding:4px 8px}
+#help dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
+#help dt{font-weight:900}#help dd{margin:0}
+kbd{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 6px;font:700 13px/1.5 inherit;background:#fff;box-shadow:0 2px 0 var(--ink)}
+#slotList{display:grid;gap:8px}.slot{text-align:left;font-weight:500}
+
+@media(max-width:820px){
+  #shop{top:auto;bottom:118px;left:6px;right:6px;width:auto;height:180px;flex-direction:column}
+  #cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76px;overflow-x:auto;overflow-y:hidden}
+  #info{display:none}
+  #tip{top:auto;bottom:310px;max-width:92vw}
+  #topbar .panel{padding:4px 8px}
+  #lvTitle{font-size:14px}
+  #startBtn{font-size:20px;padding:8px 20px}
+  .grp button{padding:4px 8px;font-size:13px;min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){.logo h1 span{animation:none}.star{animation:none;transform:none}}
+</style>
+</head>
+<body class="">
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+<div id="loading">歪歪大戰場 載入中…</div>
+
+<section id="menu" class="hidden">
+  <div class="logo">
+    <h1><span>歪</span><span>歪</span><span>大</span><span>戰</span><span>場</span></h1>
+    <p>Wobble Warfront・物理亂鬥模擬器</p>
+  </div>
+  <div class="menuBtns">
+    <button id="btnCampaign">戰役模式<small>11 個世界・66 關</small></button>
+    <button id="btnSandbox">沙盒<small>自由布陣</small></button>
+    <button id="btnEndless">無盡挑戰<small>一波比一波強</small></button>
+    <button id="btnCodex">兵種圖鑑<small>66 種兵種</small></button>
+    <button id="btnSettings">設定</button>
+    <button id="btnHelp">操作說明</button>
+    <span id="menuStars" style="align-self:center;text-align:center"></span>
+  </div>
+</section>
+
+<section id="campaign" class="screen hidden">
+  <div class="panel">
+    <div class="phead"><h2>戰役</h2><button data-close="campaign">返回</button></div>
+    <div class="pbody">
+      <div id="worldList"></div>
+      <div><div id="worldInfo"></div><div id="levelGrid"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="codex" class="screen hidden">
+  <div class="panel">
+    <div class="phead"><h2>兵種圖鑑</h2><button data-close="codex">返回</button></div>
+    <div class="pbody"><div id="codexTabs"></div><div id="codexBody"></div></div>
+  </div>
+</section>
+
+<section id="hud" class="hidden">
+  <div id="topbar">
+    <button id="backBtn">選單</button>
+    <div class="panel"><span id="lvTitle"></span></div>
+    <div class="panel budgetBox prepOnly"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span id="budget"></span><span id="starHint"></span></div><div class="bbar"><div id="budgetBar"></div></div><span id="unitCount"></span></div>
+    <select id="mapSel" class="prepOnly" aria-label="地圖"></select>
+    <button id="teamSw" class="prepOnly">放置：藍軍</button>
+    <div class="panel" id="counts"><span id="cntA">0</span><div class="cbar"><div id="cntBarA"></div></div><span id="cntB">0</span><span id="timer">0:00</span></div>
+  </div>
+  <aside id="shop" class="panel prepOnly">
+    <div id="facTabs"></div>
+    <div id="cards"></div>
+  </aside>
+  <div id="info" class="panel hidden prepOnly"></div>
+  <div id="tip" class="panel hidden"></div>
+  <div id="bottom">
+    <div class="grp panel prepOnly">
+      <button data-brush="1" class="on" title="一次放一個（按 1）">單個</button>
+      <button data-brush="5" title="一次放一排五個（按 2）">一排</button>
+      <button data-brush="9" title="一次放九個方陣（按 3）">方陣</button>
+      <button id="eraseBtn" title="點擊單位移除，也可用右鍵">移除</button>
+      <button id="undoBtn" title="Ctrl+Z">復原</button>
+      <button id="clearBtn">清空</button>
+    </div>
+    <div class="grp panel prepOnly" id="sbTools">
+      <button id="randBtn">隨機軍隊</button><button id="saveBtn">儲存</button><button id="loadBtn">讀取</button>
+    </div>
+    <button id="startBtn" class="prepOnly">開戰！</button>
+    <div class="grp panel battleOnly">
+      <button data-speed="0">暫停</button><button data-speed="0.25">慢動作</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+    </div>
+    <div class="grp panel battleOnly">
+      <button id="camBtn">鏡頭：自由</button><button id="possBtn" title="直接操控一個單位（G）">附身</button><button id="hpBtn">血條</button><button id="retryBtn">重新部署</button><button id="quitBtn">離開</button>
+    </div>
+  </div>
+</section>
+<button id="viewBack" class="hidden primary">看結算</button>
+
+<section id="result" class="screen hidden">
+  <div class="panel">
+    <h2 id="resTitle"></h2>
+    <div id="resStars"></div>
+    <div id="resStats"></div>
+    <div class="rbtns"><button id="resMenu">返回</button><button id="resView">繼續觀看</button><button id="resRetry">重新部署</button><button id="resNext" class="primary">下一關</button></div>
+  </div>
+</section>
+
+<section id="settings" class="screen dlg hidden">
+  <div class="panel">
+    <div class="phead"><h2>設定</h2><button data-close="settings">完成</button></div>
+    <div class="pbody">
+      <label class="row">陰影<input type="checkbox" id="setShadow"></label>
+      <label class="row">畫質<select id="setQuality"><option value="0">流暢</option><option value="1">標準</option><option value="2">高</option></select></label>
+      <label class="row">音量<input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+      <label class="row">顯示血條<input type="checkbox" id="setHp"></label>
+      <label class="row">顯示傷害數字<input type="checkbox" id="setNum"></label>
+      <label class="row">鏡頭震動<input type="checkbox" id="setShake"></label>
+      <label class="row">解鎖全部陣營與關卡<input type="checkbox" id="setCheat"></label>
+      <div class="row">清除戰役進度<button id="resetBtn">清除</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="help" class="screen dlg hidden">
+  <div class="panel">
+    <div class="phead"><h2>操作說明</h2><button data-close="help">知道了</button></div>
+    <div class="pbody">
+      <dl>
+        <dt>放置單位</dt><dd>從左側選擇兵種，在藍色區域點擊或拖曳</dd>
+        <dt>移除單位</dt><dd>右鍵點擊單位，或開啟「移除」後點擊</dd>
+        <dt>旋轉鏡頭</dt><dd>右鍵拖曳（沒選兵種時左鍵也可以）、<kbd>Q</kbd> <kbd>E</kbd></dd>
+        <dt>移動鏡頭</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>、中鍵或 Shift＋左鍵拖曳</dd>
+        <dt>縮放</dt><dd>滑鼠滾輪、<kbd>R</kbd> <kbd>F</kbd>、雙指捏合</dd>
+        <dt>筆刷</dt><dd><kbd>1</kbd> 單個、<kbd>2</kbd> 一排、<kbd>3</kbd> 方陣</dd>
+        <dt>開戰／暫停</dt><dd><kbd>空白鍵</kbd></dd>
+        <dt>慢動作</dt><dd><kbd>T</kbd></dd>
+        <dt>切換鏡頭</dt><dd><kbd>C</kbd>：自由 → 電影 → 跟隨；戰鬥中點擊單位可跟隨</dd>
+        <dt>附身控制</dt><dd><kbd>G</kbd>：操控正在跟隨的單位，WASD 移動、左鍵或空白鍵攻擊</dd>
+        <dt>血條</dt><dd><kbd>H</kbd></dd>
+        <dt>復原</dt><dd><kbd>Ctrl</kbd>＋<kbd>Z</kbd></dd>
+        <dt>沙盒切換隊伍</dt><dd><kbd>Tab</kbd></dd>
+      </dl>
+      <h3 style="margin:16px 0 6px">小技巧</h3>
+      <p>花得越少拿到的星星越多：花費 ≤ 85% 預算得 ★★，≤ 65% 得 ★★★。<br>
+      長矛打騎兵有加成；盾牌能擋下正面的箭；爆炸會波及自己人；在浮島地圖，擊退就是最強的武器。<br>
+      打倒每個世界的首領可以解鎖新陣營。</p>
+    </div>
+  </div>
+</section>
+
+<section id="slots" class="screen dlg hidden">
+  <div class="panel">
+    <div class="phead"><h2 id="slotTitle">儲存布陣</h2><button data-close="slots">取消</button></div>
+    <div class="pbody"><div id="slotList"></div></div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="fps"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/models.js"></script>
+<script src="js/units.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

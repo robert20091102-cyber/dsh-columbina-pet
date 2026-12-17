@@ -1,0 +1,285 @@
+// 歪歪大戰場 — 地圖、戰役關卡、無盡模式
+'use strict';
+
+// ── 雜訊工具 ──
+function hash2(x, z, s) {
+  let h = (x * 374761393 + z * 668265263 + s * 982451653) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177 | 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function vnoise(x, z, s) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const a = hash2(xi, zi, s), b = hash2(xi + 1, zi, s), c = hash2(xi, zi + 1, s), d = hash2(xi + 1, zi + 1, s);
+  return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v;
+}
+function fbm(x, z, s, oct) {
+  let t = 0, a = 1, f = 1, n = 0;
+  for (let i = 0; i < (oct || 4); i++) { t += (vnoise(x * f, z * f, s + i * 17) - 0.5) * a; n += a; a *= 0.5; f *= 2; }
+  return t / n * 2;
+}
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+// ── 地圖 ──
+// h(x,z)：地形高度；deco：裝飾物；其餘欄位是地圖特性
+const MAPS = {
+  grass: {
+    name: '青青草原', desc: '平緩起伏的草地，最適合新手。', sky: '#9fd3ff', fog: [90, 260], ground: ['#5a9e3c', '#7db04c'], sun: 1.0,
+    h: (x, z) => fbm(x * 0.025, z * 0.025, 3) * 4 + fbm(x * 0.08, z * 0.08, 9, 2) * 0.6,
+    deco: [['oak', 40], ['rock', 18], ['bush', 30], ['flower', 60]],
+  },
+  river: {
+    name: '河谷渡口', desc: '一條淺河橫過戰場中央，涉水的部隊會變慢。', sky: '#a8d8ff', fog: [90, 260], ground: ['#55993c', '#76a84a'], sun: 1.0,
+    water: -0.6,
+    h: (x, z) => { const r = z - Math.sin(x * 0.06) * 5; return fbm(x * 0.03, z * 0.03, 5) * 2.5 + 1.2 - 2.6 * Math.exp(-(r * r) / 30); },
+    deco: [['oak', 30], ['reed', 50], ['rock', 20], ['bush', 20]],
+  },
+  desert: {
+    name: '烈日沙漠', desc: '沙丘綿延，遮蔽物很少。', sky: '#ffe2a8', fog: [80, 240], ground: ['#d4a95e', '#e2bf7c'], sun: 1.15,
+    h: (x, z) => Math.sin(x * 0.07 + Math.sin(z * 0.05) * 2) * 2.2 + fbm(x * 0.02, z * 0.02, 7) * 3,
+    deco: [['cactus', 30], ['palm', 10], ['rock', 25], ['bones', 12]],
+  },
+  fjord: {
+    name: '冰封峽灣', desc: '中央是一片結冰的湖面，站在上面會滑來滑去。', sky: '#d8ecff', fog: [70, 220], ground: ['#c6d6e2', '#e2ebf2'], sun: 0.95,
+    ice: { x: 0, z: 0, r: 22 },
+    h: (x, z) => { const d = Math.hypot(x, z); return d < 22 ? -0.8 : -0.8 + smooth(22, 34, d) * (2 + fbm(x * 0.03, z * 0.03, 11) * 4); },
+    deco: [['pine', 50], ['icerock', 20], ['rock', 10]],
+  },
+  volcano: {
+    name: '熔岩火山', desc: '地面上有好幾處岩漿池，掉進去的人會被燒傷。', sky: '#3a2a2a', fog: [60, 200], ground: ['#3d3430', '#5a4a40'], sun: 0.75, night: 0.4,
+    lava: [{ x: -18, z: 2, r: 6 }, { x: 16, z: -2, r: 7 }, { x: 0, z: 20, r: 5 }, { x: 34, z: 22, r: 6 }, { x: -36, z: -20, r: 5 }],
+    h: (x, z) => fbm(x * 0.03, z * 0.03, 13) * 3 + Math.exp(-((x * x + (z - 95) * (z - 95)) / 900)) * 30,
+    deco: [['deadtree', 20], ['basalt', 30], ['rock', 15]],
+  },
+  bamboo: {
+    name: '竹林寺院', desc: '茂密竹林圍繞的庭院，邊緣有石燈籠。', sky: '#cfe9d8', fog: [60, 220], ground: ['#6a9a48', '#8aae60'], sun: 0.95,
+    h: (x, z) => fbm(x * 0.03, z * 0.03, 17) * 2.5,
+    deco: [['bamboo', 90], ['lantern', 12], ['rock', 15], ['bush', 20]],
+  },
+  grave: {
+    name: '迷霧墓地', desc: '午夜的墓地，霧氣讓視野變得很短。', sky: '#3a4060', fog: [45, 170], ground: ['#5a6e56', '#6e8066'], sun: 0.8, night: 0.6,
+    h: (x, z) => fbm(x * 0.035, z * 0.035, 19) * 2.2,
+    deco: [['grave', 70], ['deadtree', 25], ['pumpkin', 14], ['rock', 10]],
+  },
+  sky: {
+    name: '天空浮島', desc: '戰場懸在雲上，被打飛出邊緣的人會直接掉下去。', sky: '#b9e2ff', fog: [120, 320], ground: ['#66a848', '#86b856'], sun: 1.1,
+    hole: (x, z) => { const d = Math.hypot(x * 0.9, z * 1.15) + fbm(x * 0.05, z * 0.05, 23) * 8; return d > 50; },
+    h: (x, z) => fbm(x * 0.03, z * 0.03, 29) * 2,
+    deco: [['oak', 12], ['crystal', 14], ['flower', 40]], clouds: true,
+  },
+  toy: {
+    name: '玩具房', desc: '小孩房間的地板，到處都是巨大的積木。', sky: '#ffe6f2', fog: [100, 300], ground: ['#d9a46a', '#e2b37c'], sun: 1.05, flat: true, planks: true,
+    h: () => 0,
+    deco: [['block', 26], ['ball', 6], ['crayon', 12]],
+  },
+  storm: {
+    name: '雷鳴高原', desc: '強風會把箭矢吹偏，閃電隨時會劈在戰場上。', sky: '#6b7a8f', fog: [60, 220], ground: ['#6f8a58', '#8ea56a'], sun: 0.7, night: 0.3,
+    wind: [5, 0], lightning: 7,
+    h: (x, z) => fbm(x * 0.03, z * 0.03, 31) * 3.5,
+    deco: [['rock', 40], ['deadtree', 15], ['bush', 25]], rain: true,
+  },
+  arena: {
+    name: '英雄競技場', desc: '圓形石牆圍起的競技場，誰也跑不掉。', sky: '#b4d9ff', fog: [100, 300], ground: ['#d8c69a', '#e4d4aa'], sun: 1.05, flat: true,
+    wall: 50,
+    h: (x, z) => fbm(x * 0.05, z * 0.05, 37) * 0.3,
+    deco: [['pillar', 0]],
+  },
+  swamp: {
+    name: '黑暗沼澤', desc: '到處都是泥水，所有部隊在水裡都會變慢。', sky: '#7f8c6a', fog: [40, 160], ground: ['#4f5d35', '#68764a'], sun: 0.75, night: 0.25,
+    water: -0.2,
+    h: (x, z) => fbm(x * 0.04, z * 0.04, 41) * 2.2,
+    deco: [['deadtree', 30], ['reed', 70], ['mushroom', 20]],
+  },
+};
+const MAP_IDS = Object.keys(MAPS);
+
+// ── 陣型 ──
+function unitSpacing(u) {
+  const d = UNITS[u];
+  const k = d.kind === 'mach' ? 3.2 : d.kind === 'mount' ? 2.4 : d.kind === 'beast' ? 2.2 : 1.6;
+  return Math.max(1.5, k * (d.kind === 'hum' ? Math.max(1, d.size * 0.9) : d.size * (d.kind === 'beast' ? 1.1 : 1)));
+}
+function buildArmy(spec, seed) {
+  const out = [], rnd = mulberry(seed || 7);
+  for (const s of spec) {
+    const t = s[0], u = s[1];
+    if (!UNITS[u]) { console.warn('unknown unit', u); continue; }
+    const sp = unitSpacing(u);
+    if (t === 'p') out.push({ u, x: s[2], z: s[3] });
+    else if (t === 'l') { const n = s[2], w = (n - 1) * (s[5] || sp); for (let i = 0; i < n; i++) out.push({ u, x: s[3] - w / 2 + i * (s[5] || sp), z: s[4] }); }
+    else if (t === 'b') {
+      const c = s[2], r = s[3], g = s[6] || sp;
+      for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) out.push({ u, x: s[4] + (i - (c - 1) / 2) * g, z: s[5] + (j - (r - 1) / 2) * g });
+    } else if (t === 'a') {
+      const n = s[2], R = s[5];
+      for (let i = 0; i < n; i++) { const a = -Math.PI * 0.4 + (n === 1 ? 0.5 : i / (n - 1)) * Math.PI * 0.8; out.push({ u, x: s[3] + Math.sin(a) * R, z: s[4] - Math.cos(a) * R }); }
+    } else if (t === 'r') {
+      for (let i = 0; i < s[2]; i++) out.push({ u, x: s[3] + rnd() * (s[4] - s[3]), z: s[5] + rnd() * (s[6] - s[5]) });
+    }
+  }
+  return out;
+}
+function armyCost(list) { return list.reduce((a, e) => a + UNITS[e.u].cost, 0); }
+
+// ── 戰役 ──
+// 每個世界 6 關，第 6 關是首領戰。e：敵軍陣型；b：預算；rule：特殊規則
+const WORLDS = [
+  { id: 'w1', name: '石器荒原', map: 'grass', foe: 'tribe', unlock: 'bronze', levels: [
+    { n: '第一滴汗', b: 600, e: [['l', 't_club', 6, 0, 16]], tip: '先選一個兵種，再點擊藍色區域放置。按「開戰」開始。' },
+    { n: '石頭雨', b: 900, e: [['l', 't_club', 4, 0, 14], ['l', 't_sling', 8, 0, 24]], tip: '遠程部隊怕被近身。快速的單位能衝進他們的陣型。' },
+    { n: '長矛陣', b: 1500, e: [['b', 't_spear', 5, 2, 0, 16], ['l', 't_shaman', 2, 0, 24, 6]], tip: '巫醫會替前排回血，先處理後面的巫醫。' },
+    { n: '野豬來襲', b: 2200, e: [['l', 't_boar', 4, 0, 26, 5], ['l', 't_club', 8, 0, 16]], tip: '長矛類兵種打騎兵有額外傷害。' },
+    { n: '部落大會', b: 3000, e: [['b', 't_club', 6, 2, 0, 14], ['l', 't_spear', 6, 0, 19], ['l', 't_sling', 8, 0, 26], ['l', 't_shaman', 3, 0, 30, 8]] },
+    { n: '長毛象出沒', b: 3800, boss: true, e: [['p', 't_mammoth', 0, 26], ['a', 't_club', 10, 0, 26, 10]], tip: '長毛象踩踏範圍很大，別把部隊擠在一起。' },
+  ] },
+  { id: 'w2', name: '河谷渡口', map: 'river', foe: 'bronze', unlock: 'jade', levels: [
+    { n: '渡河之戰', b: 2000, e: [['l', 'b_hoplite', 8, 0, 16]], tip: '涉水時移動會變慢。方陣盾兵正面很硬，試試從側面包抄。' },
+    { n: '標槍雨', b: 2600, e: [['l', 'b_hoplite', 6, 0, 14], ['l', 'b_javelin', 6, 0, 24, 2.5]] },
+    { n: '角鬥場', b: 2800, rule: { max: 8 }, e: [['a', 'b_glad', 6, 0, 26, 9]], tip: '本關最多只能放 8 個單位。' },
+    { n: '戰車衝鋒', b: 3800, e: [['l', 'b_chariot', 3, 0, 30, 8], ['l', 'b_javelin', 6, 0, 22, 2.5]] },
+    { n: '弩砲陣地', b: 4500, e: [['b', 'b_hoplite', 5, 2, 0, 15], ['l', 'b_ballista', 2, 0, 32, 14]], tip: '弩砲能一次貫穿一整排。別排成直線往前走。' },
+    { n: '青銅巨像', b: 6000, boss: true, e: [['p', 'b_colossus', 0, 28], ['l', 'b_hoplite', 8, 0, 18], ['l', 'b_javelin', 4, 0, 32, 4]] },
+  ] },
+  { id: 'w3', name: '竹林寺院', map: 'bamboo', foe: 'jade', unlock: 'frost', levels: [
+    { n: '竹影', b: 2400, e: [['a', 'j_ninja', 6, 0, 30, 10]], tip: '忍者會跳過前排，優先攻擊你的遠程部隊。' },
+    { n: '箭如雨下', b: 3500, e: [['l', 'j_monk', 4, 0, 15, 3], ['b', 'j_repeater', 5, 2, 0, 24]] },
+    { n: '十八銅人', b: 3800, rule: { noRanged: true }, e: [['b', 'j_monk', 6, 2, 0, 18]], tip: '本關禁止使用遠程與器械單位。' },
+    { n: '火龍出水', b: 5000, e: [['l', 'j_monk', 4, 0, 14, 3], ['l', 'j_repeater', 8, 0, 22], ['l', 'j_rocket', 2, 0, 34, 16]] },
+    { n: '舞獅節', b: 5500, e: [['l', 'j_lion', 4, 0, 26, 5], ['b', 'j_monk', 4, 2, 0, 16]] },
+    { n: '大將軍', b: 7500, boss: true, e: [['p', 'j_general', 0, 20], ['a', 'j_ninja', 4, 0, 26, 12], ['l', 'j_repeater', 8, 0, 30], ['p', 'j_rocket', 0, 37]] },
+  ] },
+  { id: 'w4', name: '冰封峽灣', map: 'fjord', foe: 'frost', unlock: 'powder', levels: [
+    { n: '冰上狂戰', b: 2800, e: [['l', 'f_berserk', 8, 0, 20]], tip: '湖面結冰會讓單位打滑，衝鋒的騎兵很難停下來。' },
+    { n: '盾牆', b: 5000, e: [['l', 'f_shield', 10, 0, 16], ['l', 'f_axe', 6, 0, 24, 3]], tip: '盾牌能擋下正面的箭。試試範圍攻擊或從側面進攻。' },
+    { n: '狼群', b: 4800, e: [['a', 'f_wolf', 8, 0, 30, 14]] },
+    { n: '冰霜之息', b: 6500, e: [['l', 'f_shield', 10, 0, 15], ['l', 'f_frostsh', 4, 0, 26, 6]] },
+    { n: '掠奪艦隊', b: 7000, e: [['b', 'f_berserk', 5, 2, 0, 15], ['l', 'f_axe', 8, 0, 23], ['l', 'f_wolf', 4, 0, 31, 8]] },
+    { n: '霜巨人之怒', b: 8500, boss: true, e: [['l', 'f_giant', 2, 0, 28, 14], ['l', 'f_shield', 6, 0, 18, 2]] },
+  ] },
+  { id: 'w5', name: '雷鳴高原', map: 'storm', foe: 'powder', unlock: 'dune', levels: [
+    { n: '排隊開槍', b: 3500, e: [['l', 'p_musket', 10, 0, 22]], tip: '強風會吹偏你的箭與石頭，閃電則會劈中兩軍任何一方。' },
+    { n: '鼓聲隆隆', b: 5000, rule: { max: 15 }, e: [['l', 'p_musket', 12, 0, 20], ['l', 'p_drummer', 3, 0, 26, 6]], tip: '本關最多只能放 15 個單位。' },
+    { n: '砲兵陣地', b: 5500, e: [['l', 'p_musket', 6, 0, 22], ['l', 'p_cannon', 3, 0, 33, 10]] },
+    { n: '驃騎突擊', b: 6500, e: [['l', 'p_hussar', 8, 0, 26, 3.5], ['l', 'p_grenade', 4, 0, 32, 4]] },
+    { n: '擲彈連隊', b: 7000, e: [['l', 'p_grenade', 10, 0, 18, 2.2], ['l', 'p_musket', 6, 0, 26, 3], ['l', 'p_drummer', 2, 0, 30, 8]] },
+    { n: '熱氣球艦隊', b: 10000, boss: true, e: [['l', 'p_balloon', 4, 0, 24, 10], ['l', 'p_cannon', 2, 0, 36, 16], ['l', 'p_musket', 10, 0, 28]], tip: '熱氣球在高空，只有遠程單位打得到。' },
+  ] },
+  { id: 'w6', name: '烈日沙漠', map: 'desert', foe: 'dune', unlock: 'bone', levels: [
+    { n: '彎刀風暴', b: 3000, e: [['b', 'd_scim', 8, 2, 0, 18]] },
+    { n: '毒鏢', b: 4000, e: [['l', 'd_scim', 8, 0, 15], ['l', 'd_dart', 10, 0, 24]], tip: '中毒會持續扣血，治療兵種能幫上忙。' },
+    { n: '駱駝商隊', b: 5000, e: [['a', 'd_camel', 6, 0, 32, 12]] },
+    { n: '火海', b: 6000, e: [['b', 'd_scim', 5, 2, 0, 14], ['l', 'd_fire', 8, 0, 24, 2.5]] },
+    { n: '飛毯', b: 7500, e: [['l', 'd_scim', 6, 0, 15], ['l', 'd_dart', 10, 0, 22], ['l', 'd_carpet', 3, 0, 30, 8]] },
+    { n: '神燈巨靈', b: 9500, boss: true, e: [['p', 'd_djinn', 0, 30], ['l', 'd_carpet', 2, 0, 34, 16], ['b', 'd_scim', 5, 2, 0, 18]] },
+  ] },
+  { id: 'w7', name: '迷霧墓地', map: 'grave', foe: 'bone', unlock: 'steam', levels: [
+    { n: '骨頭堆', b: 2500, e: [['b', 's_skel', 10, 4, 0, 20]], tip: '骷髏很脆，範圍攻擊非常有效。' },
+    { n: '亡者射手', b: 3500, e: [['b', 's_skel', 10, 2, 0, 14], ['b', 's_archer', 10, 2, 0, 26]] },
+    { n: '死靈儀式', b: 4500, e: [['b', 's_skel', 10, 2, 0, 16], ['l', 's_necro', 3, 0, 30, 10]], tip: '不處理亡靈法師，骷髏會一直冒出來。' },
+    { n: '怨靈之夜', b: 5500, e: [['a', 's_wraith', 8, 0, 28, 10], ['b', 's_skel', 10, 2, 0, 16]] },
+    { n: '伯爵的晚宴', b: 7500, e: [['b', 's_skel', 10, 3, 0, 15], ['l', 's_archer', 10, 0, 26], ['l', 's_vamp', 3, 0, 32, 8]] },
+    { n: '縫合巨像', b: 10000, boss: true, e: [['l', 's_abom', 2, 0, 26, 16], ['l', 's_necro', 2, 0, 34, 10], ['b', 's_skel', 10, 3, 0, 16]], tip: '巨像倒下時會分裂出十個骷髏兵。' },
+  ] },
+  { id: 'w8', name: '熔岩火山', map: 'volcano', foe: 'steam', unlock: 'arcane', levels: [
+    { n: '自走炸彈', b: 4000, e: [['r', 'm_bombbot', 15, -25, 25, 18, 32]], tip: '小心岩漿池！炸彈機器人一靠近就爆炸，用遠程先處理掉它們。' },
+    { n: '工匠與火焰', b: 6000, e: [['l', 'm_flame', 6, 0, 16, 3], ['l', 'm_wrench', 8, 0, 22]] },
+    { n: '電塔防線', b: 6500, e: [['l', 'm_tesla', 3, 0, 30, 14], ['l', 'm_wrench', 10, 0, 22]], tip: '特斯拉線圈不會移動，在射程外用砲兵慢慢拆。' },
+    { n: '鋼鐵洪流', b: 7500, e: [['l', 'm_tank', 2, 0, 28, 14], ['l', 'm_wrench', 6, 0, 22, 3]] },
+    { n: '工會總動員', b: 10000, e: [['l', 'm_flame', 4, 0, 14, 4], ['r', 'm_bombbot', 10, -25, 25, 18, 26], ['p', 'm_tesla', 0, 32], ['p', 'm_tank', 18, 30]] },
+    { n: '機甲泰坦', b: 13000, boss: true, e: [['l', 'm_mech', 2, 0, 24, 18], ['p', 'm_tank', 0, 34], ['l', 'm_wrench', 8, 0, 30]] },
+  ] },
+  { id: 'w9', name: '天空浮島', map: 'sky', foe: 'arcane', unlock: 'toy', levels: [
+    { n: '學徒考試', b: 4000, e: [['l', 'a_appr', 12, 0, 24]], tip: '浮島邊緣是懸崖！擊退力大的單位能把敵人打下去。' },
+    { n: '閃現', b: 6000, e: [['l', 'a_blink', 8, 0, 18], ['l', 'a_appr', 6, 0, 26]] },
+    { n: '火球洗禮', b: 7000, e: [['l', 'a_elem', 6, 0, 16, 3], ['l', 'a_pyro', 5, 0, 28, 5]] },
+    { n: '不死的信仰', b: 8000, e: [['b', 'a_blink', 6, 2, 0, 16], ['l', 'a_cleric', 3, 0, 26, 8]], tip: '聖職者會復活倒下的敵人，優先擊殺她們。' },
+    { n: '召喚之門', b: 9000, e: [['l', 'a_summon', 4, 0, 28, 6], ['l', 'a_pyro', 6, 0, 22, 4]] },
+    { n: '大法師', b: 13000, boss: true, e: [['l', 'a_arch', 2, 0, 32, 16], ['l', 'a_cleric', 3, 0, 26, 8], ['l', 'a_appr', 8, 0, 20]] },
+  ] },
+  { id: 'w10', name: '玩具房', map: 'toy', foe: 'toy', unlock: null, levels: [
+    { n: '枕頭大戰', b: 3500, e: [['b', 'y_pillow', 10, 3, 0, 18]], tip: '玩具陣營幾乎都靠擊退取勝。' },
+    { n: '鴨鴨池', b: 4500, e: [['b', 'y_pillow', 5, 2, 0, 14], ['b', 'y_duck', 8, 2, 0, 24]] },
+    { n: '拳擊擂台', b: 5000, rule: { max: 10 }, e: [['a', 'y_boxer', 10, 0, 28, 12]], tip: '本關最多只能放 10 個單位。' },
+    { n: '上緊發條', b: 5000, e: [['b', 'y_windup', 10, 2, 0, 18]], tip: '發條士兵死掉時會爆炸，別讓他們倒在你的部隊中間。' },
+    { n: '派對時間', b: 9000, e: [['l', 'y_boxer', 10, 0, 16], ['l', 'y_duck', 10, 0, 24], ['l', 'y_confetti', 3, 0, 34, 12]] },
+    { n: '泰迪熊的擁抱', b: 11000, boss: true, e: [['l', 'y_teddy', 2, 0, 26, 16], ['b', 'y_pillow', 10, 2, 0, 16], ['l', 'y_confetti', 2, 0, 36, 20]] },
+  ] },
+  { id: 'w11', name: '群英競技場', map: 'arena', foe: null, unlock: null, levels: [
+    { n: '單挑', b: 3000, rule: { max: 1 }, e: [['p', 'b_colossus', 0, 20]], tip: '只能派出一個單位，跟青銅巨像一對一。' },
+    { n: '騎兵大會戰', b: 8000, rule: { only: ['mount', 'beast'] }, e: [['l', 'i_lancer', 4, -14, 28, 3.5], ['l', 'p_hussar', 4, 14, 28, 3.5], ['l', 'f_wolf', 4, 0, 34, 3]], tip: '只能使用騎兵與巨獸。' },
+    { n: '沼澤箭雨', b: 8000, map: 'swamp', rule: { noRanged: true }, e: [['l', 'i_archer', 12, 0, 26], ['l', 'j_repeater', 10, 0, 30], ['l', 's_archer', 10, 0, 34]], tip: '禁止遠程。在泥水裡衝刺要花不少時間。' },
+    { n: '守護國王', b: 7000, rule: { vip: { u: 'i_king', x: 0, z: -32 } }, e: [['b', 'f_berserk', 4, 2, -16, 20], ['b', 'd_scim', 4, 2, 16, 20], ['l', 'j_ninja', 4, 0, 30, 6]], tip: '國王必須活下來，他倒下就算失敗。' },
+    { n: '窮人的戰爭', b: 6000, rule: { maxCost: 200 }, e: [['p', 'm_mech', 0, 24], ['p', 'm_tank', 0, 34]], tip: '只能使用 200 金幣以下的單位。' },
+    { n: '終極亂鬥', b: 20000, boss: true, e: [['p', 'i_king', -20, 26], ['p', 'j_general', 20, 26], ['l', 'i_knight', 6, 0, 16, 3], ['l', 'f_berserk', 8, 0, 19], ['l', 'p_musket', 10, 0, 30], ['l', 'a_pyro', 3, 0, 36, 10], ['p', 'b_colossus', 0, 26]] },
+  ] },
+];
+
+// 由自動對戰模擬算出的預算與星級門檻（見 tools/balance.md）
+const TUNE = {};
+
+// 給每關一個唯一 id 並預先算好敵軍
+WORLDS.forEach((w, wi) => w.levels.forEach((l, li) => {
+  l.id = w.id + '-' + (li + 1); l.wi = wi; l.li = li; l.map = l.map || w.map;
+  l.army = buildArmy(l.e, wi * 31 + li * 7 + 1);
+  l.enemyCost = armyCost(l.army);
+  const t = TUNE[l.id];
+  if (t) { l.b = t[0]; l.s2 = t[1]; l.s3 = t[2]; }
+  else { l.s2 = Math.round(l.b * 0.85 / 10) * 10; l.s3 = Math.round(l.b * 0.65 / 10) * 10; }
+}));
+
+const START_FACTIONS = ['tribe', 'iron'];
+
+// ── 無盡模式：每一波敵軍隨機生成，預算逐漸增加 ──
+function endlessWave(n, factionsPool) {
+  const rnd = mulberry(1000 + n * 977);
+  const budget = 700 + n * 520 + n * n * 30;
+  const fpool = factionsPool.length ? factionsPool : FACTIONS.map(f => f.id);
+  const fA = fpool[Math.floor(rnd() * fpool.length)], fB = fpool[Math.floor(rnd() * fpool.length)];
+  const pool = factionUnits(fA).concat(factionUnits(fB)).filter(u => u.cost <= budget * 0.6);
+  const army = []; let spent = 0, guard = 0;
+  const groups = [];
+  while (spent < budget * 0.92 && guard++ < 40) {
+    const u = pool[Math.floor(rnd() * pool.length)];
+    if (!u) break;
+    let cnt = Math.max(1, Math.min(14, Math.floor((budget * (0.15 + rnd() * 0.25)) / u.cost)));
+    if (spent + u.cost * cnt > budget) cnt = Math.floor((budget - spent) / u.cost);
+    if (cnt <= 0) continue;
+    groups.push({ u, cnt }); spent += u.cost * cnt;
+  }
+  // 近戰排前面、遠程與器械排後面
+  groups.sort((a, b) => (a.u.ranged ? 1 : 0) + (a.u.kind === 'mach' ? 1 : 0) - (b.u.ranged ? 1 : 0) - (b.u.kind === 'mach' ? 1 : 0));
+  let z = 12;
+  for (const g of groups) {
+    const sp = unitSpacing(g.u.id), cols = Math.min(g.cnt, Math.floor(60 / sp)), rows = Math.ceil(g.cnt / cols);
+    let placed = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols && placed < g.cnt; c++, placed++)
+      army.push({ u: g.u.id, x: (c - (Math.min(cols, g.cnt - r * cols) - 1) / 2) * sp, z: Math.min(40, z + r * sp) });
+    z = Math.min(38, z + rows * sp + 1);
+  }
+  return { army, cost: armyCost(army), budget: Math.round(armyCost(army) * 1.05 / 50) * 50 + 300, factions: [fA, fB] };
+}
+
+// ── 隨機軍隊（沙盒與主選單背景用） ──
+function randomArmy(budget, side, seed, fpool) {
+  const rnd = mulberry(seed);
+  const pool = (fpool ? UNIT_LIST.filter(u => fpool.includes(u.f)) : UNIT_LIST).filter(u => !u.hidden && u.cost <= budget * 0.5);
+  const out = []; let spent = 0, g = 0;
+  while (spent < budget && g++ < 30) {
+    const u = pool[Math.floor(rnd() * pool.length)];
+    const n = Math.max(1, Math.min(10, Math.floor(budget * 0.2 / u.cost)));
+    const cx = (rnd() - 0.5) * 50, cz = (12 + rnd() * 24) * side;
+    for (let i = 0; i < n && spent + u.cost <= budget * 1.05; i++) {
+      out.push({ u: u.id, x: cx + (i - n / 2) * unitSpacing(u.id), z: cz });
+      spent += u.cost;
+    }
+  }
+  return out;
+}
