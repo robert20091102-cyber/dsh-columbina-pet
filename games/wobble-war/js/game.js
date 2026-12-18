@@ -19,7 +19,7 @@ function levelWon(l) { return SAVE.lv[l.id] && SAVE.lv[l.id].s > 0; }
 function worldUnlocked(wi) { return SAVE.set.cheat || wi === 0 || levelWon(bossOf(WORLDS[wi - 1])); }
 function levelUnlocked(wi, li) { return worldUnlocked(wi) && (SAVE.set.cheat || li === 0 || levelWon(WORLDS[wi].levels[li - 1])); }
 function unlockedFactions() {
-  if (SAVE.set.cheat) return FACTIONS.map(f => f.id);
+  if (SAVE.set.cheat) return FACTIONS.filter(f => !f.special).map(f => f.id);
   const out = START_FACTIONS.slice();
   WORLDS.forEach(w => { if (w.unlock && levelWon(bossOf(w))) out.push(w.unlock); });
   return FACTIONS.map(f => f.id).filter(id => out.includes(id));
@@ -172,7 +172,8 @@ function setupField(mapId) {
 function spawnArmy(list, team, opt) {
   for (const e of list) {
     const x = e.x, z = team === 1 ? e.z : -e.z;
-    B.spawn(UNITS[e.u], team, x, z, opt);
+    const o = e.f === undefined ? opt : Object.assign({}, opt, { face: team === 1 ? e.f : Math.PI - e.f });
+    B.spawn(UNITS[e.u], team, x, z, o);
   }
 }
 
@@ -190,8 +191,10 @@ function startLevel(level) {
 function spawnLevelExtras(level) {
   const r = level.rule || {};
   const add = (id, x, z, opt) => { const u = B.spawn(UNITS[id], 0, x, z, opt); B.stats[0].spent -= u.def.cost; u.fixed = true; return u; };
-  if (r.vip) add(r.vip.u, r.vip.x, r.vip.z, { vip: true });
-  for (const e of level.allies || []) add(e.u, e.x, e.z);
+  if (r.vip) { const u = add(r.vip.u, r.vip.x, r.vip.z, { vip: true }); if (u.def.struct) B.focus[0] = u; }
+  for (const e of level.allies || []) add(e.u, e.x, e.z, e.f === undefined ? undefined : { face: e.f });
+  // 攻城：敵方的主堡，打倒就獲勝
+  if (r.target) { const u = B.spawn(UNITS[r.target.u], 1, r.target.x, r.target.z); u.objective = true; B.objective = u; B.focus[1] = u; }
 }
 // 開戰時啟動援軍、時間限制與堅守秒數
 function armLevel(level) {
@@ -242,8 +245,9 @@ function enterPrep() {
 }
 function availableFactions() {
   const r = G.level && G.level.rule;
-  if (r && r.faction) return [r.faction];
+  if (r && r.faction) return r.build ? [r.faction, 'fort'] : [r.faction];
   const u = unlockedFactions();
+  if ((r && r.build) || G.mode === 'sandbox') return u.concat('fort');
   return u;
 }
 
@@ -261,7 +265,7 @@ function startBattle() {
   $('tip').classList.add('hidden');
   const c = armyCenter();
   if (c) { Cam.t.copy(c); Cam.dist = Math.min(Cam.dist, 48); }
-  G.battleSnapshot = B.units.filter(u => !u.fixed || true).map(u => ({ u: u.def.id, t: u.team, x: u.pos.x, z: u.pos.z, fixed: u.fixed, vip: u.vip }));
+  G.battleSnapshot = B.units.map(u => ({ u: u.def.id, t: u.team, x: u.pos.x, z: u.pos.z, f: u.face, fixed: u.fixed, vip: u.vip, obj: u.objective }));
   setSpeed(1);
 }
 function restartBattle() {
@@ -269,7 +273,12 @@ function restartBattle() {
   const snap = G.battleSnapshot;
   if (!snap) return;
   setupField(G.mapId);
-  for (const s of snap) { const u = B.spawn(UNITS[s.u], s.t, s.x, s.z, { vip: s.vip }); if (s.fixed) { u.fixed = true; B.stats[0].spent -= u.def.cost; } }
+  for (const s of snap) {
+    const u = B.spawn(UNITS[s.u], s.t, s.x, s.z, { vip: s.vip, face: s.f });
+    if (s.fixed) { u.fixed = true; B.stats[0].spent -= u.def.cost; }
+    if (s.vip && u.def.struct) B.focus[0] = u;
+    if (s.obj) { u.objective = true; B.objective = u; B.focus[1] = u; }
+  }
   hide('result');
   enterPrep();
 }
@@ -309,7 +318,7 @@ function endBattle(res) {
   let mvp = null;
   const mvpTeam = G.mode === 'sandbox' ? (res === 1 ? 1 : 0) : 0;
   for (const u of B.units) if (u.team === mvpTeam && !u.fixed) if (!mvp || u.kills * 100 + u.dmgDone > mvp.kills * 100 + mvp.dmgDone) mvp = u;
-  const title = G.mode === 'sandbox' ? (res === 0 ? '藍軍勝利' : '紅軍勝利') : win ? (B.survive && B.alive[1].length ? '守住了！' : '勝利！') : B.vipDead ? vipName(G.level) + '倒下了…' : B.timedOut ? '時間到！' : '戰敗';
+  const title = G.mode === 'sandbox' ? (res === 0 ? '藍軍勝利' : '紅軍勝利') : win ? (B.objective && !B.objective.alive ? '攻破' + B.objective.def.name + '！' : B.survive && B.alive[1].some(u => u.def.ai !== 'none') ? '守住了！' : '勝利！') : B.vipDead ? vipName(G.level) + '倒下了…' : B.timedOut ? '時間到！' : '戰敗';
   $('resTitle').textContent = title;
   $('resTitle').className = win || (G.mode === 'sandbox' && res === 0) ? 'win' : 'lose';
   $('resStars').innerHTML = G.mode === 'campaign' ? [0, 1, 2].map(i => `<span class="star ${i < stars ? 'on' : ''}" style="animation-delay:${0.3 + i * 0.25}s">★</span>`).join('') : '';
@@ -353,6 +362,8 @@ function renderShop() {
   step();
 }
 function unitAllowed(u, rule) {
+  // 工事只有在允許建造的關卡（或沙盒）才能放
+  if (u.f === 'fort') return G.mode === 'sandbox' || !!(rule && rule.build && rule.build.includes(u.id));
   if (!rule) return true;
   if (rule.noRanged && (u.ranged || u.kind === 'mach')) return false;
   if (rule.only && !rule.only.includes(u.kind)) return false;
@@ -399,6 +410,8 @@ function showTip(text, rule) {
     if (rule.time) rs.push(`${rule.time} 秒內消滅敵軍`);
     if (rule.reinf) rs.push(`敵軍會有 ${rule.reinf.length} 波援軍`);
     if (rule.allies) rs.push('有友軍助陣');
+    if (rule.target) rs.push(`打倒敵方${UNITS[rule.target.u].name}就獲勝`);
+    if (rule.build) rs.push('可以建造工事：' + rule.build.map(id => UNITS[id].name).join('、'));
   }
   if (!text && !rs.length) { el.classList.add('hidden'); return; }
   el.innerHTML = (rs.length ? `<b>規則：${esc(rs.join('、'))}</b><br>` : '') + esc(text || '');
@@ -449,7 +462,7 @@ function canPlace(def, x, z, team, pending) {
   return true;
 }
 function spentOf(team) { return B.units.filter(u => u.team === team && !u.fixed && !u.summoned).reduce((a, u) => a + u.def.cost, 0); }
-function countOf(team) { return B.units.filter(u => u.team === team && !u.fixed && !u.summoned).length; }
+function countOf(team) { return B.units.filter(u => u.team === team && !u.fixed && !u.summoned && !u.def.struct).length; }
 function tryPlace(p, silent) {
   const def = G.sel;
   if (!def || !p) return 0;
@@ -463,6 +476,9 @@ function tryPlace(p, silent) {
     if (rule.perType && B.units.filter(x => x.team === 0 && !x.fixed && x.def === def).length >= rule.perType) { if (!placed.length && !silent) { toast(`每種兵種最多 ${rule.perType} 個`); SFX.deny(); } break; }
     if (rule.max && countOf(0) >= rule.max) { if (!placed.length && !silent) { toast(`本關最多 ${rule.max} 個單位`); SFX.deny(); } break; }
     const u = B.spawn(def, team, q[0], q[1]);
+    // 自己蓋的城牆會自動轉成「背對主堡」，排一排就是一道圍牆
+    const keep = B.focus[team];
+    if (def.struct && keep) u.face = Math.atan2(q[0] - keep.pos.x, q[1] - keep.pos.z);
     u.snapPose();
     placed.push(u);
     FX.emit(q[0], H(q[0], q[1]) + 0.1, q[1], 6, { color: '#ffffff', speed: 2, up: true, life: 0.4, size: 0.3 });
@@ -609,6 +625,7 @@ function setSpeed(s) {
 }
 function togglePause() { if (G.paused) setSpeed(G.prevSpeed || 1); else { G.prevSpeed = G.speed; setSpeed(0); } }
 function setPossess(u) {
+  if (u && u.def.struct) { toast('建築不能附身'); return; }
   if (G.possess) G.possess.possessed = false;
   G.possess = u;
   if (u) { u.possessed = true; G.follow = u; G.camMode = 'follow'; Cam.pitch = 0.3; Cam.yaw = u.face + Math.PI; toast('附身控制：WASD 移動、左鍵／空白鍵攻擊、拖曳轉向、G 或 Esc 離開'); }
@@ -677,7 +694,7 @@ function demoBattle() {
   demoSeed++;
 }
 
-const RULE_TAGS = { max: '限人數', noRanged: '禁遠程', only: '限騎兵', maxCost: '限單價', vip: '護衛', faction: '限陣營', ranged: '限遠程', minCost: '精兵', ban: '禁用', perType: '每種限量', survive: '堅守', time: '限時', reinf: '援軍', allies: '友軍' };
+const RULE_TAGS = { max: '限人數', noRanged: '禁遠程', only: '限騎兵', maxCost: '限單價', vip: '護衛', faction: '限陣營', ranged: '限遠程', minCost: '精兵', ban: '禁用', perType: '每種限量', survive: '堅守', time: '限時', reinf: '援軍', allies: '友軍', target: '攻城', build: '築城' };
 let campWorld = 0;
 function showCampaign() {
   hide('menu'); show('campaign');
@@ -715,7 +732,7 @@ function showCodex() {
 }
 function renderCodex() {
   const un = unlockedFactions();
-  $('codexTabs').innerHTML = FACTIONS.map(f => `<button class="ftab ${f.id === codexFac ? 'on' : ''}" data-cf="${f.id}" style="--fc:${f.color}">${esc(f.name)}${un.includes(f.id) ? '' : ' 🔒'}</button>`).join('');
+  $('codexTabs').innerHTML = FACTIONS.map(f => `<button class="ftab ${f.id === codexFac ? 'on' : ''}" data-cf="${f.id}" style="--fc:${f.color}">${esc(f.name)}${un.includes(f.id) || f.special ? '' : ' 🔒'}</button>`).join('');
   const F = factionById(codexFac);
   const us = UNIT_LIST.filter(u => u.f === codexFac);
   $('codexBody').innerHTML = `<p class="fdesc">${esc(F.desc)}${un.includes(codexFac) ? '' : '<br><b>尚未解鎖：在戰役中擊敗對應世界的首領來解鎖。</b>'}</p>` + us.map(u => `

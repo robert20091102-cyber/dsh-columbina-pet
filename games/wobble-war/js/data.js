@@ -16,6 +16,7 @@ const FACTIONS = [
   { id: 'bone',   name: '白骨軍團',   color: '#4a235a', alt: '#e8e4d8', desc: '便宜到不像話的骷髏海，亡靈法師會不斷召喚援軍，巨像倒下時還會散出一堆骷髏。' },
   { id: 'steam',  name: '蒸汽工會',   color: '#b87333', alt: '#3b3b3b', desc: '扳手修機器、坦克轟陣地、特斯拉線圈電成一串。最貴，也最硬。' },
   { id: 'arcane', name: '奧術學院',   color: '#6c3fc4', alt: '#f5d76e', desc: '火球、隕石、瞬移與復活。聖職者能把倒下的戰友從地上拉起來。' },
+  { id: 'fort',   name: '工事',       color: '#9a8a70', alt: '#5a4a3a', special: true, desc: '城牆、城門、箭塔與主堡。只會出現在攻城與守城關卡，部分關卡可以自己蓋。' },
   { id: 'toy',    name: '玩具箱',     color: '#ff5ca8', alt: '#ffd23f', desc: '最不正經的陣營：枕頭把人打飛、橡皮鴨會彈跳、泰迪熊巨人的擁抱沒人受得了。' },
 ];
 
@@ -34,7 +35,7 @@ const UNIT_LIST = [
   { id: 't_boar', f: 'tribe', name: '野豬騎手', cost: 450, kind: 'mount', mount: 'boar', hp: 380, dmg: 34, range: 1.9, rate: 1.1, spd: 8, mass: 4, kb: 9, charge: 1, w: 'club', hat: 'band',
     desc: '野豬自己知道要往哪衝，騎手只負責尖叫。' },
   { id: 't_mammoth', f: 'tribe', name: '長毛象', cost: 2200, kind: 'beast', beast: 'mammoth', size: 3, hp: 2400, dmg: 75, range: 3.4, rate: 2.0, spd: 3.3, mass: 40, kb: 26, stomp: 4, armor: 0.1,
-    desc: '每一步都讓地面發抖。象牙一甩，前排直接起飛。' },
+    siege: 2, desc: '每一步都讓地面發抖。象牙一甩，前排直接起飛。' },
 
   // ── 鐵騎王國 ──
   { id: 'i_peasant', f: 'iron', name: '農奴', cost: 50, hp: 60, dmg: 10, rate: 1.1, range: 1.9, spd: 4, w: 'pitchfork', hat: 'straw',
@@ -46,7 +47,7 @@ const UNIT_LIST = [
   { id: 'i_lancer', f: 'iron', name: '槍騎兵', cost: 950, kind: 'mount', mount: 'horse', hp: 800, armor: 0.3, dmg: 70, range: 2.9, rate: 1.4, spd: 10, mass: 6, kb: 16, charge: 1.5, w: 'lance', hat: 'greathelm',
     desc: '衝鋒時速度越快，騎槍的威力就越驚人。' },
   { id: 'i_catapult', f: 'iron', name: '投石機', cost: 1100, kind: 'mach', mach: 'catapult', hp: 450, ai: 'ranged', proj: 'boulder', aoe: 3.5, dmg: 90, range: 60, rate: 5, pspd: 30, high: true, kb: 14, spd: 1.2, mass: 20, acc: 0.06,
-    desc: '把大石頭高高拋過整個戰場，落點附近的人都會滾成一團。' },
+    siege: 3, desc: '把大石頭高高拋過整個戰場，落點附近的人都會滾成一團。' },
   { id: 'i_king', f: 'iron', name: '國王', cost: 1600, hp: 950, dmg: 60, rate: 1.4, range: 2.7, size: 1.3, armor: 0.3, mass: 3, kb: 12, aura: { r: 10, dmg: 1.3 }, w: 'greatsword', hat: 'crown', arc: 1,
     desc: '親自上陣的國王。附近的部下傷害提高 30%。' },
 
@@ -60,9 +61,9 @@ const UNIT_LIST = [
   { id: 'b_chariot', f: 'bronze', name: '鐮刀戰車', cost: 1000, kind: 'mount', mount: 'chariot', hp: 600, armor: 0.2, dmg: 30, range: 2.0, rate: 0.9, spd: 9, mass: 9, kb: 12, charge: 1, blades: 2.2, w: 'sword', hat: 'crest',
     desc: '車輪上綁著鐮刀，衝過人群時沿路每個人都會被割到。' },
   { id: 'b_ballista', f: 'bronze', name: '巨型弩砲', cost: 1000, kind: 'mach', mach: 'ballista', hp: 400, ai: 'ranged', proj: 'bolt', dmg: 120, pierce: 5, range: 45, rate: 3.5, pspd: 55, kb: 10, spd: 1.5, mass: 15, acc: 0.01,
-    desc: '一根巨箭能把一整排敵人串成烤肉串。' },
+    siege: 2, desc: '一根巨箭能把一整排敵人串成烤肉串。' },
   { id: 'b_colossus', f: 'bronze', name: '青銅巨像', cost: 2600, size: 3.2, skin: '#c08a3e', hp: 3500, dmg: 110, range: 3.8, rate: 2.2, spd: 2.8, mass: 45, kb: 30, stomp: 4, armor: 0.3, w: 'hammer', hat: 'crest',
-    desc: '神殿前的雕像突然活了過來，鐵鎚一敲就是一個坑。' },
+    siege: 2, desc: '神殿前的雕像突然活了過來，鐵鎚一敲就是一個坑。' },
 
   // ── 玉龍王朝 ──
   { id: 'j_ninja', f: 'jade', name: '忍者', cost: 380, hp: 160, dmg: 36, rate: 0.6, range: 1.4, spd: 6, jump: { cd: 3.5, r: 18 }, dodge: 0.3, w: 'dagger', hat: 'ninja', prefer: 'ranged',
@@ -72,7 +73,7 @@ const UNIT_LIST = [
   { id: 'j_monk', f: 'jade', name: '武僧', cost: 340, hp: 260, dmg: 22, rate: 0.55, range: 1.3, kb: 6, dodge: 0.25, spd: 5, w: 'fist', hat: 'bald',
     desc: '一拳一個，被打中的人會飛出去好幾公尺。' },
   { id: 'j_rocket', f: 'jade', name: '火龍車', cost: 1100, kind: 'mach', mach: 'rocketcart', hp: 380, ai: 'ranged', proj: 'rocket', multi: 8, aoe: 2.2, dmg: 35, range: 40, rate: 7, pspd: 26, acc: 0.18, kb: 8, spd: 1.6, mass: 12,
-    desc: '一次齊射八枚火箭，落點全看運氣，但範圍很大。' },
+    siege: 2, desc: '一次齊射八枚火箭，落點全看運氣，但範圍很大。' },
   { id: 'j_lion', f: 'jade', name: '舞獅', cost: 750, kind: 'beast', beast: 'lion', size: 1.3, hp: 700, dmg: 30, range: 2.1, spd: 7, kb: 12, charge: 1, rate: 0.8, mass: 5,
     desc: '兩個人扛著獅頭在戰場上狂奔，鑼鼓聲就是衝鋒號。' },
   { id: 'j_general', f: 'jade', name: '大將軍', cost: 1700, hp: 1100, dmg: 60, range: 3.1, rate: 1.6, whirl: 3.2, armor: 0.3, size: 1.25, mass: 3, kb: 12, w: 'guandao', hat: 'generalhelm',
@@ -90,21 +91,21 @@ const UNIT_LIST = [
   { id: 'f_frostsh', f: 'frost', name: '冰霜薩滿', cost: 650, hp: 200, ai: 'ranged', proj: 'frost', aoe: 2.6, dmg: 28, slow: 3, range: 26, rate: 3, pspd: 18, w: 'staff', hat: 'wolfhood',
     desc: '冰球炸開後，範圍內的敵人會被凍得動作遲緩。' },
   { id: 'f_giant', f: 'frost', name: '冰霜巨人', cost: 2300, size: 3.4, skin: '#a9d0f5', hp: 3200, dmg: 100, rate: 2.3, range: 3.8, stomp: 4, slow: 2, spd: 3, mass: 45, kb: 28, w: 'bigclub', hat: 'none',
-    desc: '從冰川裡走出來的巨人，被他砸到的人還會被凍住。' },
+    siege: 2, desc: '從冰川裡走出來的巨人，被他砸到的人還會被凍住。' },
 
   // ── 火藥共和國 ──
   { id: 'p_musket', f: 'powder', name: '火槍兵', cost: 300, hp: 100, ai: 'ranged', proj: 'bullet', dmg: 55, range: 30, rate: 4, pspd: 90, acc: 0.03, kb: 6, w: 'musket', hat: 'tricorn',
     desc: '裝填很慢，但每一槍都很致命。' },
   { id: 'p_grenade', f: 'powder', name: '擲彈兵', cost: 420, hp: 150, ai: 'ranged', proj: 'grenade', aoe: 2.8, dmg: 50, range: 18, rate: 3.5, pspd: 17, kb: 10, acc: 0.06, w: 'none', hat: 'mitre',
-    desc: '點燃引信、數到三、丟出去。通常會記得數到三。' },
+    siege: 1.5, desc: '點燃引信、數到三、丟出去。通常會記得數到三。' },
   { id: 'p_drummer', f: 'powder', name: '鼓手', cost: 220, hp: 90, ai: 'support', dmg: 6, range: 1.3, aura: { r: 10, spd: 1.3, rate: 1.25 }, w: 'drum', hat: 'shako',
     desc: '節奏讓周圍的友軍移動和攻擊都更快。' },
   { id: 'p_hussar', f: 'powder', name: '驃騎兵', cost: 650, kind: 'mount', mount: 'horse', hp: 500, dmg: 45, rate: 0.9, spd: 11, range: 2.1, charge: 1, kb: 9, mass: 5, w: 'sabre', hat: 'shako',
     desc: '最快的騎兵之一，適合繞後偷襲砲兵。', prefer: 'ranged' },
   { id: 'p_cannon', f: 'powder', name: '加農砲', cost: 1300, kind: 'mach', mach: 'cannon', hp: 500, ai: 'ranged', proj: 'cannonball', dmg: 140, aoe: 2, kb: 20, range: 50, rate: 5, pspd: 45, spd: 1.2, mass: 25, acc: 0.025, roll: 1,
-    desc: '砲彈落地後還會繼續滾，沿路撞翻一排人。' },
+    siege: 3, desc: '砲彈落地後還會繼續滾，沿路撞翻一排人。' },
   { id: 'p_balloon', f: 'powder', name: '熱氣球轟炸', cost: 1400, kind: 'mach', mach: 'balloon', fly: 9, hp: 500, ai: 'bomber', proj: 'bomb', aoe: 3.5, dmg: 90, kb: 16, range: 3, rate: 2.5, spd: 2.6, mass: 6,
-    desc: '慢慢飄到敵人頭頂，然後往下丟炸彈。近戰兵種打不到它。' },
+    siege: 3, desc: '慢慢飄到敵人頭頂，然後往下丟炸彈。近戰兵種打不到它。' },
 
   // ── 沙丘蘇丹國 ──
   { id: 'd_scim', f: 'dune', name: '彎刀兵', cost: 170, hp: 120, dmg: 20, rate: 0.8, spd: 5, range: 1.5, w: 'scimitar', hat: 'turban', arc: 1,
@@ -132,7 +133,7 @@ const UNIT_LIST = [
   { id: 's_vamp', f: 'bone', name: '吸血伯爵', cost: 1100, hp: 800, dmg: 50, rate: 0.7, spd: 5.5, range: 1.7, lifesteal: 0.8, blink: { cd: 6 }, skin: '#d9d2e9', w: 'rapier', hat: 'vamp', armor: 0.1,
     desc: '化成蝙蝠瞬移到敵人身後，用細劍吸血回復。' },
   { id: 's_abom', f: 'bone', name: '縫合巨像', cost: 2000, size: 2.8, skin: '#9fae8a', hp: 3000, dmg: 80, range: 3.2, rate: 2.0, stomp: 3.5, spd: 2.8, mass: 40, kb: 24, split: { u: 's_skel', n: 10 }, w: 'cleaver', hat: 'none',
-    desc: '倒下的時候，身體裡會爬出十個骷髏兵。' },
+    siege: 2, desc: '倒下的時候，身體裡會爬出十個骷髏兵。' },
 
   // ── 蒸汽工會 ──
   { id: 'm_wrench', f: 'steam', name: '扳手工匠', cost: 160, hp: 140, dmg: 16, rate: 1.0, range: 1.5, spd: 4.2, repair: { amt: 40, r: 6, cd: 2 }, w: 'wrench', hat: 'goggles',
@@ -140,13 +141,13 @@ const UNIT_LIST = [
   { id: 'm_flame', f: 'steam', name: '火焰噴射兵', cost: 650, hp: 300, armor: 0.2, ai: 'melee', cone: { range: 6, dps: 45 }, burn: { dps: 10, t: 3 }, range: 5.5, rate: 0.12, spd: 3.6, w: 'flamer', hat: 'gasmask', mass: 1.5,
     desc: '前方一片扇形火焰，最怕被他靠近的密集陣型。' },
   { id: 'm_bombbot', f: 'steam', name: '自走炸彈', cost: 200, kind: 'mach', mach: 'bombbot', hp: 60, spd: 7.5, range: 1.6, explode: { r: 4, dmg: 120, kb: 22 }, mass: 1, size: 0.8,
-    desc: '一路滾到敵人腳邊，然後砰。' },
+    siege: 3, desc: '一路滾到敵人腳邊，然後砰。' },
   { id: 'm_tesla', f: 'steam', name: '特斯拉線圈', cost: 1400, kind: 'mach', mach: 'tesla', hp: 900, armor: 0.3, ai: 'ranged', proj: 'lightning', chain: 6, dmg: 50, range: 22, rate: 2, spd: 0, mass: 999,
     desc: '固定式電塔，閃電會在六個敵人之間跳躍。不能移動。' },
   { id: 'm_tank', f: 'steam', name: '蒸汽坦克', cost: 2600, kind: 'mach', mach: 'tank', hp: 3000, armor: 0.5, ai: 'ranged', proj: 'cannonball', dmg: 120, aoe: 3, kb: 18, range: 40, rate: 4, pspd: 42, spd: 2.5, mass: 60, acc: 0.03, crush: 1,
-    desc: '厚重的裝甲幾乎擋下一半的傷害，履帶還會輾過擋路的人。' },
+    siege: 3, desc: '厚重的裝甲幾乎擋下一半的傷害，履帶還會輾過擋路的人。' },
   { id: 'm_mech', f: 'steam', name: '機甲泰坦', cost: 3200, size: 3.6, skin: '#9aa3ad', hp: 4200, armor: 0.45, dmg: 130, range: 4, rate: 1.8, stomp: 4.5, kb: 34, spd: 3.2, mass: 60, w: 'fist', hat: 'visor',
-    desc: '工會的終極作品，一拳能把騎兵連人帶馬打飛。' },
+    siege: 2, desc: '工會的終極作品，一拳能把騎兵連人帶馬打飛。' },
 
   // ── 奧術學院 ──
   { id: 'a_appr', f: 'arcane', name: '學徒法師', cost: 260, hp: 90, ai: 'ranged', proj: 'missile', homing: 1, dmg: 22, range: 24, rate: 1.4, pspd: 18, w: 'wand', hat: 'wizard',
@@ -174,9 +175,23 @@ const UNIT_LIST = [
   { id: 'y_windup', f: 'toy', name: '發條士兵', cost: 220, hp: 130, dmg: 18, rate: 1.0, range: 1.6, spd: 4.0, deathBomb: { r: 3, dmg: 70, kb: 14 }, w: 'sword', hat: 'toyhat',
     desc: '發條轉完的那一刻，他會在原地爆炸。' },
   { id: 'y_confetti', f: 'toy', name: '彩帶大砲', cost: 900, kind: 'mach', mach: 'confetti', hp: 400, ai: 'ranged', proj: 'confetti', aoe: 3.5, dmg: 40, kb: 28, range: 35, rate: 3, pspd: 30, spd: 1.4, mass: 12, acc: 0.04,
-    desc: '派對開始了！彩帶炸開時，所有人一起升空。' },
+    siege: 2, desc: '派對開始了！彩帶炸開時，所有人一起升空。' },
   { id: 'y_teddy', f: 'toy', name: '泰迪熊巨人', cost: 2100, size: 3, skin: '#a0703c', hp: 3400, dmg: 60, kb: 30, whirl: 4, rate: 2, range: 3.5, spd: 3, mass: 40, w: 'none', hat: 'bearears', bear: 1,
-    desc: '他只是想給大家一個擁抱，只是力氣大了一點。' },
+    siege: 2, desc: '他只是想給大家一個擁抱，只是力氣大了一點。' },
+
+  // ── 工事：不會移動的建築。ai 'none' 的建築不會攻擊，也不算進「全軍覆沒」的判定 ──
+  { id: 'o_palisade', f: 'fort', name: '木柵欄', cost: 60, kind: 'mach', mach: 'palisade', struct: 1, ai: 'none', hp: 600, armor: 0.2, spd: 0, mass: 999, r: 1.6,
+    desc: '削尖的木樁排成一道牆，能擋住敵人的去路，也能擋下不少箭。' },
+  { id: 'o_wall', f: 'fort', name: '石牆', cost: 160, kind: 'mach', mach: 'wall', struct: 1, ai: 'none', hp: 1800, armor: 0.45, spd: 0, mass: 999, r: 1.6,
+    desc: '厚實的石牆，只有攻城器械和巨人能很快拆掉。' },
+  { id: 'o_gate', f: 'fort', name: '城門', cost: 400, kind: 'mach', mach: 'gate', struct: 1, ai: 'none', hp: 3000, armor: 0.4, spd: 0, mass: 999, r: 2.2,
+    desc: '包著鐵皮的大木門。攻城的一方通常會從這裡下手。' },
+  { id: 'o_tower', f: 'fort', name: '箭塔', cost: 550, kind: 'mach', mach: 'tower', struct: 1, ai: 'ranged', proj: 'arrow', dmg: 24, range: 34, rate: 1.1, pspd: 34, acc: 0.04, arc: 0.2, hp: 1000, armor: 0.3, spd: 0, mass: 999, r: 1.4,
+    desc: '居高臨下的弓箭手塔，射程比一般弓手更遠。' },
+  { id: 'o_barrel', f: 'fort', name: '炸藥桶', cost: 120, kind: 'mach', mach: 'barrel', struct: 1, ai: 'none', hp: 40, spd: 0, mass: 999, r: 0.6, deathBomb: { r: 5, dmg: 160, kb: 24 },
+    desc: '被打破就會爆炸。放在敵人必經之路上吧。' },
+  { id: 'o_keep', f: 'fort', name: '主堡', cost: 1500, kind: 'mach', mach: 'keep', struct: 1, ai: 'none', hp: 4000, armor: 0.35, spd: 0, mass: 999, r: 3,
+    desc: '整座要塞的核心。守城時它一倒就輸，攻城時打倒它就贏。' },
 ];
 
 const UNIT_DEFAULTS = {
@@ -204,6 +219,8 @@ function unitTraits(u) {
   const t = [];
   const kindName = { hum: '步兵', mount: '騎兵', beast: '巨獸', mach: '器械' }[u.kind];
   t.push(u.size >= 2.5 ? '巨型' + kindName : kindName);
+  if (u.struct) t.push('建築');
+  if (u.siege) t.push('攻城');
   if (u.ranged) t.push('遠程');
   if (u.ai === 'support') t.push('支援');
   if (u.fly) t.push('飛行');

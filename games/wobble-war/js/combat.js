@@ -25,6 +25,8 @@ const B = {
     this.time = 0; this.over = false; this.shake = 0; this.hazardT = 6; this.vipDead = false; this.running = false;
     // 關卡機制：敵軍援軍、時間限制、堅守秒數
     this.reinf = []; this.timeLimit = 0; this.survive = 0; this.timedOut = false; this.onEvent = null;
+    // 攻防關卡：focus[隊伍] 是該隊的主堡（對手沒事做時會衝過去）；objective 是攻城時要打倒的目標
+    this.focus = [null, null]; this.objective = null;
     this.stats = [0, 1].map(() => ({ spent: 0, lost: 0, kills: 0, dmg: 0, count: 0, startCount: 0 }));
     this.ev = { kills: 0, falls: 0, lava: 0, revives: 0, possKills: 0, lost: 0, highFly: false };
     FX.clear();
@@ -77,7 +79,7 @@ const B = {
     if (!this.running) return;
     this.time += dt;
     // 援軍到了時間就出現；敵軍被提早清光時，下一波立刻趕到
-    while (this.reinf.length && (this.time >= this.reinf[0].t || this.alive[1].length === 0)) this.arrive(this.reinf.shift());
+    while (this.reinf.length && (this.time >= this.reinf[0].t || this.alive[1].every(u => u.def.ai === 'none'))) this.arrive(this.reinf.shift());
     this.rebuildGrid();
     // 先保存清單，因為更新途中可能有單位死亡或被召喚
     const list = this.units.slice();
@@ -140,6 +142,7 @@ const B = {
       if ((Math.sin(u.face) * dx + Math.cos(u.face) * dz) / dl > 0.3) { amt *= opt.proj ? 0.3 : 0.55; SFX.clank(); }
     }
     if (src && src.def.bonus && src.def.bonus[d.kind]) amt *= src.def.bonus[d.kind];
+    if (d.struct && src && src.def && src.def.siege) amt *= src.def.siege;
     if (!opt.dot) amt *= 1 - d.armor;
     if (u.vip) amt *= 0.8;
     u.hp -= amt;
@@ -562,8 +565,11 @@ const B = {
   },
 
   result() {
-    const a0 = this.alive[0].length, a1 = this.alive[1].length;
+    // 不會攻擊的建築不算兵力：只剩城牆的一方就算輸了
+    const live = t => { let n = 0; for (const u of this.alive[t]) if (u.def.ai !== 'none') n++; return n; };
+    const a0 = live(0), a1 = live(1);
     if (this.vipDead) return 1;
+    if (this.objective && !this.objective.alive) return 0;
     if (a0 === 0 && a1 === 0) return 1;
     if (a0 === 0) return 1;
     if (a1 === 0 && !this.reinf.length) return 0;

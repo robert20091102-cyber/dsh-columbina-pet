@@ -25,11 +25,12 @@ class Unit {
     if (def.mach === 'bombbot') this.r = 0.5;
     if (def.mach === 'tank') this.r = 2.0;
     if (def.mach === 'balloon') this.r = 1.6;
+    if (def.r) this.r = def.r;
     this.height = def.kind === 'mach' ? 1.5 : def.kind === 'mount' ? 2.6 : def.kind === 'beast' ? 2.2 * def.size : 1.95 * def.size;
     this.pos = new V3(x, 0, z);
     this.pos.y = H(x, z) + (def.fly || 0);
     this.vel = new V3();
-    this.face = team === 0 ? 0 : Math.PI;
+    this.face = opt.face !== undefined ? opt.face : team === 0 ? 0 : Math.PI;
     this.alive = true; this.ghost = !!opt.ghost; this.summoned = !!opt.summoned; this.vip = !!opt.vip;
     this.rag = false; this.stun = 0; this.sleep = 0; this.deadT = 0;
     this.cd = Math.random() * def.rate * 0.6 + 0.2;
@@ -319,15 +320,23 @@ class Unit {
 
   findTarget(B) {
     const foes = B.alive[1 - this.team];
-    let best = null, bd = 1e9, bestPref = null, bpd = 1e9;
+    // best：最近的會打人的敵人；bestS：最近的被動建築（城牆、城門、主堡…）
+    let best = null, bd = 1e9, bestS = null, bs = 1e9, bestPref = null, bpd = 1e9;
     for (const e of foes) {
       if (!this.canTarget(e)) continue;
       const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z, dd = dx * dx + dz * dz;
+      if (e.def.ai === 'none') { if (dd < bs) { bs = dd; bestS = e; } continue; }
       if (dd < bd) { bd = dd; best = e; }
       if (this.def.prefer === 'ranged' && e.def.ranged && dd < bpd) { bpd = dd; bestPref = e; }
     }
     if (bestPref && bpd < 45 * 45) return bestPref;
-    return best;
+    const reach = (this.def.ranged ? this.def.range : this.def.range + 2.5) + this.r;
+    // 被城牆擋住、附近又沒有敵兵可打時，就先拆牆
+    if (bestS && Math.sqrt(bs) - bestS.r < reach && (!best || Math.sqrt(bd) - best.r > reach)) return bestS;
+    // 攻防關卡：附近沒有敵兵時，直接衝向對方的主堡
+    const F = B.focus && B.focus[1 - this.team];
+    if (F && F.alive && (!best || bd > 100)) return F;
+    return best || bestS;
   }
 
   // 玩家附身控制：WASD 移動、攻擊鍵出手
@@ -379,6 +388,8 @@ class Unit {
       if (!this.airborne) this.thinkPlayer(dt, B);
       return;
     }
+    // 不會攻擊的建築：什麼都不做
+    if (d.ai === 'none') { this.desire = this.desire || new V3(); this.desire.set(0, 0, 0); return; }
     this.retarget -= dt;
     if (!this.target || !this.target.alive || this.retarget <= 0) {
       this.target = this.findTarget(B);
@@ -696,6 +707,7 @@ class Unit {
       g.position.copy(this.pos);
       g.rotation.set(0, this.face, 0);
       if (d.kind === 'mach' && d.fly) g.position.y += Math.sin(this.ph * 0.5) * 0.3;
+      if (!this.alive && d.struct) { g.scale.set(d.size, d.size * Math.max(0.25, 1 - this.deadT * 0.8), d.size); }
       if (!this.alive) { g.rotation.z = this.mountTip * (this.id % 2 ? 1.4 : -1.4) * (d.kind === 'mach' ? 0.35 : 1); g.position.y -= this.mountTip * 0.3; }
       if (this.mLegs && this.alive) {
         const ph = this.ph * (d.kind === 'beast' && this.s > 2 ? 1 : 1.3), m = this.moving;

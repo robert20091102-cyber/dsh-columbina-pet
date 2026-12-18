@@ -20,6 +20,8 @@ const ACHS = [
   { id: 'reinf', name: '來多少打多少', desc: '贏得一場有敵軍援軍的戰役關卡', test: c => c.mode === 'campaign' && c.win && c.level.reinf.length > 0 },
   { id: 'survive', name: '鐵壁', desc: '完成一場堅守關卡，而且沒有單位陣亡', test: c => c.mode === 'campaign' && c.win && c.level.rule && c.level.rule.survive && c.ev.lost === 0 },
   { id: 'blitz', name: '閃電戰', desc: '在限時關卡中只用一半時間就獲勝', test: c => c.mode === 'campaign' && c.win && c.level.rule && c.level.rule.time && B.time <= c.level.rule.time / 2 },
+  { id: 'siege_atk', name: '破城槌', desc: '攻破一座敵方主堡', test: c => c.mode === 'campaign' && c.win && c.level.rule && !!c.level.rule.target },
+  { id: 'siege_def', name: '固若金湯', desc: '守城關卡獲勝時，主堡還有一半以上的生命', test: c => c.mode === 'campaign' && c.win && B.focus[0] && B.focus[0].alive && B.focus[0].hp >= B.focus[0].maxHp / 2 },
   { id: 'swamp', name: '沼澤之王', desc: '通過黑暗沼澤', test: () => levelWon(bossOf(WORLDS.find(w => w.id === 'w12'))) },
   { id: 'kills500', name: '五百勇士', desc: '累計擊倒 500 名敵人', test: (c, s) => s.kills >= 500 },
   { id: 'kills3000', name: '千軍辟易', desc: '累計擊倒 3000 名敵人', test: (c, s) => s.kills >= 3000 },
@@ -68,14 +70,14 @@ function dailySpec(key) {
   const maps = MAP_IDS;
   const map = maps[Math.floor(rnd() * maps.length)];
   const wave = 3 + Math.floor(rnd() * 6);
-  const wv = endlessWave(wave, FACTIONS.map(f => f.id));
+  const wv = endlessWave(wave, FACTIONS.filter(f => !f.special).map(f => f.id));
   const rules = [
     { r: {}, t: '沒有特殊規則，自由發揮。' },
     { r: { max: 6 + Math.floor(rnd() * 6) }, t: '單位數量有限，挑選精兵。' },
     { r: { noRanged: true }, t: '今天只准近身肉搏。' },
     { r: { maxCost: [150, 200, 300, 450][Math.floor(rnd() * 4)] }, t: '只能用便宜的單位。' },
     { r: { only: ['mount', 'beast'] }, t: '騎兵與巨獸的大日子。' },
-    { r: { faction: FACTIONS[Math.floor(rnd() * FACTIONS.length)].id }, t: '只能使用指定陣營。' },
+    { r: { faction: FACTIONS.filter(f => !f.special)[Math.floor(rnd() * (FACTIONS.length - 1))].id }, t: '只能使用指定陣營。' },
     { r: { survive: 45 }, t: '敵軍很強，撐過 45 秒就好。', k: 0.6 },
     { r: { time: 60 }, t: '速戰速決，60 秒內分出勝負。', k: 1.2 },
     { r: { ranged: true }, t: '今天是射擊大賽。' },
