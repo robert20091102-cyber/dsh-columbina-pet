@@ -69,7 +69,7 @@ const UNIT_LIST = [
     desc: '跳過前排直取後方的遠程部隊，三成機率閃開攻擊。' },
   { id: 'j_repeater', f: 'jade', name: '連弩手', cost: 320, hp: 90, ai: 'ranged', proj: 'arrow', dmg: 10, rate: 0.35, range: 22, pspd: 30, acc: 0.08, w: 'crossbow', hat: 'conical',
     desc: '單發傷害不高，但射速快得像在下雨。' },
-  { id: 'j_monk', f: 'jade', name: '武僧', cost: 340, hp: 260, dmg: 20, rate: 0.55, range: 1.3, kb: 10, dodge: 0.25, spd: 5, w: 'fist', hat: 'bald',
+  { id: 'j_monk', f: 'jade', name: '武僧', cost: 340, hp: 260, dmg: 22, rate: 0.55, range: 1.3, kb: 6, dodge: 0.25, spd: 5, w: 'fist', hat: 'bald',
     desc: '一拳一個，被打中的人會飛出去好幾公尺。' },
   { id: 'j_rocket', f: 'jade', name: '火龍車', cost: 1100, kind: 'mach', mach: 'rocketcart', hp: 380, ai: 'ranged', proj: 'rocket', multi: 8, aoe: 2.2, dmg: 35, range: 40, rate: 7, pspd: 26, acc: 0.18, kb: 8, spd: 1.6, mass: 12,
     desc: '一次齊射八枚火箭，落點全看運氣，但範圍很大。' },

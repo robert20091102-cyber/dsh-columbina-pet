@@ -9,14 +9,18 @@ const ACHS = [
   { id: 'half', name: '省錢大師', desc: '只用不到一半的預算贏得戰役關卡', test: c => c.mode === 'campaign' && c.win && c.spent <= c.level.b * 0.5 },
   { id: 'solo', name: '一夫當關', desc: '只派出一個單位贏得戰役關卡', test: c => c.mode === 'campaign' && c.win && c.count === 1 },
   { id: 'flawless', name: '完美勝利', desc: '戰役關卡中沒有任何單位陣亡而獲勝', test: c => c.mode === 'campaign' && c.win && c.ev.lost === 0 },
-  { id: 'boss1', name: '屠象者', desc: '擊敗長毛象', test: () => levelWon(WORLDS[0].levels[5]) },
-  { id: 'world5', name: '半壁江山', desc: '通過前五個世界', test: () => levelWon(WORLDS[4].levels[5]) },
-  { id: 'toy', name: '童心未泯', desc: '解鎖玩具箱陣營', test: () => levelWon(WORLDS[8].levels[5]) },
-  { id: 'all_worlds', name: '征服者', desc: '通過全部 11 個世界', test: () => WORLDS.every(w => levelWon(w.levels[5])) },
+  { id: 'boss1', name: '屠象者', desc: '擊敗長毛象', test: () => levelWon(bossOf(WORLDS[0])) },
+  { id: 'world5', name: '半壁江山', desc: '通過前五個世界', test: () => levelWon(bossOf(WORLDS[4])) },
+  { id: 'toy', name: '童心未泯', desc: '解鎖玩具箱陣營', test: () => levelWon(bossOf(WORLDS[8])) },
+  { id: 'all_worlds', name: '征服者', desc: `通過全部 ${WORLDS.length} 個世界`, test: () => WORLDS.every(w => levelWon(bossOf(w))) },
   { id: 'stars30', name: '星星收集者', desc: '累積 30 顆星', test: () => totalStars() >= 30 },
   { id: 'stars100', name: '星光閃耀', desc: '累積 100 顆星', test: () => totalStars() >= 100 },
-  { id: 'stars_all', name: '滿天星斗', desc: '所有關卡都拿到三星', test: () => totalStars() >= WORLDS.length * 18 },
-  { id: 'vip', name: '忠誠護衛', desc: '完成「守護國王」', test: () => levelWon(WORLDS[10].levels[3]) },
+  { id: 'stars_all', name: '滿天星斗', desc: '所有關卡都拿到三星', test: () => totalStars() >= TOTAL_STARS },
+  { id: 'vip', name: '忠誠護衛', desc: '完成「守護國王」', test: () => levelWon(levelById('w11-4')) },
+  { id: 'reinf', name: '來多少打多少', desc: '贏得一場有敵軍援軍的戰役關卡', test: c => c.mode === 'campaign' && c.win && c.level.reinf.length > 0 },
+  { id: 'survive', name: '鐵壁', desc: '完成一場堅守關卡，而且沒有單位陣亡', test: c => c.mode === 'campaign' && c.win && c.level.rule && c.level.rule.survive && c.ev.lost === 0 },
+  { id: 'blitz', name: '閃電戰', desc: '在限時關卡中只用一半時間就獲勝', test: c => c.mode === 'campaign' && c.win && c.level.rule && c.level.rule.time && B.time <= c.level.rule.time / 2 },
+  { id: 'swamp', name: '沼澤之王', desc: '通過黑暗沼澤', test: () => levelWon(bossOf(WORLDS.find(w => w.id === 'w12'))) },
   { id: 'kills500', name: '五百勇士', desc: '累計擊倒 500 名敵人', test: (c, s) => s.kills >= 500 },
   { id: 'kills3000', name: '千軍辟易', desc: '累計擊倒 3000 名敵人', test: (c, s) => s.kills >= 3000 },
   { id: 'falls', name: '天外飛人', desc: '累計把 20 名敵人打下懸崖', test: (c, s) => s.falls >= 20 },
@@ -72,9 +76,13 @@ function dailySpec(key) {
     { r: { maxCost: [150, 200, 300, 450][Math.floor(rnd() * 4)] }, t: '只能用便宜的單位。' },
     { r: { only: ['mount', 'beast'] }, t: '騎兵與巨獸的大日子。' },
     { r: { faction: FACTIONS[Math.floor(rnd() * FACTIONS.length)].id }, t: '只能使用指定陣營。' },
+    { r: { survive: 45 }, t: '敵軍很強，撐過 45 秒就好。', k: 0.6 },
+    { r: { time: 60 }, t: '速戰速決，60 秒內分出勝負。', k: 1.2 },
+    { r: { ranged: true }, t: '今天是射擊大賽。' },
+    { r: { perType: 3 }, t: '每種兵種最多 3 個，考驗搭配。' },
   ];
   const pick = rules[Math.floor(rnd() * rules.length)];
-  const budget = Math.round(wv.cost * (1.05 + rnd() * 0.2) / 50) * 50 + 200;
+  const budget = Math.round(wv.cost * (1.05 + rnd() * 0.2) * (pick.k || 1) / 50) * 50 + 200;
   return { map, army: wv.army, enemyCost: wv.cost, budget, rule: pick.r, ruleText: pick.t, factions: wv.factions };
 }
 function startDaily() {

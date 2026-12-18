@@ -23,6 +23,8 @@ const B = {
     for (const z of this.zones) if (z.mesh) W.scene.remove(z.mesh);
     this.units = []; this.alive = [[], []]; this.corpses = []; this.proj = []; this.zones = []; this.floaters = [];
     this.time = 0; this.over = false; this.shake = 0; this.hazardT = 6; this.vipDead = false; this.running = false;
+    // 關卡機制：敵軍援軍、時間限制、堅守秒數
+    this.reinf = []; this.timeLimit = 0; this.survive = 0; this.timedOut = false; this.onEvent = null;
     this.stats = [0, 1].map(() => ({ spent: 0, lost: 0, kills: 0, dmg: 0, count: 0, startCount: 0 }));
     this.ev = { kills: 0, falls: 0, lava: 0, revives: 0, possKills: 0, lost: 0, highFly: false };
     FX.clear();
@@ -33,6 +35,14 @@ const B = {
     this.alive[team].push(u);
     if (!(opt && opt.summoned)) { this.stats[team].spent += def.cost; this.stats[team].startCount++; }
     return u;
+  },
+  arrive(r) {
+    for (const e of r.army) {
+      const u = this.spawn(UNITS[e.u], 1, e.x, e.z);
+      u.snapPose();
+      FX.emit(e.x, H(e.x, e.z) + 0.2, e.z, 5, { color: '#d8c8a8', speed: 3, up: true, life: 0.6, size: 0.5 });
+    }
+    if (this.onEvent) this.onEvent('reinf', r);
   },
   remove(u) {
     u.dispose();
@@ -66,6 +76,8 @@ const B = {
   step(dt) {
     if (!this.running) return;
     this.time += dt;
+    // 援軍到了時間就出現；敵軍被提早清光時，下一波立刻趕到
+    while (this.reinf.length && (this.time >= this.reinf[0].t || this.alive[1].length === 0)) this.arrive(this.reinf.shift());
     this.rebuildGrid();
     // 先保存清單，因為更新途中可能有單位死亡或被召喚
     const list = this.units.slice();
@@ -553,8 +565,11 @@ const B = {
     const a0 = this.alive[0].length, a1 = this.alive[1].length;
     if (this.vipDead) return 1;
     if (a0 === 0 && a1 === 0) return 1;
-    if (a1 === 0) return 0;
     if (a0 === 0) return 1;
+    if (a1 === 0 && !this.reinf.length) return 0;
+    if (this.survive && this.time >= this.survive) return 0;
+    if (this.timeLimit && this.time >= this.timeLimit) { this.timedOut = true; return 1; }
+    if (a1 === 0) return -1;
     if (this.time > 240) {
       const v = t => this.alive[t].reduce((s, u) => s + u.def.cost * u.hp / u.maxHp, 0);
       return v(0) > v(1) ? 0 : 1;

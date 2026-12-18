@@ -16,12 +16,12 @@ function loadSave(data) {
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { } }
 
 function levelWon(l) { return SAVE.lv[l.id] && SAVE.lv[l.id].s > 0; }
-function worldUnlocked(wi) { return SAVE.set.cheat || wi === 0 || levelWon(WORLDS[wi - 1].levels[5]); }
+function worldUnlocked(wi) { return SAVE.set.cheat || wi === 0 || levelWon(bossOf(WORLDS[wi - 1])); }
 function levelUnlocked(wi, li) { return worldUnlocked(wi) && (SAVE.set.cheat || li === 0 || levelWon(WORLDS[wi].levels[li - 1])); }
 function unlockedFactions() {
   if (SAVE.set.cheat) return FACTIONS.map(f => f.id);
   const out = START_FACTIONS.slice();
-  WORLDS.forEach(w => { if (w.unlock && levelWon(w.levels[5])) out.push(w.unlock); });
+  WORLDS.forEach(w => { if (w.unlock && levelWon(bossOf(w))) out.push(w.unlock); });
   return FACTIONS.map(f => f.id).filter(id => out.includes(id));
 }
 function totalStars() { return Object.values(SAVE.lv).reduce((a, v) => a + (v.s || 0), 0); }
@@ -180,12 +180,28 @@ function startLevel(level) {
   G.mode = 'campaign'; G.level = level; G.budget = level.b;
   setupField(level.map);
   spawnArmy(level.army, 1);
-  if (level.rule && level.rule.vip) { const v = level.rule.vip; const u = B.spawn(UNITS[v.u], 0, v.x, v.z, { vip: true }); B.stats[0].spent -= u.def.cost; u.fixed = true; }
+  spawnLevelExtras(level);
   enterPrep();
   const w = WORLDS[level.wi];
   $('lvTitle').textContent = `${w.name} ${level.li + 1}：${level.n}`;
   showTip((level.tip ? level.tip : (level.boss ? '首領關卡！' : '')) + `（敵軍總值 ${level.enemyCost}）`, level.rule);
 }
+// 關卡附帶的友軍（不能移除、不算預算）與護衛目標
+function spawnLevelExtras(level) {
+  const r = level.rule || {};
+  const add = (id, x, z, opt) => { const u = B.spawn(UNITS[id], 0, x, z, opt); B.stats[0].spent -= u.def.cost; u.fixed = true; return u; };
+  if (r.vip) add(r.vip.u, r.vip.x, r.vip.z, { vip: true });
+  for (const e of level.allies || []) add(e.u, e.x, e.z);
+}
+// 開戰時啟動援軍、時間限制與堅守秒數
+function armLevel(level) {
+  const r = (level && level.rule) || {};
+  B.reinf = ((level && level.reinf) || []).map(w => ({ t: w.t, msg: w.msg, army: w.army }));
+  B.timeLimit = r.time || 0;
+  B.survive = r.survive || 0;
+  B.onEvent = (k, w) => { if (k === 'reinf' && G.phase === 'battle') { toast(w.msg || '敵軍援軍抵達！'); SFX.horn(); B.shake = Math.max(B.shake, 0.3); } };
+}
+function vipName(level) { const v = level && level.rule && level.rule.vip; return v ? UNITS[v.u].name : '國王'; }
 function startEndless(n) {
   G.mode = 'endless'; G.wave = n;
   const wv = endlessWave(n, unlockedFactions());
@@ -240,6 +256,7 @@ function startBattle() {
   hideZones(true);
   G.phase = 'battle';
   B.running = true;
+  armLevel(G.mode === 'campaign' || G.mode === 'daily' ? G.level : null);
   document.body.classList.remove('prep'); document.body.classList.add('battle');
   $('tip').classList.add('hidden');
   const c = armyCenter();
@@ -271,7 +288,7 @@ function endBattle(res) {
       SAVE.lv[L.id] = { s: Math.max(prev.s, stars), spent: Math.min(prev.spent || Infinity, spent) };
       writeSave();
       const w = WORLDS[L.wi];
-      if (L.li === 5 && !wasWon) {
+      if (L === bossOf(w) && !wasWon) {
         if (w.unlock) extra = `解鎖新陣營：<b>${esc(factionById(w.unlock).name)}</b>！`;
         if (WORLDS[L.wi + 1]) extra += ` 新世界開放：<b>${esc(WORLDS[L.wi + 1].name)}</b>`;
       }
@@ -292,7 +309,7 @@ function endBattle(res) {
   let mvp = null;
   const mvpTeam = G.mode === 'sandbox' ? (res === 1 ? 1 : 0) : 0;
   for (const u of B.units) if (u.team === mvpTeam && !u.fixed) if (!mvp || u.kills * 100 + u.dmgDone > mvp.kills * 100 + mvp.dmgDone) mvp = u;
-  const title = G.mode === 'sandbox' ? (res === 0 ? '藍軍勝利' : '紅軍勝利') : win ? '勝利！' : B.vipDead ? '國王倒下了…' : '戰敗';
+  const title = G.mode === 'sandbox' ? (res === 0 ? '藍軍勝利' : '紅軍勝利') : win ? (B.survive && B.alive[1].length ? '守住了！' : '勝利！') : B.vipDead ? vipName(G.level) + '倒下了…' : B.timedOut ? '時間到！' : '戰敗';
   $('resTitle').textContent = title;
   $('resTitle').className = win || (G.mode === 'sandbox' && res === 0) ? 'win' : 'lose';
   $('resStars').innerHTML = G.mode === 'campaign' ? [0, 1, 2].map(i => `<span class="star ${i < stars ? 'on' : ''}" style="animation-delay:${0.3 + i * 0.25}s">★</span>`).join('') : '';
@@ -341,6 +358,9 @@ function unitAllowed(u, rule) {
   if (rule.only && !rule.only.includes(u.kind)) return false;
   if (rule.maxCost && u.cost > rule.maxCost) return false;
   if (rule.faction && u.f !== rule.faction) return false;
+  if (rule.ranged && !u.ranged) return false;
+  if (rule.minCost && u.cost < rule.minCost) return false;
+  if (rule.ban && rule.ban.includes(u.id)) return false;
   return true;
 }
 function selectUnit(u) {
@@ -369,8 +389,16 @@ function showTip(text, rule) {
     if (rule.noRanged) rs.push('禁止遠程與器械');
     if (rule.only) rs.push('只能用騎兵與巨獸');
     if (rule.maxCost) rs.push(`單價上限 ${rule.maxCost}`);
-    if (rule.vip) rs.push('保護國王');
+    if (rule.vip) rs.push('保護' + UNITS[rule.vip.u].name);
     if (rule.faction) rs.push('只能用' + factionById(rule.faction).name);
+    if (rule.ranged) rs.push('只能用遠程單位');
+    if (rule.minCost) rs.push(`單價至少 ${rule.minCost}`);
+    if (rule.ban) rs.push('禁用' + rule.ban.map(id => UNITS[id].name).join('、'));
+    if (rule.perType) rs.push(`每種兵種最多 ${rule.perType} 個`);
+    if (rule.survive) rs.push(`撐過 ${rule.survive} 秒就算勝利`);
+    if (rule.time) rs.push(`${rule.time} 秒內消滅敵軍`);
+    if (rule.reinf) rs.push(`敵軍會有 ${rule.reinf.length} 波援軍`);
+    if (rule.allies) rs.push('有友軍助陣');
   }
   if (!text && !rs.length) { el.classList.add('hidden'); return; }
   el.innerHTML = (rs.length ? `<b>規則：${esc(rs.join('、'))}</b><br>` : '') + esc(text || '');
@@ -432,6 +460,7 @@ function tryPlace(p, silent) {
   for (const q of pts) if (canPlace(def, q[0], q[1], team, ok)) ok.push(q);
   for (const q of ok) {
     if (G.mode !== 'sandbox' && spentOf(0) + def.cost > G.budget) { if (!placed.length && !silent) { toast('預算不足'); SFX.deny(); } break; }
+    if (rule.perType && B.units.filter(x => x.team === 0 && !x.fixed && x.def === def).length >= rule.perType) { if (!placed.length && !silent) { toast(`每種兵種最多 ${rule.perType} 個`); SFX.deny(); } break; }
     if (rule.max && countOf(0) >= rule.max) { if (!placed.length && !silent) { toast(`本關最多 ${rule.max} 個單位`); SFX.deny(); } break; }
     const u = B.spawn(def, team, q[0], q[1]);
     u.snapPose();
@@ -618,7 +647,10 @@ function updateBattleHUD() {
   const a = B.alive[0].length, b = B.alive[1].length, t = a + b || 1;
   $('cntA').textContent = a; $('cntB').textContent = b;
   $('cntBarA').style.width = (a / t * 100) + '%';
-  $('timer').textContent = `${Math.floor(B.time / 60)}:${String(Math.floor(B.time % 60)).padStart(2, '0')}`;
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const lim = B.survive || B.timeLimit;
+  $('timer').textContent = lim ? (B.survive ? '堅守 ' : '剩 ') + mmss(Math.max(0, lim - B.time)) : mmss(B.time);
+  $('timer').classList.toggle('warn', !!B.timeLimit && B.timeLimit - B.time < 10);
 }
 
 // ── 主選單、戰役選單、圖鑑、設定 ──
@@ -630,7 +662,7 @@ function showMenu() {
   clearGhosts();
   G.zoneMesh.forEach(m => W.scene.remove(m)); G.zoneMesh = [];
   demoBattle();
-  $('menuStars').textContent = `★ ${totalStars()} / ${WORLDS.length * 18}`;
+  $('menuStars').textContent = `★ ${totalStars()} / ${TOTAL_STARS}`;
 }
 let demoSeed = 1;
 function demoBattle() {
@@ -645,6 +677,7 @@ function demoBattle() {
   demoSeed++;
 }
 
+const RULE_TAGS = { max: '限人數', noRanged: '禁遠程', only: '限騎兵', maxCost: '限單價', vip: '護衛', faction: '限陣營', ranged: '限遠程', minCost: '精兵', ban: '禁用', perType: '每種限量', survive: '堅守', time: '限時', reinf: '援軍', allies: '友軍' };
 let campWorld = 0;
 function showCampaign() {
   hide('menu'); show('campaign');
@@ -657,7 +690,7 @@ function renderCampaign() {
     const ok = worldUnlocked(i), st = w.levels.reduce((a, l) => a + ((SAVE.lv[l.id] && SAVE.lv[l.id].s) || 0), 0);
     const fac = w.foe ? factionById(w.foe) : null;
     return `<button class="world ${i === campWorld ? 'on' : ''} ${ok ? '' : 'lock'}" data-w="${i}" style="--fc:${fac ? fac.color : '#c8a050'}">
-      <span class="wn">${i + 1}. ${esc(w.name)}</span><span class="ws">${ok ? '★ ' + st + '/18' : '未開放'}</span></button>`;
+      <span class="wn">${i + 1}. ${esc(w.name)}</span><span class="ws">${ok ? '★ ' + st + '/' + w.levels.length * 3 : '未開放'}</span></button>`;
   }).join('');
   const w = WORLDS[campWorld], ok = worldUnlocked(campWorld);
   const m = MAPS[w.map];
@@ -665,7 +698,7 @@ function renderCampaign() {
     (w.foe ? `<p>敵方陣營：<b style="color:${factionById(w.foe).color}">${esc(factionById(w.foe).name)}</b>${w.unlock ? `　通關獎勵：解鎖 <b>${esc(factionById(w.unlock).name)}</b>` : ''}</p>` : '<p>混合陣營的特別挑戰。</p>');
   $('levelGrid').innerHTML = w.levels.map((l, i) => {
     const lok = levelUnlocked(campWorld, i), s = (SAVE.lv[l.id] && SAVE.lv[l.id].s) || 0;
-    const rs = l.rule ? Object.keys(l.rule).map(k => ({ max: '限人數', noRanged: '禁遠程', only: '限騎兵', maxCost: '限單價', vip: '護衛' }[k])).join(' ') : '';
+    const rs = l.rule ? Object.keys(l.rule).map(k => RULE_TAGS[k]).filter(Boolean).join(' ') : '';
     return `<button class="lvl ${lok ? '' : 'lock'} ${l.boss ? 'boss' : ''}" data-l="${i}" ${lok ? '' : 'disabled'}>
       <span class="ln">${i + 1}</span><span class="lt">${esc(l.n)}</span>
       <span class="lb">預算 ${l.b}・★★★ ≤ ${l.s3}${rs ? '・' + esc(rs) : ''}</span>
@@ -760,6 +793,19 @@ function drawOverlay(dt) {
       octx.fillRect(x - bw / 2, y, bw * Math.max(0, u.hp / u.maxHp), bh);
       if (u.vip) { octx.fillStyle = '#ffd23f'; octx.font = `bold ${14 * dpr}px sans-serif`; octx.textAlign = 'center'; octx.fillText('♛', x, y - 4 * dpr); }
     }
+  }
+  // 部署時標出敵軍援軍會從哪裡出現
+  if (G.phase === 'prep' && G.mode === 'campaign' && G.level && G.level.reinf.length) {
+    G.level.reinf.forEach(r => {
+      let cx = 0, cz = 0; for (const e of r.army) { cx += e.x; cz += e.z; } cx /= r.army.length; cz /= r.army.length;
+      _p.set(cx, H(cx, cz) + 1.5, cz); _p.project(cam);
+      if (_p.z > 1) return;
+      const x = (_p.x + 1) / 2 * w, y = (1 - _p.y) / 2 * h, t = `⚑ 援軍 ${r.t} 秒・${r.army.length} 人`;
+      octx.font = `bold ${13 * dpr}px sans-serif`; octx.textAlign = 'center';
+      const tw = octx.measureText(t).width + 14 * dpr;
+      octx.fillStyle = 'rgba(224,69,61,0.92)'; octx.fillRect(x - tw / 2, y - 12 * dpr, tw, 22 * dpr);
+      octx.fillStyle = '#fff'; octx.fillText(t, x, y + 4 * dpr);
+    });
   }
   if (G.follow && G.follow.alive && G.camMode === 'follow') {
     const u = G.follow;

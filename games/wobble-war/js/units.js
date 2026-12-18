@@ -440,10 +440,11 @@ class Unit {
   thinkSupport(dt, B, spd) {
     // 跟在受傷友軍附近，避開敵人
     const allies = B.alive[this.team];
-    let goal = null, gd = 1e9, cx = 0, cz = 0, n = 0;
+    let goal = null, gd = 1e9, cx = 0, cz = 0, n = 0, fighters = 0;
     for (const a of allies) {
       if (a === this) continue;
       cx += a.pos.x; cz += a.pos.z; n++;
+      if (a.def.ai !== 'support') fighters++;
       if (a.hp < a.maxHp * 0.95) { const dd = (a.pos.x - this.pos.x) ** 2 + (a.pos.z - this.pos.z) ** 2; if (dd < gd) { gd = dd; goal = a; } }
     }
     let tx, tz;
@@ -455,7 +456,8 @@ class Unit {
     let ex = 0, ez = 0;
     if (T) {
       const dx = T.pos.x - this.pos.x, dz = T.pos.z - this.pos.z, dist = Math.hypot(dx, dz);
-      if (dist < 6) { ex = -dx / dist; ez = -dz / dist; }
+      // 身邊還有戰鬥部隊時才會躲開敵人；只剩輔助兵時就挺身應戰，避免無止境的風箏
+      if (dist < 6 && fighters) { ex = -dx / dist; ez = -dz / dist; }
       if (dist - T.r < this.def.range && this.cd <= 0 && this.atkT < 0) { this.cd = this.def.rate; this.atkT = 0; this.atkHit = false; this.atkTarget = T; }
       this.faceTo(dx, dz, dt);
     }
@@ -583,6 +585,12 @@ class Unit {
     const ice = onIce(this.pos.x, this.pos.z) && !d.fly;
     const grounded = d.fly ? true : this.pos.y <= gy + 0.05;
     if (this.airborne && this.pos.y <= gy + 0.02 && this.vel.y <= 0) { this.airborne = false; if (d.jump) B.landStrike(this); }
+    // 戰場邊界：跑得太遠的單位會被往回趕，避免一路被追到地圖外面無限拖延
+    const out = Math.max(Math.abs(this.pos.x), Math.abs(this.pos.z)) - 62;
+    if (out > 0 && !this.possessed) {
+      const l = Math.hypot(this.pos.x, this.pos.z) || 1, sp = Math.max(d.spd, 2);
+      this.desire.set(-this.pos.x / l * sp, 0, -this.pos.z / l * sp);
+    }
     if (grounded && !this.airborne) {
       const acc = (ice ? 1.2 : d.kind === 'mach' ? 4 : d.kind === 'hum' ? 14 : 6) * dt;
       const k = Math.min(1, acc);
