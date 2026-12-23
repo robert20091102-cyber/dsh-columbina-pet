@@ -1,0 +1,245 @@
+{
+ "id": "L05",
+ "title": "模擬重試",
+ "place": "演武場・按重開",
+ "bpm": 128,
+ "meter": "4/4",
+ "key": "D（開放五度踏板，多利亞音階）",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "pulse": "拍點",
+  "bass": "低音與踏板",
+  "mel_a": "旋律甲",
+  "mel_b": "旋律乙"
+ },
+ "default_off": [],
+ "sections": {
+  "loop": {
+   "bars": 16,
+   "loop": true,
+   "music_samples": 1440000,
+   "file_samples": 1440000,
+   "marks": [],
+   "stems": {
+    "pulse": "stems/L05_loop_pulse.wav",
+    "bass": "stems/L05_loop_bass.wav",
+    "mel_a": "stems/L05_loop_mel_a.wav",
+    "mel_b": "stems/L05_loop_mel_b.wav"
+   }
+  },
+  "tail_a": {
+   "bars": 1,
+   "loop": false,
+   "music_samples": 90000,
+   "file_samples": 186000,
+   "marks": [],
+   "stems": {
+    "mel_a": "stems/L05_tail_a_mel_a.wav"
+   },
+   "mix": "L05_tail_a.wav"
+  },
+  "tail_b": {
+   "bars": 1,
+   "loop": false,
+   "music_samples": 90000,
+   "file_samples": 186000,
+   "marks": [],
+   "stems": {
+    "mel_b": "stems/L05_tail_b_mel_b.wav"
+   },
+   "mix": "L05_tail_b.wav"
+  },
+  "enter": {
+   "bars": 1,
+   "loop": false,
+   "music_samples": 90000,
+   "file_samples": 162000,
+   "marks": [],
+   "stems": {
+    "pulse": "stems/L05_enter_pulse.wav",
+    "bass": "stems/L05_enter_bass.wav"
+   },
+   "mix": "L05_enter.wav"
+  }
+ },
+ "alternates": [
+  {
+   "file": "L05_with_a.wav",
+   "section": "loop",
+   "gains_db": {
+    "pulse": 0,
+    "bass": 0,
+    "mel_a": 0
+   },
+   "name": "伴奏＋旋律甲"
+  },
+  {
+   "file": "L05_with_b.wav",
+   "section": "loop",
+   "gains_db": {
+    "pulse": 0,
+    "bass": 0,
+    "mel_b": 0
+   },
+   "name": "伴奏＋旋律乙"
+  },
+  {
+   "file": "L05_bed.wav",
+   "section": "loop",
+   "gains_db": {
+    "pulse": 0,
+    "bass": 0
+   },
+   "name": "只有伴奏"
+  }
+ ],
+ "ref": [
+  "loop",
+  [
+   "pulse",
+   "bass",
+   "mel_a"
+  ]
+ ],
+ "equal": [],
+ "level_cut_db": 0.0,
+ "folder": "L05_模擬重試",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "loop": {
+    "秒": 30.0,
+    "檔案": {
+     "L05_with_a.wav": {
+      "LUFS": -20.5,
+      "峰值": -2.8,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -0.6,
+      "手機可播佔比_250以上": 0.56,
+      "接縫比": 0.7,
+      "接點本身比": 0.71
+     },
+     "L05_with_b.wav": {
+      "LUFS": -20.4,
+      "峰值": -3.0,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -0.7,
+      "手機可播佔比_250以上": 0.53,
+      "接縫比": 0.69,
+      "接點本身比": 0.71
+     },
+     "L05_bed.wav": {
+      "LUFS": -23.8,
+      "峰值": -5.9,
+      "分軌相加殘差": -138.5,
+      "單聲道損失": -0.3,
+      "手機可播佔比_250以上": 0.33,
+      "接縫比": 0.7,
+      "接點本身比": 0.71
+     }
+    },
+    "分軌LUFS": {
+     "pulse": -27.1,
+     "bass": -26.6,
+     "mel_a": -23.2,
+     "mel_b": -23.1
+    },
+    "離調音": [],
+    "音準_音分": {
+     "mb": [
+      -2.0,
+      6.6,
+      32
+     ],
+     "mb2": [
+      -0.7,
+      3.1,
+      20
+     ],
+     "pad": [
+      -1.9,
+      6.3,
+      16
+     ],
+     "ma": [
+      -1.1,
+      4.0,
+      36
+     ],
+     "ma2": [
+      0.0,
+      2.5,
+      22
+     ]
+    }
+   },
+   "tail_a": {
+    "秒": 1.875,
+    "檔案": {
+     "L05_tail_a.wav": {
+      "LUFS": -26.2,
+      "峰值": -11.4,
+      "分軌相加殘差": -240.0,
+      "單聲道損失": -1.2,
+      "手機可播佔比_250以上": 0.74
+     }
+    },
+    "分軌LUFS": {
+     "mel_a": -26.2
+    },
+    "離調音": [],
+    "音準_音分": {}
+   },
+   "tail_b": {
+    "秒": 1.875,
+    "檔案": {
+     "L05_tail_b.wav": {
+      "LUFS": -25.7,
+      "峰值": -12.4,
+      "分軌相加殘差": -240.0,
+      "單聲道損失": -1.0,
+      "手機可播佔比_250以上": 0.6
+     }
+    },
+    "分軌LUFS": {
+     "mel_b": -25.7
+    },
+    "離調音": [],
+    "音準_音分": {}
+   },
+   "enter": {
+    "秒": 1.875,
+    "檔案": {
+     "L05_enter.wav": {
+      "LUFS": -29.7,
+      "峰值": -6.5,
+      "分軌相加殘差": -138.5,
+      "單聲道損失": -1.5,
+      "手機可播佔比_250以上": 0.74
+     }
+    },
+    "分軌LUFS": {
+     "pulse": -29.7,
+     "bass": -31.6
+    },
+    "離調音": [],
+    "音準_音分": {}
+   }
+  },
+  "專項": {
+   "連按三次_12組隨機_接點最大差分比": 0.95,
+   "模擬峰值_dBFS": -1.6,
+   "單聲道300Hz以上_一拍自相關": 0.65,
+   "半音相撞_重疊四分之三拍以上": 0,
+   "相撞清單": []
+  },
+  "問題": []
+ },
+ "note_count": {
+  "loop": 692,
+  "tail_a": 6,
+  "tail_b": 6,
+  "enter": 6
+ }
+}

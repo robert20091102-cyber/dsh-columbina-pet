@@ -1,0 +1,255 @@
+{
+ "id": "T07",
+ "title": "最後一節工場",
+ "style": "移動列車",
+ "bpm": 126,
+ "bpm_note": "",
+ "time_signature": "3/4",
+ "quarter_beats_per_bar": 3,
+ "bars": 48,
+ "key": "A Dorian",
+ "sample_rate": 48000,
+ "loop_samples": 3291429,
+ "loop_seconds": 68.5714,
+ "loops": {
+  "stage1": "loops/T07_stage1.ogg",
+  "stage2": "loops/T07_stage2.ogg",
+  "stage3": "loops/T07_stage3.ogg",
+  "stage4": "loops/T07_stage4.ogg",
+  "stage5": "loops/T07_stage5.ogg",
+  "night": "loops/T07_night.ogg",
+  "blackout": "loops/T07_blackout.ogg"
+ },
+ "layers": {
+  "AMB": "layers/T07_layer_AMB.ogg",
+  "L1": "layers/T07_layer_L1.ogg",
+  "L2": "layers/T07_layer_L2.ogg",
+  "L3": "layers/T07_layer_L3.ogg",
+  "L4": "layers/T07_layer_L4.ogg",
+  "L5": "layers/T07_layer_L5.ogg"
+ },
+ "stage_layer_gain_db": {
+  "stage1": {
+   "AMB": null,
+   "L1": 1.08,
+   "L2": null,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage2": {
+   "AMB": 1.9,
+   "L1": 1.1,
+   "L2": 1.9,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage3": {
+   "AMB": -1.16,
+   "L1": -2.76,
+   "L2": -1.96,
+   "L3": -1.16,
+   "L4": null,
+   "L5": null
+  },
+  "stage4": {
+   "AMB": 0.0,
+   "L1": -2.4,
+   "L2": -1.6,
+   "L3": -0.8,
+   "L4": 0.0,
+   "L5": null
+  },
+  "stage5": {
+   "AMB": 0.86,
+   "L1": -2.34,
+   "L2": -1.54,
+   "L3": -0.74,
+   "L4": 0.06,
+   "L5": 0.86
+  }
+ },
+ "layer_parts": {
+  "AMB": [
+   "roll"
+  ],
+  "L1": [
+   "guitar",
+   "rail"
+  ],
+  "L2": [
+   "lift",
+   "truck"
+  ],
+  "L3": [
+   "bass",
+   "accordion",
+   "violin"
+  ],
+  "L4": [
+   "frame",
+   "brush",
+   "far"
+  ],
+  "L5": [
+   "roadA",
+   "roadB",
+   "roadC"
+  ]
+ },
+ "oneshots": {
+  "exit": "oneshots/T07_exit.ogg",
+  "pickup": "oneshots/T07_pickup.ogg",
+  "event": "oneshots/T07_event.ogg"
+ },
+ "event_meaning": "車廂掛接完成",
+ "measured": {
+  "stage1": {
+   "lufs": -22.0,
+   "true_peak": -5.94,
+   "phone_lufs": -25.09,
+   "seconds": 68.571
+  },
+  "stage2": {
+   "lufs": -21.0,
+   "true_peak": -5.81,
+   "phone_lufs": -24.16,
+   "seconds": 68.571
+  },
+  "stage3": {
+   "lufs": -20.0,
+   "true_peak": -6.51,
+   "phone_lufs": -23.0,
+   "seconds": 68.571
+  },
+  "stage4": {
+   "lufs": -19.0,
+   "true_peak": -4.6,
+   "phone_lufs": -22.22,
+   "seconds": 68.571
+  },
+  "stage5": {
+   "lufs": -18.5,
+   "true_peak": -4.42,
+   "phone_lufs": -21.52,
+   "seconds": 68.571
+  },
+  "night": {
+   "lufs": -24.0,
+   "true_peak": -8.12,
+   "phone_lufs": -26.55,
+   "seconds": 68.571
+  },
+  "blackout": {
+   "lufs": -26.0,
+   "true_peak": -10.17,
+   "phone_lufs": -27.85,
+   "seconds": 68.571
+  },
+  "exit": {
+   "lufs": -21.0,
+   "true_peak": -7.87,
+   "phone_lufs": -21.5,
+   "seconds": 6.81,
+   "grid_beats": 8
+  },
+  "pickup": {
+   "lufs": -22.0,
+   "true_peak": -5.77,
+   "phone_lufs": -24.21,
+   "seconds": 2.907,
+   "grid_beats": 6
+  },
+  "event": {
+   "lufs": -18.5,
+   "true_peak": -4.68,
+   "phone_lufs": -19.9,
+   "seconds": 6.81,
+   "grid_beats": 8
+  }
+ },
+ "seam_step_db": {
+  "1": -21.3,
+  "2": -25.6,
+  "3": -30.0,
+  "4": -33.6,
+  "5": -34.2,
+  "night": -30.7,
+  "blackout": -180.0
+ },
+ "listen_cues": [
+  {
+   "sec": 0.0,
+   "text": "第1階 地下實驗室"
+  },
+  {
+   "sec": 34.3,
+   "text": "第2階 地下據點"
+  },
+  {
+   "sec": 68.6,
+   "text": "第3階 生存聚落"
+  },
+  {
+   "sec": 102.9,
+   "text": "第4階 軍事基地"
+  },
+  {
+   "sec": 137.1,
+   "text": "第5階 區域勢力"
+  },
+  {
+   "sec": 205.7,
+   "text": "句尾延音"
+  },
+  {
+   "sec": 211.2,
+   "text": "夜班稀疏版"
+  },
+  {
+   "sec": 245.4,
+   "text": "停電保底版"
+  }
+ ],
+ "audition": {
+  "cues": [
+   {
+    "sec": 0.0,
+    "beat": 0,
+    "text": "車輪壓過鐵軌接縫"
+   },
+   {
+    "sec": 4.29,
+    "beat": 9,
+    "text": "能源中樞亮起"
+   },
+   {
+    "sec": 8.57,
+    "beat": 18,
+    "text": "升降梯升上來"
+   },
+   {
+    "sec": 17.14,
+    "beat": 36,
+    "text": "出隧道，守備班列隊走過"
+   },
+   {
+    "sec": 22.86,
+    "beat": 48,
+    "text": "運補車一出一進"
+   },
+   {
+    "sec": 28.57,
+    "beat": 60,
+    "text": "停在最初那盞舊燈"
+   }
+  ],
+  "seconds": 35.74,
+  "lufs": -16.01,
+  "true_peak": -1.6,
+  "short_term_max": -14.62,
+  "phone_lufs": -18.85
+ },
+ "human_listened": false
+}

@@ -1,0 +1,1401 @@
+{
+ "sample_rate": 48000,
+ "rules": {
+  "quantize": "下一小節線；離場可在下一拍",
+  "exit": "任何狀態皆可直接淡出：1 小節；失利、救人、撤離、回程共用；不以首領死亡為條件",
+  "instance": "每首只存在一個播放實例；狀態用目標音量表示，重複觸發只改目標值，不新增播放",
+  "skip": "快翻、跳過或長停留不影響音樂位置；事件只認畫面與旗標",
+  "overlap": "同類事件不疊播"
+ },
+ "tracks": [
+  {
+   "id": "D01",
+   "title": "北渠舊泵站／找人",
+   "bpm": 84,
+   "bpm_exact": 83.99930000583329,
+   "meter": "4/4",
+   "key": "D 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 4388608
+   },
+   "beat_samples": 34286,
+   "bar_samples": 137144,
+   "start_segment": {
+    "samples": 548576,
+    "then_loop_at": 548576
+   },
+   "stems": {
+    "tube": "D01_tube",
+    "pluck": "D01_pluck",
+    "clock": "D01_clock",
+    "worker_high": "D01_worker_high",
+    "worker_low": "D01_worker_low",
+    "lead": "D01_lead"
+   },
+   "states": {
+    "full": {
+     "name": "兩人都救出",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "worker_high",
+      "worker_low",
+      "lead"
+     ],
+     "trigger": "兩旗標皆真，次序不限",
+     "fade_bars": 1,
+     "restore": "任一旗標取消→對應單人狀態",
+     "master": "D01_master_full.wav",
+     "lufs": -16.5
+    },
+    "search": {
+     "name": "尋人",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "lead"
+     ],
+     "trigger": "進入泵站",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -18.4
+    },
+    "worker_A": {
+     "name": "救出工人甲",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "worker_high",
+      "lead"
+     ],
+     "trigger": "工人甲救出旗標",
+     "fade_bars": 1,
+     "restore": "旗標取消→search",
+     "master": null,
+     "lufs": -17.5
+    },
+    "worker_B": {
+     "name": "救出工人乙",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "worker_low",
+      "lead"
+     ],
+     "trigger": "工人乙救出旗標",
+     "fade_bars": 1,
+     "restore": "旗標取消→search",
+     "master": null,
+     "lufs": -17.2
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D02",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "只留前兩音 D4–A4，由低、高木音各奏一音（第 9–10、21–22 小節），單簧管第 3 小節同樣截尾",
+   "chords_per_2_bars": [
+    "Dm9",
+    "Dm/C",
+    "Bbmaj7",
+    "Gm6",
+    "Dm",
+    "F/A",
+    "Gm9",
+    "A7sus4",
+    "Bbmaj7",
+    "C6",
+    "Dm/F",
+    "Gm7",
+    "Ebmaj7",
+    "Gm/D",
+    "Asus4",
+    "A5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D02",
+   "title": "泵站／重啟或拆泵",
+   "bpm": 84,
+   "bpm_exact": 83.99930000583329,
+   "meter": "4/4",
+   "key": "D 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 4388608
+   },
+   "beat_samples": 34286,
+   "bar_samples": 137144,
+   "start_segment": {
+    "samples": 548576,
+    "then_loop_at": 548576
+   },
+   "stems": {
+    "tube": "D02_tube",
+    "pluck": "D02_pluck",
+    "clock": "D02_clock",
+    "restart_water": "D02_restart_water",
+    "teardown_low": "D02_teardown_low",
+    "teardown_pipe": "D02_teardown_pipe",
+    "lead": "D02_lead"
+   },
+   "states": {
+    "restart": {
+     "name": "重啟",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "restart_water",
+      "lead"
+     ],
+     "trigger": "確認「重啟」選項",
+     "fade_bars": 2,
+     "restore": "取消／讀檔→undecided",
+     "master": "D02_master_restart.wav",
+     "lufs": -18.3
+    },
+    "teardown": {
+     "name": "拆泵",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "teardown_low",
+      "teardown_pipe",
+      "lead"
+     ],
+     "trigger": "確認「拆泵」選項",
+     "fade_bars": 2,
+     "restore": "取消／讀檔→undecided",
+     "master": "D02_master_teardown.wav",
+     "lufs": -18.3
+    },
+    "undecided": {
+     "name": "未選",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock",
+      "lead"
+     ],
+     "trigger": "進入抉擇畫面或重訪",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -20.2
+    },
+    "evac_no_victory": {
+     "name": "救齊即撤",
+     "stems": [
+      "tube",
+      "pluck",
+      "clock"
+     ],
+     "trigger": "兩人救出且離場，未處理首領",
+     "fade_bars": 1,
+     "restore": "不接勝利尾；直接淡出",
+     "master": null,
+     "lufs": -20.8
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D01",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": "遇 Nyx→B01：下一小節線起 1 小節淡出，B01 同時淡入（B01 不在本組，未實際對接）",
+   "memory_theme": "單簧管第 13 小節只留前兩音",
+   "chords_per_2_bars": [
+    "Dm9",
+    "Dm/C",
+    "Bbmaj7",
+    "Gm6",
+    "Dm",
+    "F/A",
+    "Gm9",
+    "A7sus4",
+    "Bbmaj7",
+    "C6",
+    "Dm/F",
+    "Gm7",
+    "Ebmaj7",
+    "Gm/D",
+    "Asus4",
+    "A5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D03",
+   "title": "軸承修配廠／兩間工場",
+   "bpm": 100,
+   "bpm_exact": 100.0,
+   "meter": "4/4",
+   "key": "A 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3686400
+   },
+   "beat_samples": 28800,
+   "bar_samples": 115200,
+   "start_segment": {
+    "samples": 460800,
+    "then_loop_at": 460800
+   },
+   "stems": {
+    "lathe_open": "D03_lathe_open",
+    "lathe_wall": "D03_lathe_wall",
+    "press_open": "D03_press_open",
+    "press_wall": "D03_press_wall",
+    "wood_near": "D03_wood_near",
+    "bass": "D03_bass",
+    "bed": "D03_bed",
+    "lead": "D03_lead"
+   },
+   "states": {
+    "in_lathe_room": {
+     "name": "人在車床間",
+     "stems": [
+      "lathe_open",
+      "press_wall",
+      "wood_near",
+      "bass",
+      "bed",
+      "lead"
+     ],
+     "trigger": "玩家位於左側工間",
+     "fade_bars": 1,
+     "restore": "換房→in_press_room",
+     "master": "D03_master_in_lathe_room.wav",
+     "lufs": -18.5
+    },
+    "in_press_room": {
+     "name": "人在壓機間",
+     "stems": [
+      "lathe_wall",
+      "press_open",
+      "wood_near",
+      "bass",
+      "bed",
+      "lead"
+     ],
+     "trigger": "玩家位於右側工間",
+     "fade_bars": 1,
+     "restore": "換房→in_lathe_room",
+     "master": null,
+     "lufs": -18.3
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D04",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Am9",
+    "Am",
+    "Fmaj7",
+    "Am/E",
+    "Dm7",
+    "Am",
+    "G6",
+    "Em7",
+    "Am",
+    "C/G",
+    "Fmaj7",
+    "Em7",
+    "Dm9",
+    "Bm7b5",
+    "Esus4",
+    "E5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D04",
+   "title": "修配廠／捲門開啟",
+   "bpm": 100,
+   "bpm_exact": 100.0,
+   "meter": "4/4",
+   "key": "A 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3686400
+   },
+   "beat_samples": 28800,
+   "bar_samples": 115200,
+   "start_segment": {
+    "samples": 460800,
+    "then_loop_at": 460800
+   },
+   "stems": {
+    "lathe_open": "D04_lathe_open",
+    "press_open": "D04_press_open",
+    "wood_near": "D04_wood_near",
+    "bass": "D04_bass",
+    "bed": "D04_bed",
+    "answer": "D04_answer",
+    "lead": "D04_lead"
+   },
+   "states": {
+    "production": {
+     "name": "生產恢復",
+     "stems": [
+      "lathe_open",
+      "press_open",
+      "wood_near",
+      "bass",
+      "bed",
+      "lead",
+      "answer"
+     ],
+     "trigger": "生產恢復旗標",
+     "fade_bars": 1,
+     "restore": "停產→door_open",
+     "master": "D04_master_production.wav",
+     "lufs": -17.0
+    },
+    "door_open": {
+     "name": "捲門開啟",
+     "stems": [
+      "lathe_open",
+      "press_open",
+      "wood_near",
+      "bass",
+      "bed",
+      "lead"
+     ],
+     "trigger": "中央捲門升到通行高度",
+     "fade_bars": 2,
+     "restore": "關門→D03 所在房間，同樣 2 小節",
+     "master": null,
+     "lufs": -17.2
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead",
+     "answer"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D03",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Am9",
+    "Am",
+    "Fmaj7",
+    "Am/E",
+    "Dm7",
+    "Am",
+    "G6",
+    "Em7",
+    "Am",
+    "C/G",
+    "Fmaj7",
+    "Em7",
+    "Dm9",
+    "Bm7b5",
+    "Esus4",
+    "E5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D05",
+   "title": "七巷舊溫室／綠苗",
+   "bpm": 76,
+   "bpm_exact": 75.99947222588732,
+   "meter": "4/4",
+   "key": "G 大調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 4850560
+   },
+   "beat_samples": 37895,
+   "bar_samples": 151580,
+   "start_segment": {
+    "samples": 606320,
+    "then_loop_at": 606320
+   },
+   "stems": {
+    "bottle": "D05_bottle",
+    "pluck": "D05_pluck",
+    "brush": "D05_brush",
+    "work_root": "D05_work_root",
+    "work_fifth": "D05_work_fifth",
+    "work_sixth": "D05_work_sixth"
+   },
+   "states": {
+    "all_tended": {
+     "name": "三處完成",
+     "stems": [
+      "bottle",
+      "pluck",
+      "brush",
+      "work_root",
+      "work_fifth",
+      "work_sixth"
+     ],
+     "trigger": "三工作點完成",
+     "fade_bars": 1,
+     "restore": "枯葉狀態→D06",
+     "master": "D05_master_all_tended.wav",
+     "lufs": -17.1
+    },
+    "untouched": {
+     "name": "未照料",
+     "stems": [
+      "bottle",
+      "pluck",
+      "brush"
+     ],
+     "trigger": "進入溫室（綠）",
+     "fade_bars": 2,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -17.7
+    },
+    "one_tended": {
+     "name": "一處完成",
+     "stems": [
+      "bottle",
+      "pluck",
+      "brush",
+      "work_root"
+     ],
+     "trigger": "任一工作點完成",
+     "fade_bars": 1,
+     "restore": "取消→減一層",
+     "master": null,
+     "lufs": -17.5
+    },
+    "two_tended": {
+     "name": "兩處完成",
+     "stems": [
+      "bottle",
+      "pluck",
+      "brush",
+      "work_root",
+      "work_fifth"
+     ],
+     "trigger": "任兩工作點完成",
+     "fade_bars": 1,
+     "restore": "取消→減一層",
+     "master": null,
+     "lufs": -17.2
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "bottle"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D06",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "三個工作點為移調後的第 1、5、6 級（G–D–E），刻意缺第三級",
+   "chords_per_2_bars": [
+    "G",
+    "G/B",
+    "Cadd9",
+    "G",
+    "Em7",
+    "Cmaj7",
+    "Am7",
+    "Dsus4",
+    "G",
+    "D7sus4",
+    "Em7",
+    "Cmaj7",
+    "Am7",
+    "G/B",
+    "C6",
+    "Dsus4"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D06",
+   "title": "溫室／枯葉",
+   "bpm": 76,
+   "bpm_exact": 75.99947222588732,
+   "meter": "4/4",
+   "key": "G 大調借小調六級",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 4850560
+   },
+   "beat_samples": 37895,
+   "bar_samples": 151580,
+   "start_segment": {
+    "samples": 606320,
+    "then_loop_at": 606320
+   },
+   "stems": {
+    "bottle_wilt": "D06_bottle_wilt",
+    "pluck": "D06_pluck",
+    "brush": "D06_brush",
+    "minor_sixth": "D06_minor_sixth"
+   },
+   "states": {
+    "wilted": {
+     "name": "枯葉",
+     "stems": [
+      "bottle_wilt",
+      "pluck",
+      "brush",
+      "minor_sixth"
+     ],
+     "trigger": "枯葉狀態旗標（替換，不耗資源）",
+     "fade_bars": 2,
+     "restore": "清理完成→D05，2 小節",
+     "master": "D06_master_wilted.wav",
+     "lufs": -19.5
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "bottle_wilt"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D05",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Gm",
+    "Gm/Bb",
+    "Cm9",
+    "Gm",
+    "Ebmaj7",
+    "Cm7",
+    "Am7b5",
+    "Dsus4",
+    "Gm",
+    "D7sus4",
+    "Ebmaj7",
+    "Cm7",
+    "Am7b5",
+    "Gm/Bb",
+    "Cm6",
+    "Dsus4"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D07",
+   "title": "外環廢料場／北位",
+   "bpm": 110,
+   "bpm_exact": 109.99923611641586,
+   "meter": "4/4",
+   "key": "E 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3351296
+   },
+   "beat_samples": 26182,
+   "bar_samples": 104728,
+   "start_segment": {
+    "samples": 418912,
+    "then_loop_at": 418912
+   },
+   "stems": {
+    "scrap": "D07_scrap",
+    "hull": "D07_hull",
+    "pulse": "D07_pulse",
+    "south_open": "D07_south_open",
+    "lead": "D07_lead"
+   },
+   "states": {
+    "north_idle": {
+     "name": "北位待命",
+     "stems": [
+      "scrap",
+      "hull",
+      "pulse",
+      "south_open",
+      "lead"
+     ],
+     "trigger": "進入廢料場，吊臂在北",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": "D07_master_north_idle.wav",
+     "lufs": -18.7
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D08",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Em9no3",
+    "Em9no3",
+    "C5add9",
+    "C5add9",
+    "Am9no3",
+    "Am9no3",
+    "B7sus4",
+    "B7sus4",
+    "Em9no3",
+    "G5add9",
+    "A/C#",
+    "C5add9",
+    "Am9no3",
+    "F#m7no3",
+    "B7sus4",
+    "B5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D08",
+   "title": "廢料場／南位",
+   "bpm": 110,
+   "bpm_exact": 109.99923611641586,
+   "meter": "4/4",
+   "key": "E 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3351296
+   },
+   "beat_samples": 26182,
+   "bar_samples": 104728,
+   "start_segment": {
+    "samples": 418912,
+    "then_loop_at": 418912
+   },
+   "stems": {
+    "scrap": "D08_scrap",
+    "hull": "D08_hull",
+    "mid_register": "D08_mid_register",
+    "south_open": "D08_south_open",
+    "south_complete": "D08_south_complete",
+    "crane_bow": "D08_crane_bow",
+    "lead": "D08_lead"
+   },
+   "states": {
+    "landed_south": {
+     "name": "落於南位",
+     "stems": [
+      "scrap",
+      "hull",
+      "mid_register",
+      "south_open",
+      "lead",
+      "crane_bow",
+      "south_complete"
+     ],
+     "trigger": "南位落定",
+     "fade_bars": 1,
+     "restore": "再起吊→hoisting",
+     "master": "D08_master_landed_south.wav",
+     "lufs": -16.3
+    },
+    "hoisting": {
+     "name": "吊運中",
+     "stems": [
+      "scrap",
+      "hull",
+      "mid_register",
+      "south_open",
+      "lead",
+      "crane_bow"
+     ],
+     "trigger": "吊運開始",
+     "fade_bars": 1,
+     "restore": "中斷→hover；放回北位→back_north",
+     "master": null,
+     "lufs": -17.0
+    },
+    "overhead": {
+     "name": "過頂",
+     "stems": [
+      "scrap",
+      "hull",
+      "south_open",
+      "crane_bow",
+      "lead"
+     ],
+     "trigger": "吊物進入過頂區",
+     "fade_bars": 1,
+     "restore": "離開過頂區→hoisting",
+     "master": null,
+     "lufs": -17.8
+    },
+    "hover": {
+     "name": "懸停",
+     "stems": [
+      "scrap",
+      "hull",
+      "south_open",
+      "crane_bow"
+     ],
+     "trigger": "吊運被打斷",
+     "fade_bars": 1,
+     "restore": "繼續→hoisting／overhead；可無限停留",
+     "master": null,
+     "lufs": -18.2
+    },
+    "back_north": {
+     "name": "放回北位",
+     "stems": [
+      "scrap",
+      "hull",
+      "mid_register",
+      "south_open",
+      "lead"
+     ],
+     "trigger": "北位落定",
+     "fade_bars": 1,
+     "restore": "等同 D07 的編制",
+     "master": null,
+     "lufs": -18.1
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D07",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Em9no3",
+    "Em9no3",
+    "C5add9",
+    "C5add9",
+    "Am9no3",
+    "Am9no3",
+    "B7sus4",
+    "B7sus4",
+    "Em9no3",
+    "G5add9",
+    "A/C#",
+    "C5add9",
+    "Am9no3",
+    "F#m7no3",
+    "B7sus4",
+    "B5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D09",
+   "title": "折返線月台／護送上車",
+   "bpm": 104,
+   "bpm_exact": 104.0011555683952,
+   "meter": "4/4",
+   "key": "B 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3544576
+   },
+   "beat_samples": 27692,
+   "bar_samples": 110768,
+   "start_segment": {
+    "samples": 443072,
+    "then_loop_at": 443072
+   },
+   "stems": {
+    "wheels": "D09_wheels",
+    "drive": "D09_drive",
+    "calls": "D09_calls",
+    "shield_open": "D09_shield_open",
+    "lead": "D09_lead"
+   },
+   "states": {
+    "escort": {
+     "name": "護送",
+     "stems": [
+      "wheels",
+      "calls",
+      "drive",
+      "lead"
+     ],
+     "trigger": "開門或護送開始",
+     "fade_bars": 1,
+     "restore": "護送暫停→approach",
+     "master": "D09_master_escort.wav",
+     "lufs": -17.4
+    },
+    "shield_down": {
+     "name": "護盾已開",
+     "stems": [
+      "wheels",
+      "calls",
+      "drive",
+      "lead",
+      "shield_open"
+     ],
+     "trigger": "ShieldBroken（普攻累積或反擊共用同一事件）",
+     "fade_bars": 0.5,
+     "restore": "護盾恢復→escort",
+     "master": null,
+     "lufs": -16.8
+    },
+    "approach": {
+     "name": "列車遠到",
+     "stems": [
+      "wheels",
+      "calls"
+     ],
+     "trigger": "進入月台",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -22.0
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead",
+     "calls"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D10",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": "雙首領入場→B04：下一小節線起 1 小節交叉（未實際對接）",
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "Bm9",
+    "Bm/A",
+    "Gmaj7",
+    "Em9",
+    "Bm",
+    "F#m7",
+    "G6",
+    "Asus4",
+    "Bm",
+    "D/A",
+    "Gmaj7",
+    "Em9",
+    "C#m7b5",
+    "G/B",
+    "F#sus4",
+    "F#5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D10",
+   "title": "月台／回程留一節",
+   "bpm": 104,
+   "bpm_exact": 104.0011555683952,
+   "meter": "4/4",
+   "key": "B 小調",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3544576
+   },
+   "beat_samples": 27692,
+   "bar_samples": 110768,
+   "start_segment": {
+    "samples": 443072,
+    "then_loop_at": 443072
+   },
+   "stems": {
+    "wheels": "D10_wheels",
+    "bass": "D10_bass",
+    "bed": "D10_bed",
+    "crew_first": "D10_crew_first",
+    "pump_first": "D10_pump_first",
+    "voice1": "D10_voice1",
+    "voice2": "D10_voice2"
+   },
+   "states": {
+    "all_returned": {
+     "name": "列車重回",
+     "stems": [
+      "wheels",
+      "bass",
+      "bed",
+      "voice1",
+      "crew_first",
+      "pump_first",
+      "voice2"
+     ],
+     "trigger": "列車重回旗標",
+     "fade_bars": 1,
+     "restore": "離站→前一狀態",
+     "master": "D10_master_all_returned.wav",
+     "lufs": -16.6
+    },
+    "one_car_waiting": {
+     "name": "留一節空車",
+     "stems": [
+      "wheels",
+      "bass",
+      "bed",
+      "voice1"
+     ],
+     "trigger": "回程、車門空著",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -19.3
+    },
+    "crew_first": {
+     "name": "先載工班",
+     "stems": [
+      "wheels",
+      "bass",
+      "bed",
+      "voice1",
+      "crew_first"
+     ],
+     "trigger": "工班上車旗標",
+     "fade_bars": 1,
+     "restore": "下車→移除",
+     "master": null,
+     "lufs": -18.5
+    },
+    "pump_first": {
+     "name": "先載泵",
+     "stems": [
+      "wheels",
+      "bass",
+      "bed",
+      "voice1",
+      "pump_first"
+     ],
+     "trigger": "泵上車旗標",
+     "fade_bars": 1,
+     "restore": "卸下→移除",
+     "master": null,
+     "lufs": -17.5
+    },
+    "both_loaded_waiting": {
+     "name": "兩者已載、列車未回",
+     "stems": [
+      "wheels",
+      "bass",
+      "bed",
+      "voice1",
+      "crew_first",
+      "pump_first"
+     ],
+     "trigger": "兩旗標皆真",
+     "fade_bars": 1,
+     "restore": "任一取消→對應狀態",
+     "master": null,
+     "lufs": -17.0
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "voice1",
+     "voice2"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D09",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "全組唯一完整句：第 19 小節 D4 A4｜B4 F♯4 由兩聲部各奏一半，第二聲部未回來就不完整",
+   "chords_per_2_bars": [
+    "Bm9",
+    "Bm/A",
+    "Gmaj7",
+    "Em9",
+    "Bm",
+    "F#m7",
+    "G6",
+    "Asus4",
+    "Bm",
+    "D/A",
+    "Gmaj7",
+    "Em9",
+    "C#m7b5",
+    "G/B",
+    "F#sus4",
+    "F#5"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D11",
+   "title": "茶山引水閘／兩道閘輪",
+   "bpm": 96,
+   "bpm_exact": 96.0,
+   "meter": "4/4",
+   "key": "E 羽調式",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3840000
+   },
+   "beat_samples": 30000,
+   "bar_samples": 120000,
+   "start_segment": {
+    "samples": 480000,
+    "then_loop_at": 480000
+   },
+   "stems": {
+    "courtyard": "D11_courtyard",
+    "west_bamboo_first": "D11_west_bamboo_first",
+    "east_ruan_second": "D11_east_ruan_second",
+    "east_ruan_first": "D11_east_ruan_first",
+    "west_bamboo_second": "D11_west_bamboo_second",
+    "high_slide": "D11_high_slide",
+    "lead": "D11_lead"
+   },
+   "states": {
+    "both_west_first": {
+     "name": "西先東後",
+     "stems": [
+      "courtyard",
+      "lead",
+      "west_bamboo_first",
+      "east_ruan_second"
+     ],
+     "trigger": "西先、東後",
+     "fade_bars": 1,
+     "restore": "關任一→單閘",
+     "master": "D11_master_both_west_first.wav",
+     "lufs": -18.9
+    },
+    "both_east_first": {
+     "name": "東先西後",
+     "stems": [
+      "courtyard",
+      "lead",
+      "east_ruan_first",
+      "west_bamboo_second"
+     ],
+     "trigger": "東先、西後",
+     "fade_bars": 1,
+     "restore": "關任一→單閘",
+     "master": null,
+     "lufs": -18.9
+    },
+    "west_only": {
+     "name": "只開西閘",
+     "stems": [
+      "courtyard",
+      "lead",
+      "west_bamboo_first"
+     ],
+     "trigger": "西閘先轉",
+     "fade_bars": 1,
+     "restore": "關閘→no_gate",
+     "master": null,
+     "lufs": -20.0
+    },
+    "east_only": {
+     "name": "只開東閘",
+     "stems": [
+      "courtyard",
+      "lead",
+      "east_ruan_first"
+     ],
+     "trigger": "東閘先轉",
+     "fade_bars": 1,
+     "restore": "關閘→no_gate",
+     "master": null,
+     "lufs": -20.0
+    },
+    "high_fight": {
+     "name": "高處戰鬥",
+     "stems": [
+      "courtyard",
+      "lead",
+      "west_bamboo_first",
+      "east_ruan_second",
+      "high_slide"
+     ],
+     "trigger": "高處接戰；疊在任一閘狀態上",
+     "fade_bars": 1,
+     "restore": "脫戰→原狀態",
+     "master": null,
+     "lufs": -18.4
+    },
+    "no_gate": {
+     "name": "未轉閘",
+     "stems": [
+      "courtyard",
+      "lead"
+     ],
+     "trigger": "進入石庭",
+     "fade_bars": 1,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -21.5
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "lead",
+     "high_slide"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D12",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": "→B05：同為 96 BPM，小節線對齊 2 小節淡接（未實際對接）",
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "E5",
+    "E5",
+    "Asus",
+    "E5",
+    "G6",
+    "D5",
+    "Bsus",
+    "E5",
+    "E5",
+    "G6",
+    "Asus",
+    "D5",
+    "G6",
+    "Asus",
+    "Bsus",
+    "Bsus"
+   ],
+   "proposal": true
+  },
+  {
+   "id": "D12",
+   "title": "茶山／供水後護送",
+   "bpm": 96,
+   "bpm_exact": 96.0,
+   "meter": "4/4",
+   "key": "E 羽調式",
+   "bars": 32,
+   "loop": {
+    "start": 0,
+    "end_exclusive": 3840000
+   },
+   "beat_samples": 30000,
+   "bar_samples": 120000,
+   "start_segment": {
+    "samples": 480000,
+    "then_loop_at": 480000
+   },
+   "stems": {
+    "courtyard": "D12_courtyard",
+    "xiao": "D12_xiao",
+    "flow": "D12_flow",
+    "sides_echo": "D12_sides_echo",
+    "bed": "D12_bed",
+    "escort": "D12_escort"
+   },
+   "states": {
+    "peaceful": {
+     "name": "和平通行",
+     "stems": [
+      "courtyard",
+      "xiao",
+      "flow",
+      "sides_echo",
+      "bed"
+     ],
+     "trigger": "通行、無護送",
+     "fade_bars": 2,
+     "restore": "起始→流動",
+     "master": "D12_master_peaceful.wav",
+     "lufs": -17.5
+    },
+    "friendly_escort": {
+     "name": "友方護船",
+     "stems": [
+      "courtyard",
+      "xiao",
+      "flow",
+      "sides_echo",
+      "bed",
+      "escort"
+     ],
+     "trigger": "友方護船開始",
+     "fade_bars": 1,
+     "restore": "護船結束→peaceful",
+     "master": null,
+     "lufs": -16.5
+    },
+    "stand_still": {
+     "name": "供水初起",
+     "stems": [
+      "courtyard",
+      "bed",
+      "xiao"
+     ],
+     "trigger": "供水完成",
+     "fade_bars": 2,
+     "restore": "起始狀態",
+     "master": null,
+     "lufs": -19.0
+    }
+   },
+   "dialogue_duck": {
+    "stems": [
+     "xiao"
+    ],
+    "gain_db": -12,
+    "fade_beats": 2
+   },
+   "partner": {
+    "track": "D11",
+    "sample_position": "same",
+    "shared": [
+     "tempo",
+     "length",
+     "gain"
+    ]
+   },
+   "handoff": null,
+   "memory_theme": "未使用",
+   "chords_per_2_bars": [
+    "E5",
+    "E5",
+    "Asus",
+    "E5",
+    "G6",
+    "D5",
+    "Bsus",
+    "E5",
+    "E5",
+    "G6",
+    "Asus",
+    "D5",
+    "G6",
+    "Asus",
+    "Bsus",
+    "Bsus"
+   ],
+   "proposal": true
+  }
+ ]
+}

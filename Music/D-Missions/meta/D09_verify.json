@@ -1,0 +1,43 @@
+{
+ "id": "D09",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "escort": {
+   "null_peak_db": -132.5,
+   "start_join_err_db": -138.5,
+   "aac_sec": 73.84,
+   "click_ratio": 0.017,
+   "click_vs_loop_max": 0.01,
+   "level_step_db": 9.03,
+   "level_step_rank": 27,
+   "level_step_max_db": 12.32,
+   "mono_loss_db": -1.0,
+   "phone_beat_corr": 0.49,
+   "phone_offbeat_corr": -0.06,
+   "center_1_4k_db": -12.3
+  },
+  "shield_down": {
+   "click_ratio": 0.016,
+   "click_vs_loop_max": 0.01,
+   "level_step_db": 9.71,
+   "level_step_rank": 28,
+   "level_step_max_db": 12.76,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.49,
+   "phone_offbeat_corr": -0.06,
+   "center_1_4k_db": -11.7
+  },
+  "approach": {
+   "click_ratio": 0.173,
+   "click_vs_loop_max": 0.006,
+   "level_step_db": 9.48,
+   "level_step_rank": 30,
+   "level_step_max_db": 10.4,
+   "mono_loss_db": -1.6,
+   "phone_beat_corr": 0.31,
+   "phone_offbeat_corr": -0.01,
+   "center_1_4k_db": -13.2
+  }
+ }
+}

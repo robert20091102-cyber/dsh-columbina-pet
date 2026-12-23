@@ -1,0 +1,136 @@
+{
+ "id": "L03c",
+ "title": "Nyx對斗篷女",
+ "place": "演武場・首領對首領",
+ "bpm": 128,
+ "meter": "4/4",
+ "key": "D 小調",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "drums": "對稱鼓組",
+  "bass": "對稱低音",
+  "left": "左側角色",
+  "right": "右側角色"
+ },
+ "default_off": [],
+ "sections": {
+  "loop": {
+   "bars": 32,
+   "loop": true,
+   "music_samples": 2880000,
+   "file_samples": 2880000,
+   "marks": [
+    [
+     0,
+     "甲先說"
+    ],
+    [
+     4,
+     "乙回答"
+    ],
+    [
+     12,
+     "兩側緊接"
+    ],
+    [
+     20,
+     "鏡像返回"
+    ]
+   ],
+   "stems": {
+    "drums": "stems/L03c_loop_drums.wav",
+    "bass": "stems/L03c_loop_bass.wav",
+    "left": "stems/L03c_loop_left.wav",
+    "right": "stems/L03c_loop_right.wav"
+   },
+   "mix": "L03c_loop.wav"
+  }
+ },
+ "alternates": [],
+ "ref": [
+  "loop",
+  [
+   "drums",
+   "bass",
+   "left",
+   "right"
+  ]
+ ],
+ "equal": [
+  [
+   "left",
+   "right"
+  ]
+ ],
+ "level_cut_db": 0.0,
+ "folder": "L03c_Nyx對斗篷女",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "loop": {
+    "秒": 60.0,
+    "檔案": {
+     "L03c_loop.wav": {
+      "LUFS": -20.5,
+      "峰值": -1.5,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -0.8,
+      "手機可播佔比_250以上": 0.54,
+      "接縫比": 0.51,
+      "接點本身比": 0.64
+     }
+    },
+    "分軌LUFS": {
+     "drums": -27.7,
+     "bass": -26.6,
+     "left": -24.8,
+     "right": -24.8
+    },
+    "離調音": [],
+    "音準_音分": {
+     "pad": [
+      -0.1,
+      10.4,
+      32
+     ],
+     "ny_c": [
+      -0.2,
+      2.9,
+      12
+     ],
+     "ck_g": [
+      -1.1,
+      4.3,
+      12
+     ],
+     "ck_v": [
+      -0.9,
+      4.2,
+      12
+     ],
+     "ny_s": [
+      -0.9,
+      3.6,
+      52
+     ]
+    }
+   }
+  },
+  "專項": {
+   "左右分軌響度差_LU": 0.0,
+   "低音左右對稱": true,
+   "兩側主句次數": [
+    6,
+    6
+   ],
+   "單聲道300Hz以上_一拍自相關": 0.64,
+   "半音相撞_重疊四分之三拍以上": 0,
+   "相撞清單": []
+  },
+  "問題": []
+ },
+ "note_count": {
+  "loop": 1336
+ }
+}

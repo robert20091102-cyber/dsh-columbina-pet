@@ -1,0 +1,202 @@
+{
+ "id": "J01",
+ "title": "基地井道",
+ "place": "地下基地垂直井道",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 80,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 3840000,
+ "smpl_end_inclusive": 3839999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J01_main.wav",
+  "J01_sparse1.wav",
+  "J01_sparse2.wav",
+  "J01_sparse3.wav",
+  "J01_state_vent_off.wav"
+ ],
+ "stems": {
+  "floor": {
+   "layer": "底噪",
+   "name": "井道空氣柱低風",
+   "default_on": true,
+   "files": [
+    "stems/J01_stem_floor.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -32.8
+  },
+  "vent": {
+   "layer": "設備",
+   "name": "遠處通風（可單獨關）",
+   "default_on": true,
+   "files": [
+    "stems/J01_stem_vent.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -33.4
+  },
+  "grille": {
+   "layer": "設備",
+   "name": "鬆動格柵",
+   "default_on": true,
+   "files": [
+    "stems/J01_stem_grille.wav",
+    "stems/J01_stem_grille_sparse1.wav",
+    "stems/J01_stem_grille_sparse2.wav",
+    "stems/J01_stem_grille_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -38.4
+  },
+  "water": {
+   "layer": "天候",
+   "name": "牆內慢水／滲水",
+   "default_on": true,
+   "files": [
+    "stems/J01_stem_water.wav",
+    "stems/J01_stem_water_sparse1.wav",
+    "stems/J01_stem_water_sparse2.wav",
+    "stems/J01_stem_water_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -33.4
+  }
+ },
+ "states": [
+  {
+   "id": "vent_off",
+   "zh": "電力不足：只關通風",
+   "off": [
+    "vent"
+   ],
+   "on": [],
+   "fade_out": 3.5,
+   "fade_in": 5.0,
+   "trigger": "電力狀態改為不足",
+   "restore": "供電恢復，5 秒淡入",
+   "file": "J01_state_vent_off.wav"
+  }
+ ],
+ "preview_gain_db": 9.1,
+ "folder": "J01_基地井道",
+ "qa": {
+  "分軌相加殘差_dBFS": -132.5,
+  "接縫": {
+   "J01_main.wav": {
+    "差分百分位": 77.2,
+    "能量落差百分位": 6.8,
+    "差分比檔內最大": 0.12
+   },
+   "J01_sparse1.wav": {
+    "差分百分位": 76.8,
+    "能量落差百分位": 5.1,
+    "差分比檔內最大": 0.12
+   },
+   "J01_sparse2.wav": {
+    "差分百分位": 72.7,
+    "能量落差百分位": 13.1,
+    "差分比檔內最大": 0.16
+   },
+   "J01_sparse3.wav": {
+    "差分百分位": 71.9,
+    "能量落差百分位": 2.5,
+    "差分比檔內最大": 0.22
+   },
+   "J01_state_vent_off.wav": {
+    "差分百分位": 79.7,
+    "能量落差百分位": 20.9,
+    "差分比檔內最大": 0.12
+   }
+  },
+  "響度_LUFS": {
+   "J01_main.wav": -28.0,
+   "J01_sparse1.wav": -28.9,
+   "J01_sparse2.wav": -29.5,
+   "J01_sparse3.wav": -29.9,
+   "J01_state_vent_off.wav": -29.5
+  },
+  "短時響度起伏_LU": {
+   "J01_main.wav": 2.8,
+   "J01_sparse1.wav": 1.9,
+   "J01_sparse2.wav": 1.8,
+   "J01_sparse3.wav": 1.5,
+   "J01_state_vent_off.wav": 4.2
+  },
+  "峰值_dBFS": {
+   "J01_main.wav": -10.6,
+   "J01_sparse1.wav": -13.5,
+   "J01_sparse2.wav": -13.5,
+   "J01_sparse3.wav": -15.2,
+   "J01_state_vent_off.wav": -11.3
+  },
+  "單聲道損失_dB": -2.7,
+  "頻帶響度_LUFS": {
+   "低_20_200": -33.1,
+   "中_200_1k": -29.8,
+   "中高_1k_4k": -43.3,
+   "高_4k_20k": -53.9,
+   "手機可播_250_8k": -30.4,
+   "錶針_2k_8k": -48.1
+  },
+  "左右相關_500_4k": 0.1,
+  "500Hz以上最突出純音_dB_Hz": [
+   2.6,
+   905
+  ],
+  "分軌響度_LUFS": {
+   "floor": -32.8,
+   "vent": -33.4,
+   "grille": -38.4,
+   "water": -33.4
+  },
+  "辨識度_中位與98百分位_dB": {
+   "floor": [
+    57.3,
+    58.0
+   ],
+   "vent": [
+    2.8,
+    6.7
+   ],
+   "grille": [
+    -30.3,
+    10.6
+   ],
+   "water": [
+    2.2,
+    13.3
+   ]
+  },
+  "問題": []
+ }
+}

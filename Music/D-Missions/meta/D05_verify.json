@@ -1,0 +1,54 @@
+{
+ "id": "D05",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "all_tended": {
+   "null_peak_db": -128.9,
+   "start_join_err_db": -138.5,
+   "aac_sec": 101.05,
+   "click_ratio": 0.077,
+   "click_vs_loop_max": 0.055,
+   "level_step_db": 20.54,
+   "level_step_rank": 32,
+   "level_step_max_db": 20.54,
+   "mono_loss_db": -0.6,
+   "phone_beat_corr": 0.32,
+   "phone_offbeat_corr": 0.01,
+   "center_1_4k_db": -12.8
+  },
+  "untouched": {
+   "click_ratio": 0.141,
+   "click_vs_loop_max": 0.055,
+   "level_step_db": 20.39,
+   "level_step_rank": 31,
+   "level_step_max_db": 22.07,
+   "mono_loss_db": -0.6,
+   "phone_beat_corr": 0.32,
+   "phone_offbeat_corr": 0.01,
+   "center_1_4k_db": -12.7
+  },
+  "one_tended": {
+   "click_ratio": 0.077,
+   "click_vs_loop_max": 0.055,
+   "level_step_db": 20.54,
+   "level_step_rank": 32,
+   "level_step_max_db": 20.54,
+   "mono_loss_db": -0.6,
+   "phone_beat_corr": 0.32,
+   "phone_offbeat_corr": 0.01,
+   "center_1_4k_db": -12.9
+  },
+  "two_tended": {
+   "click_ratio": 0.077,
+   "click_vs_loop_max": 0.055,
+   "level_step_db": 20.54,
+   "level_step_rank": 32,
+   "level_step_max_db": 20.54,
+   "mono_loss_db": -0.6,
+   "phone_beat_corr": 0.32,
+   "phone_offbeat_corr": 0.01,
+   "center_1_4k_db": -12.9
+  }
+ }
+}

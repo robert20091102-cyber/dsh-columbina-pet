@@ -1,0 +1,245 @@
+{
+ "id": "F12",
+ "title": "日蝕",
+ "place": "晷司・瑟菈／主爐日晷宮",
+ "base": "B12",
+ "bpm": 90,
+ "meter": "4/4",
+ "key": "D 小調向 D 大調借色",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 2048000,
+ "loop_seconds": 42.6667,
+ "interface_bars": 2,
+ "interface_samples": 256000,
+ "exit_rule": "復電：黑球停在 D，電鋼琴 D4–A4 兩個純音收尾。停爐另用 halt 出口，第二小節第一拍起完全靜止。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 2600,
+    "db_at_100": -6,
+    "octaves": 1.3
+   },
+   {
+    "b_stem": "threat",
+    "hz": 2200,
+    "db_at_100": -4,
+    "octaves": 1.1
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "threat",
+    "hz": 147,
+    "db_at_100": -3,
+    "octaves": 0.9
+   },
+   {
+    "b_stem": "theme",
+    "hz": 260,
+    "db_at_100": -1.5,
+    "octaves": 0.7
+   }
+  ]
+ },
+ "preview_gain_db": 10.6,
+ "marks": [
+  [
+   1,
+   "D 不動，色彩音每小節換"
+  ],
+  [
+   8,
+   "借到 F♯"
+  ]
+ ],
+ "files": {
+  "F12_loop_air_thin.wav": {
+   "samples": 2048000,
+   "seconds": 42.6667,
+   "lufs": -35.0,
+   "sample_peak_db": -18.5,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 2048000
+  },
+  "F12_loop_air_dense.wav": {
+   "samples": 2048000,
+   "seconds": 42.6667,
+   "lufs": -31.0,
+   "sample_peak_db": -18.4,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 2048000
+  },
+  "F12_loop_con_thin.wav": {
+   "samples": 2048000,
+   "seconds": 42.6667,
+   "lufs": -34.5,
+   "sample_peak_db": -23.3,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 2048000
+  },
+  "F12_loop_con_dense.wav": {
+   "samples": 2048000,
+   "seconds": 42.6667,
+   "lufs": -30.5,
+   "sample_peak_db": -18.6,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 2048000
+  },
+  "F12_loop_mix100.wav": {
+   "samples": 2048000,
+   "seconds": 42.6667,
+   "lufs": -26.5,
+   "sample_peak_db": -13.1,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 2048000
+  },
+  "F12_enter_cue_air.wav": {
+   "samples": 424000,
+   "seconds": 8.8333,
+   "lufs": -34.0,
+   "sample_peak_db": -21.7,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_enter_cue_con.wav": {
+   "samples": 424000,
+   "seconds": 8.8333,
+   "lufs": -33.3,
+   "sample_peak_db": -23.6,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_exit_cue_air.wav": {
+   "samples": 472000,
+   "seconds": 9.8333,
+   "lufs": -99.0,
+   "sample_peak_db": -180.0,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_exit_cue_con.wav": {
+   "samples": 472000,
+   "seconds": 9.8333,
+   "lufs": -36.1,
+   "sample_peak_db": -25.9,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_halt_cue_air.wav": {
+   "samples": 304000,
+   "seconds": 6.3333,
+   "lufs": -39.1,
+   "sample_peak_db": -29.8,
+   "role": "空氣天候停爐單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_halt_cue_con.wav": {
+   "samples": 304000,
+   "seconds": 6.3333,
+   "lufs": -34.3,
+   "sample_peak_db": -25.1,
+   "role": "異物污染停爐單發，2 小節＋尾音",
+   "music_samples": 256000
+  },
+  "F12_enter_baked80.wav": {
+   "samples": 424000,
+   "seconds": 8.8333,
+   "lufs": -28.4,
+   "sample_peak_db": -16.7,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 256000
+  },
+  "F12_exit_baked80.wav": {
+   "samples": 472000,
+   "seconds": 9.8333,
+   "lufs": -31.1,
+   "sample_peak_db": -19.8,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 256000
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.0,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.43,
+    0.02
+   ],
+   "air_dense": [
+    0.49,
+    0.18
+   ],
+   "con_thin": [
+    1.01,
+    0.11
+   ],
+   "con_dense": [
+    0.4,
+    0.06
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 80,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   9
+  ],
+  "接口音_exit": [
+   2,
+   9
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -35.0,
+    -34.5,
+    -31.7
+   ],
+   "80%": [
+    -31.0,
+    -31.0,
+    -28.0
+   ],
+   "100%": [
+    -29.5,
+    -29.4,
+    -26.5
+   ]
+  },
+  "峰值_dBFS": -13.1,
+  "單聲道損失_dB": {
+   "air_thin": -2.7,
+   "air_dense": -3.3,
+   "con_thin": -1.1,
+   "con_dense": -1.8,
+   "mix": -2.4
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.74,
+   -27.6
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -19.0,
+  "F_100_LUFS": -26.2,
+  "疊合_LUFS": -18.7,
+  "峰值_dBFS": -1.5,
+  "主題高出F_dB": [
+   16.2,
+   6.2
+  ],
+  "長度差_samples": 0
+ }
+}

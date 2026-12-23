@@ -1,0 +1,128 @@
+{
+ "id": "B01",
+ "title": "Nyx",
+ "place": "北渠舊泵站",
+ "bpm": 84,
+ "meter": "4/4",
+ "key": "D 小調",
+ "sample_rate": 48000,
+ "colours": [
+  "管中悶弦（悶音撥弦）",
+  "暖銅共鳴（銅管壁）",
+  "展翼滑音／左側低弦"
+ ],
+ "stems": {
+  "field": "場域",
+  "pulse": "脈搏",
+  "theme": "主題",
+  "threat": "威脅"
+ },
+ "note": "mix = 四分軌直接相加；loop 檔整檔循環 (0 → file_samples)；非循環段在 music_samples 接下一段，其後為可疊放的尾音。",
+ "sections": {
+  "intro": {
+   "name": "封場引入",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 548571,
+   "file_samples": 740571,
+   "seconds": 11.429,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -22.6,
+   "sample_peak_db": -4.62,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B01_intro.ogg",
+   "stems": {
+    "field": "B01_intro_field.ogg",
+    "pulse": "B01_intro_pulse.ogg",
+    "theme": "B01_intro_theme.ogg",
+    "threat": "B01_intro_threat.ogg"
+   }
+  },
+  "p1": {
+   "name": "一階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 4388571,
+   "file_samples": 4388571,
+   "seconds": 91.429,
+   "loop_start": 0,
+   "loop_end": 4388571,
+   "lufs": -21.4,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.01,
+   "limited_pct": 0.0,
+   "mix": "B01_p1_loop.ogg",
+   "stems": {
+    "field": "B01_p1_loop_field.ogg",
+    "pulse": "B01_p1_loop_pulse.ogg",
+    "theme": "B01_p1_loop_theme.ogg",
+    "threat": "B01_p1_loop_threat.ogg"
+   }
+  },
+  "trans": {
+   "name": "轉階",
+   "bars": 2,
+   "loop": false,
+   "music_samples": 274286,
+   "file_samples": 466286,
+   "seconds": 5.714,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -18.4,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.3,
+   "limited_pct": 0.44,
+   "mix": "B01_trans.ogg",
+   "stems": {
+    "field": "B01_trans_field.ogg",
+    "pulse": "B01_trans_pulse.ogg",
+    "theme": "B01_trans_theme.ogg",
+    "threat": "B01_trans_threat.ogg"
+   }
+  },
+  "p2": {
+   "name": "二階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 4388571,
+   "file_samples": 4388571,
+   "seconds": 91.429,
+   "loop_start": 0,
+   "loop_end": 4388571,
+   "lufs": -18.6,
+   "sample_peak_db": -1.8,
+   "limit_db": -2.58,
+   "limited_pct": 1.61,
+   "mix": "B01_p2_loop.ogg",
+   "stems": {
+    "field": "B01_p2_loop_field.ogg",
+    "pulse": "B01_p2_loop_pulse.ogg",
+    "theme": "B01_p2_loop_theme.ogg",
+    "threat": "B01_p2_loop_threat.ogg"
+   }
+  },
+  "out": {
+   "name": "脫戰",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 548571,
+   "file_samples": 884571,
+   "seconds": 11.429,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -22.8,
+   "sample_peak_db": -3.28,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B01_out.ogg",
+   "stems": {
+    "field": "B01_out_field.ogg",
+    "pulse": "B01_out_pulse.ogg",
+    "theme": "B01_out_theme.ogg",
+    "threat": "B01_out_threat.ogg"
+   }
+  }
+ }
+}

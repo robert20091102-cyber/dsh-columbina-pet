@@ -1,0 +1,128 @@
+{
+ "id": "B03",
+ "title": "蝕刻官",
+ "place": "轉播塔・消磁檔案廳",
+ "bpm": 124,
+ "meter": "4/4",
+ "key": "F♯ 小調",
+ "sample_rate": 48000,
+ "colours": [
+  "打字機簧片",
+  "帶笑意的中提琴",
+  "乾鋼琴"
+ ],
+ "stems": {
+  "field": "場域",
+  "pulse": "脈搏",
+  "theme": "主題",
+  "threat": "威脅"
+ },
+ "note": "mix = 四分軌直接相加；loop 檔整檔循環 (0 → file_samples)；非循環段在 music_samples 接下一段，其後為可疊放的尾音。",
+ "sections": {
+  "intro": {
+   "name": "封場引入",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 371613,
+   "file_samples": 563613,
+   "seconds": 7.742,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -25.7,
+   "sample_peak_db": -4.65,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B03_intro.ogg",
+   "stems": {
+    "field": "B03_intro_field.ogg",
+    "pulse": "B03_intro_pulse.ogg",
+    "theme": "B03_intro_theme.ogg",
+    "threat": "B03_intro_threat.ogg"
+   }
+  },
+  "p1": {
+   "name": "一階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 2972903,
+   "file_samples": 2972903,
+   "seconds": 61.935,
+   "loop_start": 0,
+   "loop_end": 2972903,
+   "lufs": -18.4,
+   "sample_peak_db": -1.82,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B03_p1_loop.ogg",
+   "stems": {
+    "field": "B03_p1_loop_field.ogg",
+    "pulse": "B03_p1_loop_pulse.ogg",
+    "theme": "B03_p1_loop_theme.ogg",
+    "threat": "B03_p1_loop_threat.ogg"
+   }
+  },
+  "trans": {
+   "name": "轉階",
+   "bars": 2,
+   "loop": false,
+   "music_samples": 185806,
+   "file_samples": 377806,
+   "seconds": 3.871,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -20.4,
+   "sample_peak_db": -1.8,
+   "limit_db": -1.92,
+   "limited_pct": 0.78,
+   "mix": "B03_trans.ogg",
+   "stems": {
+    "field": "B03_trans_field.ogg",
+    "pulse": "B03_trans_pulse.ogg",
+    "theme": "B03_trans_theme.ogg",
+    "threat": "B03_trans_threat.ogg"
+   }
+  },
+  "p2": {
+   "name": "二階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 2972903,
+   "file_samples": 2972903,
+   "seconds": 61.935,
+   "loop_start": 0,
+   "loop_end": 2972903,
+   "lufs": -18.1,
+   "sample_peak_db": -1.8,
+   "limit_db": -3.15,
+   "limited_pct": 2.5,
+   "mix": "B03_p2_loop.ogg",
+   "stems": {
+    "field": "B03_p2_loop_field.ogg",
+    "pulse": "B03_p2_loop_pulse.ogg",
+    "theme": "B03_p2_loop_theme.ogg",
+    "threat": "B03_p2_loop_threat.ogg"
+   }
+  },
+  "out": {
+   "name": "脫戰",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 371613,
+   "file_samples": 707613,
+   "seconds": 7.742,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -17.6,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.38,
+   "limited_pct": 0.49,
+   "mix": "B03_out.ogg",
+   "stems": {
+    "field": "B03_out_field.ogg",
+    "pulse": "B03_out_pulse.ogg",
+    "theme": "B03_out_theme.ogg",
+    "threat": "B03_out_threat.ogg"
+   }
+  }
+ }
+}

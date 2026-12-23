@@ -1,0 +1,229 @@
+{
+ "id": "F07",
+ "title": "雪的方向變了",
+ "place": "霜蟬／雪渡斷橋臺",
+ "base": "B07",
+ "bpm": 112,
+ "meter": "4/4",
+ "key": "A 羽調式（A C D E G）",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1645714,
+ "loop_seconds": 34.2857,
+ "interface_bars": 2,
+ "interface_samples": 205714,
+ "exit_rule": "雪止：霧先收，之後只留一枚沒有殘響的 E5。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 3200,
+    "db_at_100": -4,
+    "octaves": 1.2
+   },
+   {
+    "b_stem": "theme",
+    "hz": 900,
+    "db_at_100": -1.5,
+    "octaves": 1.0
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "theme",
+    "hz": 1700,
+    "db_at_100": -2,
+    "octaves": 0.9
+   },
+   {
+    "b_stem": "threat",
+    "hz": 880,
+    "db_at_100": -2,
+    "octaves": 0.8
+   }
+  ]
+ },
+ "preview_gain_db": 11.3,
+ "marks": [
+  [
+   1,
+   "霧在遠處"
+  ],
+  [
+   9,
+   "霧縮到近處，殘響消失"
+  ]
+ ],
+ "files": {
+  "F07_loop_air_thin.wav": {
+   "samples": 1645714,
+   "seconds": 34.2857,
+   "lufs": -35.5,
+   "sample_peak_db": -20.3,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1645714
+  },
+  "F07_loop_air_dense.wav": {
+   "samples": 1645714,
+   "seconds": 34.2857,
+   "lufs": -31.5,
+   "sample_peak_db": -18.4,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1645714
+  },
+  "F07_loop_con_thin.wav": {
+   "samples": 1645714,
+   "seconds": 34.2857,
+   "lufs": -35.0,
+   "sample_peak_db": -19.5,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1645714
+  },
+  "F07_loop_con_dense.wav": {
+   "samples": 1645714,
+   "seconds": 34.2857,
+   "lufs": -31.0,
+   "sample_peak_db": -17.7,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1645714
+  },
+  "F07_loop_mix100.wav": {
+   "samples": 1645714,
+   "seconds": 34.2857,
+   "lufs": -27.9,
+   "sample_peak_db": -14.4,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1645714
+  },
+  "F07_enter_cue_air.wav": {
+   "samples": 373714,
+   "seconds": 7.7857,
+   "lufs": -34.0,
+   "sample_peak_db": -23.3,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 205714
+  },
+  "F07_enter_cue_con.wav": {
+   "samples": 373714,
+   "seconds": 7.7857,
+   "lufs": -38.1,
+   "sample_peak_db": -24.4,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 205714
+  },
+  "F07_exit_cue_air.wav": {
+   "samples": 421714,
+   "seconds": 8.7857,
+   "lufs": -49.2,
+   "sample_peak_db": -41.4,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 205714
+  },
+  "F07_exit_cue_con.wav": {
+   "samples": 421714,
+   "seconds": 8.7857,
+   "lufs": -32.3,
+   "sample_peak_db": -17.9,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 205714
+  },
+  "F07_enter_baked80.wav": {
+   "samples": 373714,
+   "seconds": 7.7857,
+   "lufs": -30.2,
+   "sample_peak_db": -17.9,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 205714
+  },
+  "F07_exit_baked80.wav": {
+   "samples": 421714,
+   "seconds": 8.7857,
+   "lufs": -33.3,
+   "sample_peak_db": -16.0,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 205714
+  }
+ },
+ "qa": {
+  "長度誤差_samples": -0.29,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.49,
+    0.05
+   ],
+   "air_dense": [
+    0.09,
+    0.05
+   ],
+   "con_thin": [
+    0.0,
+    0.0
+   ],
+   "con_dense": [
+    0.67,
+    0.21
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 86,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   4,
+   9
+  ],
+  "接口音_exit": [
+   4
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -35.5,
+    -35.0,
+    -33.7
+   ],
+   "80%": [
+    -32.3,
+    -32.3,
+    -29.7
+   ],
+   "100%": [
+    -30.6,
+    -30.4,
+    -27.9
+   ]
+  },
+  "峰值_dBFS": -14.4,
+  "單聲道損失_dB": {
+   "air_thin": -2.5,
+   "air_dense": -1.0,
+   "con_thin": -2.0,
+   "con_dense": -1.7,
+   "mix": -1.6
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.65,
+   -21.8
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -19.8,
+  "F_100_LUFS": -25.9,
+  "疊合_LUFS": -19.3,
+  "峰值_dBFS": -2.3,
+  "主題高出F_dB": [
+   11.6,
+   -3.5
+  ],
+  "長度差_samples": 1
+ }
+}

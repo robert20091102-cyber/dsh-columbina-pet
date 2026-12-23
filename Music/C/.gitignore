@@ -1,0 +1,8 @@
+# 母帶、分軌與打包檔太大，不進版控；用 build.py 可重建出相同波形
+out/*/wav/
+out/*/stems/
+out/*/flac/
+out/*/demo.npy
+out/*/spec.png
+out/pack/
+__pycache__/

@@ -1,0 +1,187 @@
+{
+ "id": "L06",
+ "title": "結果與復盤",
+ "place": "演武場・結果與戰報",
+ "bpm": 80,
+ "meter": "4/4",
+ "key": "D 多利亞；勝版收 G→D 大調，負版收 C→A 懸置",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "piano": "鋼琴",
+  "clarinet": "低音單簧管"
+ },
+ "default_off": [],
+ "sections": {
+  "win": {
+   "bars": 16,
+   "loop": false,
+   "music_samples": 2304000,
+   "file_samples": 2496000,
+   "marks": [
+    [
+     0,
+     "復盤"
+    ],
+    [
+     14,
+     "最後兩個和弦"
+    ]
+   ],
+   "stems": {
+    "piano": "stems/L06_win_piano.wav",
+    "clarinet": "stems/L06_win_clarinet.wav"
+   },
+   "mix": "L06_win.wav"
+  },
+  "lose": {
+   "bars": 16,
+   "loop": false,
+   "music_samples": 2304000,
+   "file_samples": 2496000,
+   "marks": [
+    [
+     0,
+     "復盤"
+    ],
+    [
+     14,
+     "最後兩個和弦"
+    ]
+   ],
+   "stems": {
+    "piano": "stems/L06_lose_piano.wav",
+    "clarinet": "stems/L06_lose_clarinet.wav"
+   },
+   "mix": "L06_lose.wav"
+  },
+  "review": {
+   "bars": 8,
+   "loop": true,
+   "music_samples": 1152000,
+   "file_samples": 1152000,
+   "marks": [],
+   "stems": {
+    "piano": "stems/L06_review_piano.wav",
+    "clarinet": "stems/L06_review_clarinet.wav"
+   },
+   "mix": "L06_review.wav"
+  }
+ },
+ "alternates": [],
+ "ref": [
+  "win",
+  [
+   "piano",
+   "clarinet"
+  ]
+ ],
+ "equal": [],
+ "level_cut_db": 0.0,
+ "folder": "L06_結果與復盤",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "win": {
+    "秒": 48.0,
+    "檔案": {
+     "L06_win.wav": {
+      "LUFS": -22.0,
+      "峰值": -3.5,
+      "分軌相加殘差": -138.5,
+      "單聲道損失": -0.8,
+      "手機可播佔比_250以上": 0.73
+     }
+    },
+    "分軌LUFS": {
+     "piano": -23.6,
+     "clarinet": -24.6
+    },
+    "離調音": [],
+    "音準_音分": {
+     "pf": [
+      0.7,
+      2.5,
+      103
+     ],
+     "bc": [
+      0.6,
+      8.9,
+      24
+     ]
+    }
+   },
+   "lose": {
+    "秒": 48.0,
+    "檔案": {
+     "L06_lose.wav": {
+      "LUFS": -22.1,
+      "峰值": -2.6,
+      "分軌相加殘差": -138.5,
+      "單聲道損失": -0.8,
+      "手機可播佔比_250以上": 0.75
+     }
+    },
+    "分軌LUFS": {
+     "piano": -23.6,
+     "clarinet": -24.6
+    },
+    "離調音": [],
+    "音準_音分": {
+     "pf": [
+      0.7,
+      2.5,
+      103
+     ],
+     "bc": [
+      0.4,
+      8.9,
+      24
+     ]
+    }
+   },
+   "review": {
+    "秒": 24.0,
+    "檔案": {
+     "L06_review.wav": {
+      "LUFS": -27.6,
+      "峰值": -11.8,
+      "分軌相加殘差": -138.5,
+      "單聲道損失": -0.6,
+      "手機可播佔比_250以上": 0.61,
+      "接縫比": 0.82,
+      "接點本身比": 0.9
+     }
+    },
+    "分軌LUFS": {
+     "piano": -28.5,
+     "clarinet": -29.6
+    },
+    "離調音": [],
+    "音準_音分": {
+     "pf": [
+      0.7,
+      2.5,
+      42
+     ],
+     "bc": [
+      0.1,
+      11.3,
+      5
+     ]
+    }
+   }
+  },
+  "專項": {
+   "前14小節勝負差_dBFS": -102.0,
+   "半音相撞_重疊四分之三拍以上": 0,
+   "相撞清單": []
+  },
+  "問題": []
+ },
+ "note_count": {
+  "win": 134,
+  "lose": 134,
+  "review": 47
+ }
+}

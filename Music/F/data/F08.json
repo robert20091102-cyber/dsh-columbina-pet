@@ -1,0 +1,234 @@
+{
+ "id": "F08",
+ "title": "風切走廊",
+ "place": "Raven／第五簽字人・風切驗車場",
+ "base": "B08",
+ "bpm": 132,
+ "meter": "4/4",
+ "key": "D 多利亞",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1396364,
+ "loop_seconds": 29.0909,
+ "interface_bars": 2,
+ "interface_samples": 174545,
+ "exit_rule": "兩條帶回到相距五度的 D–A，同時收弓。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 900,
+    "db_at_100": -4,
+    "octaves": 1.3
+   },
+   {
+    "b_stem": "theme",
+    "hz": 620,
+    "db_at_100": -2,
+    "octaves": 0.7
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "pulse",
+    "hz": 1300,
+    "db_at_100": -2,
+    "octaves": 0.9
+   },
+   {
+    "b_stem": "theme",
+    "hz": 440,
+    "db_at_100": -1.5,
+    "octaves": 0.7
+   }
+  ]
+ },
+ "preview_gain_db": 11.2,
+ "marks": [
+  [
+   1,
+   "相距五度"
+  ],
+  [
+   6,
+   "兩條往 F 靠攏"
+  ],
+  [
+   11,
+   "分開"
+  ]
+ ],
+ "files": {
+  "F08_loop_air_thin.wav": {
+   "samples": 1396364,
+   "seconds": 29.0909,
+   "lufs": -35.5,
+   "sample_peak_db": -27.0,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1396364
+  },
+  "F08_loop_air_dense.wav": {
+   "samples": 1396364,
+   "seconds": 29.0909,
+   "lufs": -31.5,
+   "sample_peak_db": -19.4,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1396364
+  },
+  "F08_loop_con_thin.wav": {
+   "samples": 1396364,
+   "seconds": 29.0909,
+   "lufs": -35.0,
+   "sample_peak_db": -17.7,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1396364
+  },
+  "F08_loop_con_dense.wav": {
+   "samples": 1396364,
+   "seconds": 29.0909,
+   "lufs": -31.0,
+   "sample_peak_db": -15.1,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1396364
+  },
+  "F08_loop_mix100.wav": {
+   "samples": 1396364,
+   "seconds": 29.0909,
+   "lufs": -26.9,
+   "sample_peak_db": -13.1,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1396364
+  },
+  "F08_enter_cue_air.wav": {
+   "samples": 342545,
+   "seconds": 7.1364,
+   "lufs": -38.5,
+   "sample_peak_db": -31.3,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 174545
+  },
+  "F08_enter_cue_con.wav": {
+   "samples": 342545,
+   "seconds": 7.1364,
+   "lufs": -36.1,
+   "sample_peak_db": -19.2,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 174545
+  },
+  "F08_exit_cue_air.wav": {
+   "samples": 390545,
+   "seconds": 8.1364,
+   "lufs": -33.4,
+   "sample_peak_db": -22.7,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 174545
+  },
+  "F08_exit_cue_con.wav": {
+   "samples": 390545,
+   "seconds": 8.1364,
+   "lufs": -35.6,
+   "sample_peak_db": -20.6,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 174545
+  },
+  "F08_enter_baked80.wav": {
+   "samples": 342545,
+   "seconds": 7.1364,
+   "lufs": -30.3,
+   "sample_peak_db": -16.0,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 174545
+  },
+  "F08_exit_baked80.wav": {
+   "samples": 390545,
+   "seconds": 8.1364,
+   "lufs": -30.2,
+   "sample_peak_db": -17.6,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 174545
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.36,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.19,
+    0.2
+   ],
+   "air_dense": [
+    0.39,
+    0.19
+   ],
+   "con_thin": [
+    0.4,
+    0.01
+   ],
+   "con_dense": [
+    0.53,
+    0.08
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 84,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   9
+  ],
+  "接口音_exit": [
+   2,
+   5,
+   9
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -35.5,
+    -35.0,
+    -32.4
+   ],
+   "80%": [
+    -31.6,
+    -31.2,
+    -28.4
+   ],
+   "100%": [
+    -30.1,
+    -29.6,
+    -26.9
+   ]
+  },
+  "峰值_dBFS": -13.1,
+  "單聲道損失_dB": {
+   "air_thin": -0.8,
+   "air_dense": -1.5,
+   "con_thin": -0.6,
+   "con_dense": -0.5,
+   "mix": -0.9
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.85,
+   -7.1
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -18.9,
+  "F_100_LUFS": -27.4,
+  "疊合_LUFS": -19.1,
+  "峰值_dBFS": -1.8,
+  "主題高出F_dB": [
+   5.3,
+   -1.7
+  ],
+  "長度差_samples": -1
+ }
+}

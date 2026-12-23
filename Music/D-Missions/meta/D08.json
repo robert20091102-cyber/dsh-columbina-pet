@@ -1,0 +1,127 @@
+{
+ "id": "D08",
+ "title": "廢料場／南位",
+ "bpm": 110,
+ "bpm_exact": 109.99923611641586,
+ "beat_samples": 26182,
+ "bar_samples": 104728,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "E 小調",
+ "length_samples": 3351296,
+ "length_sec": 69.8187,
+ "loop_start": 0,
+ "loop_end_exclusive": 3351296,
+ "pair_gain_db": 0.0,
+ "chords": [
+  "Em9no3",
+  "Em9no3",
+  "C5add9",
+  "C5add9",
+  "Am9no3",
+  "Am9no3",
+  "B7sus4",
+  "B7sus4",
+  "Em9no3",
+  "G5add9",
+  "A/C#",
+  "C5add9",
+  "Am9no3",
+  "F#m7no3",
+  "B7sus4",
+  "B5"
+ ],
+ "stems": {
+  "scrap": {
+   "lufs": -25.7,
+   "peak_db": -10.6
+  },
+  "hull": {
+   "lufs": -21.6,
+   "peak_db": -7.9
+  },
+  "mid_register": {
+   "lufs": -24.7,
+   "peak_db": -8.5
+  },
+  "south_open": {
+   "lufs": -26.6,
+   "peak_db": -13.0
+  },
+  "south_complete": {
+   "lufs": -23.9,
+   "peak_db": -8.5
+  },
+  "crane_bow": {
+   "lufs": -23.5,
+   "peak_db": -8.7
+  },
+  "lead": {
+   "lufs": -23.1,
+   "peak_db": -9.8
+  }
+ },
+ "states": {
+  "landed_south": {
+   "stems": [
+    "scrap",
+    "hull",
+    "mid_register",
+    "south_open",
+    "lead",
+    "crane_bow",
+    "south_complete"
+   ],
+   "lufs": -16.3,
+   "peak_db": -2.3,
+   "master": "D08_master_landed_south.wav"
+  },
+  "hoisting": {
+   "stems": [
+    "scrap",
+    "hull",
+    "mid_register",
+    "south_open",
+    "lead",
+    "crane_bow"
+   ],
+   "lufs": -17.0,
+   "peak_db": -2.1
+  },
+  "overhead": {
+   "stems": [
+    "scrap",
+    "hull",
+    "south_open",
+    "crane_bow",
+    "lead"
+   ],
+   "lufs": -17.8,
+   "peak_db": -2.6
+  },
+  "hover": {
+   "stems": [
+    "scrap",
+    "hull",
+    "south_open",
+    "crane_bow"
+   ],
+   "lufs": -18.2,
+   "peak_db": -4.2
+  },
+  "back_north": {
+   "stems": [
+    "scrap",
+    "hull",
+    "mid_register",
+    "south_open",
+    "lead"
+   ],
+   "lufs": -18.1,
+   "peak_db": -3.0
+  }
+ },
+ "start_samples": 418912,
+ "start_joins_loop_at": 418912,
+ "tail_samples": 240000
+}

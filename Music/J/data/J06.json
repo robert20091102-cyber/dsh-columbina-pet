@@ -1,0 +1,179 @@
+{
+ "id": "J06",
+ "title": "外環廢料場",
+ "place": "外環廢料場（戶外）",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 90,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 4320000,
+ "smpl_end_inclusive": 4319999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J06_main.wav",
+  "J06_sparse1.wav",
+  "J06_sparse2.wav",
+  "J06_sparse3.wav"
+ ],
+ "stems": {
+  "floor": {
+   "layer": "底噪",
+   "name": "戶外遠底噪",
+   "default_on": true,
+   "files": [
+    "stems/J06_stem_floor.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -34.3
+  },
+  "rig": {
+   "layer": "設備",
+   "name": "吊具靜態應力",
+   "default_on": true,
+   "files": [
+    "stems/J06_stem_rig.wav",
+    "stems/J06_stem_rig_sparse1.wav",
+    "stems/J06_stem_rig_sparse2.wav",
+    "stems/J06_stem_rig_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -37.7
+  },
+  "wind": {
+   "layer": "天候",
+   "name": "車殼低風",
+   "default_on": true,
+   "files": [
+    "stems/J06_stem_wind.wav"
+   ],
+   "gain_db": [
+    0,
+    -0.8,
+    -1.6,
+    -2.4
+   ],
+   "lufs": -30.3
+  },
+  "steel": {
+   "layer": "天候",
+   "name": "遠處鋼材冷縮",
+   "default_on": true,
+   "files": [
+    "stems/J06_stem_steel.wav",
+    "stems/J06_stem_steel_sparse1.wav",
+    "stems/J06_stem_steel_sparse2.wav",
+    "stems/J06_stem_steel_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -39.2
+  }
+ },
+ "states": [],
+ "preview_gain_db": 9.0,
+ "folder": "J06_外環廢料場",
+ "qa": {
+  "分軌相加殘差_dBFS": -131.2,
+  "接縫": {
+   "J06_main.wav": {
+    "差分百分位": 57.8,
+    "能量落差百分位": 15.9,
+    "差分比檔內最大": 0.65
+   },
+   "J06_sparse1.wav": {
+    "差分百分位": 59.6,
+    "能量落差百分位": 17.3,
+    "差分比檔內最大": 0.65
+   },
+   "J06_sparse2.wav": {
+    "差分百分位": 61.0,
+    "能量落差百分位": 19.4,
+    "差分比檔內最大": 0.65
+   },
+   "J06_sparse3.wav": {
+    "差分百分位": 61.8,
+    "能量落差百分位": 20.5,
+    "差分比檔內最大": 0.65
+   }
+  },
+  "響度_LUFS": {
+   "J06_main.wav": -28.0,
+   "J06_sparse1.wav": -28.8,
+   "J06_sparse2.wav": -29.6,
+   "J06_sparse3.wav": -30.3
+  },
+  "短時響度起伏_LU": {
+   "J06_main.wav": 4.3,
+   "J06_sparse1.wav": 4.4,
+   "J06_sparse2.wav": 3.8,
+   "J06_sparse3.wav": 3.5
+  },
+  "峰值_dBFS": {
+   "J06_main.wav": -10.5,
+   "J06_sparse1.wav": -10.6,
+   "J06_sparse2.wav": -10.7,
+   "J06_sparse3.wav": -13.5
+  },
+  "單聲道損失_dB": -2.8,
+  "頻帶響度_LUFS": {
+   "低_20_200": -30.7,
+   "中_200_1k": -31.7,
+   "中高_1k_4k": -42.7,
+   "高_4k_20k": -52.9,
+   "手機可播_250_8k": -32.6,
+   "錶針_2k_8k": -47.4
+  },
+  "左右相關_500_4k": 0.01,
+  "500Hz以上最突出純音_dB_Hz": [
+   1.4,
+   2098
+  ],
+  "分軌響度_LUFS": {
+   "floor": -34.3,
+   "rig": -37.7,
+   "wind": -30.3,
+   "steel": -39.2
+  },
+  "辨識度_中位與98百分位_dB": {
+   "floor": [
+    76.4,
+    77.1
+   ],
+   "rig": [
+    -127.9,
+    7.0
+   ],
+   "wind": [
+    8.0,
+    14.0
+   ],
+   "steel": [
+    -135.1,
+    12.3
+   ]
+  },
+  "問題": []
+ }
+}

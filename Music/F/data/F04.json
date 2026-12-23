@@ -1,0 +1,229 @@
+{
+ "id": "F04",
+ "title": "兩條鐵軌錯位",
+ "place": "巨鉗與翼刃／折返線・雙軌拆解月台",
+ "base": "B04",
+ "bpm": 104,
+ "meter": "4/4",
+ "key": "B 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1772308,
+ "loop_seconds": 36.9231,
+ "interface_bars": 2,
+ "interface_samples": 221538,
+ "exit_rule": "兩條軌先滑回同音，毛氈滾奏在末小節第三拍前停手，不補重音。",
+ "entry_grid": "每 4 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "theme",
+    "hz": 5200,
+    "db_at_100": -2,
+    "octaves": 1.0
+   },
+   {
+    "b_stem": "pulse",
+    "hz": 90,
+    "db_at_100": -1.5,
+    "octaves": 0.8
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "pulse",
+    "hz": 190,
+    "db_at_100": -2,
+    "octaves": 0.8
+   },
+   {
+    "b_stem": "theme",
+    "hz": 420,
+    "db_at_100": -2,
+    "octaves": 0.9
+   }
+  ]
+ },
+ "preview_gain_db": 9.2,
+ "marks": [
+  [
+   1,
+   "兩條軌由同音分開"
+  ],
+  [
+   9,
+   "泛音從上方越過"
+  ]
+ ],
+ "files": {
+  "F04_loop_air_thin.wav": {
+   "samples": 1772308,
+   "seconds": 36.9231,
+   "lufs": -34.0,
+   "sample_peak_db": -20.5,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1772308
+  },
+  "F04_loop_air_dense.wav": {
+   "samples": 1772308,
+   "seconds": 36.9231,
+   "lufs": -30.0,
+   "sample_peak_db": -13.8,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1772308
+  },
+  "F04_loop_con_thin.wav": {
+   "samples": 1772308,
+   "seconds": 36.9231,
+   "lufs": -33.5,
+   "sample_peak_db": -19.2,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1772308
+  },
+  "F04_loop_con_dense.wav": {
+   "samples": 1772308,
+   "seconds": 36.9231,
+   "lufs": -29.5,
+   "sample_peak_db": -17.7,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1772308
+  },
+  "F04_loop_mix100.wav": {
+   "samples": 1772308,
+   "seconds": 36.9231,
+   "lufs": -25.3,
+   "sample_peak_db": -10.8,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1772308
+  },
+  "F04_enter_cue_air.wav": {
+   "samples": 389538,
+   "seconds": 8.1154,
+   "lufs": -29.9,
+   "sample_peak_db": -14.6,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 221538
+  },
+  "F04_enter_cue_con.wav": {
+   "samples": 389538,
+   "seconds": 8.1154,
+   "lufs": -31.9,
+   "sample_peak_db": -20.8,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 221538
+  },
+  "F04_exit_cue_air.wav": {
+   "samples": 437538,
+   "seconds": 9.1154,
+   "lufs": -33.6,
+   "sample_peak_db": -17.0,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 221538
+  },
+  "F04_exit_cue_con.wav": {
+   "samples": 437538,
+   "seconds": 9.1154,
+   "lufs": -35.8,
+   "sample_peak_db": -24.0,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 221538
+  },
+  "F04_enter_baked80.wav": {
+   "samples": 389538,
+   "seconds": 8.1154,
+   "lufs": -26.2,
+   "sample_peak_db": -11.0,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 221538
+  },
+  "F04_exit_baked80.wav": {
+   "samples": 437538,
+   "seconds": 9.1154,
+   "lufs": -28.8,
+   "sample_peak_db": -13.1,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 221538
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.31,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.59,
+    0.06
+   ],
+   "air_dense": [
+    0.83,
+    0.12
+   ],
+   "con_thin": [
+    0.64,
+    0.16
+   ],
+   "con_dense": [
+    0.53,
+    0.18
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 276,
+   "衝突": []
+  },
+  "接口音_enter": [
+   6,
+   11
+  ],
+  "接口音_exit": [
+   6,
+   11
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -34.0,
+    -33.5,
+    -30.7
+   ],
+   "80%": [
+    -30.1,
+    -29.6,
+    -26.9
+   ],
+   "100%": [
+    -28.5,
+    -28.1,
+    -25.3
+   ]
+  },
+  "峰值_dBFS": -10.8,
+  "單聲道損失_dB": {
+   "air_thin": -2.4,
+   "air_dense": -1.2,
+   "con_thin": -2.6,
+   "con_dense": -1.5,
+   "mix": -1.6
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.56,
+   -12.2
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -18.0,
+  "F_100_LUFS": -25.4,
+  "疊合_LUFS": -18.4,
+  "峰值_dBFS": -2.2,
+  "主題高出F_dB": [
+   10.5,
+   6.1
+  ],
+  "長度差_samples": -1
+ }
+}

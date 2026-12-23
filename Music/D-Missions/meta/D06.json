@@ -1,0 +1,68 @@
+{
+ "id": "D06",
+ "title": "溫室／枯葉",
+ "bpm": 76,
+ "bpm_exact": 75.99947222588732,
+ "beat_samples": 37895,
+ "bar_samples": 151580,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "G 大調借小調六級",
+ "length_samples": 4850560,
+ "length_sec": 101.0533,
+ "loop_start": 0,
+ "loop_end_exclusive": 4850560,
+ "pair_gain_db": 3.0,
+ "chords": [
+  "Gm",
+  "Gm/Bb",
+  "Cm9",
+  "Gm",
+  "Ebmaj7",
+  "Cm7",
+  "Am7b5",
+  "Dsus4",
+  "Gm",
+  "D7sus4",
+  "Ebmaj7",
+  "Cm7",
+  "Am7b5",
+  "Gm/Bb",
+  "Cm6",
+  "Dsus4"
+ ],
+ "stems": {
+  "bottle_wilt": {
+   "lufs": -21.1,
+   "peak_db": -7.7
+  },
+  "pluck": {
+   "lufs": -21.5,
+   "peak_db": -6.4
+  },
+  "brush": {
+   "lufs": -32.7,
+   "peak_db": -16.5
+  },
+  "minor_sixth": {
+   "lufs": -23.8,
+   "peak_db": -13.3
+  }
+ },
+ "states": {
+  "wilted": {
+   "stems": [
+    "bottle_wilt",
+    "pluck",
+    "brush",
+    "minor_sixth"
+   ],
+   "lufs": -19.5,
+   "peak_db": -5.7,
+   "master": "D06_master_wilted.wav"
+  }
+ },
+ "start_samples": 606320,
+ "start_joins_loop_at": 606320,
+ "tail_samples": 240000
+}

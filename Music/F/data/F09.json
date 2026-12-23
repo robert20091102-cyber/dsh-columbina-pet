@@ -1,0 +1,222 @@
+{
+ "id": "F09",
+ "title": "橋面失電",
+ "place": "軍官／守橋軍械要塞",
+ "base": "B09",
+ "bpm": 120,
+ "meter": "4/4",
+ "key": "C 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1536000,
+ "loop_seconds": 32.0,
+ "interface_bars": 2,
+ "interface_samples": 192000,
+ "exit_rule": "復電：木板停手，薄亮高音降回中音 C4，遠處號角一聲 C4 之後把位置還給 B09。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 1300,
+    "db_at_100": -5,
+    "octaves": 1.4
+   },
+   {
+    "b_stem": "pulse",
+    "hz": 2600,
+    "db_at_100": -3,
+    "octaves": 1.0
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "pulse",
+    "hz": 1800,
+    "db_at_100": -3,
+    "octaves": 0.9
+   }
+  ]
+ },
+ "preview_gain_db": 10.2,
+ "marks": [
+  [
+   1,
+   "重心落到木板"
+  ],
+  [
+   9,
+   "兩線倒影合成一個高音"
+  ]
+ ],
+ "files": {
+  "F09_loop_air_thin.wav": {
+   "samples": 1536000,
+   "seconds": 32.0,
+   "lufs": -34.5,
+   "sample_peak_db": -22.0,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1536000
+  },
+  "F09_loop_air_dense.wav": {
+   "samples": 1536000,
+   "seconds": 32.0,
+   "lufs": -30.5,
+   "sample_peak_db": -17.5,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1536000
+  },
+  "F09_loop_con_thin.wav": {
+   "samples": 1536000,
+   "seconds": 32.0,
+   "lufs": -33.0,
+   "sample_peak_db": -12.7,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1536000
+  },
+  "F09_loop_con_dense.wav": {
+   "samples": 1536000,
+   "seconds": 32.0,
+   "lufs": -30.5,
+   "sample_peak_db": -14.1,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1536000
+  },
+  "F09_loop_mix100.wav": {
+   "samples": 1536000,
+   "seconds": 32.0,
+   "lufs": -26.2,
+   "sample_peak_db": -11.8,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1536000
+  },
+  "F09_enter_cue_air.wav": {
+   "samples": 360000,
+   "seconds": 7.5,
+   "lufs": -36.7,
+   "sample_peak_db": -28.6,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 192000
+  },
+  "F09_enter_cue_con.wav": {
+   "samples": 360000,
+   "seconds": 7.5,
+   "lufs": -35.1,
+   "sample_peak_db": -14.9,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 192000
+  },
+  "F09_exit_cue_air.wav": {
+   "samples": 408000,
+   "seconds": 8.5,
+   "lufs": -36.0,
+   "sample_peak_db": -27.4,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 192000
+  },
+  "F09_exit_cue_con.wav": {
+   "samples": 408000,
+   "seconds": 8.5,
+   "lufs": -31.7,
+   "sample_peak_db": -21.5,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 192000
+  },
+  "F09_enter_baked80.wav": {
+   "samples": 360000,
+   "seconds": 7.5,
+   "lufs": -29.1,
+   "sample_peak_db": -11.1,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 192000
+  },
+  "F09_exit_baked80.wav": {
+   "samples": 408000,
+   "seconds": 8.5,
+   "lufs": -28.7,
+   "sample_peak_db": -14.2,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 192000
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.0,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.46,
+    0.23
+   ],
+   "air_dense": [
+    0.83,
+    0.22
+   ],
+   "con_thin": [
+    0.0,
+    0.01
+   ],
+   "con_dense": [
+    0.18,
+    0.05
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 95,
+   "衝突": []
+  },
+  "接口音_enter": [
+   0,
+   5
+  ],
+  "接口音_exit": [
+   0
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -34.5,
+    -33.0,
+    -31.7
+   ],
+   "80%": [
+    -30.6,
+    -30.7,
+    -27.7
+   ],
+   "100%": [
+    -29.1,
+    -29.1,
+    -26.2
+   ]
+  },
+  "峰值_dBFS": -11.8,
+  "單聲道損失_dB": {
+   "air_thin": -1.8,
+   "air_dense": -3.0,
+   "con_thin": -1.3,
+   "con_dense": -2.0,
+   "mix": -2.2
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.62,
+   -6.9
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -18.4,
+  "F_100_LUFS": -26.4,
+  "疊合_LUFS": -17.9,
+  "峰值_dBFS": -2.3,
+  "主題高出F_dB": [
+   8.4,
+   1.6
+  ],
+  "長度差_samples": 0
+ }
+}

@@ -1,0 +1,6 @@
+out/
+preview/solo/
+preview/loop3x/
+__pycache__/
+*.nbi
+*.nbc

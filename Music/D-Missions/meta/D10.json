@@ -1,0 +1,127 @@
+{
+ "id": "D10",
+ "title": "月台／回程留一節",
+ "bpm": 104,
+ "bpm_exact": 104.0011555683952,
+ "beat_samples": 27692,
+ "bar_samples": 110768,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "B 小調",
+ "length_samples": 3544576,
+ "length_sec": 73.8453,
+ "loop_start": 0,
+ "loop_end_exclusive": 3544576,
+ "pair_gain_db": 0.8,
+ "chords": [
+  "Bm9",
+  "Bm/A",
+  "Gmaj7",
+  "Em9",
+  "Bm",
+  "F#m7",
+  "G6",
+  "Asus4",
+  "Bm",
+  "D/A",
+  "Gmaj7",
+  "Em9",
+  "C#m7b5",
+  "G/B",
+  "F#sus4",
+  "F#5"
+ ],
+ "stems": {
+  "wheels": {
+   "lufs": -25.7,
+   "peak_db": -9.2
+  },
+  "bass": {
+   "lufs": -23.7,
+   "peak_db": -11.8
+  },
+  "bed": {
+   "lufs": -24.0,
+   "peak_db": -11.0
+  },
+  "crew_first": {
+   "lufs": -25.5,
+   "peak_db": -7.6
+  },
+  "pump_first": {
+   "lufs": -22.3,
+   "peak_db": -8.4
+  },
+  "voice1": {
+   "lufs": -24.6,
+   "peak_db": -11.5
+  },
+  "voice2": {
+   "lufs": -22.9,
+   "peak_db": -9.6
+  }
+ },
+ "states": {
+  "all_returned": {
+   "stems": [
+    "wheels",
+    "bass",
+    "bed",
+    "voice1",
+    "crew_first",
+    "pump_first",
+    "voice2"
+   ],
+   "lufs": -16.6,
+   "peak_db": -3.8,
+   "master": "D10_master_all_returned.wav"
+  },
+  "one_car_waiting": {
+   "stems": [
+    "wheels",
+    "bass",
+    "bed",
+    "voice1"
+   ],
+   "lufs": -19.3,
+   "peak_db": -4.6
+  },
+  "crew_first": {
+   "stems": [
+    "wheels",
+    "bass",
+    "bed",
+    "voice1",
+    "crew_first"
+   ],
+   "lufs": -18.5,
+   "peak_db": -4.1
+  },
+  "pump_first": {
+   "stems": [
+    "wheels",
+    "bass",
+    "bed",
+    "voice1",
+    "pump_first"
+   ],
+   "lufs": -17.5,
+   "peak_db": -4.7
+  },
+  "both_loaded_waiting": {
+   "stems": [
+    "wheels",
+    "bass",
+    "bed",
+    "voice1",
+    "crew_first",
+    "pump_first"
+   ],
+   "lufs": -17.0,
+   "peak_db": -4.2
+  }
+ },
+ "start_samples": 443072,
+ "start_joins_loop_at": 443072,
+ "tail_samples": 240000
+}

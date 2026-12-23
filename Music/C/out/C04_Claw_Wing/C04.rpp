@@ -1,0 +1,364 @@
+<REAPER_PROJECT 0.1 "6.0"
+  TEMPO 104 4 4
+  SAMPLERATE 48000 1 0
+  MARKER 1 0.000000000 "A 隧道避車灣" 1
+  MARKER 1 36.923083333 "" 1
+  MARKER 2 39.230769231 "B 轉轍坡" 1
+  MARKER 2 76.153852564 "" 1
+  MARKER 3 78.461538462 "B2 抽空的車庫" 1
+  MARKER 3 115.384621795 "" 1
+  MARKER 4 117.692307692 "C 卸貨前坪" 1
+  MARKER 4 154.615391026 "" 1
+  MARKER 5 156.923076923 "D 月台前" 1
+  MARKER 5 175.384618590 "" 1
+  MARKER 6 177.692307692 "Dout 月台前" 1
+  MARKER 6 196.153849359 "" 1
+  <TRACK
+    NAME "field 場域"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_field.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_B_field.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_B2_field.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_field.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_field.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_field.flac"
+      >
+    >
+  >
+  <TRACK
+    NAME "low 低音"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_low.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_BB2_low.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_BB2_low.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_low.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_low.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_low.flac"
+      >
+    >
+  >
+  <TRACK
+    NAME "tick 輕拍"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_tick.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_B_tick.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_B2_tick.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_tick.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_tick.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_tick.flac"
+      >
+    >
+  >
+  <TRACK
+    NAME "drive 重拍"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_drive.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_B_drive.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_B2_drive.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_drive.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_drive.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_drive.flac"
+      >
+    >
+  >
+  <TRACK
+    NAME "inner 內聲"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_inner.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_B_inner.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_B2_inner.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_inner.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_inner.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_inner.flac"
+      >
+    >
+  >
+  <TRACK
+    NAME "lead 前景"
+    VOLPAN 1 0 -1 -1 1
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "A"
+      <SOURCE FLAC
+        FILE "stems/C04_A_lead.flac"
+      >
+    >
+    <ITEM
+      POSITION 39.230769231
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B"
+      <SOURCE FLAC
+        FILE "stems/C04_B_lead.flac"
+      >
+    >
+    <ITEM
+      POSITION 78.461538462
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "B2"
+      <SOURCE FLAC
+        FILE "stems/C04_B2_lead.flac"
+      >
+    >
+    <ITEM
+      POSITION 117.692307692
+      LENGTH 36.923083333
+      LOOP 0
+      NAME "C"
+      <SOURCE FLAC
+        FILE "stems/C04_C_lead.flac"
+      >
+    >
+    <ITEM
+      POSITION 156.923076923
+      LENGTH 18.461541667
+      LOOP 0
+      NAME "D"
+      <SOURCE FLAC
+        FILE "stems/C04_D_lead.flac"
+      >
+    >
+    <ITEM
+      POSITION 177.692307692
+      LENGTH 24.461541667
+      LOOP 0
+      NAME "Dout"
+      <SOURCE FLAC
+        FILE "stems/C04_Dout_lead.flac"
+      >
+    >
+  >
+>

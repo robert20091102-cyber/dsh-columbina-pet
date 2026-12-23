@@ -1,0 +1,198 @@
+{
+ "id": "L04",
+ "title": "小隊對三人組",
+ "place": "演武場・小隊模擬戰",
+ "bpm": 106,
+ "meter": "4/4",
+ "key": "G 多利亞",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "drums": "鼓組",
+  "bass": "低音與和聲",
+  "five": "五音句",
+  "three": "三音句",
+  "sharp": "尖銳層（護衛成功抽掉）",
+  "low": "加掛低音（敵方接手加入）"
+ },
+ "default_off": [
+  "low"
+ ],
+ "sections": {
+  "loop": {
+   "bars": 32,
+   "loop": true,
+   "music_samples": 3477736,
+   "file_samples": 3477736,
+   "marks": [
+    [
+     0,
+     "兩小節輪流"
+    ],
+    [
+     8,
+     "一小節輪流"
+    ],
+    [
+     16,
+     "兩側分開"
+    ],
+    [
+     24,
+     "緊接"
+    ]
+   ],
+   "stems": {
+    "drums": "stems/L04_loop_drums.wav",
+    "bass": "stems/L04_loop_bass.wav",
+    "five": "stems/L04_loop_five.wav",
+    "three": "stems/L04_loop_three.wav",
+    "sharp": "stems/L04_loop_sharp.wav",
+    "low": "stems/L04_loop_low.wav"
+   },
+   "mix": "L04_loop.wav"
+  }
+ },
+ "alternates": [
+  {
+   "file": "L04_state_guarded.wav",
+   "section": "loop",
+   "gains_db": {
+    "drums": 0,
+    "bass": 0,
+    "five": 0,
+    "three": 0
+   },
+   "name": "護衛成功：抽掉尖銳層"
+  },
+  {
+   "file": "L04_state_enemy_takeover.wav",
+   "section": "loop",
+   "gains_db": {
+    "drums": 0,
+    "bass": 0,
+    "five": 0,
+    "three": 0,
+    "sharp": 0,
+    "low": 0
+   },
+   "name": "敵方接手：加低音"
+  }
+ ],
+ "ref": [
+  "loop",
+  [
+   "drums",
+   "bass",
+   "five",
+   "three",
+   "sharp"
+  ]
+ ],
+ "equal": [
+  [
+   "five",
+   "three"
+  ]
+ ],
+ "level_cut_db": 0.0,
+ "folder": "L04_小隊對三人組",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "loop": {
+    "秒": 72.453,
+    "檔案": {
+     "L04_loop.wav": {
+      "LUFS": -20.5,
+      "峰值": -2.2,
+      "分軌相加殘差": -128.9,
+      "單聲道損失": -0.7,
+      "手機可播佔比_250以上": 0.57,
+      "接縫比": 0.67,
+      "接點本身比": 0.71
+     },
+     "L04_state_guarded.wav": {
+      "LUFS": -21.2,
+      "峰值": -2.1,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -0.6,
+      "手機可播佔比_250以上": 0.5,
+      "接縫比": 0.67,
+      "接點本身比": 0.71
+     },
+     "L04_state_enemy_takeover.wav": {
+      "LUFS": -18.7,
+      "峰值": -1.7,
+      "分軌相加殘差": -128.9,
+      "單聲道損失": -0.6,
+      "手機可播佔比_250以上": 0.43,
+      "接縫比": 0.67,
+      "接點本身比": 0.71
+     }
+    },
+    "分軌LUFS": {
+     "drums": -28.3,
+     "bass": -27.5,
+     "five": -24.2,
+     "three": -24.2,
+     "sharp": -28.8,
+     "low": -23.5
+    },
+    "離調音": [],
+    "音準_音分": {
+     "ruan": [
+      1.4,
+      5.9,
+      38
+     ],
+     "sub": [
+      -0.7,
+      5.7,
+      64
+     ],
+     "ep": [
+      1.4,
+      7.9,
+      224
+     ],
+     "clar": [
+      -0.3,
+      4.1,
+      38
+     ],
+     "vla": [
+      0.4,
+      7.7,
+      48
+     ],
+     "hrn": [
+      -0.8,
+      8.0,
+      48
+     ]
+    }
+   }
+  },
+  "專項": {
+   "五音句每句音數": [
+    5
+   ],
+   "三音句每句音數": [
+    3
+   ],
+   "單聲道300Hz以上_一拍自相關": 0.63,
+   "半音相撞_重疊四分之三拍以上": 1,
+   "相撞清單": [
+    [
+     "7小節 ep69/ruan70",
+     0.8
+    ]
+   ]
+  },
+  "問題": []
+ },
+ "note_count": {
+  "loop": 1581
+ }
+}

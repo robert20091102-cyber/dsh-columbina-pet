@@ -1,0 +1,91 @@
+{
+ "id": "D09",
+ "title": "折返線月台／護送上車",
+ "bpm": 104,
+ "bpm_exact": 104.0011555683952,
+ "beat_samples": 27692,
+ "bar_samples": 110768,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "B 小調",
+ "length_samples": 3544576,
+ "length_sec": 73.8453,
+ "loop_start": 0,
+ "loop_end_exclusive": 3544576,
+ "pair_gain_db": 0.8,
+ "chords": [
+  "Bm9",
+  "Bm/A",
+  "Gmaj7",
+  "Em9",
+  "Bm",
+  "F#m7",
+  "G6",
+  "Asus4",
+  "Bm",
+  "D/A",
+  "Gmaj7",
+  "Em9",
+  "C#m7b5",
+  "G/B",
+  "F#sus4",
+  "F#5"
+ ],
+ "stems": {
+  "wheels": {
+   "lufs": -24.3,
+   "peak_db": -6.4
+  },
+  "drive": {
+   "lufs": -19.9,
+   "peak_db": -5.0
+  },
+  "calls": {
+   "lufs": -24.1,
+   "peak_db": -9.8
+  },
+  "shield_open": {
+   "lufs": -26.1,
+   "peak_db": -12.0
+  },
+  "lead": {
+   "lufs": -22.2,
+   "peak_db": -7.4
+  }
+ },
+ "states": {
+  "escort": {
+   "stems": [
+    "wheels",
+    "calls",
+    "drive",
+    "lead"
+   ],
+   "lufs": -17.4,
+   "peak_db": -2.8,
+   "master": "D09_master_escort.wav"
+  },
+  "shield_down": {
+   "stems": [
+    "wheels",
+    "calls",
+    "drive",
+    "lead",
+    "shield_open"
+   ],
+   "lufs": -16.8,
+   "peak_db": -2.2
+  },
+  "approach": {
+   "stems": [
+    "wheels",
+    "calls"
+   ],
+   "lufs": -22.0,
+   "peak_db": -6.4
+  }
+ },
+ "start_samples": 443072,
+ "start_joins_loop_at": 443072,
+ "tail_samples": 240000
+}

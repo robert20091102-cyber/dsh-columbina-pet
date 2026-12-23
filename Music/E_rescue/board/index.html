@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E 組觸發試聽板</title>
+<meta name="claude:search" content="Interactive audition board for twelve original instrumental game-music cues (E01 to E12). Tap a cue, switch its states, open a text box or skip, and hear stems fade in sync over a demo bed at 108 BPM. Coral dawn field with a live lane view of eight bars. Also: adaptive music tester, stem mixer, soundboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3a893,#2a1320);--ink:light-dark(#2a1320,#fbe3d8);--deep:light-dark(#2a1320,#170a12);--on:#fbe3d8;--hot:light-dark(#0d5f5b,#7fd8cf);--hotink:light-dark(#fff,#170a12);--soft:light-dark(#e58f79,#472236)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:24px 16px 48px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:0 0 6px;font-weight:700}
+h2{font-size:22px;line-height:1.25;margin:0}
+p{margin:6px 0;max-width:62ch}
+button{font:inherit;font-weight:500;min-height:46px;padding:8px 14px;border:0;border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);color:var(--hotink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 12px}.tabs button{flex:none}
+.stage{background:var(--deep);color:var(--on);margin:0 -16px;padding:18px 16px}
+@media(min-width:760px){.stage{margin:0;border-radius:10px;padding:22px}}
+canvas{display:block;width:100%;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lab{font-size:14px;margin:16px 0 0;font-weight:700}
+.stage small{font-size:14px;opacity:.85}
+#box{margin-top:12px;padding:12px 14px;background:var(--on);color:#2a1320;border-radius:6px}
+#msg{min-height:1.6em;font-size:15px}
+</style></head><body><main>
+<h1>E 組觸發試聽板</h1>
+<p>先按「開始」，再挑一項。每個按鈕就是一個遊戲事件，任何時刻都能按，不必等小節。固定 108 BPM。</p>
+<div class="row"><button id="go">開始</button><button id="host" aria-pressed="true">示範底樂</button><button id="txt" aria-pressed="false">文字框</button><button id="skip">跳過／全部停</button></div>
+<div class="tabs" id="tabs" aria-label="E01 到 E12"></div>
+<section class="stage"><h2 id="ttl"></h2><small id="trg"></small><canvas id="cv"></canvas><div id="box" hidden>文字框開啟中：主奏退開 9 dB，拍點照走。</div></section>
+<div id="ctl"></div><p id="msg" role="status"></p>
+<p>畫面上每一列是一條分軌，短橫是音符；變暗代表這個狀態沒有用到它。示範底樂只供疊放試聽，不是交付曲。</p>
+</main><script>
+{
+const $=i=>document.getElementById(i),SPB=60/108,BAR=4*SPB;let C=[],ac,t0=0,sel='E06',host=null,cur=null,txt=false,hostOn=true;const buf={},shots={},lock={};
+const say=s=>$('msg').textContent=s;
+const load=async(id,k)=>{const f=id+'.'+k;return buf[f]??=(async()=>{const r=await fetch('a/'+f+'.flac');if(!r.ok)throw Error(r.status);return ac.decodeAudioData(await r.arrayBuffer())})().catch(e=>{delete buf[f];throw e})};
+const pack=async(id,ks)=>{let n=0;return Object.fromEntries(await Promise.all(ks.map(async k=>{const b=await load(id,k);say('載入 '+(++n)+'／'+ks.length);return[k,b]})))};
+const ramp=(p,v,s)=>{const t=ac.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+Math.max(s,.004))};
+const nm=s=>s==='mix'?'標準':s.replace(/_/g,' ');
+const cue=id=>C.find(c=>c.id===id);
+const lev=(c,m,s)=>(m.g[s.k]||0)*(txt&&s.lead?.355:1);
+function start(c,bs,m,fade){ // 從目前小節的拍點位置進場
+  const t=ac.currentTime+.02,anchor=t0+Math.floor((t-t0)/BAR)*BAR,L={c,m,anchor,g:{},src:[]};
+  for(const s of c.stems){const g=ac.createGain(),n=ac.createBufferSource();n.buffer=bs[s.k];n.loop=true;n.connect(g).connect(ac.master);g.gain.value=0;n.start(t,(t-anchor)%bs[s.k].duration);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lev(c,m,s),t+Math.max(fade,.01));L.g[s.k]=g;L.src.push(n)}
+  return L}
+function stop(L,s){if(!L)return;for(const g of Object.values(L.g))ramp(g.gain,0,s);L.src.forEach(n=>n.stop(ac.currentTime+s+.05))}
+function snap(L,m,s){L.m=m;for(const q of L.c.stems)ramp(L.g[q.k].gain,lev(L.c,m,q),s)}
+async function state(id,k){const c=cue(id),m=c.mixes.find(x=>x.k===k);if(cur?.c===c){snap(cur,m,.25);say(nm(m.t));draw();return ctl()}
+  const bs=await pack(id,c.stems.map(s=>s.k));if(cur)stop(cur,.12);cur=start(c,bs,m,c.fade);say(nm(m.t));ctl()}
+async function shot(id,k){const c=cue(id),b=(await pack(id,[k]))[k],t=ac.currentTime;if(t<(lock[id]||0))return say('鎖定中，不重複播放');lock[id]=t+(id==='E05_BREAK'?2:.4);
+  if(shots[id])ramp(shots[id].gain,0,.03);const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.connect(g).connect(ac.master);n.start();shots[id]=g;say(c.t);
+  if(id==='E05_BREAK'&&host){const p=host.g.low.gain,v=hostOn?1:0;ramp(p,0,.025);p.setValueAtTime(0,t+.9*SPB);p.linearRampToValueAtTime(v,t+.9*SPB+.18)}
+  if(/^(E09_CUT|E10_END|E11|E12)/.test(id)){stop(cur,.015);cur=null;setHost(false,.015)}
+  if(/^(E02_OUT|E04_OUT|E07_RE|E08_OUT)/.test(id)){stop(cur,.35);cur=null}ctl()}
+function setHost(v,s=.25){hostOn=v;$('host').setAttribute('aria-pressed',v);if(host)for(const g of Object.values(host.g))ramp(g.gain,v?1:0,s)}
+const run=f=>async()=>{try{if(!ac)await boot();if(ac.state!=='running')await ac.resume();await f()}catch(e){say('載入失敗，請再按一次（'+e.message+'）')}};
+async function boot(){ac=new AudioContext({sampleRate:48000});ac.master=ac.createGain();ac.master.gain.value=1.9;const k=ac.createDynamicsCompressor();k.threshold.value=-4;k.ratio.value=12;k.attack.value=.002;ac.master.connect(k).connect(ac.destination);
+  const c=cue('HOST_DEMO'),bs=await pack(c.id,c.stems.map(s=>s.k));t0=ac.currentTime;host=start(c,bs,{g:{low:1,rhythm:1,pad:1}},.05);if(!hostOn)setHost(false,.01);$('go').textContent='暫停';say('底樂進行中，挑一個事件')}
+$('go').onclick=async()=>{if(ac?.state==='running'){await ac.suspend();$('go').textContent='繼續'}else{await run(async()=>{})();$('go').textContent='暫停'}};
+$('host').onclick=run(async()=>setHost(!hostOn));
+$('txt').onclick=()=>{txt=!txt;$('txt').setAttribute('aria-pressed',txt);$('box').hidden=!txt;if(cur)snap(cur,cur.m,txt?.2:.4)};
+$('skip').onclick=run(async()=>{stop(cur,.015);cur=null;for(const g of Object.values(shots))ramp(g.gain,0,.06);setHost(false,.015);say('已停下，沒有殘留播放');ctl()});
+function ctl(){const L=C.filter(c=>c.id.startsWith(sel)),lp=L.find(c=>c.loop),box=$('ctl');box.replaceChildren();
+  const grp=(t,bs)=>{const h=document.createElement('p'),r=document.createElement('div');h.className='lab';h.textContent=t;r.className='row';r.append(...bs);box.append(h,r)},btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=run(f);return b};
+  if(lp)grp('持續狀態',[...lp.mixes.map(m=>btn(nm(m.t),cur?.c===lp&&cur.m===m,()=>state(lp.id,m.k))),btn('離開狀態',null,async()=>{stop(cur,.5);cur=null;say('淡出');ctl()})]);
+  const sh=L.filter(c=>!c.loop);if(sh.length)grp('單次事件',sh.flatMap(c=>c.mixes.map(m=>btn(c.t+(m.k!=='mix'?'・'+nm(m.t):''),null,()=>shot(c.id,m.k)))));
+  const v=lp||sh[0];$('ttl').textContent=sel+'　'+(lp||sh[0]).t;$('trg').textContent=v.trig+'。回復：'+v.rec;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===sel));draw()}
+const cv=$('cv');
+function draw(){const c=C.find(x=>x.loop&&x.id.startsWith(sel)),w=cv.clientWidth,d=devicePixelRatio||1,rows=c?c.stems:[],h=rows.length*34+(rows.length?6:0);cv.style.height=h+'px';if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}if(!c)return;
+  const x=cv.getContext('2d'),on=cur?.c===c,m=on?cur.m:c.mixes[0],pos=on?((ac.currentTime-cur.anchor)/SPB)%32:-1;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.font='13px "Noto Sans TC",sans-serif';
+  for(let b=0;b<8;b++){x.fillStyle=b%2?'#ffffff0a':'#ffffff14';x.fillRect(b*w/8,0,w/8-1,h)}
+  rows.forEach((s,i)=>{const y=i*34+4,a=Math.min(1,lev(c,m,s)*1.1);x.globalAlpha=.16+.84*a;x.fillStyle='#fbe3d8';x.fillText((s.note||s.k).split(/[，；。]/)[0].slice(0,18),6,y+12);for(const[b,l]of s.on){const hit=pos>=b&&pos<b+Math.max(l,.5);x.fillStyle=hit&&a>.05?'#7fd8cf':'#f3a893';x.fillRect(b/32*w,y+18,Math.max(2,Math.min(l,32-b)/32*w-1),7)}if(!s.on.length){x.fillStyle='#f3a893';x.fillRect(0,y+20,w,3)}});
+  x.globalAlpha=1;if(pos>=0){x.fillStyle='#fff';x.fillRect(pos/32*w,0,2,h)}}
+const tick=()=>{if(cur&&ac.state==='running')draw();requestAnimationFrame(tick)};
+fetch('cues.json').then(r=>r.json()).then(j=>{C=j;$('tabs').append(...Array.from({length:12},(_,i)=>{const b=document.createElement('button');b.textContent='E'+String(i+1).padStart(2,'0');b.onclick=()=>{sel=b.textContent;ctl()};return b}));ctl();tick();const ro=new ResizeObserver(draw);ro.observe(cv)}).catch(()=>say('清單載入失敗，請重新整理'));
+}
+</script></body></html>

@@ -1,0 +1,231 @@
+{
+ "id": "F10",
+ "title": "倒懸重力",
+ "place": "玄曜／倒懸鑄造井",
+ "base": "B10",
+ "bpm": 92,
+ "meter": "4/4",
+ "key": "E♭ 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 2003478,
+ "loop_seconds": 41.7391,
+ "interface_bars": 2,
+ "interface_samples": 250435,
+ "exit_rule": "第一小節前兩拍懸住，之後由高往低放下和聲；第二小節頭低音 E♭ 才落地。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 900,
+    "db_at_100": -3,
+    "octaves": 1.2
+   },
+   {
+    "b_stem": "theme",
+    "hz": 620,
+    "db_at_100": -2,
+    "octaves": 0.8
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "pulse",
+    "hz": 78,
+    "db_at_100": -4,
+    "octaves": 0.8
+   },
+   {
+    "b_stem": "threat",
+    "hz": 330,
+    "db_at_100": -2,
+    "octaves": 0.9
+   }
+  ]
+ },
+ "preview_gain_db": 10.8,
+ "marks": [
+  [
+   1,
+   "每四小節：懸兩拍，再由高往低"
+  ],
+  [
+   1,
+   "碎屑落成低音"
+  ]
+ ],
+ "files": {
+  "F10_loop_air_thin.wav": {
+   "samples": 2003478,
+   "seconds": 41.7391,
+   "lufs": -35.0,
+   "sample_peak_db": -21.7,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 2003478
+  },
+  "F10_loop_air_dense.wav": {
+   "samples": 2003478,
+   "seconds": 41.7391,
+   "lufs": -31.0,
+   "sample_peak_db": -18.0,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 2003478
+  },
+  "F10_loop_con_thin.wav": {
+   "samples": 2003478,
+   "seconds": 41.7391,
+   "lufs": -34.5,
+   "sample_peak_db": -18.4,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 2003478
+  },
+  "F10_loop_con_dense.wav": {
+   "samples": 2003478,
+   "seconds": 41.7391,
+   "lufs": -30.5,
+   "sample_peak_db": -14.4,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 2003478
+  },
+  "F10_loop_mix100.wav": {
+   "samples": 2003478,
+   "seconds": 41.7391,
+   "lufs": -27.1,
+   "sample_peak_db": -12.6,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 2003478
+  },
+  "F10_enter_cue_air.wav": {
+   "samples": 418435,
+   "seconds": 8.7174,
+   "lufs": -31.1,
+   "sample_peak_db": -23.9,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 250435
+  },
+  "F10_enter_cue_con.wav": {
+   "samples": 418435,
+   "seconds": 8.7174,
+   "lufs": -36.1,
+   "sample_peak_db": -21.2,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 250435
+  },
+  "F10_exit_cue_air.wav": {
+   "samples": 466435,
+   "seconds": 9.7174,
+   "lufs": -34.0,
+   "sample_peak_db": -23.3,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 250435
+  },
+  "F10_exit_cue_con.wav": {
+   "samples": 466435,
+   "seconds": 9.7174,
+   "lufs": -32.6,
+   "sample_peak_db": -19.1,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 250435
+  },
+  "F10_enter_baked80.wav": {
+   "samples": 418435,
+   "seconds": 8.7174,
+   "lufs": -26.7,
+   "sample_peak_db": -15.4,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 250435
+  },
+  "F10_exit_baked80.wav": {
+   "samples": 466435,
+   "seconds": 9.7174,
+   "lufs": -28.7,
+   "sample_peak_db": -15.5,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 250435
+  }
+ },
+ "qa": {
+  "長度誤差_samples": -0.26,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.15,
+    0.11
+   ],
+   "air_dense": [
+    0.24,
+    0.17
+   ],
+   "con_thin": [
+    0.87,
+    0.06
+   ],
+   "con_dense": [
+    0.11,
+    0.01
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 111,
+   "衝突": []
+  },
+  "接口音_enter": [
+   3,
+   6
+  ],
+  "接口音_exit": [
+   1,
+   3,
+   6,
+   8
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -35.0,
+    -34.5,
+    -32.0
+   ],
+   "80%": [
+    -31.6,
+    -31.2,
+    -28.5
+   ],
+   "100%": [
+    -30.2,
+    -29.7,
+    -27.1
+   ]
+  },
+  "峰值_dBFS": -12.6,
+  "單聲道損失_dB": {
+   "air_thin": -3.6,
+   "air_dense": -2.9,
+   "con_thin": -1.3,
+   "con_dense": -1.8,
+   "mix": -2.2
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.7,
+   -19.5
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -19.4,
+  "F_100_LUFS": -27.4,
+  "疊合_LUFS": -19.5,
+  "峰值_dBFS": -5.5,
+  "主題高出F_dB": [
+   8.6,
+   -1.8
+  ],
+  "長度差_samples": 1
+ }
+}

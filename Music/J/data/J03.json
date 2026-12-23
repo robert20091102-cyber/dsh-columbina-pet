@@ -1,0 +1,284 @@
+{
+ "id": "J03",
+ "title": "北渠舊泵站",
+ "place": "灰藍長牆泵站",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 90,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 4320000,
+ "smpl_end_inclusive": 4319999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J03_main.wav",
+  "J03_sparse1.wav",
+  "J03_sparse2.wav",
+  "J03_sparse3.wav",
+  "J03_state_pumpA_off.wav",
+  "J03_state_pumpB_off.wav",
+  "J03_state_both_off.wav"
+ ],
+ "stems": {
+  "floor": {
+   "layer": "底噪",
+   "name": "灰藍長牆管路共振",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_floor.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -33.7
+  },
+  "pumpA": {
+   "layer": "設備",
+   "name": "一號泵（左）",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_pumpA.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -35.1
+  },
+  "pumpB": {
+   "layer": "設備",
+   "name": "二號泵（右）",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_pumpB.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -35.1
+  },
+  "water": {
+   "layer": "設備",
+   "name": "水流（獨立）",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_water.wav"
+   ],
+   "gain_db": [
+    0,
+    -1,
+    -2,
+    -3
+   ],
+   "lufs": -36.1
+  },
+  "drip": {
+   "layer": "天候",
+   "name": "偶發滴水",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_drip.wav",
+    "stems/J03_stem_drip_sparse1.wav",
+    "stems/J03_stem_drip_sparse2.wav",
+    "stems/J03_stem_drip_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -40.6
+  },
+  "wind": {
+   "layer": "天候",
+   "name": "高窗緩風",
+   "default_on": true,
+   "files": [
+    "stems/J03_stem_wind.wav"
+   ],
+   "gain_db": [
+    0,
+    -0.8,
+    -1.6,
+    -2.4
+   ],
+   "lufs": -37.1
+  }
+ },
+ "states": [
+  {
+   "id": "pumpA_off",
+   "zh": "停一號泵（左）",
+   "off": [
+    "pumpA"
+   ],
+   "on": [],
+   "fade_out": 6.0,
+   "fade_in": 8.0,
+   "trigger": "一號泵停機狀態",
+   "restore": "重新啟動時 8 秒淡入",
+   "file": "J03_state_pumpA_off.wav"
+  },
+  {
+   "id": "pumpB_off",
+   "zh": "停二號泵（右）",
+   "off": [
+    "pumpB"
+   ],
+   "on": [],
+   "fade_out": 6.0,
+   "fade_in": 8.0,
+   "trigger": "二號泵停機狀態",
+   "restore": "重新啟動時 8 秒淡入",
+   "file": "J03_state_pumpB_off.wav"
+  },
+  {
+   "id": "both_off",
+   "zh": "兩泵都停",
+   "off": [
+    "pumpA",
+    "pumpB"
+   ],
+   "on": [],
+   "fade_out": 6.0,
+   "fade_in": 8.0,
+   "trigger": "兩泵停機",
+   "restore": "依各泵狀態分別淡入",
+   "file": "J03_state_both_off.wav"
+  }
+ ],
+ "preview_gain_db": 10.0,
+ "folder": "J03_北渠舊泵站",
+ "qa": {
+  "分軌相加殘差_dBFS": -128.8,
+  "接縫": {
+   "J03_main.wav": {
+    "差分百分位": 79.8,
+    "能量落差百分位": 39.6,
+    "差分比檔內最大": 0.05
+   },
+   "J03_sparse1.wav": {
+    "差分百分位": 81.8,
+    "能量落差百分位": 38.5,
+    "差分比檔內最大": 0.05
+   },
+   "J03_sparse2.wav": {
+    "差分百分位": 83.2,
+    "能量落差百分位": 36.1,
+    "差分比檔內最大": 0.05
+   },
+   "J03_sparse3.wav": {
+    "差分百分位": 84.5,
+    "能量落差百分位": 33.8,
+    "差分比檔內最大": 0.05
+   },
+   "J03_state_pumpA_off.wav": {
+    "差分百分位": 79.7,
+    "能量落差百分位": 72.0,
+    "差分比檔內最大": 0.05
+   },
+   "J03_state_pumpB_off.wav": {
+    "差分百分位": 79.7,
+    "能量落差百分位": 66.2,
+    "差分比檔內最大": 0.05
+   },
+   "J03_state_both_off.wav": {
+    "差分百分位": 80.0,
+    "能量落差百分位": 91.4,
+    "差分比檔內最大": 0.05
+   }
+  },
+  "響度_LUFS": {
+   "J03_main.wav": -28.0,
+   "J03_sparse1.wav": -28.3,
+   "J03_sparse2.wav": -28.6,
+   "J03_sparse3.wav": -28.9,
+   "J03_state_pumpA_off.wav": -28.9,
+   "J03_state_pumpB_off.wav": -29.0,
+   "J03_state_both_off.wav": -30.2
+  },
+  "短時響度起伏_LU": {
+   "J03_main.wav": 1.8,
+   "J03_sparse1.wav": 1.7,
+   "J03_sparse2.wav": 1.6,
+   "J03_sparse3.wav": 1.6,
+   "J03_state_pumpA_off.wav": 2.0,
+   "J03_state_pumpB_off.wav": 2.2,
+   "J03_state_both_off.wav": 2.4
+  },
+  "峰值_dBFS": {
+   "J03_main.wav": -12.2,
+   "J03_sparse1.wav": -12.3,
+   "J03_sparse2.wav": -14.4,
+   "J03_sparse3.wav": -15.6,
+   "J03_state_pumpA_off.wav": -12.6,
+   "J03_state_pumpB_off.wav": -12.2,
+   "J03_state_both_off.wav": -12.4
+  },
+  "單聲道損失_dB": -3.2,
+  "頻帶響度_LUFS": {
+   "低_20_200": -30.9,
+   "中_200_1k": -31.3,
+   "中高_1k_4k": -44.3,
+   "高_4k_20k": -65.0,
+   "手機可播_250_8k": -32.4,
+   "錶針_2k_8k": -55.7
+  },
+  "左右相關_500_4k": 0.07,
+  "500Hz以上最突出純音_dB_Hz": [
+   4.3,
+   1167
+  ],
+  "分軌響度_LUFS": {
+   "floor": -33.7,
+   "pumpA": -35.1,
+   "pumpB": -35.1,
+   "water": -36.1,
+   "drip": -40.6,
+   "wind": -37.1
+  },
+  "辨識度_中位與98百分位_dB": {
+   "floor": [
+    33.2,
+    34.2
+   ],
+   "pumpA": [
+    0.3,
+    6.9
+   ],
+   "pumpB": [
+    4.3,
+    6.4
+   ],
+   "water": [
+    -0.5,
+    3.8
+   ],
+   "drip": [
+    -34.3,
+    17.4
+   ],
+   "wind": [
+    1.8,
+    8.3
+   ]
+  },
+  "問題": []
+ }
+}
