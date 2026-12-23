@@ -1,0 +1,356 @@
+{
+ "id": "C04",
+ "title": "巨鉗與翼刃",
+ "place": "折返線・雙軌拆解月台",
+ "landmark": "分岔又折回的雙線鐵軌",
+ "bpm": 104,
+ "meter": "4/4",
+ "key": "B 小調",
+ "sample_rate": 48000,
+ "bit_depth": 24,
+ "stems": {
+  "field": "場域",
+  "low": "低音",
+  "tick": "輕拍",
+  "drive": "重拍",
+  "inner": "內聲",
+  "lead": "前景"
+ },
+ "sparse": [
+  "field",
+  "low",
+  "tick"
+ ],
+ "cell_bars": 2,
+ "leak": "B04 翼刃三音 F♯–D–B（C 段第 4、8、12、16 小節，每次只有一組半）；低音只奏四小節低音的上半句",
+ "theme": "未使用共用記憶點",
+ "notes": "左軌 2+2、右軌 3+1，每兩小節交替承重；空車庫把輪緣節奏拿掉，只留它的回音；C 段短促三音；低音半句停在 F♯，不交代結局。",
+ "areas": {
+  "A": "隧道避車灣",
+  "B": "轉轍坡",
+  "B2": "抽空的車庫",
+  "C": "卸貨前坪",
+  "D": "月台前"
+ },
+ "sections": {
+  "A": {
+   "name": "普通兵試探",
+   "area": "隧道避車灣",
+   "bars": 16,
+   "loop": true,
+   "seconds": 36.923,
+   "start_sample": 0,
+   "end_sample": 1772308,
+   "file_samples": 1772308,
+   "loop_start": 0,
+   "loop_end": 1772308,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154,
+    1107692,
+    1329231,
+    1550769,
+    1772308
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -25.6,
+   "lufs_sparse": -27.1,
+   "sample_peak_db": -10.41,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_A.wav",
+   "stems": {
+    "field": "stems/C04_A_field.wav",
+    "low": "stems/C04_A_low.wav",
+    "tick": "stems/C04_A_tick.wav",
+    "drive": "stems/C04_A_drive.wav",
+    "inner": "stems/C04_A_inner.wav",
+    "lead": "stems/C04_A_lead.wav"
+   },
+   "sha256": "297b033a725a4b999b4ff36299aa2c44a4c446a9a76450a93cb16685dcd0502c"
+  },
+  "B": {
+   "name": "主路",
+   "area": "轉轍坡",
+   "bars": 16,
+   "loop": true,
+   "seconds": 36.923,
+   "start_sample": 0,
+   "end_sample": 1772308,
+   "file_samples": 1772308,
+   "loop_start": 0,
+   "loop_end": 1772308,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154,
+    1107692,
+    1329231,
+    1550769,
+    1772308
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -20.8,
+   "lufs_sparse": -23.7,
+   "sample_peak_db": -5.34,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_B.wav",
+   "stems": {
+    "field": "stems/C04_B_field.wav",
+    "low": "stems/C04_BB2_low.wav",
+    "tick": "stems/C04_B_tick.wav",
+    "drive": "stems/C04_B_drive.wav",
+    "inner": "stems/C04_B_inner.wav",
+    "lead": "stems/C04_B_lead.wav"
+   },
+   "sha256": "c89ce77e4f8acf1c6d19fff98103fb3b41298701f85bc4255d35b9f01f8a08a8"
+  },
+  "B2": {
+   "name": "岔路",
+   "area": "抽空的車庫",
+   "bars": 16,
+   "loop": true,
+   "seconds": 36.923,
+   "start_sample": 0,
+   "end_sample": 1772308,
+   "file_samples": 1772308,
+   "loop_start": 0,
+   "loop_end": 1772308,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154,
+    1107692,
+    1329231,
+    1550769,
+    1772308
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -21.7,
+   "lufs_sparse": -24.4,
+   "sample_peak_db": -6.18,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_B2.wav",
+   "stems": {
+    "field": "stems/C04_B2_field.wav",
+    "low": "stems/C04_BB2_low.wav",
+    "tick": "stems/C04_B2_tick.wav",
+    "drive": "stems/C04_B2_drive.wav",
+    "inner": "stems/C04_B2_inner.wav",
+    "lead": "stems/C04_B2_lead.wav"
+   },
+   "sha256": "652b7231550f826ae798abca42d4bbd342ad0dbb04a68b899ea06928e3228109"
+  },
+  "C": {
+   "name": "精英",
+   "area": "卸貨前坪",
+   "bars": 16,
+   "loop": true,
+   "seconds": 36.923,
+   "start_sample": 0,
+   "end_sample": 1772308,
+   "file_samples": 1772308,
+   "loop_start": 0,
+   "loop_end": 1772308,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154,
+    1107692,
+    1329231,
+    1550769,
+    1772308
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -19.0,
+   "lufs_sparse": -21.9,
+   "sample_peak_db": -3.06,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_C.wav",
+   "stems": {
+    "field": "stems/C04_C_field.wav",
+    "low": "stems/C04_C_low.wav",
+    "tick": "stems/C04_C_tick.wav",
+    "drive": "stems/C04_C_drive.wav",
+    "inner": "stems/C04_C_inner.wav",
+    "lead": "stems/C04_C_lead.wav"
+   },
+   "sha256": "d61a1238478c92ab1734af916ae535df8b04fda09f667e4b9e1d16aaf651b407"
+  },
+  "D": {
+   "name": "整隊",
+   "area": "月台前",
+   "bars": 8,
+   "loop": true,
+   "seconds": 18.462,
+   "start_sample": 0,
+   "end_sample": 886154,
+   "file_samples": 886154,
+   "loop_start": 0,
+   "loop_end": 886154,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -28.6,
+   "lufs_sparse": -30.3,
+   "sample_peak_db": -14.07,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_D.wav",
+   "stems": {
+    "field": "stems/C04_D_field.wav",
+    "low": "stems/C04_D_low.wav",
+    "tick": "stems/C04_D_tick.wav",
+    "drive": "stems/C04_D_drive.wav",
+    "inner": "stems/C04_D_inner.wav",
+    "lead": "stems/C04_D_lead.wav"
+   },
+   "sha256": "e6a015100550b8d75e7457c751ea3eee91a2878b2bd54fee2e40b1edbeb447f9"
+  },
+  "Dout": {
+   "name": "整隊單次版（接首領）",
+   "area": "月台前",
+   "bars": 8,
+   "loop": false,
+   "seconds": 18.462,
+   "start_sample": 0,
+   "end_sample": 886154,
+   "file_samples": 1174154,
+   "loop_start": null,
+   "loop_end": null,
+   "switch_samples": [
+    0,
+    221538,
+    443077,
+    664615,
+    886154
+   ],
+   "boss_downbeat_sample": 886154,
+   "lufs": -28.7,
+   "lufs_sparse": -30.6,
+   "sample_peak_db": -14.14,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C04_Dout.wav",
+   "stems": {
+    "field": "stems/C04_Dout_field.wav",
+    "low": "stems/C04_Dout_low.wav",
+    "tick": "stems/C04_Dout_tick.wav",
+    "drive": "stems/C04_Dout_drive.wav",
+    "inner": "stems/C04_Dout_inner.wav",
+    "lead": "stems/C04_Dout_lead.wav"
+   },
+   "sha256": "acdfad21c0cfe18cc30b79fbe2cf66b8c656f0e15dfb843d677a1d0b16095a90"
+  }
+ },
+ "demo": [
+  {
+   "path": "路徑一 A→B→C→D",
+   "start": 0.0,
+   "boss_downbeat": 101.54,
+   "events": [
+    {
+     "t": 0.0,
+     "sec": "A",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    },
+    {
+     "t": 18.46,
+     "sec": "B",
+     "bar": 1,
+     "bars": 12,
+     "state": "full"
+    },
+    {
+     "t": 46.15,
+     "sec": "C",
+     "bar": 1,
+     "bars": 6,
+     "state": "full"
+    },
+    {
+     "t": 60.0,
+     "sec": "C",
+     "bar": 7,
+     "bars": 4,
+     "state": "sparse"
+    },
+    {
+     "t": 69.23,
+     "sec": "C",
+     "bar": 11,
+     "bars": 6,
+     "state": "full"
+    },
+    {
+     "t": 83.08,
+     "sec": "D",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    }
+   ]
+  },
+  {
+   "path": "路徑二 A→B2→C→D",
+   "start": 107.54,
+   "boss_downbeat": 199.85,
+   "events": [
+    {
+     "t": 107.54,
+     "sec": "A",
+     "bar": 9,
+     "bars": 4,
+     "state": "sparse"
+    },
+    {
+     "t": 116.77,
+     "sec": "A",
+     "bar": 13,
+     "bars": 4,
+     "state": "full"
+    },
+    {
+     "t": 126.0,
+     "sec": "B2",
+     "bar": 1,
+     "bars": 16,
+     "state": "full"
+    },
+    {
+     "t": 162.92,
+     "sec": "C",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    },
+    {
+     "t": 181.39,
+     "sec": "D",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    }
+   ]
+  }
+ ]
+}

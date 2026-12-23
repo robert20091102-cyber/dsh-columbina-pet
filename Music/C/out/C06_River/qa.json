@@ -1,0 +1,254 @@
+{
+ "problems": [],
+ "sections": {
+  "A": {
+   "null": 0,
+   "len_ok": true,
+   "seam_step_ratio": 0.034,
+   "seam_curv_ratio": 0.112,
+   "seam_pct": 44.29,
+   "seam_jump_db": 11.4,
+   "bar_jump_range_db": [
+    6.9,
+    15.6
+   ],
+   "seam_vs_barline": 0.759,
+   "true_peak_db": -11.31,
+   "mono_loss_db": -1.1,
+   "beat_full": [
+    0.115,
+    1.44
+   ],
+   "beat_sparse": [
+    0.182,
+    1.7
+   ],
+   "talk_band_mid_db": -49.7,
+   "talk_band_side_db": -49.8,
+   "stem_lufs": {
+    "field": -37.2,
+    "low": -32.2,
+    "tick": -39.0,
+    "drive": -42.8,
+    "inner": -35.3,
+    "lead": -29.9
+   },
+   "half_db": [
+    -33.5,
+    -30.4,
+    -33.0,
+    -31.6,
+    -33.3,
+    -30.7,
+    -32.3,
+    -30.2
+   ]
+  },
+  "B": {
+   "null": 0,
+   "len_ok": true,
+   "seam_step_ratio": 0.011,
+   "seam_curv_ratio": 0.025,
+   "seam_pct": 18.53,
+   "seam_jump_db": 15.7,
+   "bar_jump_range_db": [
+    6.9,
+    15.3
+   ],
+   "seam_vs_barline": 1.14,
+   "true_peak_db": -6.94,
+   "mono_loss_db": -0.8,
+   "beat_full": [
+    0.221,
+    1.6
+   ],
+   "beat_sparse": [
+    0.302,
+    1.73
+   ],
+   "talk_band_mid_db": -49.2,
+   "talk_band_side_db": -50.2,
+   "stem_lufs": {
+    "field": -41.1,
+    "low": -25.2,
+    "tick": -36.0,
+    "drive": -35.1,
+    "inner": -29.8,
+    "lead": -29.8
+   },
+   "half_db": [
+    -24.5,
+    -25.3,
+    -24.6,
+    -25.5,
+    -25.1,
+    -25.4,
+    -25.1,
+    -25.7
+   ]
+  },
+  "B2": {
+   "null": 0,
+   "len_ok": true,
+   "seam_step_ratio": 0.031,
+   "seam_curv_ratio": 0.009,
+   "seam_pct": 17.27,
+   "seam_jump_db": 18.8,
+   "bar_jump_range_db": [
+    6.7,
+    16.3
+   ],
+   "seam_vs_barline": 0.784,
+   "true_peak_db": -7.9,
+   "mono_loss_db": -0.5,
+   "beat_full": [
+    0.123,
+    1.46
+   ],
+   "beat_sparse": [
+    0.172,
+    1.44
+   ],
+   "talk_band_mid_db": -53.1,
+   "talk_band_side_db": -56.5,
+   "stem_lufs": {
+    "field": -39.0,
+    "low": -25.2,
+    "tick": -37.5,
+    "drive": -46.6,
+    "inner": -99.0,
+    "lead": -30.2
+   },
+   "half_db": [
+    -25.6,
+    -25.9,
+    -25.7,
+    -26.7,
+    -26.6,
+    -26.4,
+    -26.0,
+    -27.1
+   ]
+  },
+  "C": {
+   "null": 0,
+   "len_ok": true,
+   "seam_step_ratio": 0.029,
+   "seam_curv_ratio": 0.053,
+   "seam_pct": 85.26,
+   "seam_jump_db": 9.7,
+   "bar_jump_range_db": [
+    7.1,
+    10.0
+   ],
+   "seam_vs_barline": 0.535,
+   "true_peak_db": -3.52,
+   "mono_loss_db": -1.0,
+   "beat_full": [
+    0.181,
+    1.46
+   ],
+   "beat_sparse": [
+    0.402,
+    1.63
+   ],
+   "talk_band_mid_db": -44.1,
+   "talk_band_side_db": -44.5,
+   "stem_lufs": {
+    "field": -41.1,
+    "low": -24.5,
+    "tick": -33.2,
+    "drive": -29.5,
+    "inner": -24.8,
+    "lead": -27.1
+   },
+   "half_db": [
+    -22.1,
+    -21.8,
+    -23.5,
+    -22.8,
+    -23.4,
+    -22.7,
+    -22.7,
+    -23.5
+   ]
+  },
+  "D": {
+   "null": 0,
+   "len_ok": true,
+   "seam_step_ratio": 0.044,
+   "seam_curv_ratio": 0.112,
+   "seam_pct": 44.7,
+   "seam_jump_db": 22.1,
+   "bar_jump_range_db": [
+    9.4,
+    17.1
+   ],
+   "seam_vs_barline": 0.108,
+   "true_peak_db": -12.21,
+   "mono_loss_db": -0.6,
+   "beat_full": [
+    0.196,
+    1.26
+   ],
+   "beat_sparse": [
+    0.277,
+    1.17
+   ],
+   "talk_band_mid_db": -53.0,
+   "talk_band_side_db": -54.5,
+   "stem_lufs": {
+    "field": -39.0,
+    "low": -30.5,
+    "tick": -43.7,
+    "drive": -99.0,
+    "inner": -40.3,
+    "lead": -30.4
+   },
+   "half_db": [
+    -29.2,
+    -29.4,
+    -32.0,
+    -31.7,
+    -28.3,
+    -31.6,
+    -33.6,
+    -38.4
+   ]
+  },
+  "Dout": {
+   "null": 0,
+   "len_ok": true,
+   "true_peak_db": -12.61,
+   "mono_loss_db": -0.6,
+   "beat_full": [
+    0.111,
+    1.22
+   ],
+   "beat_sparse": [
+    0.211,
+    1.15
+   ],
+   "talk_band_mid_db": -54.2,
+   "talk_band_side_db": -55.6,
+   "stem_lufs": {
+    "field": -39.6,
+    "low": -30.6,
+    "tick": -43.2,
+    "drive": -99.0,
+    "inner": -39.8,
+    "lead": -29.1
+   },
+   "half_db": [
+    -29.8,
+    -29.8,
+    -30.4,
+    -29.0,
+    -31.6,
+    -35.2,
+    -45.8,
+    -49.3
+   ]
+  }
+ }
+}
