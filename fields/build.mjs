@@ -10,10 +10,10 @@ mkdirSync(at('assets/packed/'), { recursive: true }); mkdirSync(at('dist/'), { r
 let raw = 0, packed = 0;
 for (const f of readdirSync(at('assets/models/')).filter((f) => f.endsWith('.glb'))) {
   const src = readFileSync(at('assets/models/' + f)), doc = await io.readBinary(src);
-  await doc.transform(dedup(), weld(), prune({ keepLeaves: true, keepAttributes: true }), ...(f === 'anims.glb' ? [] : [quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8 })]));
+  await doc.transform(dedup(), weld(), prune({ keepLeaves: true, keepAttributes: true }), ...(f === 'anims.glb' ? [] : [quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeColor: 12, quantizeTexcoord: 16 })]));
   const out = await io.writeBinary(doc); writeFileSync(at('assets/packed/' + f), out); raw += src.length; packed += out.length;
 }
-const r = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, format: 'iife', target: 'es2021', minify: true, write: false, loader: { '.glb': 'binary' }, charset: 'utf8', legalComments: 'inline' });
+const r = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, format: 'iife', target: 'es2021', minify: true, write: false, loader: { '.glb': 'binary', '.webp': 'binary' }, charset: 'utf8', legalComments: 'inline' });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const html = readFileSync(at('src/index.html'), 'utf8').replace('/*__CSS__*/', () => readFileSync(at('src/style.css'), 'utf8')).replace('/*__JS__*/', () => js);
 writeFileSync(at('dist/index.html'), html);

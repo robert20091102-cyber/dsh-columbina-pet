@@ -9,21 +9,22 @@ import { Sound } from './view/fx.js';
 const $ = (id) => document.getElementById(id), KEY = 'squad-fields.test.v1', DT = 1 / 60;
 // 只存測試設定與替身帳本，不碰任何經營存檔
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const opt = Object.assign({ map: 'pump', mech: 'frame', enemy: true, base: false, sound: true, visit: 'auto', walk: 4, sprint: 7, sens: 1, fov: 68 }, saved.opt);
+const opt = Object.assign({ map: 'pump', mech: 'frame', enemy: true, base: false, sound: true, visit: 'auto', walk: 4, sprint: 7, sens: 1, fov: 68, quality: 'auto' }, saved.opt);
 let ledger = createLedger(saved.ledger);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ opt, ledger: ledger.state })); } catch { /* 無法儲存時照常遊玩 */ } };
 const field = (id) => FIELDS.find((f) => f.id === id);
 const isOpen = (id) => MISSIONS[id] && (!MISSIONS[id].lockedUntilBase || opt.base || ledger.state.baseUnlocked);
 if (!isOpen(opt.map)) opt.map = 'pump';
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const stage = new Stage(renderer), sound = new Sound();
-let sim = null, mode = 'menu', acc = 0, last = 0, ratio = Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2);
+let sim = null, mode = 'menu', acc = 0, last = 0, probe = { t: 0, n: 0, hold: 0 };
+const startTier = () => { stage.tier = opt.quality === 'auto' ? (matchMedia('(pointer:coarse)').matches ? 2 : 3) : +opt.quality; }; startTier();
 const view = { yaw: 0, pitch: 0 }, keys = new Set(), touch = { f: 0, s: 0, run: false, act: false, order: false };
 let order = false, drag = null, locked = false;
 
-function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); stage.camera.aspect = w / h; stage.camera.fov = opt.fov; const side = mode === 'menu' && w > 760 ? $('menu').offsetWidth / 2 : 0; if (side) stage.camera.setViewOffset(w, h, -side, 0, w, h); else stage.camera.clearViewOffset(); stage.camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; stage.resize(w, h, devicePixelRatio || 1); stage.camera.aspect = w / h; stage.camera.fov = opt.fov; const side = mode === 'menu' && w > 760 ? $('menu').offsetWidth / 2 : 0; if (side) stage.camera.setViewOffset(w, h, -side, 0, w, h); else stage.camera.clearViewOffset(); stage.camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 const show = (id, on) => { $(id).hidden = !on; };
 const setMode = (m) => { mode = m; document.body.classList.toggle('menu', m === 'menu'); document.body.classList.toggle('play', m === 'play'); show('menu', m === 'menu'); show('pause', m === 'pause'); show('result', m === 'result'); if (m !== 'play') { release(); if (document.pointerLockElement) document.exitPointerLock(); } resize(); };
@@ -72,7 +73,11 @@ function react(e) {
 }
 
 // ---------- 迴圈 ----------
-let slow = 0;
+/** 自動畫質：每 1.5 秒看平均每格時間，太慢降一級；不動玩法。 */
+function adapt(dt) {
+  if (opt.quality !== 'auto' || dt >= 0.1 && !probe.n) return; probe.t += dt; probe.n++; if (probe.t < 1.5) return; const ms = (probe.t / probe.n) * 1000; probe.t = probe.n = 0; if (probe.hold-- > 0) return;
+  if (ms > 24 && stage.tier > 0) { stage.tier--; probe.hold = 1; resize(); }
+}
 function input() {
   const k = (...c) => c.some((x) => keys.has(x)), i = { yaw: view.yaw, f: (k('KeyW', 'ArrowUp') ? 1 : 0) - (k('KeyS', 'ArrowDown') ? 1 : 0) + touch.f, s: (k('KeyD', 'ArrowRight') ? 1 : 0) - (k('KeyA', 'ArrowLeft') ? 1 : 0) + touch.s, sprint: k('ShiftLeft', 'ShiftRight') || touch.run, act: k('KeyE') || touch.act, order: order || touch.order };
   order = touch.order = false; return i;
@@ -84,8 +89,7 @@ function frame(t) {
     while (acc >= DT && mode === 'play') { const i = first ? input() : { ...input(), order: false }; first = false; sim.step(DT, i); acc -= DT; const ev = sim.events.splice(0); for (const e of ev) react(e); }
     if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
     hud();
-    // 太慢就降解析度，不動玩法
-    slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 70 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.8); slow = 0; resize(); }
+    adapt(dt);
   }
   stage.update(mode === 'pause' ? 0 : dt, mode === 'play' ? acc / DT : 1, view, mode === 'menu'); stage.render();
 }
@@ -143,10 +147,10 @@ function menu() {
   $('mechs').replaceChildren(...Object.entries(MECHS).map(([k, v]) => { const e = document.createElement('button'), s = document.createElement('small'); e.textContent = v.name; e.dataset.mech = k; e.className = k === opt.mech ? 'on' : ''; e.setAttribute('aria-pressed', k === opt.mech); s.textContent = k === 'frame' ? '靈活，窄處好轉身' : '較寬較高，更耐撞'; e.append(s); e.onclick = () => { opt.mech = k; save(); menu(); }; return e; }));
 }
 const toMenu = () => { setMode('menu'); if (!isOpen(opt.map)) opt.map = 'pump'; menu(); open(opt.map, true); };
-const O = { oEnemy: 'enemy', oBase: 'base', oSound: 'sound', oVisit: 'visit', oWalk: 'walk', oSprint: 'sprint', oSens: 'sens', oFov: 'fov' };
+const O = { oEnemy: 'enemy', oBase: 'base', oSound: 'sound', oVisit: 'visit', oWalk: 'walk', oSprint: 'sprint', oSens: 'sens', oFov: 'fov', oQual: 'quality' };
 function syncOpt() { for (const [id, k] of Object.entries(O)) { const e = $(id); if (e.type === 'checkbox') e.checked = opt[k]; else e.value = opt[k]; } $('vWalk').textContent = opt.walk + ' 公尺／秒'; $('vSprint').textContent = opt.sprint + ' 公尺／秒'; $('vSens').textContent = opt.sens; $('vFov').textContent = opt.fov + '°'; }
 for (const [id, k] of Object.entries(O)) $(id).addEventListener('input', (e) => {
-  const t = e.target; opt[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value; syncOpt(); save(); sound.on = opt.sound; if (k === 'fov') resize();
+  const t = e.target; opt[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value; syncOpt(); save(); sound.on = opt.sound; if (k === 'fov') resize(); if (k === 'quality') { startTier(); resize(); }
   if (sim && mode === 'pause') { sim.walk = opt.walk; sim.sprint = opt.sprint; if (k === 'enemy') sim.setEnemies(opt.enemy); } if (mode === 'menu') menu();
 });
 const openOpt = () => { syncOpt(); show('options', true); }, closeOpt = () => show('options', false);

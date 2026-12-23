@@ -1,17 +1,22 @@
 // 共用場景讀取器：輸入 Sim，載入同名 GLB、機關、角色，並把模擬狀態畫出來。
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { load, sign, tag, MATS, dispose } from './assets.js';
-import { Water, Drops } from './fx.js';
+import LOOKS from '../../data/looks.json';
+import { load, light, sign, tag, MATS, dispose } from './assets.js';
+import { U, nullTex } from './materials.js';
+import { Post } from './post.js';
+import { Water, Drops, Dust, sky, blob } from './fx.js';
 
-const LOOK = {
-  pump: { sky: 0x9fb8bd, hemi: [0xdff3f4, 0x4a5f66, 1.5], sun: [0xfff6e2, 2.3, [18, 30, -14]], fog: [40, 120], signs: [['出口', 'exit', 3.62], ['北渠水量', [24, 7.5, -0.2], 2.4]], cam: [[8, 5.6, 41], [26, 2.4, 14]] },
-  works: { sky: 0xd9c7a4, hemi: [0xfff3dc, 0x7a6654, 1.6], sun: [0xffedc4, 2.2, [-16, 30, 18]], fog: [45, 130], signs: [['貨梯', [49, 4.55, 41.85], 1.8, Math.PI]], cam: [[6, 5.2, 38], [30, 1.5, 14]] },
-  farm: { sky: 0xcfe9ee, hemi: [0xf4ffee, 0x8a9a74, 1.7], sun: [0xfff7dc, 2.3, [20, 34, 16]], fog: [50, 150], signs: [['出口', 'exit', 3.65]], cam: [[27, 4.6, 51], [21, 2, 20]] },
-  scrap: { sky: 0xe3c9a2, hemi: [0xfff0d8, 0x8a745c, 1.55], sun: [0xffe2b0, 2.5, [-22, 26, 14]], fog: [50, 170], signs: [['出口', 'exit', 3.85]], cam: [[5, 7.5, 47], [34, 2, 12]] },
+const SIGNS = {
+  pump: [['出口', 'exit', 3.62], ['北渠水量', [24, 7.5, 0.06], 2.4]], works: [['貨梯', [49, 4.55, 41.85], 1.8, Math.PI]], farm: [['出口', 'exit', 3.65]], scrap: [['出口', 'exit', 3.85]],
 };
-const LIT = new THREE.Color(0xffb52e), UNLIT = new THREE.Color(0x39434a), DONE = new THREE.Color(0x57e08a);
-const DRY = [new THREE.Color(0xa08a4e), new THREE.Color(0x7a6840)], LUSH = [new THREE.Color(0x6fb24c), new THREE.Color(0x3f8f45)];
+/** 畫質：比例上限、多重取樣、反射比例（0 關）、泛光、每幾格更新陰影。 */
+export const TIERS = [
+  { name: '低', px: 0.8, msaa: 0, refl: 0, bloom: false, shadow: 4 }, { name: '中', px: 1, msaa: 2, refl: 0, bloom: true, shadow: 3 },
+  { name: '高', px: 1.35, msaa: 4, refl: 0.4, bloom: true, shadow: 2 }, { name: '最高', px: 2, msaa: 4, refl: 0.6, bloom: true, shadow: 1 },
+];
+const LIT = new THREE.Color(0xffa51e).multiplyScalar(5), UNLIT = new THREE.Color(0x10161a), DONE = new THREE.Color(0x3fe07a).multiplyScalar(3.4);
+const DRY = [new THREE.Color(0x8c7a3a), new THREE.Color(0x6a6a34)], LUSH = [new THREE.Color(0x5fa83c), new THREE.Color(0x2f7d38)];
 const ONCE = new Set(['strike', 'stagger', 'windup', 'recover']);
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -20,54 +25,66 @@ class Actor {
     this.u = u; this.root = clone(g.scene); this.mixer = new THREE.AnimationMixer(this.root); this.acts = {}; this.step = 0; this.h = { bastion: 2.15, nyx: 2.1 }[u.id] || 1.98;
     for (const c of clips) { const a = this.mixer.clipAction(c); if (ONCE.has(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } this.acts[c.name] = a; }
     if (label) { this.tag = tag(label); this.tag.position.y = this.h + 0.12; this.root.add(this.tag); }
-    this.play(u.anim, 0);
+    this.root.add(blob(u.id === 'nyx' || u.id === 'bastion' ? 1.5 : 1.15)); this.play(u.anim, 0);
   }
   play(n, fade = 0.12) { const a = this.acts[n] || this.acts.idle; if (this.cur === a) return; a.reset().setEffectiveWeight(1).play(); if (this.cur && fade) a.crossFadeFrom(this.cur, n === 'lunge' ? 0.05 : fade, false); else this.cur?.stop(); this.cur = a; }
 }
 
 export class Stage {
-  constructor(renderer) { this.renderer = renderer; this.camera = new THREE.PerspectiveCamera(68, 1, 0.05, 400); this.camera.rotation.order = 'YXZ'; }
+  constructor(renderer) { this.renderer = renderer; this.camera = new THREE.PerspectiveCamera(68, 1, 0.05, 400); this.camera.rotation.order = 'YXZ'; this.mirror = new THREE.PerspectiveCamera(); this.mirror.rotation.order = 'YXZ'; this.post = new Post(renderer); this.pm = new THREE.PMREMGenerator(renderer); this.tier = 2; this.n = 0; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false; renderer.info.autoReset = false; }
+  /** 視窗或畫質改變時重配各層畫布。 */
+  resize(w, h, dpr) {
+    const q = TIERS[this.tier], k = Math.min(dpr, q.px); this.renderer.setPixelRatio(k); this.renderer.setSize(w, h, false); const W = Math.max(2, Math.floor(w * k)), H = Math.max(2, Math.floor(h * k)); this.post.size(W, H, q.msaa); U.uRes.value.set(W, H);
+    if (this.refl?.w !== W * q.refl || this.refl?.h !== H * q.refl) { this.refl?.rt.dispose(); this.refl = q.refl ? { w: W * q.refl, h: H * q.refl, rt: new THREE.WebGLRenderTarget(Math.ceil(W * q.refl), Math.ceil(H * q.refl), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }) } : null; }
+  }
 
   async open(sim) {
-    const [map, props, arms, anims, ...chars] = await Promise.all([sim.id, 'props', 'arms', 'anims', 'rin', 'bastion', 'vesper', 'iris', 'nyx', 'guard', 'worker'].map(load));
-    if (this.scene) dispose(this.scene);
+    const [[lm, probe], map, props, arms, anims, ...chars] = await Promise.all([light(sim.id), ...[sim.id, 'props', 'arms', 'anims', 'rin', 'bastion', 'vesper', 'iris', 'nyx', 'guard', 'worker'].map(load)]);
+    if (this.scene) { dispose(this.scene); this.lights.forEach((t) => { t.dispose(); t.image.close?.(); }); } this.lights = [lm, probe]; U.uLm.value = lm; U.uProbe.value = probe;
     const C = (this.chars = Object.fromEntries(['rin', 'bastion', 'vesper', 'iris', 'nyx', 'guard', 'worker'].map((n, i) => [n, chars[i]])));
     this.clips = anims.animations; this.sim = sim; this.time = 0;
-    const L = (this.look = LOOK[sim.id]), S = (this.scene = new THREE.Scene()), [W, D] = sim.size;
-    S.background = new THREE.Color(L.sky); S.fog = new THREE.Fog(L.sky, ...L.fog);
-    S.add(new THREE.HemisphereLight(...L.hemi));
-    const sun = new THREE.DirectionalLight(L.sun[0], L.sun[1]); sun.position.set(W / 2 + L.sun[2][0], L.sun[2][1], D / 2 + L.sun[2][2]); sun.target.position.set(W / 2, 0, D / 2);
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 36, bottom: -36, near: 1, far: 90 }); sun.shadow.bias = -0.001; sun.shadow.normalBias = 0.11; S.add(sun, sun.target);
+    const L = (this.look = LOOKS[sim.id]), S = (this.scene = new THREE.Scene()), [W, D] = sim.size; U.uSize.value.set(W, D); U.uWet.value = L.wet;
+    S.fog = new THREE.FogExp2(L.fog[0], L.fog[1]); S.add((this.sky = sky(L)));
+    // 太陽／月光只算即時陰影；反彈光已經在烘焙裡
+    const sun = new THREE.DirectionalLight(L.sunCol, L.sunPow), dir = new THREE.Vector3(...L.sun).normalize().multiplyScalar(60); sun.position.set(W / 2 + dir.x, dir.y, D / 2 + dir.z); sun.target.position.set(W / 2, 0, D / 2);
+    const R = Math.hypot(W, D) / 2 + 2; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 130 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; S.add(sun, sun.target);
 
     this.map = map.scene.clone(); S.add(this.map); this.node = {};
     this.map.traverse((o) => { if (o.name) this.node[o.name] ||= o; });
-    this.node.shell?.traverse((o) => (o.castShadow = false));
-    for (const o of this.map.children) if (o.name !== 'shell') o.traverse((q) => { if (q.material === MATS.outline) q.castShadow = false; });
 
     // 機關：依 kind 取同一組零件，三盞閥燈逐個亮
     this.dev = sim.objs.map((o) => {
       const g = new THREE.Group(); g.position.set(o.x, 0, o.z);
       for (const c of props.scene.children) if (c.name.startsWith(o.kind + '_')) g.add(c.clone());
       const lamps = [0, 1, 2].map((i) => { const l = g.getObjectByName(`${o.kind}_lamp${i}`); l.material = MATS.lamp.clone(); return l; });
-      const s = sign(o.key, { w: 0.3, h: 0.3, size: 0.8 }); s.position.set(0, { worker: 1.68, crane: 1.78, mark: 0.45, pickup: 1.75 }[o.kind] ?? 2.05, 0.12); s.userData.own = true; const b = s.clone(); b.rotation.y = Math.PI; b.position.z = -0.12; g.add(s, b); S.add(g);
+      const s = sign(o.key, { w: 0.3, h: 0.3, size: 0.8, glowing: 1.3 }); s.position.set(0, { worker: 1.68, crane: 1.78, mark: 0.45, pickup: 1.75 }[o.kind] ?? 2.05, 0.12); s.userData.own = true; const b = s.clone(); b.rotation.y = Math.PI; b.position.z = -0.12; g.add(s, b); S.add(g);
       return { o, g, lamps, spin: g.getObjectByName(o.kind + '_spin'), a: 0 };
     });
-    for (const [text, at, w, ry] of L.signs) {
-      const m = sign(text, { w: at === 'exit' ? 2.2 : w, h: at === 'exit' ? 0.62 : 0.6, bg: at === 'exit' ? '#ff8a1f' : '#f4f5ef' });
+    for (const [text, at, w, ry] of SIGNS[sim.id]) {
+      const m = sign(text, { w: at === 'exit' ? 2.2 : w, h: at === 'exit' ? 0.62 : 0.6, bg: at === 'exit' ? '#ff8a1f' : '#f4f5ef', glowing: at === 'exit' ? 1.5 : 0.7 });
       if (at === 'exit') { m.position.set(sim.exit.x, w + 0.26, D - 0.42); m.rotation.y = Math.PI; } else { m.position.set(...at); m.rotation.y = ry || 0; }
       m.userData.own = true; S.add(m);
     }
     this.water = sim.mission.wet ? new Water(sim.size) : null; if (this.water) S.add(this.water.mesh);
-    this.drops = new Drops(); S.add(this.drops.mesh);
+    this.drops = new Drops(); this.dust = new Dust(sim.size, L.dust); S.add(this.drops.mesh, this.dust.mesh);
 
     this.actors = [...sim.squad.map((u) => this.actor(u, C[u.id], `${u.mark} ${u.name}`)), ...sim.workers.map((u) => this.actor(u, C.worker))]; this.foes = []; this.syncFoes();
     // 第一人稱手臂
     this.rig = new THREE.Group(); this.rig.scale.setScalar(0.82); this.rig.position.y = -0.05; const kind = sim.mechKey; this.hands = {};
     for (const n of ['L', 'R']) { const h = arms.scene.getObjectByName(kind + n).clone(); this.hands[n] = { h, p: h.position.clone() }; this.rig.add(h); }
     if (kind === 'heavy') this.rig.add(arms.scene.getObjectByName('heavyCab').clone());
-    this.rig.traverse((o) => { o.castShadow = o.receiveShadow = false; o.frustumCulled = false; }); this.camera.clear(); this.camera.add(this.rig); S.add(this.camera);
+    this.rig.traverse((o) => { o.castShadow = false; o.frustumCulled = false; }); this.camera.clear(); this.camera.add(this.rig); S.add(this.camera);
     this.lush = sim.revisit ? 1 : 0; this.bob = 0; this.kneel = 0; this.brace = 0; this.work = 0; this.kick = 0;
-    this.renderer.shadowMap.needsUpdate = true; this.update(0, 1, { yaw: 0, pitch: 0 });
+    this.update(0, 1, { yaw: 0, pitch: 0 }); this.capture(L);
+  }
+  /** 從場地中央拍一張環境貼圖，給金屬與亮面反射用。 */
+  capture(L) {
+    const S = this.scene, hide = [...this.actors.map((a) => a.root), ...this.foes.map((a) => a.root), this.rig, this.drops.mesh, this.dust.mesh, this.water?.mesh].filter(Boolean), was = hide.map((o) => o.visible);
+    if (!this.seed) { const s = new THREE.Scene(); s.add(sky(L)); this.seed = this.pm.fromScene(s, 0, 0.1, 500); }
+    S.environment = this.seed.texture; hide.forEach((o) => (o.visible = false)); U.uReflOn.value = 0; U.uRefl.value = nullTex; this.renderer.shadowMap.needsUpdate = true;
+    const p = this.sim.player, [W, D] = this.sim.size, e = this.pm.fromScene(S, 0.01, 0.1, 500, { position: new THREE.Vector3((p.x + W / 2) / 2, 3, (p.z + D / 2) / 2) });
+    this.env?.dispose(); this.env = e; S.environment = e.texture; hide.forEach((o, i) => (o.visible = was[i])); this.renderer.shadowMap.needsUpdate = true;
+    const C = this.post.mC.uniforms; C.exposure.value = L.exposure; this.post.strength = L.bloom; C.lo.value.set(L.tint[0]); C.hi.value.set(L.tint[1]);
   }
   actor(u, g, label) { const a = new Actor(u, g, this.clips, label); this.scene.add(a.root); return a; }
   syncFoes() {
@@ -110,7 +127,7 @@ export class Stage {
       for (const [n, o] of [['pipeRed', s.objs[0]], ['pipeBlue', s.objs[1]]]) if (o.done && Math.random() < dt * 5) { const c = s.objs[2]; this.drops.burst(c.x + (n === 'pipeRed' ? -0.35 : 0.35), 1.2, c.z - 0.3, 2, { up: 0.8, out: 0.4, col: n === 'pipeRed' ? 0xffc2b4 : 0xbcd8ff }); }
       if (s.objs[2].done) for (let i = 0; i < 3; i++) this.drops.burst([6, 23, 40][(Math.random() * 3) | 0], 4.6, 3 + ((Math.random() * 11) | 0) * 4.3, 2, { up: 0.3, out: 2.4, size: 0.035, life: 1, g: 7 });
     }
-    this.water?.update(dt); this.drops.update(dt);
+    this.water?.update(dt); this.drops.update(dt); U.uT.value = T; this.dust.update(this.camera, T);
 
     const cam = this.camera;
     if (attract) {
@@ -137,5 +154,17 @@ export class Stage {
     N.trolley.position.z = N.spreader.position.z = N.cables.position.z = z; N.spreader.position.y = this.sp; N.cables.position.y = this.sp + 3.5; N.cables.scale.y = Math.max(0.1, 10.5 - this.sp - 3.5);
     if (s.revisit || s.result?.success) N.belt.position.x = ((T * 1.2) % 4) - 0;
   }
-  render() { this.renderer.render(this.scene, this.camera); }
+  render() {
+    const r = this.renderer, q = TIERS[this.tier], c = this.camera, S = this.scene; r.info.reset(); c.updateMatrixWorld(); if (this.n++ % q.shadow === 0) r.shadowMap.needsUpdate = true;
+    this.sky.position.copy(c.position); U.uReflOn.value = 0; U.uRefl.value = nullTex;
+    if (this.refl) {
+      // 地面反射：把相機鏡到地面下再拍一次（相機沒有側傾，畫面上下顛倒就是倒影）
+      const m = this.mirror, h = this.water ? 0.07 : 0, hide = [this.water?.mesh, this.rig, this.dust.mesh].filter(Boolean), was = hide.map((o) => o.visible); hide.forEach((o) => (o.visible = false));
+      m.position.set(c.position.x, 2 * h - c.position.y, c.position.z); const e = new THREE.Euler().setFromQuaternion(c.quaternion, 'YXZ'); m.rotation.set(-e.x, e.y, 0); m.projectionMatrix.copy(c.projectionMatrix); m.projectionMatrixInverse.copy(c.projectionMatrixInverse); m.updateMatrixWorld();
+      if (c.view?.enabled && c.view.offsetY) m.projectionMatrix.elements[9] *= -1;
+      this.blobs(false); r.setRenderTarget(this.refl.rt); r.render(S, m); this.blobs(true); hide.forEach((o, i) => (o.visible = was[i])); U.uRefl.value = this.refl.rt.texture; U.uReflOn.value = 1;
+    }
+    r.setRenderTarget(this.post.main); r.render(S, c); this.post.mC.uniforms.time.value = this.time % 10; this.post.finish(q.bloom); this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
+  }
+  blobs(v) { for (const a of [...this.actors, ...this.foes]) { a.blob ||= a.root.getObjectByName('blob'); a.blob.visible = v; if (a.tag) { if (!v) { a.tv = a.tag.visible; a.tag.visible = false; } else a.tag.visible = a.tv; } } }
 }

@@ -1,0 +1,6 @@
+{
+ "pump": {"sun": [-12, 30, -15], "sunCol": "#c9dbff", "sunPow": 8.5, "sky": "#5d7796", "ambient": 0.35, "fog": ["#1a2733", 0.0095], "top": "#060c18", "mid": "#41566e", "stars": 1, "exposure": 1.45, "bloom": 0.55, "tint": ["#0a131a", "#fffaf2"], "wet": 0.55, "dust": "#bcd8ff", "reflect": 1, "cam": [[8, 4.4, 41], [27, 2.6, 14]]},
+ "works": {"sun": [-17, 26, 9], "sunCol": "#ffdcb0", "sunPow": 9, "sky": "#8fb2dc", "ambient": 0.7, "fog": ["#4b4340", 0.0085], "top": "#5b7596", "mid": "#ffc58c", "stars": 0, "exposure": 1.3, "bloom": 0.5, "tint": ["#0f0e10", "#fffaf2"], "wet": 0.62, "dust": "#ffe8cc", "reflect": 1, "cam": [[6, 4.6, 38], [30, 2.2, 14]]},
+ "farm": {"sun": [26, 19, -15], "sunCol": "#ffe3b4", "sunPow": 6.5, "sky": "#9ac0dc", "ambient": 0.6, "fog": ["#a9bfbd", 0.0048], "top": "#3f7fbd", "mid": "#dbe6e2", "stars": 0, "exposure": 0.95, "bloom": 0.42, "tint": ["#0a120c", "#fffaf0"], "wet": 0.66, "dust": "#fff0cf", "reflect": 1, "cam": [[27, 4.2, 51], [21, 2, 20]]},
+ "scrap": {"sun": [-34, 17, 14], "sunCol": "#ffbf8a", "sunPow": 6.5, "sky": "#7f9bd6", "ambient": 0.9, "fog": ["#7d6a78", 0.0066], "top": "#2b4474", "mid": "#ffa873", "stars": 0.35, "exposure": 1.0, "bloom": 0.5, "tint": ["#100c18", "#fff2e4"], "wet": 0.6, "dust": "#ffc793", "reflect": 1, "cam": [[5, 6.4, 47], [34, 2.4, 12]]}
+}
