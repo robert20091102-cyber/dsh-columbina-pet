@@ -127,8 +127,8 @@ python3 ../lib/report.py . --off "Link1=75.4,-10.1 Link2=82.1,-7.1 Elbow1=68.4,2
 |---|---|---|---|---|---|---|---|---|---|
 | Elbow1 | 10,058 | 8 | 2.65 | 平地 | 5.45 | 是 | 是 | 是 | 0 |
 | Elbow2 | 10,254 | 8 | 2.38 | 平地 | 5.45 | 是 | 是 | 是 | 0 |
-| Link1 | 38,487 | 13 | 5.68 | 平地 | 5.33 | **否** Mob_L1_1、Mob_L1_2、Mob_L1_3、Out | **否** | **否** | 2 |
-| Link2 | 49,175 | 15 | 7.02 | 平地 | 5.33 | **否** Mob_L2_1、Mob_L2_2、Mob_L2_3、Out | **否** | **否** | 0 |
+| Link1 | 38,725 | 13 | 5.7 | 平地 | 5.33 | **否** Mob_L1_1、Mob_L1_2、Mob_L1_3、Out | **否** | **否** | 1 |
+| Link2 | 49,859 | 14 | 6.8 | 平地 | 5.33 | **否** Mob_L2_1、Mob_L2_2、Mob_L2_3、Out | **否** | **否** | 0 |
 
 ## 估算（貼圖記憶體，RGBA8＋mipmap）
 
@@ -137,12 +137,12 @@ python3 ../lib/report.py . --off "Link1=75.4,-10.1 Link2=82.1,-7.1 Elbow1=68.4,2
 | Elbow1 | conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512 | 38.67 |
 | Elbow2 | conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、grime 1024×1024、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、tile_base 512×512、tile_normal 512×512、tile_orm 512×512 | 34.67 |
 | Link1 | city 512×512、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512、tile_base 512×512、tile_normal 512×512、tile_orm 512×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 52.0 |
-| Link2 | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、plate_base 512×512、plate_normal 512×512、plate_orm 512×512、sky 1024×512、tile_base 512×512、tile_normal 512×512、tile_orm 512×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 59.0 |
+| Link2 | city 512×512、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、plate_base 512×512、plate_normal 512×512、plate_orm 512×512、sky 1024×512、tile_base 512×512、tile_normal 512×512、tile_orm 512×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 56.0 |
 
 | 同時載入（同名貼圖合併後） | MiB | 目標 64 內 |
 |---|---|---|
 | 接道一＋轉角接頭一 | 52.0 | 是 |
-| 接道二＋轉角接頭二 | 59.0 | 是 |
+| 接道二＋轉角接頭二 | 56.0 | 是 |
 
 每檔都內嵌完整貼圖，所以各自能單獨載入。**同時載入兩檔以上時，遊戲端必須合併相同的貼圖**：同一場各段同名就是同一張，可以依名稱合併；跨場時 `*_base`、`*_normal`、`*_orm`、`grime`、`city`、`leaf` 內容相同，但 `decal`、`sky`、`flow` 每場不同，不可以只看名稱合併。底材來源在 `art/boss/textures/`。不合併時，用量是上表各檔相加，會超過 64 MiB。
 
