@@ -1,0 +1,128 @@
+{
+ "id": "B04",
+ "title": "巨鉗與翼刃",
+ "place": "折返線・雙軌拆解月台",
+ "bpm": 104,
+ "meter": "4/4",
+ "key": "B 小調",
+ "sample_rate": 48000,
+ "colours": [
+  "重鋼環低音銅管（巨鉗）",
+  "旋轉高弦與薄片琴（翼刃）",
+  "鋼環拖地聲"
+ ],
+ "stems": {
+  "field": "場域",
+  "pulse": "脈搏",
+  "theme": "主題",
+  "threat": "威脅"
+ },
+ "note": "mix = 四分軌直接相加；loop 檔整檔循環 (0 → file_samples)；非循環段在 music_samples 接下一段，其後為可疊放的尾音。",
+ "sections": {
+  "intro": {
+   "name": "封場引入",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 443077,
+   "file_samples": 635077,
+   "seconds": 9.231,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -23.0,
+   "sample_peak_db": -4.8,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B04_intro.ogg",
+   "stems": {
+    "field": "B04_intro_field.ogg",
+    "pulse": "B04_intro_pulse.ogg",
+    "theme": "B04_intro_theme.ogg",
+    "threat": "B04_intro_threat.ogg"
+   }
+  },
+  "p1": {
+   "name": "一階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 3544615,
+   "file_samples": 3544615,
+   "seconds": 73.846,
+   "loop_start": 0,
+   "loop_end": 3544615,
+   "lufs": -18.9,
+   "sample_peak_db": -3.17,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B04_p1_loop.ogg",
+   "stems": {
+    "field": "B04_p1_loop_field.ogg",
+    "pulse": "B04_p1_loop_pulse.ogg",
+    "theme": "B04_p1_loop_theme.ogg",
+    "threat": "B04_p1_loop_threat.ogg"
+   }
+  },
+  "trans": {
+   "name": "轉階",
+   "bars": 2,
+   "loop": false,
+   "music_samples": 221538,
+   "file_samples": 413538,
+   "seconds": 4.615,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -15.8,
+   "sample_peak_db": -2.1,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "mix": "B04_trans.ogg",
+   "stems": {
+    "field": "B04_trans_field.ogg",
+    "pulse": "B04_trans_pulse.ogg",
+    "theme": "B04_trans_theme.ogg",
+    "threat": "B04_trans_threat.ogg"
+   }
+  },
+  "p2": {
+   "name": "二階循環",
+   "bars": 32,
+   "loop": true,
+   "music_samples": 3544615,
+   "file_samples": 3544615,
+   "seconds": 73.846,
+   "loop_start": 0,
+   "loop_end": 3544615,
+   "lufs": -17.5,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.28,
+   "limited_pct": 0.07,
+   "mix": "B04_p2_loop.ogg",
+   "stems": {
+    "field": "B04_p2_loop_field.ogg",
+    "pulse": "B04_p2_loop_pulse.ogg",
+    "theme": "B04_p2_loop_theme.ogg",
+    "threat": "B04_p2_loop_threat.ogg"
+   }
+  },
+  "out": {
+   "name": "脫戰",
+   "bars": 4,
+   "loop": false,
+   "music_samples": 443077,
+   "file_samples": 779077,
+   "seconds": 9.231,
+   "loop_start": null,
+   "loop_end": null,
+   "lufs": -18.4,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.5,
+   "limited_pct": 0.53,
+   "mix": "B04_out.ogg",
+   "stems": {
+    "field": "B04_out_field.ogg",
+    "pulse": "B04_out_pulse.ogg",
+    "theme": "B04_out_theme.ogg",
+    "threat": "B04_out_threat.ogg"
+   }
+  }
+ }
+}
