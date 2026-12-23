@@ -122,13 +122,20 @@ def walk(path, w, r, joints=False):
         if joints and p: q = (d[0] + p[0], d[1] + p[1]); l = math.hypot(*q) or 1; q = (q[0] / l, q[1] / l); yield a[0] + q[1] * -.12 * w, a[1] + q[0] * .12 * w, q[0], q[1], w * .5
         p = d
         while u < L - 1e-3: e = min(L, u + w * (.65 + .8 * r.random())); e = L if L - e < w * .5 else e; m = (u + e) / 2; yield a[0] + d[0] * m, a[1] + d[1] * m, d[0], d[1], (e - u) / 2; u = e
-def cliff(g, path, H, m, seed=0, step=7., rows=5, lean=.3, y0=-4., rough=2.2, snow=None, top=8., back=True):
-    """分層塊狀岩壁：path 右側為露出面，逐層往左後退縮；snow 給色時岩階覆薄雪。"""
+def cliff(g, path, H, m, seed=0, step=7., rows=5, lean=.3, y0=-4., rough=2.2, snow=None, top=8., back=True, worn=None, bush=None):
+    """分層塊狀岩壁：path 右側為露出面，逐層往左後退縮；snow 給色時岩階覆薄雪或苔草。
+    worn 給一組岩色時，每塊挑色、頂緣風化削圓；bush 給色時岩階長矮灌木。"""
     r = np.random.default_rng(seed)
     for j in range(rows):
         for x, z, dx, dz, w in walk(path, step * (1 + .1 * j), r, True):
             hh = (H(x, z) if callable(H) else H) - y0; ya, yb = y0 + hh * j / rows - hh * .06 * (j > 0), y0 + hh * (j + 1 + (r.random() - .5) * (.6 if j < rows - 1 else 1.1)) / rows; ox, oz = dz, -dx; f = hh * j / rows * lean + rough * (r.random() - .35) * (1 if j else .5); w2 = w * (1.12 + .12 * r.random()); tw = (r.random() - .5) * .42 * w
             Q = lambda u, v, y: (x + dx * u + ox * v, y, z + dz * u + oz * v); s = hh / rows * lean * (.25 + .9 * r.random()); D = f + top + hh * lean; k0, k1 = w2 * (.12 + .3 * r.random()), w2 * (.12 + .3 * r.random()); c0, c1 = w * .25 * r.random(), w * .25 * r.random(); sl = hh / rows * .22 * (r.random() - .5)
+            if worn:
+                mm = worn[int(r.random() * len(worn))]; mm = shade(mm, .86 + .06 * j + .16 * r.random()); ym = lambda q: ya + (yb - ya) * q; A = [(-w2, f + tw + k0 * 1.1), (-w2 + k0, f + tw * .8), (w2 - k1, f - tw * .8), (w2, f - tw + k1 * 1.1), (w2, D), (-w2, D)]; q1, q2 = .3 + .25 * r.random(), .8 + .1 * r.random(); e = min(1.5, w * .3) * (.6 + .6 * r.random()); u_ = (1, 1, -1, -1, -1, 1); b_ = (1, 1, 1, 1, 0, 0)
+                R_ = [[Q(u + u_[i] * a * (1. if i in (0, 3) else .7), v + b_[i] * c, ym(q) + (sl if i in (2, 3, 4) else -sl) * q) for i, (u, v) in enumerate(A)] for a, c, q in ((0, 0, 0), (-.1, s * q2 + .02 - .2 * q1, q2), (e, s + e * 1.15, 1.))]
+                [chunk(g, R_[i], R_[i + 1], shade(mm, (.98, 1.1)[i]), (shade(snow, .9 + .14 * r.random()) if snow and r.random() < .75 else shade(mm, 1.18)) if i == 1 else None) for i in range(2)]
+                if bush and r.random() < .2: [boulder(g, *(lambda P: (P[0], yb - .25, P[2]))(Q((r.random() - .5) * w, f + s + e + .6 + .9 * r.random(), 0)), .7 + .7 * r.random(), .8 + .8 * r.random(), .7 + .6 * r.random(), shade(bush, .85 + .3 * r.random()), int(r.random() * 999), 6, 3) for _ in range(1 + int(r.random() * 2))]
+                continue
             chunk(g, [Q(-w2, f + tw + k0 * 1.1, ya), Q(-w2 + k0, f + tw * .8, ya), Q(w2 - k1, f - tw * .8, ya), Q(w2, f - tw + k1 * 1.1, ya), Q(w2, D, ya), Q(-w2, D, ya)], [Q(-w2 + c0, f + s + tw + k0 * 1.1, yb - sl), Q(-w2 + k0 + c0, f + s + tw * .8, yb - sl), Q(w2 - k1 - c1, f + s - tw * .8, yb + sl), Q(w2 - c1, f + s - tw + k1 * 1.1, yb + sl), Q(w2, D, yb + sl), Q(-w2, D, yb - sl)], shade(m, .8 + .3 * r.random()), shade(snow, .92 + .1 * r.random()) if snow and r.random() < .8 else None)
 def crag(g, path, y0, y1, m, seed=0, w=2.2, row=1.5, depth=1.1, rough=.4, snow=None, over=0.):
     """場邊岩面：塊面都退在 path 之後，不侵入右側走道。"""

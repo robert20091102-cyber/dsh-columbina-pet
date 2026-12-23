@@ -3,11 +3,12 @@ import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] 
 from parts import *
 F = {"id": "dispatch", "name": "山口總調度場", "size": [76, 64], "cut": 10, "p": [38, 56], "out": [61, 53], "obj": [[12, 32], [64, 29]], "e": [[38, 10]], "wall": [[6, 20, 5, 5], [65, 39, 5, 5]], "low": [[19, 43, 6, 2], [51, 19, 6, 2]], "air": [[15, 15], [60, 14], [59, 47], [17, 48]]}
 SIZE = dict(Room=(76, 64), D=(16, 18), C=(48, 100), B=(44, 120), B2=(44, 120), A=(34, 106)); OFF = offsets(SIZE, 38)
+CRAG, MOSS = [f'Crag#{c}' for c in ('8f9189', '9b9587', '838781', 'a39c8d', '8a8b7f')], 'LeafD#858a68'   # 山壁：同一張石材放大三倍，逐塊換色
 CO, COL_, COD, COX = 'Conc#b5ad9c', 'Conc#c4bdac', 'Conc#99917f', 'Conc#7b7466'; OL, OLL, OLD = 'Paint#5b6150', 'Paint#747a64', 'Paint#42473b'; SW_, SWL, SWD = 'Paint#c2a45c', 'Paint#d2b878', 'Paint#94804c'; FL, FLL, FLD, FLX = 'Deck#a19a8b', 'Deck#b0a999', 'Deck#878071', 'Deck#6d675b'; IR, IRL, IRD = 'Metal#77756c', 'Metal#94928a', 'Metal#54534c'; TIM, TIMD = 'Wood#7d705e', 'Wood#5f5547'; RK, RKL, RKD = 'Stone#8c8a80', 'Stone#a09d92', 'Stone#6e6d65'; CAR, CARL = 'Paint#aaa38f', 'Paint#c2bba6'; YEL = SW_
 def setup(T, extra=()):
     n = lambda t, w=230: (w, 60, d_text(t, '#e6dfcb', bold=2, pad=.08)); q = lambda t: (110, 110, d_text(t, '#4a4a3e', '#c4bdac', .12, 2, .1)); b = lambda t: (120, 160, d_text(t, '#4a4a3e', None, .04, 3, .12))
     I = BASE + [('gate', *n('山口總調度場', 340)), ('hump', *n('六線匯流坪', 260)), ('link', *n('山口聯絡橋', 260)), ('snow', *n('雪崩防護廊', 260)), ('cars', *n('避難列車廊', 260)), ('last', *n('末車 往外線')), ('sw1', *n('西轉轍室')), ('sw2', *n('東轉轍室'))] + [(f'n{i + 1}', *q(t)) for i, t in enumerate('一二三四五六')] + [(f't{i + 1}', *b(t)) for i, t in enumerate('一二三四五六')] + [('board', 280, 180, d_text('發車\n末車 等到最後一位\n其他班次 已走', '#d9c890', '#3b4036', .08, 1, .05, border='#747a64')), ('names', 150, 170, d_text('車上名單\n陳家 四口\n阿婆 帶貓\n司機 留到最後', '#4a4a3e', '#d9d2bf', .08, 0, .05)), ('carno', 150, 50, d_text('末 〇一', '#4a4a3e', None, .06, 2, .08))]
-    library(T, ['Paint', 'Deck', 'DeckWet', 'Metal', 'Cloth', 'Rubber', 'LeafD', 'Conc', 'Stone', 'Wood', 'City', 'Glass'] + list(extra), decal_atlas(T, I), sky('#7f9db3', '#cdd8dc', '#e8ebe8', seed=113, cover=.62, low='#a9b6bb'))
+    library(T, ['Paint', 'Deck', 'DeckWet', 'Metal', 'Cloth', 'Rubber', 'LeafD', 'Conc', 'Stone', 'Crag', 'Wood', 'City', 'Glass'] + list(extra), decal_atlas(T, I), sky('#7f9db3', '#cdd8dc', '#e8ebe8', seed=113, cover=.62, low='#a9b6bb'))
 # ---------- 牆 ----------
 def stonewall(g, L, i=0, H=3.6, drop=.4):
     """路塹擋牆：米灰混凝土板、暗橄欖壓頂與護欄。"""
@@ -79,10 +80,10 @@ def scenery(p, o, lod=1):
     def towers(g): [outtower(g, *t, k) for k, t in enumerate(TW)]
     p.put(T(towers), 'Landmark_OutTowers', SW, grad=(0, 46, .86, 1.05))
     def back(g, P, h):   # 岩壁內襯：塊縫之間看到的是暗岩面而不是空洞
-        for a, b in zip(P, P[1:]): L = math.dist(a, b); dx, dz = (b[0] - a[0]) / L, (b[1] - a[1]) / L; q = lambda p, y, e: (p[0] + dz * 4.6 + dx * e, y, p[1] - dx * 4.6 + dz * e); y1, y2 = h(*a) * .74, h(*b) * .74; f = [q(a, -3, -3), q(b, -3, 3), q(b, y2, 3), q(a, y1, -3)]; g.quad(f, RKD); g.quad(f[::-1], RKD)
+        for a, b in zip(P, P[1:]): L = math.dist(a, b); dx, dz = (b[0] - a[0]) / L, (b[1] - a[1]) / L; q = lambda p, y, e: (p[0] + dz * 9.5 + dx * e, y, p[1] - dx * 9.5 + dz * e); y1, y2 = h(*a) * .74, h(*b) * .74; f = [q(a, -3, -3), q(b, -3, 3), q(b, y2, 3), q(a, y1, -3)]; g.quad(f, 'Crag#6e6d65'); g.quad(f[::-1], 'Crag#6e6d65')
     def cliffs(g):
         back(g, [(-17, -46), (-13, -8), (-15, 40), (-10, 70), (6, 78), (12, 120), (10, 180), (11, 250), (15, 330), (14, 412)][::-1], lambda x, z: 15 + 7 * math.sin(z * .021) + (8 if z < 60 else 0)); back(g, [(97, -46), (93, -4), (96, 38), (92, 74), (72, 84), (66, 124), (66, 186), (66, 252), (62, 330), (63, 412)], lambda x, z: 11 + 6 * math.sin(z * .018 + 2) + (10 if z < 60 else 0))
-        cliff(g, [(-17, -46), (-13, -8), (-15, 40), (-10, 70), (6, 78), (12, 120), (10, 180), (11, 250), (15, 330), (14, 412)][::-1], lambda x, z: 15 + 7 * math.sin(z * .021) + (8 if z < 60 else 0), RK, 5, 9, 4, .3, -3, 2.2, None, 12); cliff(g, [(97, -46), (93, -4), (96, 38), (92, 74), (72, 84), (66, 124), (66, 186), (66, 252), (62, 330), (63, 412)], lambda x, z: 11 + 6 * math.sin(z * .018 + 2) + (10 if z < 60 else 0), RK, 6, 9, 4, .3, -3, 2.2, None, 12)
+        cliff(g, [(-17, -46), (-13, -8), (-15, 40), (-10, 70), (6, 78), (12, 120), (10, 180), (11, 250), (15, 330), (14, 412)][::-1], lambda x, z: 15 + 7 * math.sin(z * .021) + (8 if z < 60 else 0), RK, 5, 9, 4, .3, -3, 2.2, MOSS, 12, worn=CRAG, bush='LeafD#6d7553'); cliff(g, [(97, -46), (93, -4), (96, 38), (92, 74), (72, 84), (66, 124), (66, 186), (66, 252), (62, 330), (63, 412)], lambda x, z: 11 + 6 * math.sin(z * .018 + 2) + (10 if z < 60 else 0), RK, 6, 9, 4, .3, -3, 2.2, MOSS, 12, worn=CRAG, bush='LeafD#6d7553')
     p.put(T(cliffs), 'PassCliffs', SW, grad=(-2, 26, .82, 1.08)); g = G()   # 山脊
     r = np.random.default_rng(8); X = np.linspace(-330, 400, 74); Z = np.linspace(-150, -330, 16)
     H = lambda x, k: (26 + 46 * (1 - math.exp(-((x - 38) / 95) ** 2)) + 13 * math.sin(x * .045 + 1) + 8 * math.sin(x * .11)) * [0, .12, .26, .4, .54, .67, .8, .9, 1, .96, .86, .74, .6, .45, .3, .15][k] - 12 + (k > 0) * 9 * (r.random() - .5); Q = [[V((x - o[0] + 6 * (r.random() - .5), H(x, k), z - o[1] + 6 * (r.random() - .5))) for x in X] for k, z in enumerate(Z)]
