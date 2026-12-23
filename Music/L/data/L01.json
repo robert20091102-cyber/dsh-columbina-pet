@@ -1,0 +1,120 @@
+{
+ "id": "L01",
+ "title": "演武場選單",
+ "place": "演武場選角與整備",
+ "bpm": 96,
+ "meter": "4/4",
+ "key": "E 多利亞",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "drums": "電子鼓",
+  "bass": "低音",
+  "keys": "電鋼琴與玻璃",
+  "strings": "短弦"
+ },
+ "default_off": [],
+ "sections": {
+  "loop": {
+   "bars": 32,
+   "loop": true,
+   "music_samples": 3840000,
+   "file_samples": 3840000,
+   "marks": [
+    [
+     0,
+     "四小節短句"
+    ],
+    [
+     8,
+     "短句換尾"
+    ],
+    [
+     16,
+     "大提琴長線"
+    ],
+    [
+     24,
+     "鼓退、撥弦織度"
+    ]
+   ],
+   "stems": {
+    "drums": "stems/L01_loop_drums.wav",
+    "bass": "stems/L01_loop_bass.wav",
+    "keys": "stems/L01_loop_keys.wav",
+    "strings": "stems/L01_loop_strings.wav"
+   },
+   "mix": "L01_loop.wav"
+  }
+ },
+ "alternates": [],
+ "ref": [
+  "loop",
+  [
+   "drums",
+   "bass",
+   "keys",
+   "strings"
+  ]
+ ],
+ "equal": [],
+ "level_cut_db": 0.0,
+ "folder": "L01_演武場選單",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "loop": {
+    "秒": 80.0,
+    "檔案": {
+     "L01_loop.wav": {
+      "LUFS": -20.0,
+      "峰值": -2.8,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -0.6,
+      "手機可播佔比_250以上": 0.65,
+      "接縫比": 0.94,
+      "接點本身比": 0.05
+     }
+    },
+    "分軌LUFS": {
+     "drums": -27.6,
+     "bass": -26.4,
+     "keys": -28.6,
+     "strings": -22.1
+    },
+    "離調音": [],
+    "音準_音分": {
+     "ep": [
+      1.4,
+      6.3,
+      176
+     ],
+     "cel": [
+      0.2,
+      7.9,
+      15
+     ],
+     "glass": [
+      0.7,
+      4.9,
+      14
+     ],
+     "pizz": [
+      0.2,
+      11.3,
+      34
+     ]
+    }
+   }
+  },
+  "專項": {
+   "單聲道300Hz以上_一拍自相關": 0.45,
+   "半音相撞_重疊四分之三拍以上": 0,
+   "相撞清單": []
+  },
+  "問題": []
+ },
+ "note_count": {
+  "loop": 1045
+ }
+}

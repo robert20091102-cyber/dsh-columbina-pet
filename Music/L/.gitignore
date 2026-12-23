@@ -1,0 +1,4 @@
+masters/
+__pycache__/
+*.wav
+*.png

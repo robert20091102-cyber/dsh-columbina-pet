@@ -1,0 +1,118 @@
+{
+ "id": "L02",
+ "title": "試招",
+ "place": "試招與動作檢查",
+ "bpm": 72,
+ "meter": "4/4",
+ "key": "D 大調五聲",
+ "sample_rate": 48000,
+ "bits": 24,
+ "stems": {
+  "keys": "鍵盤",
+  "glass": "玻璃弦",
+  "drums": "輕鼓（安靜版關）"
+ },
+ "default_off": [],
+ "sections": {
+  "loop": {
+   "bars": 24,
+   "loop": true,
+   "music_samples": 3840000,
+   "file_samples": 3840000,
+   "marks": [],
+   "stems": {
+    "keys": "stems/L02_loop_keys.wav",
+    "glass": "stems/L02_loop_glass.wav",
+    "drums": "stems/L02_loop_drums.wav"
+   },
+   "mix": "L02_loop.wav"
+  }
+ },
+ "alternates": [
+  {
+   "file": "L02_quiet_nodrum.wav",
+   "section": "loop",
+   "gains_db": {
+    "keys": -4,
+    "glass": -4
+   },
+   "name": "安靜無鼓版"
+  }
+ ],
+ "ref": [
+  "loop",
+  [
+   "keys",
+   "glass",
+   "drums"
+  ]
+ ],
+ "equal": [],
+ "level_cut_db": 0.0,
+ "folder": "L02_試招",
+ "tempo_locked_to_real_time": true,
+ "qa": {
+  "段落": {
+   "loop": {
+    "秒": 80.0,
+    "檔案": {
+     "L02_loop.wav": {
+      "LUFS": -24.0,
+      "峰值": -8.2,
+      "分軌相加殘差": -132.5,
+      "單聲道損失": -1.6,
+      "手機可播佔比_250以上": 0.72,
+      "接縫比": 0.76,
+      "接點本身比": 0.77
+     },
+     "L02_quiet_nodrum.wav": {
+      "LUFS": -28.3,
+      "峰值": -12.5,
+      "分軌相加殘差": -136.6,
+      "單聲道損失": -1.7,
+      "手機可播佔比_250以上": 0.75,
+      "接縫比": 0.24,
+      "接點本身比": 0.38
+     }
+    },
+    "分軌LUFS": {
+     "keys": -26.6,
+     "glass": -26.0,
+     "drums": -32.9
+    },
+    "離調音": [],
+    "音準_音分": {
+     "lam": [
+      2.2,
+      3.6,
+      8
+     ],
+     "lo": [
+      -1.1,
+      7.3,
+      12
+     ],
+     "hi": [
+      0.7,
+      4.8,
+      12
+     ],
+     "key": [
+      0.2,
+      2.2,
+      42
+     ]
+    }
+   }
+  },
+  "專項": {
+   "單聲道300Hz以上_一拍自相關": 0.09,
+   "半音相撞_重疊四分之三拍以上": 0,
+   "相撞清單": []
+  },
+  "問題": []
+ },
+ "note_count": {
+  "loop": 170
+ }
+}
