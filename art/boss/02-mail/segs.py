@@ -6,7 +6,7 @@ def block(g, x, z, y=0, ry=0, L=2.2): g.at(x, y, z, ry); g.extrude([(-.3, 0), (.
 def wheelset(g, x, z, y=0, ry=0): g.at(x, y, z, ry); g.cyl((-.8, .46, 0), (.8, .46, 0), .09, IRN, 12); [g.lathe((s * .72, .46, 0), (s, 0, 0), [(-.07, .4), (-.07, .46), (-.02, .46), (.0, .42), (.06, .41), (.06, .3), (.02, .26), (.05, .12)], IRN, 18) for s in (-1, 1)]; [g.box((s * .72 - .1, 0, -.42 + e * .0), (s * .72 + .1, .09, -.24), YEL, .01) for s in (-1, 1) for e in (0,)]; g.pop()
 def stack(g, x, z, y=0, seed=0, ry=0):
     """郵務木箱堆：高約 1.3 m，可當掩體。"""
-    r = np.random.default_rng(seed); g.at(x, y, z, ry); crate(g, -.55, 0, 0, 1.05, .64, .8, 'Paint#5f7a80'); crate(g, .56, 0, .04, 1.05, .64, .8, 'Paint#7c8b8c', 4); crate(g, -.4, .64, 0, 1.0, .6, .74, 'Paint#6b8288', -6); mailbag(g, .62, .64, 0, .8, seed); g.pop()
+    r = np.random.default_rng(seed); g.at(x, y, z, ry); [g.box((x + a - .07, -.2, -.36), (x + a + .07, .03, .4), 'Paint#6b5a4b', .012) for x in (-.55, .56) for a in (-.4, 0, .4)]; crate(g, -.55, 0, 0, 1.05, .64, .8, 'Paint#5f7a80'); crate(g, .56, 0, .04, 1.05, .64, .8, 'Paint#7c8b8c', 4); crate(g, -.4, .64, 0, 1.0, .6, .74, 'Paint#6b8288', -6); mailbag(g, .62, .64, 0, .8, seed); g.pop()
 def cones(g, L, y=0): [(g.box((x - .2, y, z - .2), (x + .2, y + .035, z + .2), INK, .01), g.lathe((x, y + .03, z), (0, 1, 0), [(0, .15), (.22, .11), (.36, .08), (.62, .03)], ['Paint#b9713f', OLD, 'Paint#b9713f'], 12)) for x, z in L]
 def walltint(h=None, W=None, D=None): return lambda x, z: (1 + .05 * np.sin(x * .23 + z * .11) + .035 * np.sin(z * .5 - x * .13)) * (1 - .1 * np.clip(1 - np.minimum(x, W - x) / 1.6, 0, 1))
 def joints(W, D, st=7.2, z0=3.6): return [(rect(0, z - .14, W, z + .14), JNT) for z in np.arange(z0, D - 1, st)]

@@ -38,9 +38,24 @@ def block(g, x, z, y=0, ry=0, L=2.2, m=COLT, c=YELO): g.at(x, y, z, ry); g.extru
 def crate(g, x, y, z, w=1.0, h=.62, d=.7, m='Paint#5f7a80', ry=0):
     m = 'Paint#' + m.split('#')[1]
     g.at(x, y, z, ry); g.box((-w / 2, 0, -d / 2), (w / 2, h, d / 2), m, .025); [g.box((-w / 2 - .012, h * k, -d / 2 - .012), (w / 2 + .012, h * k + .05, d / 2 + .012), shade(m, .8), .008) for k in (.12, .8)]; g.box((-.16, h * .5, d / 2 - .01), (.16, h * .62, d / 2 + .012), INKD, 0); g.pop()
+def bag(g, x, y, z, w=.7, d=.5, h=.42, m='Cloth#8f7f66', ry=0, strap='Paint#5b4a3c'):
+    """布面行李：圓角箱身、兩道皮帶與扣、提把、四角護片。"""
+    g.at(x, y, z, ry); g.rbox((-w / 2, .02, -d / 2), (w / 2, h, d / 2), min(.07, h * .2), m, 'z', .035, 4); g.rbox((-w / 2 - .006, h * .6, -d / 2 - .006), (w / 2 + .006, h * .6 + .02, d / 2 + .006), .03, shade(m, .62), 'y', .004, 2)
+    for a in (-w * .27, w * .27): g.box((a - .025, .012, -d / 2 - .012), (a + .025, h + .012, d / 2 + .012), strap, .006); g.box((a - .035, h * .66, d / 2 + .008), (a + .035, h * .66 + .06, d / 2 + .024), 'Metal#9a8f78', .005)
+    g.pipe([(-.1, h, 0), (-.09, h + .06, 0), (.09, h + .06, 0), (.1, h, 0)], .013, strap, 6, .03); [g.box((a * w / 2 - .03, .012, b * d / 2 - .03), (a * w / 2 + .03, .08, b * d / 2 + .03), shade(strap, .85), .01) for a in (-1, 1) for b in (-1, 1)]; g.pop()
+def shelfgoods(g, C, q, y0, y1, seed=0):
+    """層架貨物：帶蓋零件箱、法蘭疊、線捲、短管束；C 三色，q 層高內可用高度，y0／y1 上下層面。"""
+    for j, (y, L) in enumerate(((y0, ((-1.02, 'box', .66, .46), (-.3, 'flange', .2, 0), (.5, 'box', .74, .5), (1.16, 'coil', .2, 0))), (y1, ((-1.08, 'tray', .56, .2), (-.4, 'coil', .2, 0), (.42, 'tubes', .66, 0), (1.12, 'box', .5, .34))))):
+        for i, (x, t, w, h) in enumerate(L):
+            m = C[(i + j + seed) % len(C)]
+            if t == 'box': crate(g, x, y, .02, w, h, .62, m, (i * 5 + seed * 3) % 7 - 3)
+            elif t == 'tray': g.box((x - w / 2, y, -.28), (x + w / 2, y + .03, .28), shade(m, .8), .004); [g.box((x - w / 2, y, s * .28 - .012), (x + w / 2, y + h, s * .28 + .012), m, .005) or g.box((x + s * w / 2 - .012, y, -.28), (x + s * w / 2 + .012, y + h, .28), m, .005) for s in (-1, 1)]; [g.lathe((x - .16 + .16 * k, y + .03, -.12 + .24 * (k % 2)), (0, 1, 0), [(0, .07), (.09 + .03 * (k % 2), .07), (.09 + .03 * (k % 2), .035), (.03, .03)], 'Metal#7d7f80', 8) for k in range(3)]
+            elif t == 'flange': [g.lathe((x + .012 * (k % 2), y + .055 * k, .0), (0, 1, 0), [(0, w), (.045, w), (.05, w * .94), (.05, w * .45)], ['Metal#6d7072', 'Metal#8d9192', 'Metal#7a7d7e'], 14, (False, k == 5)) for k in range(6)]
+            elif t == 'coil': coil(g, x, .02, y, w, 4, 'Paint#8a6d52', .04)
+            else: [g.cyl((x - w / 2, y + .05 + .085 * r, -.2 + .1 * c + .05 * r), (x + w / 2, y + .05 + .085 * r, -.2 + .1 * c + .05 * r), .047, ('Metal#777b7d', 'Metal#8a7462')[(r + c) % 3 == 0], 8) for r in range(3) for c in range(5 - r)]; [g.box((x + a - .02, y, -.26), (x + a + .02, y + .28, .27), 'Paint#5b4a3c', .004) for a in ()]
 def stack(g, x, z, y=0, seed=0, ry=0, C=('Paint#5f7a80', 'Paint#7c8b8c', 'Paint#6b8288')):
-    """木箱堆：高約 1.3 m，可當掩體。"""
-    g.at(x, y, z, ry); crate(g, -.55, 0, 0, 1.05, .64, .8, C[0]); crate(g, .56, 0, .04, 1.05, .64, .8, C[1], 4); crate(g, -.4 + .1 * (seed % 3), .64, 0, 1.0, .6, .74, C[2], -6); g.pop()
+    """木箱堆：高約 1.3 m，可當掩體；底下墊木向下 .2 m，放在斜坡上也不懸空。"""
+    g.at(x, y, z, ry); [g.box((x + a - .07, -.2, -.36), (x + a + .07, .03, .4), 'Paint#6b5a4b', .012) for x in (-.55, .56) for a in (-.4, 0, .4)]; crate(g, -.55, 0, 0, 1.05, .64, .8, C[0]); crate(g, .56, 0, .04, 1.05, .64, .8, C[1], 4); crate(g, -.4 + .1 * (seed % 3), .64, 0, 1.0, .6, .74, C[2], -6); g.pop()
 def cones(g, L, y=0): [(g.box((x - .2, y, z - .2), (x + .2, y + .035, z + .2), INKD, .01), g.lathe((x, y + .03, z), (0, 1, 0), [(0, .15), (.22, .11), (.36, .08), (.62, .03)], ['Paint#b9713f', OLDW, 'Paint#b9713f'], 12)) for x, z in L]
 def trolley(g, x, z, ry=0, y=0, box=True, m=YELO):
     g.at(x, y, z, ry); [g.box((-.65, h, -.36), (.65, h + .05, .36), ALUM, .012) for h in (.24, .82)]; [g.cyl((a, .2, b), (a, .9, b), .02, TEAL, 6) for a in (-.6, .6) for b in (-.32, .32)]; g.pipe([(-.62, .86, -.3), (-.86, 1.08, -.3), (-.86, 1.08, .3), (-.62, .86, .3)], .022, m, 8, .08); [g.cyl((a, .1, b - .03), (a, .1, b + .03), .1, RUBB, 10) for a in (-.5, .5) for b in (-.3, .3)]; box and crate(g, 0, .29, 0, .9, .4, .55); g.pop()
