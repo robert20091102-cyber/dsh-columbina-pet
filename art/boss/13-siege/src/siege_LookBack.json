@@ -1,0 +1,15 @@
+{
+ "field": "siege",
+ "segment": "LookBack",
+ "name": "回望・第一關的押運車",
+ "size": [
+  46,
+  44
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "same_origin": "跟 09 首領房同原點",
+ "points": {}
+}

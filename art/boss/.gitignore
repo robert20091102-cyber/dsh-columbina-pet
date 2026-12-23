@@ -2,3 +2,6 @@ __pycache__/
 *.blend1
 # 貼圖已打包進 .blend 與 .glb，重建時會重新產生
 */textures/
+# 共用底材的快取標記
+textures/.*
+__pycache__/

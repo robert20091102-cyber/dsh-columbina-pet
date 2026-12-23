@@ -3,7 +3,7 @@ import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] 
 from parts import *
 F = {"id": "platform", "name": "折返線貨運月台", "size": [68, 54], "p": [34, 47], "out": [59, 47], "e": [[33, 11], [55, 9]]}
 SIZE = dict(D=(16, 18), C=(44, 84), B=(42, 108), B2=(42, 108), A=(26, 94)); OFF = dict(D=(26, 55.2), C=(12, 73.2), B=(13, 157.2), B2=(13, 157.2), A=(21, 265.2))   # 首領房南牆外面 z=55.0，留 0.2 m
-TI, TIL, TID = 'Conc#c5beb0', 'Conc#d3cdc0', 'Conc#a39d93'; CO, COL_, COD, COX = 'Conc#aaa49a', 'Conc#bbb5aa', 'Conc#8b8780', 'Conc#6b6a68'; ST, STL, STD = 'Paint#3f5666', 'Paint#5c7484', 'Paint#2d3e4b'; YW, YWL, YWD = 'Paint#c99a4a', 'Paint#d8b169', 'Paint#94713a'; IR, IRL, IRD = 'Metal#6d7a84', 'Metal#8b979f', 'Metal#47525c'; FL, FLL, FLD, FLX = 'Deck#a69f95', 'Deck#b4ada2', 'Deck#8a857e', 'Deck#6b6864'; TIM = 'Wood#7a6654'; YEL = YW
+TI, TIL, TID = 'Tile#c5beb0', 'Tile#d3cdc0', 'Tile#a39d93'; CO, COL_, COD, COX = 'Conc#aaa49a', 'Conc#bbb5aa', 'Conc#8b8780', 'Conc#6b6a68'; ST, STL, STD = 'Paint#3f5666', 'Paint#5c7484', 'Paint#2d3e4b'; YW, YWL, YWD = 'Paint#c99a4a', 'Paint#d8b169', 'Paint#94713a'; IR, IRL, IRD = 'Metal#6d7a84', 'Metal#8b979f', 'Metal#47525c'; FL, FLL, FLD, FLX = 'Tile#a69f95', 'Tile#b4ada2', 'Tile#8a857e', 'Tile#6b6864'; TIM = 'Wood#7a6654'; YEL = YW
 WC = (ST, TID, YWD)
 def setup(T, extra=()):
     n = lambda t, w=230: (w, 60, d_text(t, '#ece2cf', bold=2, pad=.08)); q = lambda t: (110, 110, d_text(t, '#2d3e4b', '#d1c8b6', .1, 2, .1))

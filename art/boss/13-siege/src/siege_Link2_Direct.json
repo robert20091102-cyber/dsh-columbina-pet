@@ -1,0 +1,15 @@
+{
+ "field": "siege",
+ "segment": "Link2_Direct",
+ "name": "接道二・直通擺件",
+ "size": [
+  18,
+  36
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "same_origin": "跟接道二同原點",
+ "points": {}
+}

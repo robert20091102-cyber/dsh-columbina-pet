@@ -1,0 +1,15 @@
+{
+ "field": "siege",
+ "segment": "Link1_Detour",
+ "name": "接道一・改道擺件",
+ "size": [
+  16,
+  40
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "same_origin": "跟接道一同原點",
+ "points": {}
+}

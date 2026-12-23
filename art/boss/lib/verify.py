@@ -15,7 +15,7 @@ def anc(o):
 def soup(objs):
     P, T, O, F, b = [], [], [], [], 0
     for k, o in enumerate(objs):
-        me = o.data; me.calc_loop_triangles(); n = len(me.vertices); c = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', c); A = np.array(o.matrix_world); c = c.reshape(-1, 3).astype(float) @ A[:3, :3].T + A[:3, 3]; P.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], -1)); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); T.append(t.reshape(-1, 3) + b); mi = np.empty(len(me.loop_triangles), np.int32); me.loop_triangles.foreach_get('material_index', mi); O.append(np.full(len(mi), k)); ms = [s.material for s in o.material_slots]; F.append(np.array([(1 if m.name.split('.')[0] in ('Glass', 'Net', 'Decal', 'Water', 'LeafD') else 0) | (2 if not m.use_backface_culling else 0) for m in ms])[mi]); b += n
+        me = o.data; me.calc_loop_triangles(); n = len(me.vertices); c = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', c); A = np.array(o.matrix_world); c = c.reshape(-1, 3).astype(float) @ A[:3, :3].T + A[:3, 3]; P.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], -1)); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); T.append(t.reshape(-1, 3) + b); mi = np.empty(len(me.loop_triangles), np.int32); me.loop_triangles.foreach_get('material_index', mi); O.append(np.full(len(mi), k)); ms = [s.material for s in o.material_slots]; F.append(np.array([(1 if m.name.split('.')[0] in ('Glass', 'Net', 'Decal', 'Grime', 'Water', 'LeafD') else 0) | (2 if not m.use_backface_culling else 0) for m in ms])[mi]); b += n
     return np.vstack(P), np.vstack(T), np.concatenate(O), np.concatenate(F)
 def pts(P, T, d=24., lim=4000):
     """依面積在三角面上取樣（每平方公尺 d² 點左右）。"""
@@ -54,7 +54,7 @@ def check(f, low=False):
     pt = {o.name: (o.matrix_world.translation.x, o.matrix_world.translation.z, -o.matrix_world.translation.y) for o in bpy.data.objects if o.type == 'EMPTY' and 'Points' in anc(o)}; R['定位點'] = {k: [round(v, 2) for v in q] for k, q in pt.items() if k != 'Points' and not k.startswith('Limit_')}
     if seg in ('Seal', 'Curtain', 'RopesCut'): return name, R
     fl = [i for i, o in enumerate(M) if 'Floor' in anc(o) and 'Mark' not in o.name]; fl = [i for i in fl if not (low and M[i].name.startswith('Upper'))]; kf = np.isin(O, fl) & ((F & 1) == 0); Y = raster(P, T[kf], W, D); stp = ~np.isnan(raster(P, T[np.isin(O, [i for i in fl if 'Steps' in M[i].name])], W, D)); nz, nx = Y.shape; R['走道高度範圍'] = [round(float(np.nanmin(Y)), 3), round(float(np.nanmax(Y)), 3)]; R['宣告高度範圍'] = json.loads(meta['y_range'])
-    solid = (~kf) & (~np.isin(O, [i for i, o in enumerate(M) if 'Sky' in o.name])); near = (np.maximum(np.maximum(A, B), C)[:, 0] > 0) & (np.minimum(np.minimum(A, B), C)[:, 0] < W) & (np.maximum(np.maximum(A, B), C)[:, 2] > 0) & (np.minimum(np.minimum(A, B), C)[:, 2] < D); dec = np.array([m for m in F & 1], bool); Q = pts(P, T[solid & near & ~(dec & (np.abs(N[:, 1]) > .9))]); i = (Q[:, 0] / CS).astype(int); j = (Q[:, 2] / CS).astype(int); k = (Q[:, 0] > 0) & (Q[:, 2] > 0) & (i < nx) & (j < nz); Q, i, j = Q[k], i[k], j[k]; y = Q[:, 1] - Y[j, i]; bl = np.zeros_like(Y, bool); q = (y > .25) & (y < 2.35); bl[j[q], i[q]] = True; bl |= np.isnan(Y); q = y > 2.35; top = np.full(Y.shape, 99.); np.minimum.at(top, (j[q], i[q]), y[q])
+    solid = (~kf) & (~np.isin(O, [i for i, o in enumerate(M) if 'Sky' in o.name])); near = (np.maximum(np.maximum(A, B), C)[:, 0] > 0) & (np.minimum(np.minimum(A, B), C)[:, 0] < W) & (np.maximum(np.maximum(A, B), C)[:, 2] > 0) & (np.minimum(np.minimum(A, B), C)[:, 2] < D); dec = np.array([m for m in F & 1], bool); Q = pts(P, T[solid & near & ~(dec & (np.abs(N[:, 1]) > .9))]); i = (Q[:, 0] / CS).astype(int); j = (Q[:, 2] / CS).astype(int); k = (Q[:, 0] > 0) & (Q[:, 2] > 0) & (i < nx) & (j < nz); Q, i, j = Q[k], i[k], j[k]; y = Q[:, 1] - Y[j, i]; bl = np.zeros_like(Y, bool); q = (y > .25) & (y < 2.35); bl[j[q], i[q]] = True; bl |= np.isnan(Y); q = y > 2.35; top = np.full(Y.shape, 99.); wr = np.isin(O, [i_ for i_, o in enumerate(M) if o.name.startswith('Wear')]); Q2 = pts(P, T[solid & near & ~wr & ~(dec & (np.abs(N[:, 1]) > .9))]); i2 = (Q2[:, 0] / CS).astype(int); j2 = (Q2[:, 2] / CS).astype(int); k2 = (Q2[:, 0] > 0) & (Q2[:, 2] > 0) & (i2 < nx) & (j2 < nz); Q2, i2, j2 = Q2[k2], i2[k2], j2[k2]; y2 = Q2[:, 1] - Y[j2, i2]; q = y2 > 2.35; np.minimum.at(top, (j2[q], i2[q]), y2[q])   # 淨高不計貼牆 16 cm 內的線管
     if seg == 'Room':   # 切角外不算場內
         lim = np.array(json.loads(next(o for o in bpy.data.objects if o.name == 'Limit')['polygon_xz'])); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from geo import inpoly; X, Z = np.meshgrid((np.arange(nx) + .5) * CS, (np.arange(nz) + .5) * CS); inn = inpoly(np.column_stack([X.ravel(), Z.ravel()]), lim).reshape(Y.shape); bl |= ~inn
         sp = json.loads(meta['spec']); G = {}
@@ -64,7 +64,8 @@ def check(f, low=False):
         for r in sp['wall'] + sp['low']: m |= (X > r[0] - .09) & (X < r[0] + r[2] + .09) & (Z > r[1] - .09) & (Z < r[1] + r[3] + .09)
         edge = ndimage.distance_transform_edt(np.pad(inn, 1))[1:-1, 1:-1] * CS; bad = bl & inn & ~m & (edge > .45); R['場內多餘阻擋格'] = [int(bad.sum()), [[round(float(X[a, b]), 1), round(float(Z[a, b]), 1)] for a, b in np.argwhere(bad)[:4]]]; t = top.copy(); t[~inn | (edge < .6) | m] = 99; R['場內上空最低物件'] = round(float(t.min()), 2)
     ds = ndimage.distance_transform_edt(~bl) * CS; pad = np.pad(~bl, 1, constant_values=True); start = 'P_Player' if seg == 'Room' else 'In'; cell = lambda p: (min(nz - 1, max(0, int(p[2] / CS))), min(nx - 1, max(0, int(p[0] / CS)))); s = list(cell(pt[start]))
-    if start == 'In': s[0] = nz - 15
+    west = start == 'In' and pt['In'][0] < .1   # 轉角接頭：西進北出
+    if start == 'In': s = [s[0], 14] if west else [nz - 15, s[1]]
     hit = {}
     for r, tag in ((.65, '步行 0.65'), (1.15, '重機 1.15')):
         ok = (ds >= r) & ~(stp if r > 1 else False); se = reach(ok, np.nan_to_num(Y, nan=-50), s); d = {}
@@ -80,14 +81,20 @@ def check(f, low=False):
     if seg != 'Room':
         e = {}
         for n, row in (('In', nz - 3), ('Out', 2)): c = int(W / 2 / CS); yy = Y[row, c - 28:c + 28]; free = ~bl[row]; a = c; b = c;
-        for n, row in (('In', nz - 6), ('Out', 5)):
+        for n, row in (() if west else (('In', nz - 6), ('Out', 5))):
             c = int(W / 2 / CS); a = b = c
             while a > 0 and not bl[row, a - 1]: a -= 1
             while b < nx - 1 and not bl[row, b + 1]: b += 1
             sl = slice(max(0, row - 40), row + 40); z = Y[max(0, nz - 48):nz] if n == 'In' else Y[:48]; e[n] = {'淨寬': round((b - a + 1) * CS, 1), '端面高度': round(float(np.nanmean(Y[row, c - 20:c + 20])), 3), '平接 4.8 m 內高差': round(float(np.nanmax(z[:, c - 28:c + 28]) - np.nanmin(z[:, c - 28:c + 28])), 3), '淨高': round(float(min(99, top[(slice(nz - 48, nz) if n == 'In' else slice(0, 48)), c - 28:c + 28].min())), 2)}
+        if west:
+            for n, bb, YY, tt, c in (('In', bl.T, Y.T, top.T, int(pt['In'][2] / CS)), ('Out', bl, Y, top, int(pt['Out'][0] / CS))):
+                a = b = c
+                while a > 0 and not bb[5, a - 1]: a -= 1
+                while b < bb.shape[1] - 1 and not bb[5, b + 1]: b += 1
+                e[n] = {'淨寬': round((b - a + 1) * CS, 1), '端面高度': round(float(YY[5, c]), 3), '淨高': round(float(min(99, tt[:20, c - 28:c + 28].min())), 2)}
         R['接口'] = e
     se = hit[1.15]; ys = ndimage.uniform_filter(np.nan_to_num(Y, nan=0), 5); gz, gx = np.gradient(ys, CS); s_ = np.hypot(gx, gz); core = ndimage.binary_erosion(se, iterations=5); v = s_[core]; R['重機路線最大坡度'] = f'1 : {1 / max(1e-3, float(np.percentile(v, 99.9))):.1f}' if len(v) else None; R['重機路線最低淨高'] = round(float(min(99, top[ndimage.binary_dilation(se, iterations=8) & ~bl].min())), 2) if se.any() else None; big = reach((ds >= 2.5) & ~stp, np.nan_to_num(Y, nan=-50), s) if seg != 'Room' else None
-    if big is not None: c = int(W / 2 / CS); R['主線淨寬 5 m 貫通'] = bool(big[14:22, c - 25:c + 25].any())
+    if big is not None: c = int(pt['Out'][0] / CS) if 'Out' in pt else int(W / 2 / CS); R['主線淨寬 5 m 貫通'] = bool(big[14:22, c - 25:c + 25].any())
     # 背面與重疊面：從玩家能站的位置看
     st = np.argwhere(hit[.65]); r = np.random.default_rng(1); st = st[r.integers(0, len(st), 260)] if len(st) else []; ey = np.array([[(b + .5) * CS, Y[a, b] + h, (a + .5) * CS] for a, b in st for h in (.55, 1.65, 2.15)]); op = np.where((F & 1) == 0)[0]; bvh = BVHTree.FromPolygons([Vector(p) for p in P], T[op].tolist(), epsilon=0); k = tot = 0; who = {}
     if len(ey):

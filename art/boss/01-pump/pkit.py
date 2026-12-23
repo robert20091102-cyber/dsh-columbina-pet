@@ -4,7 +4,7 @@ from parts import *
 F = {"id": "pump", "name": "北渠舊泵站", "size": [48, 46], "p": [24, 39], "out": [7, 40], "e": [[24, 7]]}
 SIZE = dict(D=(16, 18), C=(28, 64), B=(34, 80), B2=(34, 80), A=(24, 72)); ZR = 47.2   # 首領房南牆外面 z=47.0，留 0.2 m 不重疊
 OFF = dict(D=(16, 47.2), C=(10, 65.2), B=(7, 129.2), B2=(7, 129.2), A=(12, 209.2))
-TI, TIL, TID = 'Conc#d3d1c6', 'Conc#e2e0d6', 'Conc#b2b1a7'; CO, COL_, COD, COX = 'Conc#a7aaa4', 'Conc#b8bab3', 'Conc#8f938e', 'Conc#777c7b'; SO, SOL, SOD = 'Stone#a7aaa4', 'Stone#b6b8b1', 'Stone#989c97'; CI, CIL, CID = 'Paint#54717a', 'Paint#6e8b93', 'Paint#3b525a'; BR, BRD = 'Metal#a8935f', 'Metal#7d6d48'; OR, ORD = 'Paint#c4814f', 'Paint#a26940'; IR, IRL, IRD = 'Metal#768288', 'Metal#929da1', 'Metal#525d62'; FL, FLL, FLD, FLX = 'Deck#a3a59e', 'Deck#b1b3ab', 'Deck#878a85', 'Deck#6c716f'; MUD, MUDL, MUDD = 'Deck#958c7b', 'Deck#a49b89', 'Deck#7d7567'; YEL = BR
+TI, TIL, TID = 'Tile#d3d1c6', 'Tile#e2e0d6', 'Tile#b2b1a7'; CO, COL_, COD, COX = 'Conc#a7aaa4', 'Conc#b8bab3', 'Conc#8f938e', 'Conc#777c7b'; SO, SOL, SOD = 'Stone#a7aaa4', 'Stone#b6b8b1', 'Stone#989c97'; CI, CIL, CID = 'Paint#54717a', 'Paint#6e8b93', 'Paint#3b525a'; BR, BRD = 'Metal#a8935f', 'Metal#7d6d48'; OR, ORD = 'Paint#c4814f', 'Paint#a26940'; IR, IRL, IRD = 'Metal#768288', 'Metal#929da1', 'Metal#525d62'; FL, FLL, FLD, FLX = 'Deck#a3a59e', 'Deck#b1b3ab', 'Deck#878a85', 'Deck#6c716f'; MUD, MUDL, MUDD = 'Deck#958c7b', 'Deck#a49b89', 'Deck#7d7567'; YEL = BR
 WC = (CI, TID, ORD); ZW = .8   # 端牆內縮，背面不侵入隔壁段
 def setup(T, extra=()):
     n = lambda t, w=230: (w, 60, d_text(t, '#e4e6df', bold=2, pad=.08)); q = lambda t: (110, 110, d_text(t, '#35474d', '#d3d1c6', .1, 2, .1))

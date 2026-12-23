@@ -24,11 +24,18 @@ class Piece:
         o = place(name, None, s.col, s.g['Points']); s.ex(o, dict(kind='boundary', closed=1, polygon_xz=[[round(a, 3), round(b, 3)] for a, b in poly])); s.meta['limit'] = [[round(a, 3), round(b, 3)] for a, b in poly]
         for i, (x, z) in enumerate(poly): place(f'{name}_{i:02d}', None, s.col, o, (x, 0, z))
     def export(s, file=None, roots=None, spec=True):
-        file = file or s.file; tree = lambda o: [o] + [q for c in o.children for q in tree(c)]; L = [o for r in (roots or [s.root]) for o in tree(r)]; [o.select_set(o in L) for o in bpy.data.objects]; p = os.path.join(s.here, file)
+        import dress; dress.dress(s); file = file or s.file; tree = lambda o: [o] + [q for c in o.children for q in tree(c)]; L = [o for r in (roots or [s.root]) for o in tree(r)]; [o.select_set(o in L) for o in bpy.data.objects]; p = os.path.join(s.here, file)
         bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=False, export_cameras=False, export_lights=False, export_vertex_color='MATERIAL', export_tangents=False, export_extras=True)
         if spec: s.meta['points'] = s.pts; json.dump(s.meta, open(os.path.join(s.here, 'src', f'{s.id}_{s.seg}.json'), 'w'), ensure_ascii=False, indent=1)
         print('GLB', file, round(os.path.getsize(p) / 1e6, 2), 'MB', sum(len(o.data.loop_triangles) if o.data.calc_loop_triangles() is None else 0 for o in L if o.type == 'MESH'), 'tris', flush=True)
-    def save(s): p = os.path.join(s.here, 'src', f'{s.id}_{s.seg}.blend'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if not i.users]; bpy.ops.wm.save_as_mainfile(filepath=p, compress=True, copy=True)
+    def save(s):
+        p = os.path.join(s.here, 'src', f'{s.id}_{s.seg}.blend'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if not i.users]
+        for i in bpy.data.images:   # 共用底材連到 art/boss/textures/；場地專屬的標牌、天空等內嵌（各場的 textures/ 不進版控）
+            if i.filepath and os.path.exists(bpy.path.abspath(i.filepath)): 
+                f = bpy.path.abspath(i.filepath)
+                if os.path.dirname(os.path.abspath(f)) != os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'textures'): i.packed_file or i.pack(); continue
+                i.packed_file and i.unpack(method='REMOVE'); i.filepath = i.filepath_raw = '//' + os.path.relpath(f, os.path.dirname(p))
+        bpy.ops.wm.save_as_mainfile(filepath=p, compress=True, copy=True)
 def dome(R=420, h=-60, n=40, k=10):
     """天空罩：不受光材質，可單獨隱藏改用遊戲自己的天空。"""
     g = G(); q = lambda i, j: V((R * math.cos(i / n * math.tau) * math.cos(j / k * math.pi / 2), h + (R * 1.0) * math.sin(j / k * math.pi / 2) if j else h, R * math.sin(i / n * math.tau) * math.cos(j / k * math.pi / 2)))

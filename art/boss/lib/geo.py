@@ -21,7 +21,7 @@ def ramp(a, b, x): return np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
 EDGE = 1.3   # 倒角接光的提亮倍率
 
 class G:
-    def __init__(s): s.v = []; s.f = []; s.m = []; s.uv = {}; s.T = Matrix.Identity(4); s.st = []
+    def __init__(s): s.v = []; s.f = []; s.m = []; s.uv = {}; s.T = Matrix.Identity(4); s.st = []; s.p = []; s.pT = []   # p：每面屬於哪個零件；pT：零件擺放矩陣，讓木紋、拉絲順著零件走
     def push(s, M): s.st.append(s.T); s.T = s.T @ M; return s
     def pop(s): s.T = s.st.pop(); return s
     def at(s, x, y, z, ry=0): return s.push(tr(x, y, z) @ rot('Y', ry) if ry else tr(x, y, z))
@@ -32,7 +32,7 @@ class G:
                 a = q[f[0]]
                 for i in range(1, len(f) - 1): vol += a.dot(q[f[i]].cross(q[f[i + 1]]))
             if vol < 0: fs = [tuple(reversed(f)) for f in fs]
-        flip = s.T.determinant() < 0; o = len(s.v); s.v += [s.T @ p for p in vs]
+        flip = s.T.determinant() < 0; o = len(s.v); s.v += [s.T @ p for p in vs]; s.pT.append(s.T); s.p += [len(s.pT) - 1] * len(fs)
         for i, f in enumerate(fs):
             if uvs: s.uv[len(s.f)] = tuple(reversed(uvs[i])) if flip else uvs[i]
             s.f.append(tuple(k + o for k in (reversed(f) if flip else f))); s.m.append(mat[i] if isinstance(mat, list) else mat)
@@ -158,7 +158,7 @@ class G:
         if back: s.add([v - V((0, 0, .006)) for v in vs], [(2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i) for i in range(k - 1)], [shade(q, .8) for q in mt], False)
     def merge(s, o, M=None):
         """把另一個收集器併進來。"""
-        M = s.T @ (M or Matrix.Identity(4)); flip = M.determinant() < 0; b = len(s.v); k = len(s.f); s.v += [M @ p for p in o.v]; s.f += [tuple(i + b for i in (reversed(f) if flip else f)) for f in o.f]; s.m += o.m
+        M = s.T @ (M or Matrix.Identity(4)); flip = M.determinant() < 0; b = len(s.v); k = len(s.f); s.v += [M @ p for p in o.v]; s.f += [tuple(i + b for i in (reversed(f) if flip else f)) for f in o.f]; s.m += o.m; s.p += [q + len(s.pT) for q in o.p]; s.pT += [M @ q for q in o.pT]
         for i, u in o.uv.items(): s.uv[i + k] = tuple(reversed(u)) if flip else u
         return s
     # ---------- 成形 ----------
@@ -174,13 +174,19 @@ class G:
         if grad: k *= grad[2] + (grad[3] - grad[2]) * smooth(grad[0], grad[1], P[:, 1] + loc[1])
         if vary: W = P + np.array(loc); k *= 1 + vary * (np.sin(W[:, 0] * .61 + W[:, 2] * .37 + 1.3) * .5 + np.sin(W[:, 2] * .83 - W[:, 0] * .29 + W[:, 1] * .7) * .5)
         un = np.array([m.split('#')[0] in UNLIT for m in ms])[lf]; k[un] = 1; C = np.clip(C * k[:, None], 0, 1)
+        if s.pT:   # 每個零件一點點冷暖與明度差：批次不同、日曬不同；約 4% 是後來換上的新件，亮一點、冷一點
+            rj = np.random.default_rng(len(s.pT)); jt = rj.normal(0, 1, (len(s.pT), 2)).clip(-1.8, 1.8); sw = rj.random(len(s.pT)) < .045; jt[sw] = (2.6, -2.2); jt = jt[np.array([s.p[i] for i, _ in src])][lf]; am = np.array([JIT.get(m.split('#')[0], 0) for m in ms])[lf]; C = np.clip(C * (1 + jt[:, :1] * .045 * am[:, None]) * (1 + jt[:, 1:] * am[:, None] * np.array([[.028, 0, -.03]])), 0, 1)
         ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER'); ca.data.foreach_set('color', np.column_stack([C, np.ones(nl)]).astype(np.float32).ravel()); me.color_attributes.active_color = ca
         no = np.empty(len(fs) * 3, np.float32); me.polygons.foreach_get('normal', no); no = no.reshape(-1, 3)[lf]; no = np.stack([no[:, 0], no[:, 2], -no[:, 1]], -1); ax = np.abs(no).argmax(1); W = P + np.array(loc); T = np.array([(tiles or {}).get(n) or TILE.get(n, 4.) for n in names])[np.array([names.index(m.split('#')[0]) for m in ms])][lf]
-        uv = np.where((ax == 1)[:, None], np.stack([W[:, 0], -W[:, 2]], -1), np.where((ax == 0)[:, None], np.stack([W[:, 2], W[:, 1]], -1), W[:, :2])) / T[:, None]; st = np.concatenate([[0], np.cumsum(lt)[:-1]])
+        uv = np.where((ax == 1)[:, None], np.stack([W[:, 0], -W[:, 2]], -1), np.where((ax == 0)[:, None], np.stack([W[:, 2], W[:, 1]], -1), W[:, :2])); st = np.concatenate([[0], np.cumsum(lt)[:-1]]); mi = np.array([names.index(m.split('#')[0]) for m in ms])[lf]; loc_ = np.array([ALONG.get(n, 0) for n in names])[mi]
+        if (loc_ > 0).any():   # 零件座標：長邊當 U，每件各取一段花紋
+            pi = np.array([s.p[i] for i, _ in src])[lf]; q = np.flatnonzero(loc_ > 0); R = np.array([np.array(t.to_3x3().normalized()) for t in s.pT]); L = np.einsum('ni,nij->nj', P[q], R[pi[q]]); NL = np.abs(np.einsum('ni,nij->nj', no[q], R[pi[q]])); k_ = len(s.pT); lo = np.full((k_, 3), 1e9); hi = -lo; np.minimum.at(lo, pi[q], L); np.maximum.at(hi, pi[q], L); D = hi - lo; L = L - lo[pi[q]]; an = NL.argmax(1); u = np.where(an == 0, 2, 0); v = np.where(an == 1, 2, 1); d = D[pi[q]]; r = np.arange(len(q)); sw = (loc_[q] == 1) & (d[r, v] > d[r, u] * 1.05); u, v = np.where(sw, v, u), np.where(sw, u, v); of = np.random.default_rng(7).random((max(k_, 1), 2))[pi[q]] * 3; uv[q] = np.stack([L[r, u], L[r, v]], -1) + of * T[q][:, None]
+        uv = uv / T[:, None]
         for j, (i, keep) in enumerate(src):
             if i in s.uv: uv[st[j]:st[j] + lt[j]] = [s.uv[i][q] for q in keep]
         me.uv_layers.new(name='UVMap').data.foreach_set('uv', uv.astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * len(fs)); me.set_sharp_from_angle(angle=math.radians(angle)); me.validate(clean_customdata=False); return place(name, me, col, parent, loc)
 DECALS = {}; TILE = {}; UNLIT = {'Sky', 'Lamp', 'LampWarm'}
+ALONG = dict(Wood=1, Metal=1, Paint=2, Cloth=2, Rubber=2, Gloss=2); JIT = dict(Wood=1.5, Paint=1., Metal=1., Cloth=1.2, Conc=.7, Stone=1., Rubber=.6, Gloss=1., Leaf=1.2, LeafD=1.4, Tile=.4)   # ALONG 1：花紋順長邊；2：保持上下方向
 def place(name, me, col, parent=None, loc=(0, 0, 0), ry=0, scale=None):
     o = bpy.data.objects.new(name, me); col.objects.link(o); o.location = conv(loc); o.rotation_euler = (0, 0, math.radians(ry)); o.parent = parent
     if scale: o.scale = (scale[0], scale[2], scale[1])
