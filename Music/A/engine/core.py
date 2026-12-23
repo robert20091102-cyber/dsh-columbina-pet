@@ -234,6 +234,7 @@ class Song:
             if k == 'dry': out += buf*db(lv); continue
             out += conv(buf, ir(k), s.loop)*db(lv)
         if 'dry' not in p.room: out += buf
+        if not s.loop and s.L > s.body: k = min(SR, s.L-s.body); out[-k:] *= np.cos(np.linspace(0, np.pi/2, k))[:, None]**2   # 單次檔尾端收乾淨
         # gain＝該聲部的閘控響度（LU），相對於主奏電鋼琴 0；0 對應 −20 LUFS
         from .meter import lufs
         return (out*db(-20-lufs(out))*g).astype('f4')

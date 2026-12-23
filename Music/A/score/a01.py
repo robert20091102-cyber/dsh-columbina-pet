@@ -22,7 +22,11 @@ def hold():
     """段落 S2：文字框停著時的 4 小節循環，比短句更疏，可任意停留。"""
     b = Part('hold_ep', EP(age=4.5), pan=-.16, gain=-6, vel=.38, roll=.014, **ek).seq(1, "C3+G3+B3:4 | r:2 D4:1!.7 E4:1!.7 | E3+G3+D4:4 | r:3 B3:1!.7")
     return [b, mar('hold_mallet', -11).seq(1, "r:4 | r:4 | r:2 G4:.5!.7 E4:1.5!.6 | r:4")]
-MASTER = {'A01': (-19, 'A01_opening'), 'A01_S2_hold': (-24, 'A01_S2_hold')}
+MASTER = {'A01_S1_answer': (-19.7, 'A01_S1_answer'), 'A01_S3_accept': (-20, 'A01_S3_accept'), 'A01': (-19, 'A01_opening'), 'A01_S2_hold': (-24, 'A01_S2_hold')}
 def builds():
-    A = Song('A01', BEAT, 7, loop=False, tail=3.); yield A, {'answer': answer(), 'accept': accept()}, {'A01_opening': ['answer', 'accept'], 'A01_S1_answer': ['answer'], 'A01_S3_accept': ['accept']}
+    A = Song('A01', BEAT, 7, loop=False, tail=3.); yield A, {'answer': answer(), 'accept': accept()}, {'A01_opening': ['answer', 'accept']}
+    for k, ps, o, bars in (('A01_S1_answer', answer(), 6, 3.5), ('A01_S3_accept', accept(), 20, 2)):   # 翻頁段落：檔案起點就是觸發點
+        for q in ps:
+            for e in q.ev: e['beat'] -= o
+        yield Song(k, BEAT, bars, loop=False, tail=3.), {'seg': ps}, {k: ['seg']}
     H = Song('A01_S2_hold', BEAT, 4); yield H, {'hold': hold()}, {'A01_S2_hold': ['hold']}
