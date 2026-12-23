@@ -5,3 +5,5 @@ __pycache__/
 # 共用底材的快取標記
 textures/.*
 __pycache__/
+# 算圖中的暫存圖；完成後由 lib/pack.py 轉成 JPG 才提交
+*/preview/*.png
