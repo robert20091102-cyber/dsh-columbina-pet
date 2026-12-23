@@ -1,0 +1,81 @@
+{
+ "id": "linkroom",
+ "unit": "metre",
+ "up": "Y",
+ "models": [
+  {
+   "path": "linkroom.glb",
+   "use": "連結值守室與隔窗機庫的房間本體；不含連線椅、角色、燈光、相機",
+   "bytes": 3116432,
+   "sha256": "d6351dd1e62e2c3ea8c4d79711291da62a76ab043ef428e805cae81d4d7e7d39",
+   "nodes": 74,
+   "meshes": 49,
+   "materials": 16,
+   "images": 7,
+   "triangles_unique": 34097,
+   "triangles_scene": 34653,
+   "texture_mib_rgba8_mips": 13.33,
+   "textures": [
+    [
+     "brush_1024",
+     1024,
+     1024
+    ],
+    [
+     "floorhangar_base",
+     512,
+     512
+    ],
+    [
+     "floorplate_base",
+     512,
+     512
+    ],
+    [
+     "floorroom_base",
+     512,
+     512
+    ],
+    [
+     "wallcool_base",
+     512,
+     512
+    ],
+    [
+     "wallwarm_base",
+     512,
+     512
+    ],
+    [
+     "backwhite_base",
+     512,
+     512
+    ]
+   ],
+   "external_uris": 0
+  }
+ ],
+ "references": [
+  {
+   "path": "handpainted/link/link.glb",
+   "use": "放在 Dock_Chair",
+   "included": false,
+   "bytes": 1569824,
+   "sha256": "e03ef8ba59d4504b7abf1506bdf46dca16c3574c568c59cde101f4523544cba8"
+  },
+  {
+   "path": "cast/Operator.glb",
+   "use": "預覽校準坐姿",
+   "included": false,
+   "bytes": 4633704,
+   "sha256": "c01c86f1752be3656266dca1396610a04bba3f6664356021ce2314b6dd4e59b7"
+  },
+  {
+   "path": "cast/Frame.glb",
+   "use": "預覽校準工位高度",
+   "included": false,
+   "bytes": 4093636,
+   "sha256": "5a31b9b7359a2a93188f791ccb5ee3101acf3cadef4d4d7e72a46d2a68347db2"
+  }
+ ]
+}

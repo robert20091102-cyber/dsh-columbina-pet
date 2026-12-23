@@ -1,0 +1,594 @@
+{
+ "scene": [
+  {
+   "name": "linkroom",
+   "url": "/linkroom/linkroom.glb"
+  },
+  {
+   "name": "chair",
+   "url": "/refs/handpainted/link/link.glb",
+   "at": [
+    5,
+    0,
+    8.4
+   ],
+   "hide": [
+    "Headset"
+   ]
+  },
+  {
+   "name": "operator",
+   "url": "/refs/cast/Operator.glb",
+   "at": [
+    5,
+    0.14,
+    8.2
+   ],
+   "ry": 180,
+   "clip": "Linked",
+   "time": 0,
+   "eye": "Optics",
+   "hide": [
+    "Seat • liner",
+    "Seat • shell",
+    "Seat • bracket",
+    "Seat • status"
+   ],
+   "bones": [
+    [
+     "Spine",
+     [
+      1,
+      0,
+      0
+     ],
+     -28
+    ],
+    [
+     "Neck",
+     [
+      1,
+      0,
+      0
+     ],
+     28
+    ],
+    [
+     "LeftLeg",
+     [
+      1,
+      0,
+      0
+     ],
+     -20
+    ],
+    [
+     "RightLeg",
+     [
+      1,
+      0,
+      0
+     ],
+     -20
+    ],
+    [
+     "LeftFoot",
+     [
+      1,
+      0,
+      0
+     ],
+     20
+    ],
+    [
+     "RightFoot",
+     [
+      1,
+      0,
+      0
+     ],
+     20
+    ],
+    [
+     "LeftArm",
+     [
+      1,
+      0,
+      0
+     ],
+     43.2
+    ],
+    [
+     "LeftArm",
+     [
+      0,
+      0,
+      1
+     ],
+     23.8
+    ],
+    [
+     "LeftForeArm",
+     [
+      1,
+      0,
+      0
+     ],
+     5.1
+    ],
+    [
+     "LeftForeArm",
+     [
+      0,
+      1,
+      0
+     ],
+     10.8
+    ],
+    [
+     "LeftHand",
+     [
+      1,
+      0,
+      0
+     ],
+     -19.4
+    ],
+    [
+     "RightArm",
+     [
+      1,
+      0,
+      0
+     ],
+     43.7
+    ],
+    [
+     "RightArm",
+     [
+      0,
+      0,
+      1
+     ],
+     -22.5
+    ],
+    [
+     "RightForeArm",
+     [
+      1,
+      0,
+      0
+     ],
+     1.4
+    ],
+    [
+     "RightForeArm",
+     [
+      0,
+      1,
+      0
+     ],
+     -13.5
+    ],
+    [
+     "RightHand",
+     [
+      1,
+      0,
+      0
+     ],
+     -16.5
+    ]
+   ]
+  },
+  {
+   "name": "frame",
+   "url": "/refs/cast/Frame.glb",
+   "at": [
+    3.45,
+    0,
+    2.55
+   ],
+   "ry": 0,
+   "clip": "Idle",
+   "time": 0,
+   "eye": "Sight"
+  }
+ ],
+ "off": [
+  "Bands_Heavy",
+  "Lamp_Standby",
+  "Lamp_Fault"
+ ],
+ "rad": 0.35,
+ "edge": 60,
+ "light": {
+  "sky": [
+   "#aab6bc",
+   "#8b989f"
+  ],
+  "hemi": [
+   "#dfe6ea",
+   "#8b8d8c",
+   1.55
+  ],
+  "key": [
+   -0.3,
+   0.8,
+   0.5
+  ],
+  "bloom": 0.12,
+  "ev": 1,
+  "spots": [
+   {
+    "name": "hangar",
+    "at": [
+     2.4,
+     3.6,
+     4.8
+    ],
+    "to": [
+     5.6,
+     0.4,
+     1.8
+    ],
+    "color": "#cfe0ea",
+    "power": 2.0,
+    "angle": 66,
+    "soft": 0.6,
+    "shadow": 1
+   },
+   {
+    "name": "hangar2",
+    "at": [
+     8.6,
+     3.4,
+     4.4
+    ],
+    "to": [
+     5.5,
+     0.8,
+     1.2
+    ],
+    "color": "#b9cfdc",
+    "power": 0.7,
+    "angle": 70,
+    "soft": 0.8
+   },
+   {
+    "name": "room",
+    "at": [
+     3.2,
+     3.6,
+     5.6
+    ],
+    "to": [
+     5.8,
+     0.3,
+     9.4
+    ],
+    "color": "#fff0d8",
+    "power": 2.1,
+    "angle": 68,
+    "soft": 0.7,
+    "shadow": 1
+   },
+   {
+    "name": "roomfill",
+    "at": [
+     8.8,
+     3.2,
+     6.2
+    ],
+    "to": [
+     5,
+     1,
+     10
+    ],
+    "color": "#e9e2d2",
+    "power": 0.9,
+    "angle": 70,
+    "soft": 0.8
+   },
+   {
+    "name": "desk",
+    "at": [
+     3.31,
+     1.2,
+     10.52
+    ],
+    "to": [
+     3.2,
+     0,
+     10.6
+    ],
+    "color": "#ffd9a0",
+    "power": 2.2,
+    "angle": 68,
+    "soft": 0.7,
+    "decay": 1,
+    "range": 4
+   },
+   {
+    "name": "yard",
+    "at": [
+     9,
+     6.5,
+     -6
+    ],
+    "to": [
+     5,
+     0,
+     -0.6
+    ],
+    "color": "#cfdbe2",
+    "power": 1.5,
+    "angle": 50,
+    "soft": 0.6,
+    "shadow": 1
+   }
+  ]
+ },
+ "views": {
+  "chair": {
+   "eye": "operator",
+   "to": [
+    5,
+    1.12,
+    2.5
+   ],
+   "f": 20,
+   "near": 0.12,
+   "hide": [
+    "@operator"
+   ],
+   "mark": [
+    [
+     "機體眼",
+     [
+      3.45,
+      1.85,
+      2.7
+     ]
+    ],
+    [
+     "機體腳",
+     [
+      3.45,
+      0,
+      2.75
+     ]
+    ],
+    [
+     "重型位",
+     [
+      6.55,
+      1.8,
+      2.0
+     ]
+    ],
+    [
+     "燈號",
+     [
+      5,
+      2.76,
+      5.2
+     ]
+    ],
+    [
+     "工單",
+     [
+      5,
+      1.47,
+      2.4
+     ]
+    ]
+   ]
+  },
+  "guard": {
+   "at": [
+    1.5,
+    1.9,
+    9.92
+   ],
+   "to": [
+    6.3,
+    0.98,
+    7.45
+   ],
+   "f": 24,
+   "fig": [
+    3.25,
+    0,
+    8.95
+   ],
+   "figry": 100,
+   "mark": [
+    [
+     "主角頭",
+     [
+      5,
+      1.35,
+      8.65
+     ]
+    ],
+    [
+     "入口",
+     [
+      9.95,
+      1.1,
+      8.5
+     ]
+    ],
+    [
+     "斷線桿",
+     [
+      2.6,
+      1.2,
+      8.75
+     ]
+    ]
+   ]
+  },
+  "frame": {
+   "eye": "frame",
+   "off": [
+    0,
+    0,
+    0.2
+   ],
+   "to": [
+    4.75,
+    1.22,
+    8.5
+   ],
+   "f": 24,
+   "hide": [
+    "@frame"
+   ],
+   "mark": [
+    [
+     "主角頭",
+     [
+      5,
+      1.35,
+      8.65
+     ]
+    ]
+   ]
+  },
+  "top": {
+   "at": [
+    -1.2,
+    16.5,
+    17.5
+   ],
+   "to": [
+    4.95,
+    0,
+    5.95
+   ],
+   "f": 36,
+   "w": 1600,
+   "h": 1200,
+   "hide": [
+    "Roof"
+   ]
+  },
+  "detail": {
+   "at": [
+    3.62,
+    1.8,
+    10.05
+   ],
+   "to": [
+    2.55,
+    0.42,
+    9.12
+   ],
+   "f": 19
+  },
+  "door": {
+   "at": [
+    5.9,
+    1.8,
+    -5.4
+   ],
+   "to": [
+    4.95,
+    1.45,
+    0
+   ],
+   "f": 27,
+   "move": {
+    "HangarDoor_Leaf_1": [
+     0,
+     2.7,
+     0
+    ],
+    "HangarDoor_Leaf_2": [
+     0,
+     1.8,
+     0
+    ],
+    "HangarDoor_Leaf_3": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  "west": {
+   "at": [
+    4.0,
+    1.75,
+    6.2
+   ],
+   "to": [
+    0.6,
+    1.35,
+    8.35
+   ],
+   "f": 26
+  },
+  "state_standby": {
+   "eye": "operator",
+   "to": [
+    5,
+    1.55,
+    2.5
+   ],
+   "f": 20,
+   "near": 0.12,
+   "w": 900,
+   "h": 560,
+   "hide": [
+    "@operator",
+    "Lamp_Linked",
+    "Bands_Light"
+   ],
+   "show": [
+    "Lamp_Standby"
+   ]
+  },
+  "state_linked": {
+   "eye": "operator",
+   "to": [
+    5,
+    1.55,
+    2.5
+   ],
+   "f": 20,
+   "near": 0.12,
+   "w": 900,
+   "h": 560,
+   "hide": [
+    "@operator",
+    "Bands_Light"
+   ],
+   "show": [
+    "Bands_Heavy"
+   ]
+  },
+  "state_fault": {
+   "eye": "operator",
+   "to": [
+    5,
+    1.55,
+    2.5
+   ],
+   "f": 20,
+   "near": 0.12,
+   "w": 900,
+   "h": 560,
+   "hide": [
+    "@operator",
+    "Lamp_Linked",
+    "Glass_Divider"
+   ],
+   "show": [
+    "Lamp_Fault"
+   ]
+  }
+ }
+}

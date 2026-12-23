@@ -1,0 +1,9 @@
+// REFS=<參考目錄> THREE_DIR=<three 套件> node viewer/shot.cjs [視角…]：把 linkroom.glb 與連線椅、角色放進同一個測試場景算圖。
+// REFS 內需有 handpainted/link/link.glb、cast/Operator.glb、cast/Frame.glb；參考檔只讀取，不寫回。
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const M=path.resolve(__dirname,'..')+'/',A=path.resolve(M,'..')+'/',TD=(process.env.THREE_DIR||path.join(process.cwd(),'node_modules/three'))+'/',RF=path.resolve(process.env.REFS||'refs')+'/';
+const only=process.argv.slice(2),C=JSON.parse(fs.readFileSync(M+'views.json')),out=process.env.OUT||M+'preview/',SS=+(process.env.SS||1);fs.mkdirSync(out,{recursive:true});const ty={html:'text/html',js:'text/javascript',png:'image/png'};
+const sv=http.createServer((q,a)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u==='/'?__dirname+'/index.html':u.startsWith('/three/')?TD+u.slice(7):u.startsWith('/refs/')?RF+u.slice(6):A+u.slice(1);fs.readFile(f,(e,b)=>{a.writeHead(e?404:200,{'content-type':ty[f.split('.').pop()]||'application/octet-stream'});a.end(b)})}).listen(0);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:800,height:450}});p.setDefaultTimeout(600000);let err=0;p.on('pageerror',e=>{err++;console.log('ERR',e.message)});p.on('console',m=>{const t=m.text();if(!/GPU stall|favicon|404|swiftshader|deprecat/i.test(t))console.log('LOG',t.slice(0,500))});
+await p.goto(`http://localhost:${sv.address().port}/`);await p.waitForFunction('window.ready');console.log('SETUP',JSON.stringify(await p.evaluate(c=>setup(c),C)));
+for(const n of only.length?only:Object.keys(C.views)){const r=await p.evaluate(v=>shot(v),{ss:SS,...C.views[n]});fs.writeFileSync(out+n+'.png',Buffer.from(r.url.split(',')[1],'base64'));console.log('SHOT',n,'draw',r.calls,'cam',JSON.stringify(r.at),JSON.stringify(r.ndc))}
+await b.close();sv.close();process.exit(err?1:0)})()
