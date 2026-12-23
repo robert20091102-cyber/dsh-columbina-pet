@@ -347,7 +347,12 @@ def gate_env(sec, stem):
         if stems is None or stem in stems:
             i, j = int(t0 * SR), int((t0 + d) * SR)
             g[max(0, i):min(sec.N, j)] = depth
-    return smooth(g, 14)
+            if sec.loop and j > sec.N:
+                g[:j - sec.N] = depth
+    if not sec.loop:
+        return smooth(g, 14)
+    k = 4800                                            # 循環段：平滑時也要繞回，否則接點會有階差
+    return smooth(np.concatenate([g[-k:], g, g[:k]]), 14)[k:-k]
 
 
 # ---------- 整曲 ----------

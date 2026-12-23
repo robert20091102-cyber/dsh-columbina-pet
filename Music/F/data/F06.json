@@ -210,5 +210,17 @@
    -13.6
   ],
   "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -19.4,
+  "F_100_LUFS": -27.4,
+  "疊合_LUFS": -19.4,
+  "峰值_dBFS": -3.1,
+  "主題高出F_dB": [
+   10.9,
+   -0.2
+  ],
+  "長度差_samples": 1
  }
 }
