@@ -1,0 +1,356 @@
+{
+ "id": "C08",
+ "title": "Raven",
+ "place": "第五簽字人・風切驗車場",
+ "landmark": "橫跨多條車道的白色驗車尺架",
+ "bpm": 132,
+ "meter": "4/4",
+ "key": "D 多利亞",
+ "sample_rate": 48000,
+ "bit_depth": 24,
+ "stems": {
+  "field": "場域",
+  "low": "低音",
+  "tick": "輕拍",
+  "drive": "重拍",
+  "inner": "內聲",
+  "lead": "前景"
+ },
+ "sparse": [
+  "field",
+  "low",
+  "tick"
+ ],
+ "cell_bars": 2,
+ "leak": "只露 B08 左臂的重音排列 3+3+4+3+3（C 段第 8、16 小節，記錄筆敲在單一音高上），不露六度",
+ "theme": "未使用共用記憶點",
+ "notes": "一條風聲貫穿追道；匝橋三對四交叉、每兩小節會合；地槽金屬聲極近；磅房只剩記錄筆短節奏。全圖前景旋律避開六度跳進。",
+ "areas": {
+  "A": "空車追道",
+  "B": "交疊匝橋",
+  "B2": "檢車地槽",
+  "C": "空載磅房",
+  "D": "驗車場前"
+ },
+ "sections": {
+  "A": {
+   "name": "普通兵試探",
+   "area": "空車追道",
+   "bars": 16,
+   "loop": true,
+   "seconds": 29.091,
+   "start_sample": 0,
+   "end_sample": 1396364,
+   "file_samples": 1396364,
+   "loop_start": 0,
+   "loop_end": 1396364,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182,
+    872727,
+    1047273,
+    1221818,
+    1396364
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -22.4,
+   "lufs_sparse": -23.6,
+   "sample_peak_db": -7.25,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C08_A.wav",
+   "stems": {
+    "field": "stems/C08_A_field.wav",
+    "low": "stems/C08_A_low.wav",
+    "tick": "stems/C08_A_tick.wav",
+    "drive": "stems/C08_A_drive.wav",
+    "inner": "stems/C08_A_inner.wav",
+    "lead": "stems/C08_A_lead.wav"
+   },
+   "sha256": "2c6e524f67a1fb4941152e784c0e56e910e5ea76bdc33c17d8214472e90ac8d8"
+  },
+  "B": {
+   "name": "主路",
+   "area": "交疊匝橋",
+   "bars": 16,
+   "loop": true,
+   "seconds": 29.091,
+   "start_sample": 0,
+   "end_sample": 1396364,
+   "file_samples": 1396364,
+   "loop_start": 0,
+   "loop_end": 1396364,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182,
+    872727,
+    1047273,
+    1221818,
+    1396364
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -20.3,
+   "lufs_sparse": -24.6,
+   "sample_peak_db": -2.03,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C08_B.wav",
+   "stems": {
+    "field": "stems/C08_B_field.wav",
+    "low": "stems/C08_BB2_low.wav",
+    "tick": "stems/C08_B_tick.wav",
+    "drive": "stems/C08_B_drive.wav",
+    "inner": "stems/C08_B_inner.wav",
+    "lead": "stems/C08_B_lead.wav"
+   },
+   "sha256": "1b36d63fb66fbb48635cb8cf507b39e23934b7978102294641aa2fd1d4d06dd7"
+  },
+  "B2": {
+   "name": "岔路",
+   "area": "檢車地槽",
+   "bars": 16,
+   "loop": true,
+   "seconds": 29.091,
+   "start_sample": 0,
+   "end_sample": 1396364,
+   "file_samples": 1396364,
+   "loop_start": 0,
+   "loop_end": 1396364,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182,
+    872727,
+    1047273,
+    1221818,
+    1396364
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -22.8,
+   "lufs_sparse": -25.3,
+   "sample_peak_db": -3.41,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C08_B2.wav",
+   "stems": {
+    "field": "stems/C08_B2_field.wav",
+    "low": "stems/C08_BB2_low.wav",
+    "tick": "stems/C08_B2_tick.wav",
+    "drive": "stems/C08_B2_drive.wav",
+    "inner": "stems/C08_B2_inner.wav",
+    "lead": "stems/C08_B2_lead.wav"
+   },
+   "sha256": "923dfef33b2331a18ef7cd72867e64a55d10127939d209f25ed3c2c2b5a6cb43"
+  },
+  "C": {
+   "name": "精英",
+   "area": "空載磅房",
+   "bars": 16,
+   "loop": true,
+   "seconds": 29.091,
+   "start_sample": 0,
+   "end_sample": 1396364,
+   "file_samples": 1396364,
+   "loop_start": 0,
+   "loop_end": 1396364,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182,
+    872727,
+    1047273,
+    1221818,
+    1396364
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -19.5,
+   "lufs_sparse": -23.5,
+   "sample_peak_db": -1.8,
+   "limit_db": -0.74,
+   "limited_pct": 0.34,
+   "wav": "wav/C08_C.wav",
+   "stems": {
+    "field": "stems/C08_C_field.wav",
+    "low": "stems/C08_C_low.wav",
+    "tick": "stems/C08_C_tick.wav",
+    "drive": "stems/C08_C_drive.wav",
+    "inner": "stems/C08_C_inner.wav",
+    "lead": "stems/C08_C_lead.wav"
+   },
+   "sha256": "07519d136de398b704ebf0fa43e9f1235b3150a1e4607ace242d583c889b04c1"
+  },
+  "D": {
+   "name": "整隊",
+   "area": "驗車場前",
+   "bars": 8,
+   "loop": true,
+   "seconds": 14.545,
+   "start_sample": 0,
+   "end_sample": 698182,
+   "file_samples": 698182,
+   "loop_start": 0,
+   "loop_end": 698182,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182
+   ],
+   "boss_downbeat_sample": null,
+   "lufs": -26.3,
+   "lufs_sparse": -27.0,
+   "sample_peak_db": -9.74,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C08_D.wav",
+   "stems": {
+    "field": "stems/C08_D_field.wav",
+    "low": "stems/C08_D_low.wav",
+    "tick": "stems/C08_D_tick.wav",
+    "drive": "stems/C08_D_drive.wav",
+    "inner": "stems/C08_D_inner.wav",
+    "lead": "stems/C08_D_lead.wav"
+   },
+   "sha256": "47b08071c84b7c89806e7ce47339fb011a36d7cd57e9f75b41c3b3d6f02aafdd"
+  },
+  "Dout": {
+   "name": "整隊單次版（接首領）",
+   "area": "驗車場前",
+   "bars": 8,
+   "loop": false,
+   "seconds": 14.545,
+   "start_sample": 0,
+   "end_sample": 698182,
+   "file_samples": 986182,
+   "loop_start": null,
+   "loop_end": null,
+   "switch_samples": [
+    0,
+    174545,
+    349091,
+    523636,
+    698182
+   ],
+   "boss_downbeat_sample": 698182,
+   "lufs": -27.6,
+   "lufs_sparse": -28.5,
+   "sample_peak_db": -9.67,
+   "limit_db": 0.0,
+   "limited_pct": 0.0,
+   "wav": "wav/C08_Dout.wav",
+   "stems": {
+    "field": "stems/C08_Dout_field.wav",
+    "low": "stems/C08_Dout_low.wav",
+    "tick": "stems/C08_Dout_tick.wav",
+    "drive": "stems/C08_Dout_drive.wav",
+    "inner": "stems/C08_Dout_inner.wav",
+    "lead": "stems/C08_Dout_lead.wav"
+   },
+   "sha256": "2771155cafa63a57f95f2d82795d8029ea0250de475073faae5d524beea9faa7"
+  }
+ },
+ "demo": [
+  {
+   "path": "路徑一 A→B→C→D",
+   "start": 0.0,
+   "boss_downbeat": 80.0,
+   "events": [
+    {
+     "t": 0.0,
+     "sec": "A",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    },
+    {
+     "t": 14.55,
+     "sec": "B",
+     "bar": 1,
+     "bars": 12,
+     "state": "full"
+    },
+    {
+     "t": 36.36,
+     "sec": "C",
+     "bar": 1,
+     "bars": 6,
+     "state": "full"
+    },
+    {
+     "t": 47.27,
+     "sec": "C",
+     "bar": 7,
+     "bars": 4,
+     "state": "sparse"
+    },
+    {
+     "t": 54.55,
+     "sec": "C",
+     "bar": 11,
+     "bars": 6,
+     "state": "full"
+    },
+    {
+     "t": 65.45,
+     "sec": "D",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    }
+   ]
+  },
+  {
+   "path": "路徑二 A→B2→C→D",
+   "start": 86.0,
+   "boss_downbeat": 158.73,
+   "events": [
+    {
+     "t": 86.0,
+     "sec": "A",
+     "bar": 9,
+     "bars": 4,
+     "state": "sparse"
+    },
+    {
+     "t": 93.27,
+     "sec": "A",
+     "bar": 13,
+     "bars": 4,
+     "state": "full"
+    },
+    {
+     "t": 100.55,
+     "sec": "B2",
+     "bar": 1,
+     "bars": 16,
+     "state": "full"
+    },
+    {
+     "t": 129.64,
+     "sec": "C",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    },
+    {
+     "t": 144.18,
+     "sec": "D",
+     "bar": 1,
+     "bars": 8,
+     "state": "full"
+    }
+   ]
+  }
+ ]
+}
