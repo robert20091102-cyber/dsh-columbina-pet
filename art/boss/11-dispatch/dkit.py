@@ -30,8 +30,8 @@ def sleepers(x, z, n=5, m=TIMD, w=2.5): return [(rect(x - w / 2, z + .62 * k, x 
 def switchroom(g, r, i=0):
     """邊線轉轍室 5×5×3.2。"""
     x, z, w, d = r; g.push(tr(x, 0, z)); g.box((0, 0, 0), (w, .3, d), COX, .04); g.box((.17, .28, .17), (w - .17, 1.15, d - .17), CO, .05); g.box((.2, 1.1, .2), (w - .2, 2.78, d - .2), COL_, .04); g.box((0, 2.74, 0), (w, 2.96, d), OL, .05); g.box((.25, 2.94, .25), (w - .25, 3.2, d - .25), OLD, .06); [g.box((a - .13, .28, b - .13), (a + .13, 2.76, b + .13), OL, .03) for a in (.18, w - .18) for b in (.18, d - .18)]
-    for a, n, zz in ((d - .2, 's', 1), (.2, 'n', -1)): g.box((.7, 1.3, min(a, a + zz * .06)), (w - .7, 2.5, max(a, a + zz * .06)), OLD, .02); [g.box((.8 + 1.24 * k, 1.4, min(a, a + zz * .08)), (1.9 + 1.24 * k, 2.4, max(a, a + zz * .08)), 'City#aeb9ba' if (k + i) % 3 else 'Paint#d8c792', .01) for k in range(3)]; g.decal(('sw1', 'sw2')[i], (w / 2, 2.62, a + zz * .012), 1.3, .3, 'Decal#4a4a3e', n)
-    for a, s in ((.2, -1), (w - .2, 1)): b0, b1 = sorted((a, a + s * .06)); g.box((b0, .3, 1.7), (b1, 2.45, 2.8), OL, .02); g.box((b0, 1.5, 3.3), (b1, 2.3, 4.3), 'City#aeb9ba', .01); g.box((min(a, a + s * .12), 1.25, 2.55), (max(a, a + s * .12), 1.33, 2.7), IRL, .01)
+    for a, n, zz in ((d - .2, 's', 1), (.2, 'n', -1)): g.box((.7, 1.3, min(a, a + zz * .06)), (w - .7, 2.5, max(a, a + zz * .06)), OLD, .02); [g.box((.8 + 1.24 * k, 1.4, min(a, a + zz * .08)), (1.9 + 1.24 * k, 2.4, max(a, a + zz * .08)), 'Mirror#6b7273' if (k + i) % 3 else 'Paint#d8c792', .01) for k in range(3)]; g.decal(('sw1', 'sw2')[i], (w / 2, 2.62, a + zz * .012), 1.3, .3, 'Decal#4a4a3e', n)
+    for a, s in ((.2, -1), (w - .2, 1)): b0, b1 = sorted((a, a + s * .06)); g.box((b0, .3, 1.7), (b1, 2.45, 2.8), OL, .02); g.box((b0, 1.5, 3.3), (b1, 2.3, 4.3), 'Mirror#6b7273', .01); g.box((min(a, a + s * .12), 1.25, 2.55), (max(a, a + s * .12), 1.33, 2.7), IRL, .01)
     g.pop()
 def switchbox(g, r, i=0):
     """平躺的轉轍機箱 6×2×.95。"""
@@ -46,9 +46,9 @@ def coach(g, L=18., lit=(), W=2.9, H=3.3, m=CAR, seed=0, under=True, name=None):
         g.box((min(s * w, s * (w + .03)), 2.0, -l + .25), (max(s * w, s * (w + .03)), 2.1, l - .25), SW_, 0)
         for k in range(n):
             z = -l + L * (k + .5) / n; d = k in (0, n - 1); a, b = sorted((s * (w - .02), s * (w + .045)))
-            if d: g.box((a, 1.2, z - .5), (b, 3.25, z + .5), OLL, .02); g.box((b - .02, 2.3, z - .3), (b + (.012 if s > 0 else 0), 3.05, z + .3), 'City#9fabac', .0) if s > 0 else g.box((a - .012, 2.3, z - .3), (a + .02, 3.05, z + .3), 'City#9fabac', .0)
-            else: g.box((a, 2.25, z - .62), (b, 3.1, z + .62), 'LampWarm#ffd592' if k in lit else ('City#9fabac', 'City#8d999b', OLD)[int(r.random() * 2.4)], .02); g.box((a, 2.14, z - .72), (b + 0, 2.25, z + .72), CARL, .01)
-    for q in (-1, 1): z = q * l; g.box((-.55, 1.25, min(z, z + q * .16)), (.55, 3.3, max(z, z + q * .16)), OLD, .03); [g.box((s * 1.0 - .28, 2.3, min(z, z + q * .04)), (s * 1.0 + .28, 3.0, max(z, z + q * .04)), 'City#9fabac', .01) for s in (-1, 1)]; g.box((-.16, .8, min(z, z + q * .5)), (.16, 1.1, max(z, z + q * .5)), IRD, .03); [g.cyl((s * .85, 1.0, z), (s * .85, 1.0, z + q * .4), .16, IRD, 10, .02) for s in (-1, 1)]
+            if d: g.box((a, 1.2, z - .5), (b, 3.25, z + .5), OLL, .02); g.box((b - .02, 2.3, z - .3), (b + (.012 if s > 0 else 0), 3.05, z + .3), 'Mirror#626a6a', .0) if s > 0 else g.box((a - .012, 2.3, z - .3), (a + .02, 3.05, z + .3), 'Mirror#626a6a', .0)
+            else: g.box((a, 2.25, z - .62), (b, 3.1, z + .62), 'LampWarm#ffd592' if k in lit else ('Mirror#626a6a', 'Mirror#575e60', OLD)[int(r.random() * 2.4)], .02); g.box((a, 2.14, z - .72), (b + 0, 2.25, z + .72), CARL, .01)
+    for q in (-1, 1): z = q * l; g.box((-.55, 1.25, min(z, z + q * .16)), (.55, 3.3, max(z, z + q * .16)), OLD, .03); [g.box((s * 1.0 - .28, 2.3, min(z, z + q * .04)), (s * 1.0 + .28, 3.0, max(z, z + q * .04)), 'Mirror#626a6a', .01) for s in (-1, 1)]; g.box((-.16, .8, min(z, z + q * .5)), (.16, 1.1, max(z, z + q * .5)), IRD, .03); [g.cyl((s * .85, 1.0, z), (s * .85, 1.0, z + q * .4), .16, IRD, 10, .02) for s in (-1, 1)]
     if under:
         [g.box((s * .72 - .1, .82, -l + .3), (s * .72 + .1, 1.08, l - .3), OLD, .01) for s in (-1, 1)]
         for zc in (-l + 3, l - 3): [g.extrude([(-1.5, .5), (-1.1, .36), (1.1, .36), (1.5, .5), (1.2, .82), (-1.2, .82)], s * 1.02 - .07, s * 1.02 + .07, OLD, 'x', .02) if False else g.box((s * 1.02 - .07, .38, zc - 1.6), (s * 1.02 + .07, .8, zc + 1.6), OLD, .04) for s in (-1, 1)]; [g.lathe((s * .72, .46, zc + q), (s, 0, 0), [(-.02, .46), (.04, .46), (.12, .4), (.12, .01)], IR, 16, (True, False)) for s in (-1, 1) for q in (-1.05, 1.05)]; [g.cyl((-.7, .46, zc + q), (.7, .46, zc + q), .08, IRD, 8) for q in (-1.05, 1.05)]

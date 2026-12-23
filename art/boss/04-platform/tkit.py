@@ -42,8 +42,8 @@ def car(g, L=16., lit=(), m=TI, seed=0):
     for s in (-1, 1):
         for k in range(n):
             z = -l + L * (k + .5) / n; a, b = sorted((s * (w - .02), s * (w + .05)))
-            if k % 3 == 1: g.box((a, 1.1, z - .75), (b, 3.2, z + .75), YW, .02); g.box((min(a, b - .08 if s < 0 else a), 2.1, z - .4), (b + .015 if s > 0 else b, 3.0, z + .4), 'LampWarm#f2cf92' if k in lit else 'City#a8a9a4', 0) if s > 0 else g.box((a - .015, 2.1, z - .4), (a + .04, 3.0, z + .4), 'LampWarm#f2cf92' if k in lit else 'City#a8a9a4', 0); g.box((a - (.06 if s < 0 else 0), 1.7, z + .5), (b + (.06 if s > 0 else 0), 2.3, z + .56), IRL, .01)
-            else: g.box((a, 2.1, z - .7), (b, 3.0, z + .7), 'LampWarm#f2cf92' if k in lit else ('City#a8a9a4', STD)[int(r.random() * 1.4)], .02)
+            if k % 3 == 1: g.box((a, 1.1, z - .75), (b, 3.2, z + .75), YW, .02); g.box((min(a, b - .08 if s < 0 else a), 2.1, z - .4), (b + .015 if s > 0 else b, 3.0, z + .4), 'LampWarm#f2cf92' if k in lit else 'Mirror#686865', 0) if s > 0 else g.box((a - .015, 2.1, z - .4), (a + .04, 3.0, z + .4), 'LampWarm#f2cf92' if k in lit else 'Mirror#686865', 0); g.box((a - (.06 if s < 0 else 0), 1.7, z + .5), (b + (.06 if s > 0 else 0), 2.3, z + .56), IRL, .01)
+            else: g.box((a, 2.1, z - .7), (b, 3.0, z + .7), 'LampWarm#f2cf92' if k in lit else ('Mirror#686865', STD)[int(r.random() * 1.4)], .02)
     for q in (-1, 1): z = q * l; g.box((-.5, 1.2, min(z, z + q * .14)), (.5, 3.2, max(z, z + q * .14)), STD, .03); g.box((-.16, .75, min(z, z + q * .5)), (.16, 1.05, max(z, z + q * .5)), IRD, .03)
     for zc in (-l + 2.6, l - 2.6): [g.box((s * 1.0 - .07, .38, zc - 1.5), (s * 1.0 + .07, .84, zc + 1.5), STD, .04) for s in (-1, 1)]; [g.lathe((s * .72, .46, zc + q), (s, 0, 0), [(-.02, .46), (.04, .46), (.12, .4), (.12, .01)], IR, 16, (True, False)) for s in (-1, 1) for q in (-1, 1)]
     [g.box((s * .6 - .36, .42, -1.2 + s), (s * .6 + .36, .98, .4 + s), (ST, COD)[s > 0], .04) for s in (-1, 1)]
