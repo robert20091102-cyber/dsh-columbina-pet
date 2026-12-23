@@ -1,0 +1,263 @@
+{
+ "id": "T08",
+ "title": "千窗復明",
+ "style": "主城重建",
+ "bpm": 76,
+ "bpm_note": "",
+ "time_signature": "4/4",
+ "quarter_beats_per_bar": 4,
+ "bars": 24,
+ "key": "D major",
+ "sample_rate": 48000,
+ "loop_samples": 3637895,
+ "loop_seconds": 75.7895,
+ "loops": {
+  "stage1": "loops/T08_stage1.ogg",
+  "stage2": "loops/T08_stage2.ogg",
+  "stage3": "loops/T08_stage3.ogg",
+  "stage4": "loops/T08_stage4.ogg",
+  "stage5": "loops/T08_stage5.ogg",
+  "night": "loops/T08_night.ogg",
+  "blackout": "loops/T08_blackout.ogg"
+ },
+ "layers": {
+  "AMB": "layers/T08_layer_AMB.ogg",
+  "L1": "layers/T08_layer_L1.ogg",
+  "L2": "layers/T08_layer_L2.ogg",
+  "L3": "layers/T08_layer_L3.ogg",
+  "L4": "layers/T08_layer_L4.ogg",
+  "L5": "layers/T08_layer_L5.ogg"
+ },
+ "stage_layer_gain_db": {
+  "stage1": {
+   "AMB": null,
+   "L1": 0.68,
+   "L2": null,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage2": {
+   "AMB": 1.68,
+   "L1": 0.88,
+   "L2": 1.68,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage3": {
+   "AMB": -0.43,
+   "L1": -2.03,
+   "L2": -1.23,
+   "L3": -0.43,
+   "L4": null,
+   "L5": null
+  },
+  "stage4": {
+   "AMB": 0.0,
+   "L1": -2.4,
+   "L2": -1.6,
+   "L3": -0.8,
+   "L4": 0.0,
+   "L5": null
+  },
+  "stage5": {
+   "AMB": 0.24,
+   "L1": -2.96,
+   "L2": -2.16,
+   "L3": -1.36,
+   "L4": -0.56,
+   "L5": 0.24
+  }
+ },
+ "layer_parts": {
+  "AMB": [
+   "air"
+  ],
+  "L1": [
+   "piano",
+   "key",
+   "viola"
+  ],
+  "L2": [
+   "lift",
+   "truck"
+  ],
+  "L3": [
+   "div1",
+   "div2",
+   "low"
+  ],
+  "L4": [
+   "horn",
+   "boom",
+   "glock",
+   "far"
+  ],
+  "L5": [
+   "roadA",
+   "roadB",
+   "roadC",
+   "tutti"
+  ]
+ },
+ "oneshots": {
+  "exit": "oneshots/T08_exit.ogg",
+  "pickup": "oneshots/T08_pickup.ogg",
+  "event": "oneshots/T08_event.ogg"
+ },
+ "event_meaning": "主城區復電",
+ "measured": {
+  "stage1": {
+   "lufs": -22.0,
+   "true_peak": -8.94,
+   "phone_lufs": -22.74,
+   "seconds": 75.789
+  },
+  "stage2": {
+   "lufs": -21.0,
+   "true_peak": -7.15,
+   "phone_lufs": -21.72,
+   "seconds": 75.789
+  },
+  "stage3": {
+   "lufs": -20.0,
+   "true_peak": -7.06,
+   "phone_lufs": -21.33,
+   "seconds": 75.789
+  },
+  "stage4": {
+   "lufs": -19.0,
+   "true_peak": -6.56,
+   "phone_lufs": -20.08,
+   "seconds": 75.789
+  },
+  "stage5": {
+   "lufs": -18.5,
+   "true_peak": -5.42,
+   "phone_lufs": -19.55,
+   "seconds": 75.789
+  },
+  "night": {
+   "lufs": -24.0,
+   "true_peak": -9.36,
+   "phone_lufs": -24.4,
+   "seconds": 75.789
+  },
+  "blackout": {
+   "lufs": -26.0,
+   "true_peak": -12.3,
+   "phone_lufs": -26.85,
+   "seconds": 75.789
+  },
+  "exit": {
+   "lufs": -21.0,
+   "true_peak": -8.34,
+   "phone_lufs": -22.91,
+   "seconds": 9.316,
+   "grid_beats": 8
+  },
+  "pickup": {
+   "lufs": -22.0,
+   "true_peak": -9.52,
+   "phone_lufs": -23.24,
+   "seconds": 3.208,
+   "grid_beats": 4
+  },
+  "event": {
+   "lufs": -18.5,
+   "true_peak": -6.57,
+   "phone_lufs": -19.55,
+   "seconds": 9.316,
+   "grid_beats": 8
+  }
+ },
+ "seam_step_db": {
+  "1": -40.8,
+  "2": -27.2,
+  "3": -26.3,
+  "4": -30.9,
+  "5": -28.7,
+  "night": -25.9,
+  "blackout": -42.3
+ },
+ "listen_cues": [
+  {
+   "sec": 0.0,
+   "text": "第1階 地下實驗室"
+  },
+  {
+   "sec": 37.9,
+   "text": "第2階 地下據點"
+  },
+  {
+   "sec": 75.8,
+   "text": "第3階 生存聚落"
+  },
+  {
+   "sec": 113.7,
+   "text": "第4階 軍事基地"
+  },
+  {
+   "sec": 151.6,
+   "text": "第5階 區域勢力"
+  },
+  {
+   "sec": 227.4,
+   "text": "句尾延音"
+  },
+  {
+   "sec": 234.8,
+   "text": "夜班稀疏版"
+  },
+  {
+   "sec": 272.7,
+   "text": "停電保底版"
+  }
+ ],
+ "audition": {
+  "cues": [
+   {
+    "sec": 0.0,
+    "beat": 0,
+    "text": "舊鋼琴單音"
+   },
+   {
+    "sec": 3.16,
+    "beat": 4,
+    "text": "能源中樞亮起"
+   },
+   {
+    "sec": 9.47,
+    "beat": 12,
+    "text": "升降梯升上來"
+   },
+   {
+    "sec": 15.79,
+    "beat": 20,
+    "text": "守備班列隊走過"
+   },
+   {
+    "sec": 22.11,
+    "beat": 28,
+    "text": "運補車一出一進"
+   },
+   {
+    "sec": 28.42,
+    "beat": 36,
+    "text": "一萬盞窗燈（合奏說到 B 為止）"
+   },
+   {
+    "sec": 31.58,
+    "beat": 40,
+    "text": "全城熄回一枚琴鍵，停在最初那盞舊燈"
+   }
+  ],
+  "seconds": 39.34,
+  "lufs": -16.0,
+  "true_peak": -1.6,
+  "short_term_max": -13.72,
+  "phone_lufs": -17.0
+ },
+ "human_listened": false
+}

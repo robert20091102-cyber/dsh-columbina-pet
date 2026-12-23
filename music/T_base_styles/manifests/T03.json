@@ -1,0 +1,261 @@
+{
+ "id": "T03",
+ "title": "無線電以北",
+ "style": "技研機庫",
+ "bpm": 112,
+ "bpm_note": "",
+ "time_signature": "4/4",
+ "quarter_beats_per_bar": 4,
+ "bars": 32,
+ "key": "F♯ minor",
+ "sample_rate": 48000,
+ "loop_samples": 3291429,
+ "loop_seconds": 68.5714,
+ "loops": {
+  "stage1": "loops/T03_stage1.ogg",
+  "stage2": "loops/T03_stage2.ogg",
+  "stage3": "loops/T03_stage3.ogg",
+  "stage4": "loops/T03_stage4.ogg",
+  "stage5": "loops/T03_stage5.ogg",
+  "night": "loops/T03_night.ogg",
+  "blackout": "loops/T03_blackout.ogg"
+ },
+ "layers": {
+  "AMB": "layers/T03_layer_AMB.ogg",
+  "L1": "layers/T03_layer_L1.ogg",
+  "L2": "layers/T03_layer_L2.ogg",
+  "L3": "layers/T03_layer_L3.ogg",
+  "L4": "layers/T03_layer_L4.ogg",
+  "L5": "layers/T03_layer_L5.ogg"
+ },
+ "stage_layer_gain_db": {
+  "stage1": {
+   "AMB": null,
+   "L1": 1.83,
+   "L2": null,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage2": {
+   "AMB": 1.7,
+   "L1": 0.9,
+   "L2": 1.7,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage3": {
+   "AMB": -0.27,
+   "L1": -1.87,
+   "L2": -1.07,
+   "L3": -0.27,
+   "L4": null,
+   "L5": null
+  },
+  "stage4": {
+   "AMB": 0.0,
+   "L1": -2.4,
+   "L2": -1.6,
+   "L3": -0.8,
+   "L4": 0.0,
+   "L5": null
+  },
+  "stage5": {
+   "AMB": 0.56,
+   "L1": -2.64,
+   "L2": -1.84,
+   "L3": -1.04,
+   "L4": -0.24,
+   "L5": 0.56
+  }
+ },
+ "layer_parts": {
+  "AMB": [
+   "hum"
+  ],
+  "L1": [
+   "glass",
+   "relay"
+  ],
+  "L2": [
+   "lift",
+   "truck"
+  ],
+  "L3": [
+   "arp",
+   "pad",
+   "sub"
+  ],
+  "L4": [
+   "far",
+   "farpad",
+   "kick",
+   "hat"
+  ],
+  "L5": [
+   "roadA",
+   "roadB",
+   "roadC"
+  ]
+ },
+ "oneshots": {
+  "exit": "oneshots/T03_exit.ogg",
+  "pickup": "oneshots/T03_pickup.ogg",
+  "event": "oneshots/T03_event.ogg"
+ },
+ "event_meaning": "研發完成（拍頻合一）",
+ "measured": {
+  "stage1": {
+   "lufs": -22.0,
+   "true_peak": -7.87,
+   "phone_lufs": -22.28,
+   "seconds": 68.571
+  },
+  "stage2": {
+   "lufs": -21.0,
+   "true_peak": -6.61,
+   "phone_lufs": -22.47,
+   "seconds": 68.571
+  },
+  "stage3": {
+   "lufs": -20.0,
+   "true_peak": -6.35,
+   "phone_lufs": -23.1,
+   "seconds": 68.571
+  },
+  "stage4": {
+   "lufs": -19.0,
+   "true_peak": -3.77,
+   "phone_lufs": -21.98,
+   "seconds": 68.571
+  },
+  "stage5": {
+   "lufs": -18.5,
+   "true_peak": -2.53,
+   "phone_lufs": -20.99,
+   "seconds": 68.571
+  },
+  "night": {
+   "lufs": -24.0,
+   "true_peak": -9.73,
+   "phone_lufs": -25.46,
+   "seconds": 68.571
+  },
+  "blackout": {
+   "lufs": -26.0,
+   "true_peak": -8.6,
+   "phone_lufs": -26.38,
+   "seconds": 68.571
+  },
+  "exit": {
+   "lufs": -21.0,
+   "true_peak": -7.76,
+   "phone_lufs": -23.93,
+   "seconds": 7.286,
+   "grid_beats": 8
+  },
+  "pickup": {
+   "lufs": -22.0,
+   "true_peak": -7.85,
+   "phone_lufs": -22.21,
+   "seconds": 4.336,
+   "grid_beats": 8
+  },
+  "event": {
+   "lufs": -18.5,
+   "true_peak": -6.57,
+   "phone_lufs": -19.83,
+   "seconds": 7.286,
+   "grid_beats": 8
+  }
+ },
+ "seam_step_db": {
+  "1": -18.3,
+  "2": -18.5,
+  "3": -22.1,
+  "4": -26.6,
+  "5": -26.6,
+  "night": -36.4,
+  "blackout": -40.6
+ },
+ "listen_cues": [
+  {
+   "sec": 0.0,
+   "text": "第1階 地下實驗室"
+  },
+  {
+   "sec": 34.3,
+   "text": "第2階 地下據點"
+  },
+  {
+   "sec": 68.6,
+   "text": "第3階 生存聚落"
+  },
+  {
+   "sec": 102.9,
+   "text": "第4階 軍事基地"
+  },
+  {
+   "sec": 137.1,
+   "text": "第5階 區域勢力"
+  },
+  {
+   "sec": 205.7,
+   "text": "句尾延音"
+  },
+  {
+   "sec": 211.5,
+   "text": "夜班稀疏版"
+  },
+  {
+   "sec": 245.8,
+   "text": "停電保底版"
+  }
+ ],
+ "audition": {
+  "cues": [
+   {
+    "sec": 0.0,
+    "beat": 0,
+    "text": "繼電器吸合"
+   },
+   {
+    "sec": 4.29,
+    "beat": 8,
+    "text": "能源中樞亮起"
+   },
+   {
+    "sec": 8.57,
+    "beat": 16,
+    "text": "升降梯升上來"
+   },
+   {
+    "sec": 15.0,
+    "beat": 28,
+    "text": "守備班列隊走過"
+   },
+   {
+    "sec": 20.36,
+    "beat": 38,
+    "text": "運補車一出一進"
+   },
+   {
+    "sec": 25.71,
+    "beat": 48,
+    "text": "拍頻開始靠攏"
+   },
+   {
+    "sec": 30.0,
+    "beat": 56,
+    "text": "停在最初那盞舊燈：兩音合成一音"
+   }
+  ],
+  "seconds": 35.74,
+  "lufs": -16.02,
+  "true_peak": -1.6,
+  "short_term_max": -14.06,
+  "phone_lufs": -18.26
+ },
+ "human_listened": false
+}

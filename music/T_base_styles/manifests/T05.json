@@ -1,0 +1,257 @@
+{
+ "id": "T05",
+ "title": "水從山上來",
+ "style": "水利與茶山同盟",
+ "bpm": 84,
+ "bpm_note": "",
+ "time_signature": "4/4",
+ "quarter_beats_per_bar": 4,
+ "bars": 24,
+ "key": "D 宮（D E F♯ A B）",
+ "sample_rate": 48000,
+ "loop_samples": 3291429,
+ "loop_seconds": 68.5714,
+ "loops": {
+  "stage1": "loops/T05_stage1.ogg",
+  "stage2": "loops/T05_stage2.ogg",
+  "stage3": "loops/T05_stage3.ogg",
+  "stage4": "loops/T05_stage4.ogg",
+  "stage5": "loops/T05_stage5.ogg",
+  "night": "loops/T05_night.ogg",
+  "blackout": "loops/T05_blackout.ogg"
+ },
+ "layers": {
+  "AMB": "layers/T05_layer_AMB.ogg",
+  "L1": "layers/T05_layer_L1.ogg",
+  "L2": "layers/T05_layer_L2.ogg",
+  "L3": "layers/T05_layer_L3.ogg",
+  "L4": "layers/T05_layer_L4.ogg",
+  "L5": "layers/T05_layer_L5.ogg"
+ },
+ "stage_layer_gain_db": {
+  "stage1": {
+   "AMB": null,
+   "L1": 0.09,
+   "L2": null,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage2": {
+   "AMB": 0.9,
+   "L1": 0.1,
+   "L2": 0.9,
+   "L3": null,
+   "L4": null,
+   "L5": null
+  },
+  "stage3": {
+   "AMB": -1.01,
+   "L1": -2.61,
+   "L2": -1.81,
+   "L3": -1.01,
+   "L4": null,
+   "L5": null
+  },
+  "stage4": {
+   "AMB": 0.0,
+   "L1": -2.4,
+   "L2": -1.6,
+   "L3": -0.8,
+   "L4": 0.0,
+   "L5": null
+  },
+  "stage5": {
+   "AMB": 0.57,
+   "L1": -2.63,
+   "L2": -1.83,
+   "L3": -1.03,
+   "L4": -0.23,
+   "L5": 0.57
+  }
+ },
+ "layer_parts": {
+  "AMB": [
+   "water"
+  ],
+  "L1": [
+   "ruan",
+   "qin"
+  ],
+  "L2": [
+   "lift",
+   "truck"
+  ],
+  "L3": [
+   "sheng",
+   "bassqin",
+   "wheel",
+   "modern"
+  ],
+  "L4": [
+   "tang",
+   "block",
+   "bell",
+   "farsheng"
+  ],
+  "L5": [
+   "roadA",
+   "roadB",
+   "roadC"
+  ]
+ },
+ "oneshots": {
+  "exit": "oneshots/T05_exit.ogg",
+  "pickup": "oneshots/T05_pickup.ogg",
+  "event": "oneshots/T05_event.ogg"
+ },
+ "event_meaning": "水路通了",
+ "measured": {
+  "stage1": {
+   "lufs": -22.0,
+   "true_peak": -7.18,
+   "phone_lufs": -22.32,
+   "seconds": 68.571
+  },
+  "stage2": {
+   "lufs": -21.0,
+   "true_peak": -4.83,
+   "phone_lufs": -21.34,
+   "seconds": 68.571
+  },
+  "stage3": {
+   "lufs": -20.0,
+   "true_peak": -4.27,
+   "phone_lufs": -22.21,
+   "seconds": 68.571
+  },
+  "stage4": {
+   "lufs": -19.0,
+   "true_peak": -2.31,
+   "phone_lufs": -21.52,
+   "seconds": 68.571
+  },
+  "stage5": {
+   "lufs": -18.5,
+   "true_peak": -2.19,
+   "phone_lufs": -20.54,
+   "seconds": 68.571
+  },
+  "night": {
+   "lufs": -24.0,
+   "true_peak": -6.54,
+   "phone_lufs": -24.37,
+   "seconds": 68.571
+  },
+  "blackout": {
+   "lufs": -26.0,
+   "true_peak": -6.72,
+   "phone_lufs": -26.45,
+   "seconds": 68.571
+  },
+  "exit": {
+   "lufs": -21.0,
+   "true_peak": -4.19,
+   "phone_lufs": -21.39,
+   "seconds": 8.714,
+   "grid_beats": 8
+  },
+  "pickup": {
+   "lufs": -22.0,
+   "true_peak": -8.66,
+   "phone_lufs": -22.6,
+   "seconds": 2.907,
+   "grid_beats": 4
+  },
+  "event": {
+   "lufs": -18.5,
+   "true_peak": -2.79,
+   "phone_lufs": -19.04,
+   "seconds": 8.714,
+   "grid_beats": 8
+  }
+ },
+ "seam_step_db": {
+  "1": -29.2,
+  "2": -20.4,
+  "3": -26.9,
+  "4": -30.0,
+  "5": -29.3,
+  "night": -23.3,
+  "blackout": -24.1
+ },
+ "listen_cues": [
+  {
+   "sec": 0.0,
+   "text": "第1階 地下實驗室"
+  },
+  {
+   "sec": 34.3,
+   "text": "第2階 地下據點"
+  },
+  {
+   "sec": 68.6,
+   "text": "第3階 生存聚落"
+  },
+  {
+   "sec": 102.9,
+   "text": "第4階 軍事基地"
+  },
+  {
+   "sec": 137.1,
+   "text": "第5階 區域勢力"
+  },
+  {
+   "sec": 205.7,
+   "text": "句尾延音"
+  },
+  {
+   "sec": 212.7,
+   "text": "夜班稀疏版"
+  },
+  {
+   "sec": 247.0,
+   "text": "停電保底版"
+  }
+ ],
+ "audition": {
+  "cues": [
+   {
+    "sec": 0.0,
+    "beat": 0,
+    "text": "琴弦按滑"
+   },
+   {
+    "sec": 3.21,
+    "beat": 4.5,
+    "text": "能源中樞亮起"
+   },
+   {
+    "sec": 8.57,
+    "beat": 12,
+    "text": "升降梯升上來"
+   },
+   {
+    "sec": 14.29,
+    "beat": 20,
+    "text": "守備班列隊走過"
+   },
+   {
+    "sec": 22.86,
+    "beat": 32,
+    "text": "運補車一出一進（第三輪，現代低頻悄悄進來）"
+   },
+   {
+    "sec": 28.57,
+    "beat": 40,
+    "text": "停在最初那盞舊燈"
+   }
+  ],
+  "seconds": 35.74,
+  "lufs": -16.03,
+  "true_peak": -1.6,
+  "short_term_max": -14.28,
+  "phone_lufs": -17.82
+ },
+ "human_listened": false
+}
