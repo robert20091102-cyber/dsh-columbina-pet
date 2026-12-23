@@ -345,7 +345,12 @@ def gate_env(sec, stem):
         if stem in stems:
             i, j = int(t0 * SR), int((t0 + d) * SR)
             g[max(0, i):min(sec.N, j)] = depth
-    return smooth(g, 14).astype(np.float32) if sec.gates else None
+    if not sec.gates:
+        return None
+    if sec.loop:                    # 包絡也要繞回段首，否則空拍貼著循環終點時會切斷第一拍
+        w = SR // 10
+        return smooth(np.concatenate([g[-w:], g, g[:w]]), 14)[w:-w].astype(np.float32)
+    return smooth(g, 14).astype(np.float32)
 
 
 # ---------- 整曲 ----------

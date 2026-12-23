@@ -1,0 +1,206 @@
+<REAPER_PROJECT 0.1 "6.0" 0
+  TEMPO 88 4 4
+  SAMPLERATE 48000 1 0
+  MARKER 1 0.000000000 "封場引入" 1
+  MARKER 1 10.909083333 "" 1
+  MARKER 2 10.909083333 "一階循環" 1
+  MARKER 2 98.181812500 "" 1
+  MARKER 3 98.181812500 "轉階" 1
+  MARKER 3 103.636354167 "" 1
+  MARKER 4 103.636354167 "二階循環" 1
+  MARKER 4 190.909083333 "" 1
+  MARKER 5 190.909083333 "脫戰" 1
+  MARKER 5 201.818166667 "" 1
+  <TRACK
+    NAME "場域 field"
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 14.909083333
+      LOOP 0
+      NAME "封場引入"
+      <SOURCE VORBIS
+        FILE "stems/B06_intro_field.ogg"
+      >
+    >
+    <ITEM
+      POSITION 10.909083333
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "一階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p1_loop_field.ogg"
+      >
+    >
+    <ITEM
+      POSITION 98.181812500
+      LENGTH 9.454541667
+      LOOP 0
+      NAME "轉階"
+      <SOURCE VORBIS
+        FILE "stems/B06_trans_field.ogg"
+      >
+    >
+    <ITEM
+      POSITION 103.636354167
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "二階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p2_loop_field.ogg"
+      >
+    >
+    <ITEM
+      POSITION 190.909083333
+      LENGTH 17.909083333
+      LOOP 0
+      NAME "脫戰"
+      <SOURCE VORBIS
+        FILE "stems/B06_out_field.ogg"
+      >
+    >
+  >
+  <TRACK
+    NAME "脈搏 pulse"
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 14.909083333
+      LOOP 0
+      NAME "封場引入"
+      <SOURCE VORBIS
+        FILE "stems/B06_intro_pulse.ogg"
+      >
+    >
+    <ITEM
+      POSITION 10.909083333
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "一階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p1_loop_pulse.ogg"
+      >
+    >
+    <ITEM
+      POSITION 98.181812500
+      LENGTH 9.454541667
+      LOOP 0
+      NAME "轉階"
+      <SOURCE VORBIS
+        FILE "stems/B06_trans_pulse.ogg"
+      >
+    >
+    <ITEM
+      POSITION 103.636354167
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "二階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p2_loop_pulse.ogg"
+      >
+    >
+    <ITEM
+      POSITION 190.909083333
+      LENGTH 17.909083333
+      LOOP 0
+      NAME "脫戰"
+      <SOURCE VORBIS
+        FILE "stems/B06_out_pulse.ogg"
+      >
+    >
+  >
+  <TRACK
+    NAME "主題 theme"
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 14.909083333
+      LOOP 0
+      NAME "封場引入"
+      <SOURCE VORBIS
+        FILE "stems/B06_intro_theme.ogg"
+      >
+    >
+    <ITEM
+      POSITION 10.909083333
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "一階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p1_loop_theme.ogg"
+      >
+    >
+    <ITEM
+      POSITION 98.181812500
+      LENGTH 9.454541667
+      LOOP 0
+      NAME "轉階"
+      <SOURCE VORBIS
+        FILE "stems/B06_trans_theme.ogg"
+      >
+    >
+    <ITEM
+      POSITION 103.636354167
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "二階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p2_loop_theme.ogg"
+      >
+    >
+    <ITEM
+      POSITION 190.909083333
+      LENGTH 17.909083333
+      LOOP 0
+      NAME "脫戰"
+      <SOURCE VORBIS
+        FILE "stems/B06_out_theme.ogg"
+      >
+    >
+  >
+  <TRACK
+    NAME "威脅 threat"
+    <ITEM
+      POSITION 0.000000000
+      LENGTH 14.909083333
+      LOOP 0
+      NAME "封場引入"
+      <SOURCE VORBIS
+        FILE "stems/B06_intro_threat.ogg"
+      >
+    >
+    <ITEM
+      POSITION 10.909083333
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "一階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p1_loop_threat.ogg"
+      >
+    >
+    <ITEM
+      POSITION 98.181812500
+      LENGTH 9.454541667
+      LOOP 0
+      NAME "轉階"
+      <SOURCE VORBIS
+        FILE "stems/B06_trans_threat.ogg"
+      >
+    >
+    <ITEM
+      POSITION 103.636354167
+      LENGTH 87.272729167
+      LOOP 0
+      NAME "二階循環"
+      <SOURCE VORBIS
+        FILE "stems/B06_p2_loop_threat.ogg"
+      >
+    >
+    <ITEM
+      POSITION 190.909083333
+      LENGTH 17.909083333
+      LOOP 0
+      NAME "脫戰"
+      <SOURCE VORBIS
+        FILE "stems/B06_out_threat.ogg"
+      >
+    >
+  >
+>

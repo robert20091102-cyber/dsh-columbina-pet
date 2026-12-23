@@ -280,7 +280,7 @@ def pluck(f, dur, vel, rng, t60=2.5, bright=.6, pos=.17, inh=1e-4, damp=.35, cho
     return _norm(y, vel)
 
 
-def modal(f, dur, vel, rng, mode='pipe', t60=2., click=.1, clickf=3000, choke=None, slide=None, bend=None, soft=0., bright=1.):
+def modal(f, dur, vel, rng, mode='pipe', t60=2., click=.1, clickf=3000, choke=None, slide=None, bend=None, soft=0., bright=1., ramp=0.):
     ra, am, de = MODES[mode]
     ra, am, de = map(np.array, (ra, am, de))
     ra = ra * (1 + rng.normal(0, .0015, len(ra)))
@@ -292,6 +292,9 @@ def modal(f, dur, vel, rng, mode='pipe', t60=2., click=.1, clickf=3000, choke=No
     if click:
         m = min(n, int(.04 * SR))
         y[:m] += pk * click * bp(rng.standard_normal(m), clickf * .5, clickf * 1.8) * np.exp(-np.arange(m) / SR / .004)
+    if ramp:                       # 極短的點擊聲用零點幾毫秒的斜坡開頭，避免樣本級尖峰
+        m = int(ramp * SR)
+        y[:m] *= np.linspace(0, 1, m)
     if soft:
         m = int(soft * SR)
         y[:m] *= np.sin(np.linspace(0, np.pi / 2, m)) ** 2
