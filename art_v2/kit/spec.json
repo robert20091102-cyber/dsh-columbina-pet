@@ -1,0 +1,250 @@
+{
+ "id": "kit",
+ "field": null,
+ "files": {
+  "kit.glb": [
+   "Pipe_1m",
+   "Pipe_2m",
+   "Elbow_90",
+   "Flange",
+   "Clamp",
+   "Valve",
+   "Grate_1m",
+   "Lamp",
+   "ElectricalBox",
+   "Pipe_1m_Yellow",
+   "Pipe_2m_Yellow",
+   "Elbow_90_Yellow",
+   "Flange_Yellow",
+   "Clamp_Yellow",
+   "Valve_Yellow",
+   "Grate_1m_Yellow",
+   "Lamp_Yellow",
+   "ElectricalBox_Yellow"
+  ],
+  "kit_assembly_check.glb": [
+   "T_Pipe",
+   "T0_Elbow_90",
+   "T1_Pipe_1m",
+   "T2_Valve",
+   "T3_Elbow_90",
+   "T4_Pipe_2m",
+   "T_Flange_00",
+   "T_Flange_01",
+   "T_Flange_10",
+   "T_Flange_11",
+   "T_Flange_20",
+   "T_Flange_21",
+   "T_Flange_30",
+   "T_Flange_31",
+   "T_Flange_40",
+   "T_Flange_41"
+  ]
+ },
+ "blocks": [],
+ "pivots": [
+  {
+   "node": "Pivot_Handwheel",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Door",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "moves": [],
+ "dims": [
+  {
+   "file": "kit.glb",
+   "node": "Pipe_1m",
+   "size": [
+    1,
+    0.24,
+    0.24
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Pipe_2m",
+   "size": [
+    2,
+    0.24,
+    0.24
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Elbow_90",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Flange",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Clamp",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Valve",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Grate_1m",
+   "size": [
+    1,
+    0.04,
+    0.5
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Lamp",
+   "size": [
+    0.6,
+    0.4,
+    0.6
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "ElectricalBox",
+   "size": [
+    0.43,
+    0.54,
+    0.19
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Pipe_1m_Yellow",
+   "size": [
+    1,
+    0.24,
+    0.24
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Pipe_2m_Yellow",
+   "size": [
+    2,
+    0.24,
+    0.24
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Elbow_90_Yellow",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Flange_Yellow",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Clamp_Yellow",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Valve_Yellow",
+   "size": null,
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Grate_1m_Yellow",
+   "size": [
+    1,
+    0.04,
+    0.5
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "Lamp_Yellow",
+   "size": [
+    0.6,
+    0.4,
+    0.6
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit.glb",
+   "node": "ElectricalBox_Yellow",
+   "size": [
+    0.43,
+    0.54,
+    0.19
+   ],
+   "ground": 1
+  },
+  {
+   "file": "kit_assembly_check.glb",
+   "node": "T_Pipe",
+   "size": [
+    1,
+    0.24,
+    0.24
+   ]
+  }
+ ],
+ "mates": [
+  [
+   "T_Pipe_B",
+   "T0_Elbow_90_A",
+   1
+  ],
+  [
+   "T0_Elbow_90_B",
+   "T1_Pipe_1m_A",
+   1
+  ],
+  [
+   "T1_Pipe_1m_B",
+   "T2_Valve_A",
+   1
+  ],
+  [
+   "T2_Valve_B",
+   "T3_Elbow_90_B",
+   1
+  ],
+  [
+   "T3_Elbow_90_A",
+   "T4_Pipe_2m_A",
+   1
+  ]
+ ]
+}

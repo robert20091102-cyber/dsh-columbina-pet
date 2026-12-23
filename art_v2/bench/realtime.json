@@ -1,0 +1,44 @@
+{
+ "模型": {
+  "tri": 24574,
+  "unique": 23890,
+  "mesh": 42,
+  "mats": 7,
+  "tex": 2,
+  "MiB": 10.7,
+  "bad": 0,
+  "sizes": {
+   "1024x1024": 2
+  }
+ },
+ "視角": {
+  "overview": {
+   "drawCalls": 86,
+   "三角面": 49932
+  },
+  "top35": {
+   "drawCalls": 86,
+   "三角面": 49932
+  },
+  "top35_basic": {
+   "drawCalls": 72,
+   "三角面": 45544
+  },
+  "inlet": {
+   "drawCalls": 74,
+   "三角面": 44276
+  },
+  "clamps": {
+   "drawCalls": 63,
+   "三角面": 36031
+  },
+  "outlet": {
+   "drawCalls": 64,
+   "三角面": 41522
+  },
+  "story": {
+   "drawCalls": 70,
+   "三角面": 45934
+  }
+ }
+}
