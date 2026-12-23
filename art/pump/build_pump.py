@@ -9,7 +9,8 @@ FIELD = json.loads('{"id":"pump","name":"北渠舊泵站","size":[48,46],"p":[24
 W, D = FIELD['size']; TEX = os.path.join(HERE, 'textures'); os.makedirs(TEX, exist_ok=True)
 TEAL, OLD, YEL = '#294247', '#D6D2C1', '#C1964B'; DRAIN = (20.5, 27.5); BX = [0, 9.6, 19.2, 28.8, 38.4, 48]; BZ = [0, 7.2, 14.4, 21.6, 28.8, 36, 44, 46]; FACE = .5  # 牆面退到界外 0.5 m
 FAST = os.environ.get('FAST'); PX = 1024 if FAST else 2048; AP, SPP = (512, 2) if FAST else (2048, 6)  # FAST=1 為低解析試做；REUSE=1 沿用已烘好的圖集（主機件造型沒改時）
-if bpy.context.scene.name == 'Scene' and '--keep' not in sys.argv and bpy.app.background: bpy.ops.wm.read_factory_settings(use_empty=True)
+MINE = bool(bpy.data.filepath)  # 已開著別人的檔案：不清場景，只加自己的集合
+if not MINE and bpy.app.background: bpy.ops.wm.read_factory_settings(use_empty=True)  # 獨立執行時去掉預設方塊
 COL = bpy.data.collections.new('PUMP_EXPORT'); bpy.context.scene.collection.children.link(COL)
 ROOT = place('pump_root', None, COL); GRP = {n: place(n, None, COL, ROOT) for n in ('Floor', 'Walls', 'Roof', 'Pump_West', 'Pump_East', 'Low_Covers', 'Gauge', 'Exit', 'Crane', 'Details')}
 UVS = {'M_Tile': (6, 3), 'M_Plaster': (5, 5), 'M_Floor': (4, 4), 'M_Concrete': (3, 3), 'M_PaintTeal': (2, 2), 'M_Steel': (1.5, 1.5), 'M_SteelBright': (1, 1)}
@@ -320,8 +321,8 @@ def main():
     materials(); proc_mats(); floor_mesh(); walls(); roof(); pumps()
     r = FIELD['low']; a = put(low_box(), 'Low_Cover_South', 'Low_Covers', (r[0][0], 0, r[0][1])); place('Low_Cover_North', a.data, COL, GRP['Low_Covers'], (r[1][0], 0, r[1][1])); details(); atlas('Props', [a, gauge(), exit_door(), *crane()], AP, TEX, SPP)
     for m in list(bpy.data.materials):
-        if not m.users: bpy.data.materials.remove(m)
+        if not m.users and m.name.startswith(('M_', 'P_')): bpy.data.materials.remove(m)
     for o in bpy.data.objects: o.select_set(o.name in COL.objects)
     glb = os.path.join(HERE, 'pump.glb'); bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=False, export_cameras=False, export_lights=False, export_vertex_color='MATERIAL', export_tangents=False, export_extras=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'pump.blend'), compress=True); print('GLB', os.path.getsize(glb) / 1e6, 'MB', flush=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'pump.blend'), compress=True, copy=MINE); print('GLB', os.path.getsize(glb) / 1e6, 'MB', flush=True)
 if __name__ == '__main__': main()
