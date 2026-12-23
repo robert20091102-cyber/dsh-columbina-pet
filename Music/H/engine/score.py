@@ -98,7 +98,7 @@ def wav(path, x, loop=None):
     if loop: ck += b'smpl' + struct.pack('<I9I6I', 60, 0, 0, int(1e9 / SR), 60, 0, 0, 0, 1, 0, 0, 0, loop[0], loop[1] - 1, 0, 0)
     ck += b'data' + struct.pack('<I', len(raw)) + raw + (b'\0' if len(raw) % 2 else b'')
     open(path, 'wb').write(b'RIFF' + struct.pack('<I', 4 + len(ck)) + b'WAVE' + ck)
-def aac(path, x, br='128k'):
+def aac(path, x, br='96k'):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'aac', '-b:a', br, '-movflags', '+faststart', path], input=x.astype('<f4').tobytes(), check=True)
 def mixat(L, items):

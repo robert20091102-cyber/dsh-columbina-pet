@@ -8,7 +8,7 @@ from score import SR, aac, lufs
 grp, wd, gd, *bs = sys.argv[1:]; LIM = 95 * 2 ** 20
 def pack(b):
     name, ids = b.split('='); ids = ids.split(','); g = [np.load(f'{wd}/.{i}_aud.npy') for i in ids]
-    cat = np.concatenate([z for x in g for z in (x, np.zeros((int(1.2 * SR), 2), np.float32))]); aac(f'{gd}/試聽/{grp}_批次{name}_串接試音.m4a', cat)
+    cat = np.concatenate([z for x in g for z in (x, np.zeros((int(1.2 * SR), 2), np.float32))]); aac(f'{gd}/試聽/{grp}_批次{name}_串接試音.m4a', cat, '80k')
     vols = []; z = None
     for i in ids:
         for root, _, fs in sorted(os.walk(f'{wd}/{i}')):
@@ -22,9 +22,10 @@ def pack(b):
 if bs:
     with ThreadPoolExecutor(4) as ex:
         for v, s in ex.map(pack, bs): print(f'{s:.0f}s', *[f'{x} {os.path.getsize(x)/2**20:.0f}MB' for x in v], sep='\n  ')
+def bar(d): b = int(d['meter'].split('/')[0]) * 60 * SR / d['bpm']; return f'{b:.0f}' if abs(b - round(b)) < 1e-6 else f'{b:.3f}（循環總長取最接近的整數 sample，誤差 ≤0.5）'
 rows = []; md = []
 for m in sorted(glob.glob(f'{wd}/*/*_manifest.json')):
-    d = json.load(open(m)); md += [f'\n### {d["id"]}　{d["title"]}', '', f'- 拍速 {d["bpm"]} BPM｜拍號 {d["meter"]}｜調性 {d["key"]}｜一小節 {d["bar_samples"]} samples｜全曲共用增益 {d["gain_db"]} dB',
+    d = json.load(open(m)); md += [f'\n### {d["id"]}　{d["title"]}', '', f'- 拍速 {d["bpm"]} BPM｜拍號 {d["meter"]}｜調性 {d["key"]}｜一小節 {bar(d)} samples｜全曲共用增益 {d["gain_db"]} dB',
         f'- 觸發：{d["trigger"]}', f'- 回復：{d["recover"]}'] + ([f'- 說明：{d["notes"]}'] if d['notes'] else []) + ([f'- 事件位置：' + '；'.join(f'{k}＝{v}' for k, v in d['events'].items())] if d['events'] else []) + ([f'- 不在混音母帶內的替換分軌：{"、".join(d["alt_stems"])}'] if d['alt_stems'] else []) + [
         f'- 試聽：`試聽/{d["audition"]}`（{d["audition_sec"]} 秒）', f'- 未驗：未經人耳試聽；未在遊戲引擎內測試。{d["unverified"]}', '', '| 檔案 | 類型 | 小節 | 秒 | samples | 循環起 | 循環終（不含） | LUFS | 真峰值 dBTP | 單聲道差 | 300 Hz 以上差 | 接縫 | 分軌數 | 相加誤差 LSB |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for f, i in d['files'].items():

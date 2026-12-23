@@ -21,8 +21,8 @@ def chk(m):
         if i['kind'] in ('main', 'loop'):
             if lp != (i['loop_start'], i['loop_end_exclusive'] - 1): e.append(f + ' smpl 不符')
         if i['kind'] == 'main':
-            y, _ = rd(f'{w}/{f.replace("_main", "_loop")}'); P = 2 * d['bar_samples']; a, b = i['loop_start'], i['loop_end_exclusive']
-            if b - a != len(y) or (y.shape[0] % d['bar_samples']): e.append(f + ' 循環非整小節')
+            y, _ = rd(f'{w}/{f.replace("_main", "_loop")}'); B = int(d['meter'].split('/')[0]) * 60 * 48000 / d['bpm']; P = round(2 * B); a, b = i['loop_start'], i['loop_end_exclusive']
+            if b - a != len(y) or abs(len(y) - round(len(y) / B) * B) > .5 + 1e-6: e.append(f + ' 循環非整小節')
             z = np.abs(x[a:b] - np.roll(y, -P, 0)).max()
             if z > 1: e.append(f'{f} 與 loop 不一致 {z}')
         s = [rd(f'{w}/{q}')[0] for q in i.get('stems', [])]; n += len(s)

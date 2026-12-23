@@ -49,7 +49,7 @@ def build(a):
         z = {}; st = {}
         for k in list(dict.fromkeys(list(s) + list(I))):
             z[k], la, lz, st[k] = build_main(pc, I.get(k, np.zeros((1, 2))), s.get(k, np.zeros((1, 2))), bi, b)
-        out(f'{ID}_{n}_main', z, dict(kind='main', bars=bi + b + 2, loop_start=la, loop_end_exclusive=lz, body_start=pc.smp(bi * bar)), (la, lz), la, lz)
+        if n == first or not it.get('subset') or not set(s) <= set(blocks[first][1]): out(f'{ID}_{n}_main', z, dict(kind='main', bars=bi + b + 2, loop_start=la, loop_end_exclusive=lz, body_start=pc.smp(bi * bar)), (la, lz), la, lz)
         x = sumst({k: v for k, v in st.items() if k not in it.get('alt', ())}) * g; wav(f'{d}/{ID}_{n}_loop.wav', x, (0, L)); files[f'{ID}_{n}_loop.wav'] = dict(kind='loop', bars=b, loop_start=0, loop_end_exclusive=L, **measure(x, 0, L)); folded[n] = x
         t3 = np.tile(x, (3, 1)); files[f'{ID}_{n}_loop.wav']['triple_seams'] = [round(seam(np.roll(t3, -L // 2, 0), 0, len(t3)), 3), round(seam(t3, 0, L), 3), round(seam(t3, L, 2 * L), 3)]
     for n, (b, s) in it.get('shots', {}).items():
