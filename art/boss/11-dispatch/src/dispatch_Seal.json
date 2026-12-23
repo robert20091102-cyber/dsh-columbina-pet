@@ -1,0 +1,20 @@
+{
+ "field": "dispatch",
+ "segment": "Seal",
+ "name": "防護閘外的整備棚",
+ "size": [
+  76,
+  64
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Seal_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}
