@@ -1,0 +1,1111 @@
+{
+ "rule": {
+  "cell_bars": 2,
+  "switch": "下一個接點；新段準點進，舊段在接點前 100 ms 到後 20 ms 淡出",
+  "state": "不等接點，一拍漸變",
+  "sparse": [
+   "field",
+   "low",
+   "tick"
+  ],
+  "talk_mute": [
+   "lead"
+  ],
+  "sections": {
+   "A": {
+    "trigger": "踏進 A 地形段並第一次與普通兵接戰；還沒接戰先放疏版",
+    "recover": "停戰 → 一拍內退回疏版，位置不重置；再接戰 → 一拍內補回。往前走：下一接點換 B 或 B2，短關換 C"
+   },
+   "B": {
+    "trigger": "踏進主路 B 地形段（從 A，或從 C 折返）",
+    "recover": "停戰退疏版。折返 A 或改走 B2：下一接點換段；B↔B2 低音同一份，換過去接同一小節"
+   },
+   "B2": {
+    "trigger": "踏進岔路 B2 地形段（從 A，或從 B 改道）",
+    "recover": "停戰退疏版。回主路：下一接點換 B 的同一小節"
+   },
+   "C": {
+    "trigger": "踏進 C 地形段並與精英接戰（從 B、B2，短關從 A）",
+    "recover": "停戰退疏版。精英清除且全隊到齊：下一接點換 D；折返則換回 B／B2"
+   },
+   "D": {
+    "trigger": "精英清除、隊伍在首領門前整隊；停多久就循環多久",
+    "recover": "首領觸發：在下一接點換到 Dout 的同一小節，讓它走完。退回地圖：下一接點換 C 疏版"
+   },
+   "Dout": {
+    "trigger": "確定要進首領房",
+    "recover": "單次播放。end_sample 那一點就是同編號 B 組的第一拍；其後 6 秒是 D 的尾音，疊在 B 組底下，不要截斷"
+   }
+  }
+ },
+ "tracks": [
+  {
+   "id": "C01",
+   "title": "Nyx",
+   "place": "北渠舊泵站",
+   "landmark": "白色偏心流量錶",
+   "bpm": 84,
+   "meter": "4/4",
+   "key": "D 小調",
+   "sample_rate": 48000,
+   "bit_depth": 24,
+   "stems": {
+    "field": "場域",
+    "low": "低音",
+    "tick": "輕拍",
+    "drive": "重拍",
+    "inner": "內聲",
+    "lead": "前景"
+   },
+   "sparse": [
+    "field",
+    "low",
+    "tick"
+   ],
+   "cell_bars": 2,
+   "leak": "B01 動機 D–A–F–E 只露前兩音 D–A（C 段第 7、15 小節）",
+   "theme": "未使用共用記憶點",
+   "notes": "乾管泛音為持續音；沉砂池五度逐次縮成四度、三度、二度；岔路為風過空管；精英段兩根悶弦左右對答；整隊段只剩水錶不齊的呼吸。",
+   "areas": {
+    "A": "退水渠底",
+    "B": "沉砂池",
+    "B2": "堤上換管線",
+    "C": "過濾間",
+    "D": "一階前"
+   },
+   "sections": {
+    "A": {
+     "name": "普通兵試探",
+     "area": "退水渠底",
+     "bars": 16,
+     "loop": true,
+     "seconds": 45.714,
+     "start_sample": 0,
+     "end_sample": 2194286,
+     "file_samples": 2194286,
+     "loop_start": 0,
+     "loop_end": 2194286,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143,
+      1371429,
+      1645714,
+      1920000,
+      2194286
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -24.2,
+     "lufs_sparse": -25.1,
+     "sample_peak_db": -8.17,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C01_A.wav",
+     "stems": {
+      "field": "stems/C01_A_field.wav",
+      "low": "stems/C01_A_low.wav",
+      "tick": "stems/C01_A_tick.wav",
+      "drive": "stems/C01_A_drive.wav",
+      "inner": "stems/C01_A_inner.wav",
+      "lead": "stems/C01_A_lead.wav"
+     },
+     "sha256": "0de743ac3ce4f64e4f5a29b00bbbcd60452cbfae57e26169eb27a6a372383392"
+    },
+    "B": {
+     "name": "主路",
+     "area": "沉砂池",
+     "bars": 16,
+     "loop": true,
+     "seconds": 45.714,
+     "start_sample": 0,
+     "end_sample": 2194286,
+     "file_samples": 2194286,
+     "loop_start": 0,
+     "loop_end": 2194286,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143,
+      1371429,
+      1645714,
+      1920000,
+      2194286
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -21.6,
+     "lufs_sparse": -23.7,
+     "sample_peak_db": -6.15,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C01_B.wav",
+     "stems": {
+      "field": "stems/C01_B_field.wav",
+      "low": "stems/C01_BB2_low.wav",
+      "tick": "stems/C01_B_tick.wav",
+      "drive": "stems/C01_B_drive.wav",
+      "inner": "stems/C01_B_inner.wav",
+      "lead": "stems/C01_B_lead.wav"
+     },
+     "sha256": "e3ca68a36e852500559f77cd8cbecbb1e6fed8bd4fa8a074045c0b76bcf7e711"
+    },
+    "B2": {
+     "name": "岔路",
+     "area": "堤上換管線",
+     "bars": 16,
+     "loop": true,
+     "seconds": 45.714,
+     "start_sample": 0,
+     "end_sample": 2194286,
+     "file_samples": 2194286,
+     "loop_start": 0,
+     "loop_end": 2194286,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143,
+      1371429,
+      1645714,
+      1920000,
+      2194286
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -21.8,
+     "lufs_sparse": -23.9,
+     "sample_peak_db": -8.26,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C01_B2.wav",
+     "stems": {
+      "field": "stems/C01_B2_field.wav",
+      "low": "stems/C01_BB2_low.wav",
+      "tick": "stems/C01_B2_tick.wav",
+      "drive": "stems/C01_B2_drive.wav",
+      "inner": "stems/C01_B2_inner.wav",
+      "lead": "stems/C01_B2_lead.wav"
+     },
+     "sha256": "ef86e030c158aaa1dcf1a65029bf5b9d8d547a65823130ae9d8faf51319d3452"
+    },
+    "C": {
+     "name": "精英",
+     "area": "過濾間",
+     "bars": 16,
+     "loop": true,
+     "seconds": 45.714,
+     "start_sample": 0,
+     "end_sample": 2194286,
+     "file_samples": 2194286,
+     "loop_start": 0,
+     "loop_end": 2194286,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143,
+      1371429,
+      1645714,
+      1920000,
+      2194286
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -19.5,
+     "lufs_sparse": -23.4,
+     "sample_peak_db": -1.8,
+     "limit_db": -0.67,
+     "limited_pct": 0.21,
+     "wav": "wav/C01_C.wav",
+     "stems": {
+      "field": "stems/C01_C_field.wav",
+      "low": "stems/C01_C_low.wav",
+      "tick": "stems/C01_C_tick.wav",
+      "drive": "stems/C01_C_drive.wav",
+      "inner": "stems/C01_C_inner.wav",
+      "lead": "stems/C01_C_lead.wav"
+     },
+     "sha256": "2b661e30447f9485a5997a7bb0b4b150a1f4b0e0f37c5908453aefcbec7c8413"
+    },
+    "D": {
+     "name": "整隊",
+     "area": "一階前",
+     "bars": 8,
+     "loop": true,
+     "seconds": 22.857,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143,
+     "loop_start": 0,
+     "loop_end": 1097143,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -29.0,
+     "lufs_sparse": -29.6,
+     "sample_peak_db": -9.55,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C01_D.wav",
+     "stems": {
+      "field": "stems/C01_D_field.wav",
+      "low": "stems/C01_D_low.wav",
+      "tick": "stems/C01_D_tick.wav",
+      "drive": "stems/C01_D_drive.wav",
+      "inner": "stems/C01_D_inner.wav",
+      "lead": "stems/C01_D_lead.wav"
+     },
+     "sha256": "f9f961371cf35bd283221b2205c9dfa772f4e6ba199d4ffd42cb0860e3898240"
+    },
+    "Dout": {
+     "name": "整隊單次版（接首領）",
+     "area": "一階前",
+     "bars": 8,
+     "loop": false,
+     "seconds": 22.857,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1385143,
+     "loop_start": null,
+     "loop_end": null,
+     "switch_samples": [
+      0,
+      274286,
+      548571,
+      822857,
+      1097143
+     ],
+     "boss_downbeat_sample": 1097143,
+     "lufs": -29.1,
+     "lufs_sparse": -29.8,
+     "sample_peak_db": -9.43,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C01_Dout.wav",
+     "stems": {
+      "field": "stems/C01_Dout_field.wav",
+      "low": "stems/C01_Dout_low.wav",
+      "tick": "stems/C01_Dout_tick.wav",
+      "drive": "stems/C01_Dout_drive.wav",
+      "inner": "stems/C01_Dout_inner.wav",
+      "lead": "stems/C01_Dout_lead.wav"
+     },
+     "sha256": "f735b01cf1d19e96d32898bc34babddafe0b5459865f9a4e882f587c53f91ba0"
+    }
+   },
+   "demo": [
+    {
+     "path": "路徑一 A→B→C→D",
+     "start": 0.0,
+     "boss_downbeat": 125.71,
+     "events": [
+      {
+       "t": 0.0,
+       "sec": "A",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 22.86,
+       "sec": "B",
+       "bar": 1,
+       "bars": 12,
+       "state": "full"
+      },
+      {
+       "t": 57.14,
+       "sec": "C",
+       "bar": 1,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 74.29,
+       "sec": "C",
+       "bar": 7,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 85.71,
+       "sec": "C",
+       "bar": 11,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 102.86,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    },
+    {
+     "path": "路徑二 A→B2→C→D",
+     "start": 131.71,
+     "boss_downbeat": 246.0,
+     "events": [
+      {
+       "t": 131.71,
+       "sec": "A",
+       "bar": 9,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 143.14,
+       "sec": "A",
+       "bar": 13,
+       "bars": 4,
+       "state": "full"
+      },
+      {
+       "t": 154.57,
+       "sec": "B2",
+       "bar": 1,
+       "bars": 16,
+       "state": "full"
+      },
+      {
+       "t": 200.28,
+       "sec": "C",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 223.14,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "title": "斗篷女",
+   "place": "斷郵高架・風廊轉運庭",
+   "landmark": "被截斷的雙拱雨棚",
+   "bpm": 108,
+   "meter": "4/4",
+   "key": "C♯ 小調",
+   "sample_rate": 48000,
+   "bit_depth": 24,
+   "stems": {
+    "field": "場域",
+    "low": "低音",
+    "tick": "輕拍",
+    "drive": "重拍",
+    "inner": "內聲",
+    "lead": "前景"
+   },
+   "sparse": [
+    "field",
+    "low",
+    "tick"
+   ],
+   "cell_bars": 2,
+   "leak": "B02 一長兩短的風句 G♯–A–F♯，只露第一口（C 段第 7–8、15–16 小節，從弱拍進）",
+   "theme": "未使用共用記憶點",
+   "notes": "玻璃顫音在上、膠輪摩擦在下；岔路改用更短更暗的早期反射；整隊段一個長和弦被截斷兩次。",
+   "areas": {
+    "A": "逆向匝道",
+    "B": "廢車編組",
+    "B2": "橋腹回郵道",
+    "C": "吊索收費口",
+    "D": "高架盡頭"
+   },
+   "sections": {
+    "A": {
+     "name": "普通兵試探",
+     "area": "逆向匝道",
+     "bars": 16,
+     "loop": true,
+     "seconds": 35.556,
+     "start_sample": 0,
+     "end_sample": 1706667,
+     "file_samples": 1706667,
+     "loop_start": 0,
+     "loop_end": 1706667,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333,
+      1066667,
+      1280000,
+      1493333,
+      1706667
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -23.1,
+     "lufs_sparse": -24.3,
+     "sample_peak_db": -6.75,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_A.wav",
+     "stems": {
+      "field": "stems/C02_A_field.wav",
+      "low": "stems/C02_A_low.wav",
+      "tick": "stems/C02_A_tick.wav",
+      "drive": "stems/C02_A_drive.wav",
+      "inner": "stems/C02_A_inner.wav",
+      "lead": "stems/C02_A_lead.wav"
+     },
+     "sha256": "5b8995b11092e54cafb4ac1aea071c98b0b31fbd32ab2123244ebcb5b6d1514e"
+    },
+    "B": {
+     "name": "主路",
+     "area": "廢車編組",
+     "bars": 16,
+     "loop": true,
+     "seconds": 35.556,
+     "start_sample": 0,
+     "end_sample": 1706667,
+     "file_samples": 1706667,
+     "loop_start": 0,
+     "loop_end": 1706667,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333,
+      1066667,
+      1280000,
+      1493333,
+      1706667
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -20.7,
+     "lufs_sparse": -24.8,
+     "sample_peak_db": -4.34,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_B.wav",
+     "stems": {
+      "field": "stems/C02_B_field.wav",
+      "low": "stems/C02_BB2_low.wav",
+      "tick": "stems/C02_B_tick.wav",
+      "drive": "stems/C02_B_drive.wav",
+      "inner": "stems/C02_B_inner.wav",
+      "lead": "stems/C02_B_lead.wav"
+     },
+     "sha256": "cd5da97063fb5761dfc54ef554d0761cca11e24c2b46f264a2a22e32228b5db4"
+    },
+    "B2": {
+     "name": "岔路",
+     "area": "橋腹回郵道",
+     "bars": 16,
+     "loop": true,
+     "seconds": 35.556,
+     "start_sample": 0,
+     "end_sample": 1706667,
+     "file_samples": 1706667,
+     "loop_start": 0,
+     "loop_end": 1706667,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333,
+      1066667,
+      1280000,
+      1493333,
+      1706667
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -21.9,
+     "lufs_sparse": -24.8,
+     "sample_peak_db": -7.27,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_B2.wav",
+     "stems": {
+      "field": "stems/C02_B2_field.wav",
+      "low": "stems/C02_BB2_low.wav",
+      "tick": "stems/C02_B2_tick.wav",
+      "drive": "stems/C02_B2_drive.wav",
+      "inner": "stems/C02_B2_inner.wav",
+      "lead": "stems/C02_B2_lead.wav"
+     },
+     "sha256": "780f9e7eb0565d9bc331ac361c6f7684be122c59c7296a361c97f4d768b7f77f"
+    },
+    "C": {
+     "name": "精英",
+     "area": "吊索收費口",
+     "bars": 16,
+     "loop": true,
+     "seconds": 35.556,
+     "start_sample": 0,
+     "end_sample": 1706667,
+     "file_samples": 1706667,
+     "loop_start": 0,
+     "loop_end": 1706667,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333,
+      1066667,
+      1280000,
+      1493333,
+      1706667
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -19.5,
+     "lufs_sparse": -24.7,
+     "sample_peak_db": -2.45,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_C.wav",
+     "stems": {
+      "field": "stems/C02_C_field.wav",
+      "low": "stems/C02_C_low.wav",
+      "tick": "stems/C02_C_tick.wav",
+      "drive": "stems/C02_C_drive.wav",
+      "inner": "stems/C02_C_inner.wav",
+      "lead": "stems/C02_C_lead.wav"
+     },
+     "sha256": "08131216fc5cad9c7c540b76329ad15de533465d37f35140791f50b83ff50559"
+    },
+    "D": {
+     "name": "整隊",
+     "area": "高架盡頭",
+     "bars": 8,
+     "loop": true,
+     "seconds": 17.778,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333,
+     "loop_start": 0,
+     "loop_end": 853333,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -22.9,
+     "lufs_sparse": -28.9,
+     "sample_peak_db": -11.01,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_D.wav",
+     "stems": {
+      "field": "stems/C02_D_field.wav",
+      "low": "stems/C02_D_low.wav",
+      "tick": "stems/C02_D_tick.wav",
+      "drive": "stems/C02_D_drive.wav",
+      "inner": "stems/C02_D_inner.wav",
+      "lead": "stems/C02_D_lead.wav"
+     },
+     "sha256": "954c579d094c127e6885fe8f52f450f11d5d1195f80a6147f22a7aaf7ca9a050"
+    },
+    "Dout": {
+     "name": "整隊單次版（接首領）",
+     "area": "高架盡頭",
+     "bars": 8,
+     "loop": false,
+     "seconds": 17.778,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 1141333,
+     "loop_start": null,
+     "loop_end": null,
+     "switch_samples": [
+      0,
+      213333,
+      426667,
+      640000,
+      853333
+     ],
+     "boss_downbeat_sample": 853333,
+     "lufs": -22.8,
+     "lufs_sparse": -29.2,
+     "sample_peak_db": -10.29,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C02_Dout.wav",
+     "stems": {
+      "field": "stems/C02_Dout_field.wav",
+      "low": "stems/C02_Dout_low.wav",
+      "tick": "stems/C02_Dout_tick.wav",
+      "drive": "stems/C02_Dout_drive.wav",
+      "inner": "stems/C02_Dout_inner.wav",
+      "lead": "stems/C02_Dout_lead.wav"
+     },
+     "sha256": "42f36f2688ee5431794d4a8b7181b121df268dfa7398a70376c00b7acf95d53c"
+    }
+   },
+   "demo": [
+    {
+     "path": "路徑一 A→B→C→D",
+     "start": 0.0,
+     "boss_downbeat": 97.78,
+     "events": [
+      {
+       "t": 0.0,
+       "sec": "A",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 17.78,
+       "sec": "B",
+       "bar": 1,
+       "bars": 12,
+       "state": "full"
+      },
+      {
+       "t": 44.44,
+       "sec": "C",
+       "bar": 1,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 57.78,
+       "sec": "C",
+       "bar": 7,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 66.67,
+       "sec": "C",
+       "bar": 11,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 80.0,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    },
+    {
+     "path": "路徑二 A→B2→C→D",
+     "start": 103.78,
+     "boss_downbeat": 192.67,
+     "events": [
+      {
+       "t": 103.78,
+       "sec": "A",
+       "bar": 9,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 112.67,
+       "sec": "A",
+       "bar": 13,
+       "bars": 4,
+       "state": "full"
+      },
+      {
+       "t": 121.56,
+       "sec": "B2",
+       "bar": 1,
+       "bars": 16,
+       "state": "full"
+      },
+      {
+       "t": 157.11,
+       "sec": "C",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 174.89,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "title": "蝕刻官",
+   "place": "轉播塔・消磁檔案廳",
+   "landmark": "劈開屋頂的雙叉天線",
+   "bpm": 124,
+   "meter": "4/4",
+   "key": "F♯ 小調",
+   "sample_rate": 48000,
+   "bit_depth": 24,
+   "stems": {
+    "field": "場域",
+    "low": "低音",
+    "tick": "輕拍",
+    "drive": "重拍",
+    "inner": "內聲",
+    "lead": "前景"
+   },
+   "sparse": [
+    "field",
+    "low",
+    "tick"
+   ],
+   "cell_bars": 2,
+   "leak": "B03 中提琴笑句 C♯–D–C♯–A（C 段第 8 小節一次、第 16 小節截成前三音），改由電鋼琴說",
+   "theme": "未使用共用記憶點",
+   "notes": "窄帶噪聲和聲；雙層帶庫前後模仿；維修臺加稀疏電鋼琴；D 段比 C 段少一個內聲（A3–B3 那條），像磁帶被抹去。",
+   "areas": {
+    "A": "拉線坡",
+    "B": "雙層帶庫",
+    "B2": "天線維修臺",
+    "C": "消磁線",
+    "D": "塔心前"
+   },
+   "sections": {
+    "A": {
+     "name": "普通兵試探",
+     "area": "拉線坡",
+     "bars": 16,
+     "loop": true,
+     "seconds": 30.968,
+     "start_sample": 0,
+     "end_sample": 1486452,
+     "file_samples": 1486452,
+     "loop_start": 0,
+     "loop_end": 1486452,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226,
+      929032,
+      1114839,
+      1300645,
+      1486452
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -23.0,
+     "lufs_sparse": -23.8,
+     "sample_peak_db": -6.75,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C03_A.wav",
+     "stems": {
+      "field": "stems/C03_A_field.wav",
+      "low": "stems/C03_A_low.wav",
+      "tick": "stems/C03_A_tick.wav",
+      "drive": "stems/C03_A_drive.wav",
+      "inner": "stems/C03_A_inner.wav",
+      "lead": "stems/C03_A_lead.wav"
+     },
+     "sha256": "55ff4b940d8ff038bc471b98c5bcadf459d927e1459b5b331d08c223e854700a"
+    },
+    "B": {
+     "name": "主路",
+     "area": "雙層帶庫",
+     "bars": 16,
+     "loop": true,
+     "seconds": 30.968,
+     "start_sample": 0,
+     "end_sample": 1486452,
+     "file_samples": 1486452,
+     "loop_start": 0,
+     "loop_end": 1486452,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226,
+      929032,
+      1114839,
+      1300645,
+      1486452
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -21.2,
+     "lufs_sparse": -24.1,
+     "sample_peak_db": -3.15,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C03_B.wav",
+     "stems": {
+      "field": "stems/C03_B_field.wav",
+      "low": "stems/C03_BB2_low.wav",
+      "tick": "stems/C03_B_tick.wav",
+      "drive": "stems/C03_B_drive.wav",
+      "inner": "stems/C03_B_inner.wav",
+      "lead": "stems/C03_B_lead.wav"
+     },
+     "sha256": "9011d56341b465a2d21d36b9dccc75b68d15de869685c64f43ea072f30badd40"
+    },
+    "B2": {
+     "name": "岔路",
+     "area": "天線維修臺",
+     "bars": 16,
+     "loop": true,
+     "seconds": 30.968,
+     "start_sample": 0,
+     "end_sample": 1486452,
+     "file_samples": 1486452,
+     "loop_start": 0,
+     "loop_end": 1486452,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226,
+      929032,
+      1114839,
+      1300645,
+      1486452
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -23.0,
+     "lufs_sparse": -24.3,
+     "sample_peak_db": -7.12,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C03_B2.wav",
+     "stems": {
+      "field": "stems/C03_B2_field.wav",
+      "low": "stems/C03_BB2_low.wav",
+      "tick": "stems/C03_B2_tick.wav",
+      "drive": "stems/C03_B2_drive.wav",
+      "inner": "stems/C03_B2_inner.wav",
+      "lead": "stems/C03_B2_lead.wav"
+     },
+     "sha256": "164971c0674d1d259fef669e7cbc8320e110a0e09c577675f71031df316b3dc3"
+    },
+    "C": {
+     "name": "精英",
+     "area": "消磁線",
+     "bars": 16,
+     "loop": true,
+     "seconds": 30.968,
+     "start_sample": 0,
+     "end_sample": 1486452,
+     "file_samples": 1486452,
+     "loop_start": 0,
+     "loop_end": 1486452,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226,
+      929032,
+      1114839,
+      1300645,
+      1486452
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -19.5,
+     "lufs_sparse": -23.0,
+     "sample_peak_db": -1.8,
+     "limit_db": -0.23,
+     "limited_pct": 0.11,
+     "wav": "wav/C03_C.wav",
+     "stems": {
+      "field": "stems/C03_C_field.wav",
+      "low": "stems/C03_C_low.wav",
+      "tick": "stems/C03_C_tick.wav",
+      "drive": "stems/C03_C_drive.wav",
+      "inner": "stems/C03_C_inner.wav",
+      "lead": "stems/C03_C_lead.wav"
+     },
+     "sha256": "327ac4d74bd0cfe1e2072cb565cc270aef03e512585e93cceae445fb6df34f86"
+    },
+    "D": {
+     "name": "整隊",
+     "area": "塔心前",
+     "bars": 8,
+     "loop": true,
+     "seconds": 15.484,
+     "start_sample": 0,
+     "end_sample": 743226,
+     "file_samples": 743226,
+     "loop_start": 0,
+     "loop_end": 743226,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226
+     ],
+     "boss_downbeat_sample": null,
+     "lufs": -27.3,
+     "lufs_sparse": -29.5,
+     "sample_peak_db": -11.49,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C03_D.wav",
+     "stems": {
+      "field": "stems/C03_D_field.wav",
+      "low": "stems/C03_D_low.wav",
+      "tick": "stems/C03_D_tick.wav",
+      "drive": "stems/C03_D_drive.wav",
+      "inner": "stems/C03_D_inner.wav",
+      "lead": "stems/C03_D_lead.wav"
+     },
+     "sha256": "31307659808842a6eca26dffd8d0d7015cadc27aa691181a9bfadbed7dfd391d"
+    },
+    "Dout": {
+     "name": "整隊單次版（接首領）",
+     "area": "塔心前",
+     "bars": 8,
+     "loop": false,
+     "seconds": 15.484,
+     "start_sample": 0,
+     "end_sample": 743226,
+     "file_samples": 1031226,
+     "loop_start": null,
+     "loop_end": null,
+     "switch_samples": [
+      0,
+      185806,
+      371613,
+      557419,
+      743226
+     ],
+     "boss_downbeat_sample": 743226,
+     "lufs": -26.9,
+     "lufs_sparse": -28.9,
+     "sample_peak_db": -12.67,
+     "limit_db": 0.0,
+     "limited_pct": 0.0,
+     "wav": "wav/C03_Dout.wav",
+     "stems": {
+      "field": "stems/C03_Dout_field.wav",
+      "low": "stems/C03_Dout_low.wav",
+      "tick": "stems/C03_Dout_tick.wav",
+      "drive": "stems/C03_Dout_drive.wav",
+      "inner": "stems/C03_Dout_inner.wav",
+      "lead": "stems/C03_Dout_lead.wav"
+     },
+     "sha256": "b73bd58e224430152b98ee797f1c6af3ae56fafcf70d821843528fe9ee1eeaea"
+    }
+   },
+   "demo": [
+    {
+     "path": "路徑一 A→B→C→D",
+     "start": 0.0,
+     "boss_downbeat": 85.16,
+     "events": [
+      {
+       "t": 0.0,
+       "sec": "A",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 15.48,
+       "sec": "B",
+       "bar": 1,
+       "bars": 12,
+       "state": "full"
+      },
+      {
+       "t": 38.71,
+       "sec": "C",
+       "bar": 1,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 50.32,
+       "sec": "C",
+       "bar": 7,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 58.06,
+       "sec": "C",
+       "bar": 11,
+       "bars": 6,
+       "state": "full"
+      },
+      {
+       "t": 69.68,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    },
+    {
+     "path": "路徑二 A→B2→C→D",
+     "start": 91.16,
+     "boss_downbeat": 168.58,
+     "events": [
+      {
+       "t": 91.16,
+       "sec": "A",
+       "bar": 9,
+       "bars": 4,
+       "state": "sparse"
+      },
+      {
+       "t": 98.9,
+       "sec": "A",
+       "bar": 13,
+       "bars": 4,
+       "state": "full"
+      },
+      {
+       "t": 106.64,
+       "sec": "B2",
+       "bar": 1,
+       "bars": 16,
+       "state": "full"
+      },
+      {
+       "t": 137.61,
+       "sec": "C",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      },
+      {
+       "t": 153.1,
+       "sec": "D",
+       "bar": 1,
+       "bars": 8,
+       "state": "full"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
