@@ -1,0 +1,205 @@
+{
+ "version": "2.1",
+ "base": "art_v2",
+ "units": "m",
+ "up": "Y",
+ "items": [
+  {
+   "id": "platform",
+   "file": "platform/platform.glb",
+   "source": "platform/platform.blend",
+   "build": "platform/build_platform.py",
+   "version": "2.1",
+   "replaces": {
+    "file": "art_v2/platform/platform.glb",
+    "sha256": "7ac00ce38451902c4e7db12c19af295bd60e0089e2903798a8723f91a2ae93e3",
+    "bytes": 6937352,
+    "triangles": 81379,
+    "uniqueTriangles": 81379,
+    "nodes": 23,
+    "materials": 28,
+    "textures": 20
+   },
+   "sha256": "f798bed301e533d4acb87d3dd7f6ddd520e9aa878825e3abbd499841fc3aac04",
+   "bytes": 6995208,
+   "triangles": 81839,
+   "uniqueTriangles": 81839,
+   "nodes": 23,
+   "materials": 28,
+   "textures": 20,
+   "changedMeshes": {
+    "City_Backdrop": {
+     "before": 5650,
+     "after": 6110
+    }
+   },
+   "unchanged": [
+    "節點名稱",
+    "父子關係",
+    "變換",
+    "材質",
+    "貼圖",
+    "其餘網格"
+   ],
+   "note": "遠樓分三組樓高與窗距；少量封窗、水塔、一道斷開的雨遮"
+  },
+  {
+   "id": "farm",
+   "file": "farm/farm.glb",
+   "source": "farm/farm.blend",
+   "build": "farm/build_farm.py",
+   "version": "2.1",
+   "replaces": {
+    "file": "art_v2/farm/farm.glb",
+    "sha256": "c7abd9189770daaee1e45dc52c8f484855a497238ffab50b5fdc347b15bc8dce",
+    "bytes": 7701608,
+    "triangles": 283489,
+    "uniqueTriangles": 95111,
+    "nodes": 108,
+    "materials": 20,
+    "textures": 13
+   },
+   "sha256": "6cd1bc93f4ef620293926cace6a847582a223981be658c96fdc9cb5664e83813",
+   "bytes": 7591152,
+   "triangles": 254409,
+   "uniqueTriangles": 93657,
+   "nodes": 108,
+   "materials": 20,
+   "textures": 13,
+   "changedMeshes": {
+    "Foliage_Green": {
+     "before": 4202,
+     "after": 2748
+    }
+   },
+   "unchanged": [
+    "節點名稱",
+    "父子關係",
+    "變換",
+    "材質",
+    "貼圖",
+    "其餘網格"
+   ],
+   "note": "綠苗成簇，高低錯開"
+  },
+  {
+   "id": "farm_Variant_Dry",
+   "file": "farm/farm_Variant_Dry.glb",
+   "source": "farm/farm.blend",
+   "build": "farm/build_farm.py",
+   "version": "2.1",
+   "replaces": {
+    "file": "art_v2/farm/farm_Variant_Dry.glb",
+    "sha256": "4219653c353a3e2aaaa730e1ed281201eaa76642b0d55296f5a344fbfd884124",
+    "bytes": 200696,
+    "triangles": 44360,
+    "uniqueTriangles": 2218,
+    "nodes": 21,
+    "materials": 1,
+    "textures": 0
+   },
+   "sha256": "3bc210ef6a01b8020ca5e33e8145cafad35c590adba4f0e22ae63ea4425c2981",
+   "bytes": 114196,
+   "triangles": 24000,
+   "uniqueTriangles": 1200,
+   "nodes": 21,
+   "materials": 1,
+   "textures": 0,
+   "changedMeshes": {
+    "Foliage_Dry": {
+     "before": 2218,
+     "after": 1200
+    }
+   },
+   "unchanged": [
+    "節點名稱",
+    "父子關係",
+    "變換",
+    "材質",
+    "貼圖",
+    "其餘網格"
+   ],
+   "note": "枯葉較短、下垂，露出苗盤"
+  },
+  {
+   "id": "bamboo",
+   "file": "bamboo/bamboo.glb",
+   "source": "bamboo/bamboo.blend",
+   "build": "bamboo/build_bamboo.py",
+   "version": "2.1",
+   "replaces": {
+    "file": "art_v2/bamboo/bamboo.glb",
+    "sha256": "21af8fd5bc1d08f712461268332cf3795ceaed620fc920e795342f616808413b",
+    "bytes": 13220488,
+    "triangles": 304757,
+    "uniqueTriangles": 161416,
+    "nodes": 78,
+    "materials": 18,
+    "textures": 12
+   },
+   "sha256": "102e0fcf6058e8b5f6930d2d5acee9bc0c7d0b3060f50c2ed175bd7e7360f5da",
+   "bytes": 12693088,
+   "triangles": 200845,
+   "uniqueTriangles": 153612,
+   "nodes": 78,
+   "materials": 18,
+   "textures": 12,
+   "changedMeshes": {
+    "Bamboo_Dense": {
+     "before": 5008,
+     "after": 978
+    },
+    "Bamboo_Mid": {
+     "before": 3324,
+     "after": 816
+    },
+    "Bamboo_Sparse": {
+     "before": 1784,
+     "after": 518
+    }
+   },
+   "unchanged": [
+    "節點名稱",
+    "父子關係",
+    "變換",
+    "材質",
+    "貼圖",
+    "其餘網格"
+   ],
+   "note": "竹葉改為相連葉簇，竿粗細不一"
+  },
+  {
+   "id": "rescue_TowReel_StrapEnd_Stowed",
+   "file": "rescue/rescue_TowReel_StrapEnd_Stowed.glb",
+   "source": "rescue/rescue_TowReel_Stowed.blend",
+   "build": "rescue/build_rescue_stowed.py",
+   "version": "2.1",
+   "addsTo": {
+    "file": "art_v2/rescue/rescue_TowReel.glb",
+    "sha256": "40b60724224f40505531091e8a8ebb8940c2365a53b27ce0fdce3e3126661374"
+   },
+   "sha256": "a4c101f5bda6b268c92a49a3750716df0aada79bd9f210b93a37284905b38dde",
+   "bytes": 106784,
+   "triangles": 440,
+   "uniqueTriangles": 440,
+   "nodes": 2,
+   "materials": 3,
+   "textures": 1,
+   "usage": "根節點 TowReel_Stowed 與 TowReel 對齊；顯示這件時隱藏 TowReel_StrapEnd",
+   "lowestAboveGround": 0.0427,
+   "note": "立放收尾姿勢，原垂帶保留"
+  }
+ ],
+ "unchangedItems": [
+  "pump",
+  "works",
+  "scrap",
+  "link",
+  "bench",
+  "hauler",
+  "rescue_LinkPlug",
+  "rescue_TowReel",
+  "rescue_RescueCase",
+  "kit"
+ ]
+}
