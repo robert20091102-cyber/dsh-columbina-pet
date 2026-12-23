@@ -63,7 +63,7 @@ def headgate(g, W, z, nw=3.7, H=5.5, sign=None, face=1):
     c = W / 2; [ruler(g, c + s * (nw + .5), z, H + .4, .5, face) for s in (-1, 1)]; g.box((c - nw - 1.0, H, z - .34), (c + nw + 1.0, H + .7, z + .34), WHD, .05)
     if sign: q = z + face * .36; g.box((c - 1.6, H + .04, min(z, q)), (c + 1.6, H + .66, max(z, q)), TEAD, .02); g.decal(sign, (c, H + .35, q), 2.1, .52, 'Decal#ffffff', 's' if face > 0 else 'n')
 def ends(g, p, n, s, H=3.4, nw=3.7):
-    W, D = p.W, p.D; c = W / 2; e = nw + 1.; [run(g, q, 4., sound, H=H) for q in ([(0, 0), (c - e, 0)], [(c + e, 0), (W, 0)], [(W, D), (c + e, D)], [(c - e, D), (0, D)])]; headgate(g, W, .55, nw, 5.5, n, -1); headgate(g, W, D - .55, nw, 5.5, s, 1)
+    W, D = p.W, p.D; c = W / 2; e = nw + 1.; [run(g, q, 4., sound, H=H) for q in ([(0, 0.42), (c - e, 0.42)], [(c + e, 0.42), (W, 0.42)], [(W, D - 0.42), (c + e, D - 0.42)], [(c - e, D - 0.42), (0, D - 0.42)])]; headgate(g, W, .55, nw, 5.5, n, -1); headgate(g, W, D - .55, nw, 5.5, s, 1)
 def lamp(g, x, z, y=0, ry=0, H=7.): g.at(x, y, z, ry); g.box((-.22, -.1, -.22), (.22, .55, .22), COD, .04); g.sweep([(0, .4, 0), (0, H - 1, 0), (0, H - .2, .4), (0, H, 1.5)], [.1, .08, .065, .05], TEAD, 8); g.box((-.16, H - .07, 1.2), (.16, H + .06, 2.2), WHD, .03); g.box((-.12, H - .09, 1.3), (.12, H - .06, 2.1), 'Paint#e8dfc9', 0); g.pop()
 def flex(g, x, z, y=0, ry=0): g.at(x, y, z, ry); g.lathe((0, 0, 0), (0, 1, 0), [(0, .16), (.05, .16), (.07, .06), (.8, .045), (.84, .02)], [BLK, BLK, COP, COP], 10); g.pop()
 def parked(g, x, z, y=0, ry=0, m=COPD, seed=0):

@@ -30,7 +30,7 @@ def portal(g, W, z, nw=3.7, H=5.5, sign=None, face=1, d=.7):
     c = W / 2; [g.box((c + s * (nw + .65) - .65, -.2, z - d), (c + s * (nw + .65) + .65, H + .9, z + d), WT, .09) for s in (-1, 1)]; [g.box((c + s * (nw + .65) - .71, y, z - d - .06), (c + s * (nw + .65) + .71, y + .36, z + d + .06), ST, .04) for s in (-1, 1) for y in (.3, H - .9)]; g.box((c - nw - 1.36, H, z - d * .92), (c + nw + 1.36, H + 1.1, z + d * .92), BK, .07); g.box((c - nw - 1.45, H + 1.08, z - d - .1), (c + nw + 1.45, H + 1.34, z + d + .1), STD, .04)
     if sign: q = z + face * (d * .92 + .05); g.box((c - 1.8, H + .2, min(z, q)), (c + 1.8, H + .92, max(z, q)), DK, .03); g.decal(sign, (c, H + .56, q), 3.1 if sign == 'gate' else 2.4, .62, 'Decal#ffffff', 's' if face > 0 else 'n')
 def ends(g, p, n, s, fn=bw, nw=3.7, **k):
-    W, D = p.W, p.D; c = W / 2; e = nw + 1.3; [run(g, q, 4., fn, **k) for q in ([(0, 0), (c - e, 0)], [(c + e, 0), (W, 0)], [(W, D), (c + e, D)], [(c - e, D), (0, D)])]; portal(g, W, .75, nw, 5.5, n, -1); portal(g, W, D - .75, nw, 5.5, s, 1)
+    W, D = p.W, p.D; c = W / 2; e = nw + 1.3; [run(g, q, 4., fn, **k) for q in ([(0, 0.85), (c - e, 0.85)], [(c + e, 0.85), (W, 0.85)], [(W, D - 0.85), (c + e, D - 0.85)], [(c - e, D - 0.85), (0, D - 0.85)])]; portal(g, W, .75, nw, 5.5, n, -1); portal(g, W, D - .75, nw, 5.5, s, 1)
 def lamp(g, x, y, z, s=1.): g.box((x - .3 * s, y, z - .1 * s), (x + .3 * s, y + .22 * s, z + .1 * s), DK, .02); g.box((x - .26 * s, y - .02, z - .12 * s), (x + .26 * s, y + .15 * s, z + .12 * s), 'Lamp#e8ece6', .01)
 # ---------- 掩體與道具 ----------
 def fixture(g, r, i=0):

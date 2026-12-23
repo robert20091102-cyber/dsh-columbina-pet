@@ -1,0 +1,71 @@
+"""01 北渠舊泵站外圍路段：舊白瓷磚、灰藍鑄鐵、褪色黃銅、刷到半截的橘漆。首領房另由 art/pump 提供。"""
+import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'lib')]
+from parts import *
+F = {"id": "pump", "name": "北渠舊泵站", "size": [48, 46], "p": [24, 39], "out": [7, 40], "e": [[24, 7]]}
+SIZE = dict(D=(16, 18), C=(28, 64), B=(34, 80), B2=(34, 80), A=(24, 72)); ZR = 47.2   # 首領房南牆外面 z=47.0，留 0.2 m 不重疊
+OFF = dict(D=(16, 47.2), C=(10, 65.2), B=(7, 129.2), B2=(7, 129.2), A=(12, 209.2))
+TI, TIL, TID = 'Conc#d3d1c6', 'Conc#e2e0d6', 'Conc#b2b1a7'; CO, COL_, COD, COX = 'Conc#a7aaa4', 'Conc#b8bab3', 'Conc#8f938e', 'Conc#777c7b'; SO, SOL, SOD = 'Stone#a7aaa4', 'Stone#b6b8b1', 'Stone#989c97'; CI, CIL, CID = 'Paint#54717a', 'Paint#6e8b93', 'Paint#3b525a'; BR, BRD = 'Metal#a8935f', 'Metal#7d6d48'; OR, ORD = 'Paint#c4814f', 'Paint#a26940'; IR, IRL, IRD = 'Metal#768288', 'Metal#929da1', 'Metal#525d62'; FL, FLL, FLD, FLX = 'Deck#a3a59e', 'Deck#b1b3ab', 'Deck#878a85', 'Deck#6c716f'; MUD, MUDL, MUDD = 'Deck#958c7b', 'Deck#a49b89', 'Deck#7d7567'; YEL = BR
+WC = (CI, TID, ORD); ZW = .8   # 端牆內縮，背面不侵入隔壁段
+def setup(T, extra=()):
+    n = lambda t, w=230: (w, 60, d_text(t, '#e4e6df', bold=2, pad=.08)); q = lambda t: (110, 110, d_text(t, '#35474d', '#d3d1c6', .1, 2, .1))
+    I = BASE + [('gate', *n('北渠舊泵站', 300)), ('filter', *n('過濾間')), ('sand', *n('沉砂池')), ('levee', *n('堤上換管線', 260)), ('canal', *n('退水渠', 200)), ('wash', *n('洗靴槽')), ('n1', *q('一')), ('n2', *q('二')), ('n3', *q('三')), ('n4', *q('四')), ('level', 60, 300, d_text('三\n二\n一\n〇', '#35474d', '#e2e0d6', .1, 1, .08)), ('fix', 200, 150, d_text('今日修 二號泵\n值班 小葉\n管箍 換新 三只', '#35474d', '#e2e0d6', .08, 0, .05)), ('warn', 200, 90, d_text('洩水中 勿下渠', '#8a5230', '#e2e0d6', .08, 1, .08))]
+    library(T, ['Paint', 'Deck', 'DeckWet', 'Metal', 'Cloth', 'Rubber', 'LeafD', 'Conc', 'Stone', 'Wood', 'City', 'Glass', 'Net'] + list(extra), decal_atlas(T, I), sky('#7899a8', '#cddadb', '#eaeee9', seed=101, cover=.66, low='#a7b5b5'))
+def tilewall(g, L, i=0, H=3.6, drop=.4, hp=0):
+    """白瓷磚牆：混凝土勒腳、大片瓷磚、鑄鐵壓頂；hp>0 為半截橘漆高度。"""
+    m = L / 2; g.box((-m + .01, -drop, -.7), (m - .01, H - .25, -.2), COX, 0); g.box((-m, -drop, -.26), (m, .4, .0), COD, .03); k = max(1, round(L / 1.4)); w = L / k; r = max(2, round((H - .7) / 1.05)); hh = (H - .72) / r
+    for a in range(k):
+        for b in range(r): c = (a * 7 + b * 5 + i * 3) % 17; g.box((-m + w * a + .015, .42 + hh * b + .015, -.22), (-m + w * (a + 1) - .015, .42 + hh * (b + 1) - .015, -.05 - .012 * (c % 3)), shade({4: TID, 9: COL_}.get(c, TIL if c % 5 == 0 else TI), .95 + .025 * (c % 4)), .012)
+    g.box((-m, H - .3, -.78), (m, H, .05), CI, .04); g.box((-m - .11, -drop, -.3), (-m + .11, H - .02, .06), CID, .03); hp and i % 2 == 0 and g.box((-m + .2, .42, -.06), (-m + L * .55, hp, -.03), OR, .0)
+    i % 4 == 2 and g.decal('streak', (0, H - .9, -.035), 1.0, 1.0)
+def revet(g, L, i=0, H=6.4, drop=.4):
+    """渠堤護坡：直立勒腳、斜砌石面、堤頂。"""
+    m = L / 2; g.box((-m, -drop, -.5), (m, 1.0, .0), COD, .05); P = lambda x: [(x, .95, -.12), (x, 3.5, -1.7), (x, 3.55, -2.5), (x, H, -4.2), (x, H, -9), (x, -.4, -9)]
+    g.loft([P(-m), P(m)][::-1], [SO, COD, SO, 'LeafD#8b8f78', COX, COX]); k = max(1, round(L / 1.9)); w = L / k
+    for (y0, z0), (y1, z1), row in (((1.0, -.1), (3.45, -1.62), 3), ((3.62, -2.48), (H - .1, -4.1), 3)):
+        n = math.hypot(y1 - y0, z1 - z0); up = ((y1 - y0) / n, (z1 - z0) / n)
+        for b in range(row):
+            for a in range(k):
+                c = (a * 5 + b * 3 + i * 7) % 13
+                if c in (2, 8): continue
+                s = n / row; y, z = y0 + up[0] * s * (b + .5), z0 + up[1] * s * (b + .5); g.beam((-m + w * a + .03, y, z), (-m + w * (a + 1) - .03, y, z), s - .06, .1 + .05 * (c % 3), shade((SO, SOL, SOD)[c % 3], .97 + .02 * (c % 4)), .02, (0, -up[1], up[0]))
+    g.box((-m, .96, -.56), (m, 1.14, .05), COL_, .03); g.box((-m, H - .05, -4.7), (m, H + .16, -3.95), COL_, .04); i % 3 == 1 and g.cyl((0, .62, -.4), (0, .62, .12), .26, CID, 12, .02)
+def rail(g, L, i=0, drop=.3, H=1.15, m=CI):
+    a = L / 2; g.box((-a, -drop, -.26), (a, .2, .0), shade(COL_, .95 + .04 * (i % 2)), .03); [g.cyl((-a + b * L, .15, -.13), (-a + b * L, H, -.13), .05, CID, 8) for b in (.02, .5, .98)]; [g.cyl((-a, y, -.13), (a, y, -.13), .045, m, 8, caps=(False, False)) for y in (.62, H)]
+def portal(g, W, z, nw=3.7, H=5.5, sign=None, face=1, d=.6):
+    c = W / 2; [g.box((c + s * (nw + .5) - .5, -.2, z - d), (c + s * (nw + .5) + .5, H + .8, z + d), TIL, .08) for s in (-1, 1)]; [g.box((c + s * (nw + .5) - .56, y, z - d - .05), (c + s * (nw + .5) + .56, y + h, z + d + .05), m, .04) for s in (-1, 1) for y, h, m in ((0, .5, COX), (H - .5, .3, BRD))]; g.box((c - nw - 1.1, H, z - d * .85), (c + nw + 1.1, H + 1.0, z + d * .85), CI, .06); g.box((c - nw - 1.35, H + .98, z - d - .2), (c + nw + 1.35, H + 1.25, z + d + .2), COD, .04)
+    if sign: q = z + face * (d * .85 + .05); g.box((c - 1.8, H + .14, min(z, q)), (c + 1.8, H + .86, max(z, q)), CID, .03); g.decal(sign, (c, H + .5, q), 3.0 if sign == 'gate' else 2.4, .6, 'Decal#ffffff', 's' if face > 0 else 'n')
+def ends(g, p, n, s, fn=tilewall, nw=3.7, **k):
+    W, D = p.W, p.D; c = W / 2; e = nw + 1.; [run(g, q, 4., fn, **k) for q in ([(0, ZW), (c - e, ZW)], [(c + e, ZW), (W, ZW)], [(W, D - ZW), (c + e, D - ZW)], [(c - e, D - ZW), (0, D - ZW)])]; portal(g, W, .65, nw, 5.5, n, -1); portal(g, W, D - .65, nw, 5.5, s, 1)
+def lamp(g, x, y, z, s=1.): g.lathe((x, y, z), (0, -1, 0), [(0, .05), (.06, .1 * s), (.2 * s, .3 * s)], CID, 12, (True, False)); g.lathe((x, y - .16 * s, z), (0, -1, 0), [(0, .13 * s), (.08 * s, .13 * s)], 'LampWarm#f0d9a8', 10)
+def flange(g, p, ax, r, m=CID, t=.16): ax = V(ax).normalized(); q = V(p); g.cyl(tuple(q - ax * t), tuple(q + ax * t), r * 1.18, m, 24, .03); u = ax.cross(V((0, 1, 0)) if abs(ax.y) < .9 else V((1, 0, 0))).normalized(); w = ax.cross(u); [g.cyl(tuple(q + (u * math.cos(a) + w * math.sin(a)) * r * 1.09 - ax * (t + .06)), tuple(q + (u * math.cos(a) + w * math.sin(a)) * r * 1.09 + ax * (t + .06)), .05 * r, IRD, 6) for a in np.arange(0, 6.2, .524)]
+def clampnew(g, p, ax, r): flange(g, p, ax, r * .97, BR, .22)
+def bigpipe(g, pts, r, m=CI, sup=None): g.sweep([V(q) for q in pts], r, m, 20)
+def valve(g, x, z, y=0, ry=0, s=1.): g.at(x, y, z, ry); g.cyl((-.6 * s, .55 * s, 0), (.6 * s, .55 * s, 0), .3 * s, CI, 14, .02); [g.cyl((q * .6 * s - .05, .55 * s, 0), (q * .6 * s + .05, .55 * s, 0), .42 * s, CID, 14, .01) for q in (-1, 1)]; g.cyl((0, .55 * s, 0), (0, 1.35 * s, 0), .09 * s, IRD, 8); g.ring((0, 1.3 * s, 0), (0, 1, 0), .3 * s, .4 * s, .07 * s, OR, 18); [g.beam((-.33 * s * math.cos(a), 1.34 * s, -.33 * s * math.sin(a)), (.33 * s * math.cos(a), 1.34 * s, .33 * s * math.sin(a)), .05, .05, ORD) for a in (0, 1.05, 2.1)]; g.box((-.75 * s, 0, -.3 * s), (.75 * s, .22 * s, .3 * s), COD, .03); g.pop()
+def pumpcart(g, x, z, y=0, ry=0): g.at(x, y, z, ry); g.box((-.95, .3, -.45), (.95, .42, .45), CID, .02); [g.cyl((a, .22, s * .52), (a, .22, s * .42), .22, 'Rubber#2f3437', 12, .02) for a in (-.6, .6) for s in (-1, 1)]; g.cyl((-.7, .75, 0), (.1, .75, 0), .3, CIL, 16, .03); g.lathe((.3, .78, 0), (1, 0, 0), [(0, .36), (.1, .4), (.3, .4), (.4, .3)], OR, 16); g.box((-.5, 1.02, -.12), (-.1, 1.16, .12), TID, .02); g.pop()
+def rack(g, x, z, y=0, ry=0): g.at(x, y, z, ry); [g.box((a - .05, 0, -.42), (a + .05, 1.5, .42), CI, .015) for a in (-1.47, 0, 1.47)]; [g.box((-1.5, h, -.45), (1.5, h + .07, .45), CID, .01) for h in (.2, .85, 1.46)]; [g.cyl((-1.3 + .52 * k, .27 + .65 * j, -.36), (-1.3 + .52 * k, .27 + .65 * j + .3 + .1 * ((k + j) % 2), -.36 + .0), .17, (CIL, BR, TID, OR)[(k * 2 + j) % 4], 12, .02) if (k + j) % 3 else g.box((-1.42 + .52 * k, .27 + .65 * j, -.3), (-1.06 + .52 * k, .55 + .65 * j, .25), (ORD, CI, TID)[(k + j) % 3], .02) for k in range(6) for j in range(2)]; g.pop()
+def scenery(p, o, lod=1):
+    SW = shared(p); T = lambda f: (lambda g: (g.push(tr(-o[0], 0, -o[1])), f(g), g.pop(), g)[-1])(G())
+    PX = 47.5   # 地標：牆外大彎管，沿堤一路進泵房
+    def pipe(g):
+        r = 1.5; bigpipe(g, [(PX + 2, 7.4, 300), (PX + 2, 7.4, 214)] + [(PX + 2 - 2 * math.sin(t), 7.4, 214 - 2 * t) for t in np.linspace(.2, 1.5, 4)] + [(PX, 7.4, 206), (PX, 7.4, 78)], r); A = [(PX, 7.4 + 6 * (1 - math.cos(t)), 78 - 6 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 8)]; bigpipe(g, A + [(PX, 19, 72)], r * 1.02, CIL); B = [(PX, 19 + 6 * math.sin(t), 72 - 6 * (1 - math.cos(t))) for t in np.linspace(0, math.pi / 2, 8)]; bigpipe(g, B + [(PX, 25, 60)], r * 1.02, CIL); C = [(PX, 25 - 6 * (1 - math.cos(t)), 60 - 6 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 8)]; bigpipe(g, C + [(PX, 15.6, 54)] + [(PX - 4 * (1 - math.cos(t)), 15.6 - 4 * math.sin(t), 54 - 3 * t) for t in np.linspace(.3, 1.5, 4)], r * 1.02, CI)
+        [flange(g, q, a, r) for q, a in (((PX, 7.4, 78), (0, 0, 1)), ((PX, 13.4, 72), (0, 1, 0)), ((PX, 19, 72), (0, 1, 0)), ((PX, 25, 66), (0, 0, 1)), ((PX, 25, 60), (0, 0, 1)), ((PX, 19, 54), (0, 1, 0)))]; [flange(g, (PX + (2 if z > 212 else 0), 7.4, z), (0, 0, 1), r) for z in np.arange(92, 296, 17)]; clampnew(g, (PX, 7.4, 143), (0, 0, 1), r); [g.box((PX + 2 * (z > 212) - .7, -1, z - .45), (PX + 2 * (z > 212) + .7, 6.0, z + .45), COD, .06) or g.box((PX + 2 * (z > 212) - 1.7, 5.6, z - .6), (PX + 2 * (z > 212) + 1.7, 6.3, z + .6), CO, .06) for z in np.arange(84, 296, 17)]
+        [(g.box((PX - r - .14, 9.3 + 6.4 * k, 71.2), (PX - r + .3, 11.0 + 6.4 * k, 72.8), m, .04), [g.cyl((PX - r - .2, 9.5 + 6.4 * k + 1.3 * a, 71.4 + 1.2 * b), (PX - r + .1, 9.5 + 6.4 * k + 1.3 * a, 71.4 + 1.2 * b), .09, BRD, 6) for a in (0, 1) for b in (0, 1)]) for k, m in ((0, OR), (1, TID))]; [g.beam((PX + s * 3.4, -1, 72), (PX, 13.4, 72), .4, .4, CID, .04) for s in (-1, 1)]; g.beam((PX - 1.9, 6, 72), (PX + 1.9, 6, 72), .3, .3, CID)
+    p.put(T(pipe), 'Landmark_BendPipe', SW, grad=(4, 26, .88, 1.05))
+    def ph(g):   # 房間代用外觀：真正首領房載入時隱藏整個群組
+        g.box((-.95, -.3, 46.5), (18.6, 13.9, 47.0), CO, .05); g.box((29.4, -.3, 46.5), (48.95, 13.9, 47.0), CO, .05); g.box((18.5, 5, 46.5), (29.5, 13.9, 47.0), CO, .05); g.box((-.95, 0, -.5), (-.5, 13.9, 46.6), COD, 0); g.box((48.5, 0, -.5), (48.95, 13.9, 46.6), COD, 0); g.box((-1.4, 13.8, -1), (49.4, 14.3, 47.4), CI, .1); [g.box((x - .3, -.3, 46.9), (x + .3, 13.8, 47.12), CI, .03) for x in (0, 9.6, 38.4, 48)]; [g.box((a + .06, y0, 46.95), (b - .06, y0 + 1.34, 47.05), shade((TI, TIL, TID)[(int(a) + k) % 3 if (int(a) * 3 + k) % 7 == 0 else k % 2], .97), .02) for a, b in ((.3, 4.9), (4.9, 9.3), (9.9, 14.1), (14.1, 18.3), (29.7, 34), (34, 38.1), (38.7, 43.2), (43.2, 47.7)) for k, y0 in enumerate((5.4, 10.5, 11.9))]
+        for x in (2.2, 11.8, 31, 40.6): g.box((x - .14, 7.36, 46.95), (x + 5.34, 10.24, 47.1), CID, .02); g.box((x, 7.5, 47.02), (x + 5.2, 10.1, 47.13), 'City#c4d3d4', 0); [g.box((x + 1.3 * k - .05, 7.5, 47.1), (x + 1.3 * k + .05, 10.1, 47.17), CID, 0) for k in range(1, 4)]
+        g.box((18.4, -.3, 46.2), (20.62, 5.2, 47.06), COD, .04); g.box((27.38, -.3, 46.2), (28.2, 5.2, 47.06), COD, .04); g.box((20.62, -.06, 46.3), (27.38, 5.0, 46.6), CIL, 0); [g.box((20.62, .1 + .245 * k, 46.55), (27.38, .29 + .245 * k, 46.68), shade(CIL, .96 + .06 * (k % 2)), .02) for k in range(20)]; g.box((20.62, .02, 46.5), (27.38, .5, 46.76), OR, .02)
+        # 窺窗與裡面的白錶輪廓
+        g.box((28.2, -.3, 46.4), (29.4, 1.0, 47.05), TI, .03); g.box((28.2, 3.4, 46.4), (31.0, 5.2, 47.05), TI, .03); g.box((28.1, .94, 46.3), (31.0, 1.1, 47.16), BRD, .02); g.box((28.2, 1.0, 45.6), (31, 3.4, 45.7), 'City#6f8890', 0); g.lathe((29.4, 2.3, 45.75), (0, 0, 1), [(0, .78), (.1, .78), (.1, .66), (.05, .01)], [CID, CID, 'Conc#eeece2'], 28); [g.box((29.4 + .55 * math.cos(a) - .03, 2.3 + .55 * math.sin(a) - .03, 45.8), (29.4 + .55 * math.cos(a) + .03, 2.3 + .55 * math.sin(a) + .03, 45.83), 'Paint#2f383c', 0) for a in np.arange(-.8, 4.1, .54)]; g.beam((29.4, 2.3, 45.84), (29.05, 2.62, 45.84), .05, .02, 'Paint#2f383c')
+    if 'RoomProxy' not in p.g: p.group('RoomProxy', SW)
+    p.put(T(ph), 'RoomProxy_PumpHouse', 'RoomProxy', grad=(0, 14, .86, 1.04)); g = G(); g.push(tr(-o[0], 0, -o[1]))
+    hol = [rect(12.05, 209.3, 35.95, 281.1), rect(7.1, 129.4, 40.9, 209.1), rect(10.1, 65.4, 37.9, 129), rect(16.1, 47.3, 31.9, 65.1)]; ground(g, rect(-260, -200, 320, 480), 'LeafD#8c927c', [(blob(x, z, a, b, k), 'LeafD#7d846f') for k, (x, z, a, b) in enumerate(((-60, 100, 40, 80), (120, 220, 50, 80), (-50, 300, 40, 60)))] + [(rect(50.5, 40, 57, 480), 'Conc#a3a49b'), (rect(-20, -200, -13, 480), 'Conc#a3a49b')], y=-.32, holes=hol, step=34); g.tint = []; g.quad([(6, -5, 283), (42, -5, 283), (42, -5, 46), (6, -5, 46)], COX); g.pop(); p.put(g, 'FieldGround', SW)
+    def sheds(g):
+        r = np.random.default_rng(31)
+        for s, x in ((1, -30), (-1, 74)):
+            for k, z in enumerate(np.arange(20, 330, 27)):
+                a = r.random(5); w, l, h = 14 + 6 * a[0], 18 + 5 * a[1], 6 + 5 * a[2]; x1 = x - s * 6 * a[3]; m = ('City#b9beb8', 'City#a9b3b3', 'City#c3c2b6')[k % 3]; g.box((x1 - w / 2, -.5, z - l / 2), (x1 + w / 2, h, z + l / 2), m, 0, 'b'); g.loft([[(x1 - w / 2 - .5, h - .1, zz), (x1 + w / 2 + .5, h - .1, zz), (x1, h + 3, zz)] for zz in (z - l / 2 - .5, z + l / 2 + .5)], 'Conc#7f8d90'); k % 3 == 1 and g.lathe((x1 + s * w * .2, h, z), (0, 1, 0), [(0, 1.0), (9, .8), (9.2, 1.1), (9.8, 1.1)], 'Conc#9c958a', 12)
+        for x, z in ((-14, 96), (62, 178), (-16, 236)): [g.beam((x + a * 2.4, -.4, z + b * 2.4), (x + a * 1.9, 13, z + b * 1.9), .3, .3, CID) for a in (-1, 1) for b in (-1, 1)]; g.lathe((x, 13, z), (0, 1, 0), [(0, 3.3), (5, 3.3), (5.1, 3.5), (6.6, .3)], [CIL, CI, CID], 20); [g.beam((x - 2.1, y, z + b * 2.1), (x + 2.1, y, z + b * 2.1), .2, .2, CID) for y in (4.5, 9) for b in (-1, 1)]
+    p.put(T(sheds), 'WaterworksSheds', SW, grad=(0, 14, .85, 1.04)); town(p, o, lambda x, z: x < -80 or x > 125 or z < -60, Y=-2, R=300, seed=5, pal=('City#aab7b8', 'City#b9c1be', 'City#9caaae', 'City#b7b8ae'), hmax=26, step=26, box=(-300, 350, -250, 420), parent=SW) if False else None
+    g = G(); hills(g, 24 - o[0], 160 - o[1], 250, 46, ['Conc#93a5a8', 'Conc#a3b3b4', 'Conc#b2c0c0'], -4, 56, 9, rough=.6); p.put(g, 'FarHills', SW); skydome(p, (24 - o[0], 0, 150 - o[1]), SW, R=430)
+def done(p): scenery(p, OFF[p.seg]); p.export(); p.save()

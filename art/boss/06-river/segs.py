@@ -5,7 +5,7 @@ def joints(W, D, sp, m=PVJ, t=.04, xs=()): return [(rect(0, z - t, W, z + t), m)
 def ends(g, p, n, s, h=2.6, nw=3.6):
     """南北端牆：接口以外封住。n、s 為額匾名。"""
     W, D = p.W, p.D; c = W / 2; k = nw + 1.1
-    if c - k > .4: [run(g, q, 4., swall, H=h) for q in ([(0, 0), (c - k, 0)], [(c + k, 0), (W, 0)], [(W, D), (c + k, D)], [(c - k, D), (0, D)])]
+    if c - k > .4: [run(g, q, 4., swall, H=h) for q in ([(0, 0.76), (c - k, 0.76)], [(c + k, 0.76), (W, 0.76)], [(W, D - 0.76), (c + k, D - 0.76)], [(c - k, D - 0.76), (0, D - 0.76)])]
     gatepost(g, W, .62, nw, 5.4, n, -1); gatepost(g, W, D - .62, nw, 5.4, s, 1)
 def seal():
     """模擬戰封口：入府橋的一小段，門開著也看不到空白。"""
@@ -53,10 +53,10 @@ def seg_b():
     g = G()   # 兩座水榭
     for z0, z1 in ((61, 77), (25, 41)):
         [g.box((x - .16, 0, z - .16), (x + .16, 4.9, z + .16), RED, .03) for x in (26.4, 38.9) for z in np.linspace(z0 + .5, z1 - .5, 5)]; [g.box((x - .28, 0, z - .28), (x + .28, .3, z + .28), STL, .04) for x in (26.4, 38.9) for z in np.linspace(z0 + .5, z1 - .5, 5)]; [g.box((x - .12, 4.6, z0), (x + .12, 5.05, z1), RDK, .03) for x in (26.4, 38.9)]; [g.box((26.0, 4.95, z - .14), (39.3, 5.35, z + .14), WDK, .03) for z in np.linspace(z0 + .5, z1 - .5, 5)]; hiproof(g, 26, z0, 39.4, z1, 5.35, 3.4, TILE_, 1.2, .8, BRZ, tiles=1.1, n=7); g.box((29.6, 4.7, z1 - .5), (35.4, 5.3, z1 - .3), BRD, .03); g.decal('street' if z0 > 50 else 'fish', (32.5, 5.0, z1 - .3), 2.2 if z0 > 50 else 1.0, .53); [g.box((38.3, .42, z), (38.75, .5, z + 3.4), WOOD, .02) for z in np.linspace(z0 + .8, z1 - 4.3, 4)]; [g.box((38.4, 0, z + e), (38.7, .42, z + e + .12), WDK, .01) for z in np.linspace(z0 + .8, z1 - 4.3, 4) for e in (.3, 2.9)]; lantern(g, 27.0, 3.9, z0 + 4, 1.1); lantern(g, 27.0, 3.9, z1 - 4, 1.1)
-    p.put(g, 'Pavilions', 'Shell', grad=(0, 6, .86, 1.04)); g = G(); run(g, [(W, .8), (W, D - .8)], 2.6, rail, drop=.3); [g.box((a, 0, z - .5), (b, 3.0, z + .1), ST, .04) for a, b in ((0, 15), (25, W)) for z in (D - .1,)]; [run(g, q, 4, swall, H=2.8) for q in ([(0, 0), (15.2, 0)], [(24.8, 0), (W, 0)])]; gatepost(g, W, .62, 3.6, 5.4, 'gatec', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'street', 1); p.put(g, 'Ends_Rail', 'Shell', grad=(0, 4, .85, 1.04))
+    p.put(g, 'Pavilions', 'Shell', grad=(0, 6, .86, 1.04)); g = G(); run(g, [(W, .8), (W, D - .8)], 2.6, rail, drop=.3); [g.box((a, 0, z - .5), (b, 3.0, z + .1), ST, .04) for a, b in ((0, 15), (25, W)) for z in (D - .12,)]; [run(g, q, 4, swall, H=2.8) for q in ([(0, .76), (15.2, .76)], [(24.8, .76), (W, .76)])]; gatepost(g, W, .62, 3.6, 5.4, 'gatec', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'street', 1); p.put(g, 'Ends_Rail', 'Shell', grad=(0, 4, .85, 1.04))
     g = G(); r = np.random.default_rng(9); z = 98.; k = 0   # 西側臨街店屋
     while z > 6:
-        w = 7.5 + 3 * r.random(); y = one(h, 5, z - w / 2); house(g, -3.6, z - w / 2, w, 6.2, 3.6 + (2.6 if k % 3 == 1 else 0), min(one(h, 5, z), one(h, 5, z - w)) - .02, 90, ('Conc#d0c8b5', 'Conc#c2b8a2', 'Conc#d8d1c0')[k % 3], (TILE_, 'Paint#667071')[k % 2], (RDK, WDK, RED)[k % 3], k + 3, .8, tiles=.9 if k % 2 == 0 else 0)
+        w = min(7.5 + 3 * r.random(), z - .6); y = one(h, 5, z - w / 2); house(g, -3.6, z - w / 2, w, 6.2, 3.6 + (2.6 if k % 3 == 1 else 0), min(one(h, 5, z), one(h, 5, z - w)) - .02, 90, ('Conc#d0c8b5', 'Conc#c2b8a2', 'Conc#d8d1c0')[k % 3], (TILE_, 'Paint#667071')[k % 2], (RDK, WDK, RED)[k % 3], k + 3, .8, tiles=.9 if k % 2 == 0 else 0)
         if k % 2 == 0: yy = y + 2.5; g.quad([(-.5, yy + .5, z - 1), (-.5, yy + .5, z - w + 1), (1.0, yy, z - w + 1), (1.0, yy, z - 1)], ('Cloth#a9785f', 'Cloth#8c9a94', 'Cloth#b8a883')[k // 2 % 3]); [g.beam((.95, yy - .02, q), (.0, yy - .7, q), .05, .05, WDK) for q in (z - 1.1, z - w + 1.1)]
         z -= w + .5; k += 1
     p.put(g, 'ShopHouses', 'Shell', grad=(0, 6, .86, 1.04)); g = G(); run(g, [(0, 101), (0, 1)], 4, lambda g, L, i=0: g.box((-L / 2, -.3, -.5), (L / 2, .22, -.1), STD, .03), h); p.put(g, 'HouseCurb', 'Shell'); g = G(); H2 = lambda z: one(h, 5, z)
@@ -86,7 +86,7 @@ def seg_b2():
     p.put(g, 'DamBlock', 'Shell', grad=(-3, 7, .84, 1.04)); g = G()
     for a, b in ((D, Z1 + .6), (Z0 - .6, 0)):   # 兩端露天引道的側牆與上方坪頂
         run(g, [(X0, a), (X0, b)], 3.6, wall, H=.9, y0=-3.3); run(g, [(X1, b), (X1, a)], 3.6, wall, H=.9, y0=-3.3); [g.box((x - .12 if s > 0 else x - .75, .86, min(a, b)), (x + .75 if s > 0 else x + .12, 1.06, max(a, b)), STL, .03) for x, s in ((X0, -1), (X1, 1))]; [ground(g, rect(u, min(a, b), v, max(a, b)), PVD, joints(W, D, 5), step=4, y=.0) for u, v in ((-.4, X0 - .7), (X1 + .7, W + .4))]; g.tint = []
-    [run(g, q, 4, swall, H=2.4) for q in ([(0, D), (0, Z1 + 1)], [(0, Z0 - 1), (0, 0)], [(W, 0), (W, Z0 - 1)], [(W, Z1 + 1), (W, D)], [(X1 + .7, D), (24.8, D)], [(W, D), (X1, D)], [(X0, D), (0, D)], [(15.2, D), (X0 - .7, D)], [(0, 0), (15.2, 0)], [(24.8, 0), (W, 0)])]; gatepost(g, W, .62, 3.6, 5.4, 'gatec', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'cul', 1); p.put(g, 'Approach_Walls', 'Shell', grad=(-3, 3, .84, 1.04))
+    [run(g, q, 4, swall, H=2.4) for q in ([(0, D), (0, Z1 + 1)], [(0, Z0 - 1), (0, 0)], [(W, 0), (W, Z0 - 1)], [(W, Z1 + 1), (W, D)], [(X1 + .7, D - .76), (24.8, D - .76)], [(W, D - .76), (X1, D - .76)], [(X0, D - .76), (0, D - .76)], [(15.2, D - .76), (X0 - .7, D - .76)], [(0, .76), (15.2, .76)], [(24.8, .76), (W, .76)])]; gatepost(g, W, .62, 3.6, 5.4, 'gatec', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'cul', 1); p.put(g, 'Approach_Walls', 'Shell', grad=(-3, 3, .84, 1.04))
     g = G(); H2 = lambda z: one(h, 20, z); [stack(g, x, z, H2(z), k, r_, (WOOD, WDL, 'Wood#7a6250')) for k, (x, z, r_) in enumerate(((13.4, 66, 82), (25.6, 56.4, 8), (14, 49.6, 6), (26.4, 35.6, 84)))]
     for x, z in ((25.8, 73.4), (13.2, 30.4)): y = H2(z); g.box((x - 1.4, y - .1, z - .7), (x + 1.4, y + .7, z + .7), STD, .05); g.cyl((x - 1.0, y + 1.1, z), (x + 1.0, y + 1.1, z), .42, BRZ, 16, .04); [g.box((x + s * 1.15 - .1, y + .6, z - .4), (x + s * 1.15 + .1, y + 1.6, z + .4), RED, .03) for s in (-1, 1)]
     for z in (24, 47, 76):   # 西牆檢修閥與水尺
@@ -106,7 +106,7 @@ def seg_a():
         for s in (-1, 1): [boulder(g, x + (Wd * .5) * s * math.sin(math.radians(ry)) + a * math.cos(math.radians(ry)), -1.75, z + (Wd * .5) * s * math.cos(math.radians(ry)) - a * math.sin(math.radians(ry)), 1.5, .42, .9, SAND.replace('Deck', 'Stone'), int(a * 3) + 40 + s, 8, 3) for a in (-L * .28, 0, L * .27)]
         p.put(g, f'StrandedBarge_{i}', 'Props', grad=(-2, 3, .82, 1.05))
     barge(14.8, 56, 92, 25, 7.0, 1, 4); barge(28.6, 31, 84, 24, 7.0, 2, -5)
-    g = G(); run(g, [(0, D), (0, 0)], 4.2, swall, H=2.8, drop=.4); [run(g, q, 4, swall, H=2.4) for q in ([(W, D), (23.8, D)], [(14.2, D), (0, D)], [(0, 0), (14.2, 0)], [(23.8, 0), (W, 0)])]; gatepost(g, W, .62, 3.6, 5.4, 'street', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'beach', 1); p.put(g, 'Walls', 'Shell', grad=(-1, 4, .85, 1.04))
+    g = G(); run(g, [(0, D), (0, 0)], 4.2, swall, H=2.8, drop=.4); [run(g, q, 4, swall, H=2.4) for q in ([(W, D - .76), (23.8, D - .76)], [(14.2, D - .76), (0, D - .76)], [(0, .76), (14.2, .76)], [(23.8, .76), (W, .76)])]; gatepost(g, W, .62, 3.6, 5.4, 'street', -1); gatepost(g, W, D - .62, 3.6, 5.4, 'beach', 1); p.put(g, 'Walls', 'Shell', grad=(-1, 4, .85, 1.04))
     g = G(); zz = list(np.arange(1.2, D, 3.05)); [pile(g, W - .1 + .12 * (i % 3), z, -3, one(h, 20, z) + 1.0 + .14 * (i % 4), .17, one(h, 20, z) + .25) for i, z in enumerate(zz)]
     for a, b in zip(zz, zz[1:]): ya, yb = one(h, 20, a) + .8, one(h, 20, b) + .8; g.sweep([(W, ya, a), (W, (ya + yb) / 2 - .16, (a + b) / 2), (W, yb, b)], .045, ROPE, 6, False); g.sweep([(W, ya - .4, a), (W, (ya + yb) / 2 - .52, (a + b) / 2), (W, yb - .4, b)], .035, ROPE, 5, False)
     p.put(g, 'MooringLine_East', 'Shell'); g = G(); H2 = lambda z: one(h, 20, z); ho = lambda x, z: -.14 - smooth(49, 60, x + OFF['A'][0]) * 2.2

@@ -28,7 +28,7 @@ def portal(g, W, z, nw=3.7, H=5.5, sign=None, face=1, d=.7):
     c = W / 2; [g.box((c + s * (nw + .6) - .6, -.2, z - d), (c + s * (nw + .6) + .6, H + .9, z + d), ST, .07) for s in (-1, 1)]; [g.box((c + s * (nw + .6) - .66, y, z - d - .05), (c + s * (nw + .6) + .66, y + .26, z + d + .05), RU, .03) for s in (-1, 1) for y in (.5, H - .8)]; g.box((c - nw - 1.3, H, z - d * .9), (c + nw + 1.3, H + 1.0, z + d * .9), STL, .06); g.box((c - nw - 1.4, H + .98, z - d - .1), (c + nw + 1.4, H + 1.2, z + d + .1), STD, .04)
     if sign: q = z + face * (d * .9 + .05); g.box((c - 1.7, H + .16, min(z, q)), (c + 1.7, H + .84, max(z, q)), STD, .03); g.decal(sign, (c, H + .5, q), 2.4 if sign != 'gate' else 3.2, .58, 'Decal#ffffff', 's' if face > 0 else 'n')
 def ends(g, p, n, s, fn=blast, nw=3.7, **k):
-    W, D = p.W, p.D; c = W / 2; e = nw + 1.2; [run(g, q, 4., fn, **k) for q in ([(0, 0), (c - e, 0)], [(c + e, 0), (W, 0)], [(W, D), (c + e, D)], [(c - e, D), (0, D)])]; portal(g, W, .75, nw, 5.5, n, -1); portal(g, W, D - .75, nw, 5.5, s, 1)
+    W, D = p.W, p.D; c = W / 2; e = nw + 1.2; [run(g, q, 4., fn, **k) for q in ([(0, 1.2), (c - e, 1.2)], [(c + e, 1.2), (W, 1.2)], [(W, D - 1.2), (c + e, D - 1.2)], [(c - e, D - 1.2), (0, D - 1.2)])]; portal(g, W, 1.05, nw, 5.5, n, -1); portal(g, W, D - 1.05, nw, 5.5, s, 1)
 # ---------- 掩體與道具 ----------
 def press(g, r, i=0):
     """包甲液壓機 4×6×3.2。"""
