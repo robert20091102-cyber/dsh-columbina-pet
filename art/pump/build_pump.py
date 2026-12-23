@@ -17,11 +17,10 @@ put = lambda g, name, grp, loc=(0, 0, 0), angle=38: g.build(name, COL, GRP[grp],
 
 # ================= 地面 =================
 def wetness(x, z):
-    """薄水分布 0–1：中央一條不中斷的反光帶，兩側沿排水槽積水，牆角與槽蓋箱旁零星。"""
+    """薄水分布 0–1：中央一條不中斷的反光帶，兩側沿排水槽積水，其餘零星；不沿機座或牆腳加深，免得像畫死的陰影。"""
     H, WW = x.shape; f = lambda s, k, o=5: fbm(H, WW, s, o, k)
-    n = f(6, 3); n2 = f(24, 4); mid = np.exp(-((x - 24 + (n - .5) * 1.6) / 1.75) ** 4) * step(1, 4, z) * step(43, 38, z); side = sum(np.exp(-((x - d) / 1.9) ** 2) for d in DRAIN); corner = np.maximum(np.exp(-np.minimum(x, W - x) / 1.1), np.exp(-np.minimum(z, D - z) / 1.0))
-    near = sum(np.exp(-(np.maximum(np.maximum(r[0] - x, x - r[0] - r[2]), 0) ** 2 + np.maximum(np.maximum(r[1] - z, z - r[1] - r[3]), 0) ** 2) / .9) for r in FIELD['wall'] + FIELD['low'])
-    return np.clip(np.maximum(mid * 1.15, step(.5, .62, n * .55 + n2 * .2 + side * .24 + corner * .2 + near * .16)), 0, 1)
+    n = f(6, 3); n2 = f(24, 4); mid = np.exp(-((x - 24 + (n - .5) * 1.6) / 1.75) ** 4) * step(1, 4, z) * step(43, 38, z); side = sum(np.exp(-((x - d) / 1.9) ** 2) for d in DRAIN)
+    return np.clip(np.maximum(mid * 1.15, step(.5, .62, n * .55 + n2 * .2 + side * .24 + .03)), 0, 1)
 STEPS = [((24, 45), (22.0, 38), (21.7, 27), (22.1, 15), (22.6, 4)), ((25.2, 3.5), (26.3, 13), (26.0, 26), (25.6, 43)), ((21.5, 33), (15, 36.2), (7, 40), (1, 40)), ((21.6, 19), (16, 16), (11, 13.8)), ((26.3, 20), (32, 18.6), (37, 16.8)), ((11, 12), (14, 8), (22.5, 3.4))]
 def footprints(sh, ox, oz, px):
     """鞋印遮罩（1＝鞋印），以線段重取樣後左右交錯。"""
