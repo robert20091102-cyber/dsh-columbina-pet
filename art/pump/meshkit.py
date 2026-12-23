@@ -53,8 +53,7 @@ class G:
         F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(prof) - 1) for i in range(n)]
         if caps[0]: F.append(tuple(reversed(range(n))))
         if caps[1]: F.append(tuple(range((len(prof) - 1) * n, len(prof) * n)))
-        vol = sum((prof[j + 1][0] - prof[j][0]) for j in range(len(prof) - 1)); s.add(P, F, mat, closed=all(caps))
-        if not all(caps) and vol < 0: k = len(F); s.f[-k:] = [tuple(reversed(f)) for f in s.f[-k:]]
+        s.add(P, F, mat, closed=all(caps))
     def ring(s, at, axis, r0, r1, h, mat, n=32, c=.008):
         """帶孔圓環（法蘭、錶圈），四面封閉。"""
         at, ax = V(at), V(axis).normalized(); u = ax.cross(V((0, 1, 0)) if abs(ax.y) < .9 else V((1, 0, 0))).normalized(); w = ax.cross(u); L = [(0, r0), (0, r1 - c), (c, r1), (h - c, r1), (h, r1 - c), (h, r0)]
@@ -192,6 +191,8 @@ def atlas(name, objs, size, out, spp=12):
     baked = [o for o in objs]; sel(baked); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', margin_method='FRACTION', margin=3 / size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
     mats = {s.material for o in baked for s in o.material_slots}; res = {}
     for ps, sp_ in (('base', 'sRGB'), ('orm', 'Non-Color'), ('normal', 'Non-Color')):
+        p = os.path.join(out, f'{name}_{ps}.' + ('png' if ps == 'normal' else 'jpg'))
+        if os.environ.get('REUSE') and os.path.exists(p): q = bpy.data.images.load(p); q.colorspace_settings.name = sp_; q.pack(); q.name = f'T_{name}_{ps}'; res[ps] = q; continue
         im = bpy.data.images.new(f'{name}_{ps}', size, size); im.colorspace_settings.name = sp_
         if ps == 'normal': im.generated_color = (.5, .5, 1, 1)
         for m in mats:
@@ -199,10 +200,10 @@ def atlas(name, objs, size, out, spp=12):
             if ps == 'normal': nt.links.new(nt.nodes['PB'].outputs[0], o.inputs[0])
             else: nt.links.new(next(s for s in nt.nodes[a].outputs if s.identifier == b) if ps == 'base' else nt.nodes[q].outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0])
         for i, o in enumerate(baked): sel([o]); bpy.ops.object.bake(type='NORMAL' if ps == 'normal' else 'EMIT', use_clear=i == 0 and ps != 'normal', margin=6)
-        p = os.path.join(out, f'{name}_{ps}.' + ('png' if ps == 'normal' else 'jpg')); im.filepath_raw = p; im.file_format = 'PNG' if ps == 'normal' else 'JPEG'; im.save(quality=90) if ps != 'normal' else im.save()
+        im.filepath_raw = p; im.file_format = 'PNG' if ps == 'normal' else 'JPEG'; im.save(quality=90) if ps != 'normal' else im.save()
         q = bpy.data.images.load(p); q.colorspace_settings.name = sp_; q.pack(); q.name = f'T_{name}_{ps}'; res[ps] = q
         for m in mats: m.node_tree.nodes['TGT'].image = None
         bpy.data.images.remove(im)
-    for m in mats: nt = m.node_tree; nt.nodes.remove(nt.nodes['TGT']); nt.links.new(nt.nodes['PB'].outputs[0], nt.nodes['OUT'].inputs[0])
+    for m in mats: nt = m.node_tree; t = nt.nodes.get('TGT'); t and nt.nodes.remove(t); nt.links.new(nt.nodes['PB'].outputs[0], nt.nodes['OUT'].inputs[0])
     f = pbr('M_' + name, res['base'], res['orm'], res['normal'])
     for o in baked: o.data.materials.clear(); o.data.materials.append(f); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); o.data.update()

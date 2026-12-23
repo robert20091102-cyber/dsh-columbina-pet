@@ -1,0 +1,230 @@
+{
+ "三角面（場景合計，含重複實例）": 165319,
+ "三角面（獨立網格）": 77003,
+ "網格物件／獨立網格": [
+  105,
+  41
+ ],
+ "材質數": 21,
+ "貼圖": [
+  "Machine_base 2048px",
+  "Machine_normal 2048px",
+  "Machine_orm 2048px",
+  "Props_base 2048px",
+  "Props_normal 2048px",
+  "Props_orm 2048px",
+  "Skid_base 2048px",
+  "Skid_normal 2048px",
+  "Skid_orm 2048px",
+  "concrete_base 1024px",
+  "concrete_normal 1024px",
+  "concrete_orm 1024px",
+  "floor_base 2048px",
+  "floor_mark_A_base 1024px",
+  "floor_mark_A_normal 1024px",
+  "floor_mark_A_orm 1024px",
+  "floor_mark_B_base 1024px",
+  "floor_mark_B_normal 1024px",
+  "floor_mark_B_orm 1024px",
+  "floor_normal 2048px",
+  "floor_orm 2048px",
+  "gaugeglass_base 1024px",
+  "gaugeglass_orm 1024px",
+  "paintteal_base 1024px",
+  "paintteal_normal 1024px",
+  "paintteal_orm 1024px",
+  "plaster_base 1024px",
+  "plaster_normal 1024px",
+  "plaster_orm 1024px",
+  "steel_base 1024px",
+  "steel_normal 1024px",
+  "steel_orm 1024px",
+  "tile_base 2048px",
+  "tile_normal 2048px",
+  "tile_orm 2048px"
+ ],
+ "外部貼圖": [],
+ "退化三角面": {},
+ "根節點位置": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "外框": {
+  "Pump_West": {
+   "min_max": [
+    [
+     5.0,
+     -0.02,
+     21.0
+    ],
+    [
+     13.0,
+     3.2,
+     26.0
+    ]
+   ],
+   "符合規格": true
+  },
+  "Pump_East": {
+   "min_max": [
+    [
+     34.0,
+     -0.02,
+     25.0
+    ],
+    [
+     42.0,
+     3.2,
+     30.0
+    ]
+   ],
+   "符合規格": true
+  },
+  "Low_Cover_South": {
+   "min_max": [
+    [
+     15.0,
+     -0.02,
+     31.0
+    ],
+    [
+     20.0,
+     0.95,
+     33.0
+    ]
+   ],
+   "符合規格": true
+  },
+  "Low_Cover_North": {
+   "min_max": [
+    [
+     28.0,
+     -0.02,
+     13.0
+    ],
+    [
+     33.0,
+     0.95,
+     15.0
+    ]
+   ],
+   "符合規格": true
+  }
+ },
+ "地面細部 y 範圍": [
+  -0.012,
+  0.0
+ ],
+ "走道侵入點（y 0.002–3.2）": [
+  0,
+  []
+ ],
+ "3.2 m 以上、12 m 以下的場內物件": {
+  "Crane_Bridge": 10.98,
+  "Crane_Hook": 9.52,
+  "Crane_Trolley": 11.73,
+  "Lamp_Off_0": 10.54,
+  "Lamp_Off_1": 10.54,
+  "Lamp_Off_2": 10.54,
+  "Lamp_Off_3": 10.54,
+  "Lamp_Off_4": 10.54,
+  "Lamp_Off_5": 10.54,
+  "Pump_East_Skid": 3.2,
+  "Pump_West_Skid": 3.2
+ },
+ "屋架最低點": 12.05,
+ "定位點到最近實物（公尺）": {
+  "p": 7.22,
+  "out": 10.64,
+  "A": 8.0,
+  "B": 4.13
+ },
+ "wall 遮擋（射線擋下）": {
+  "西泵東西向": "270/270",
+  "西泵南北向": "270/270",
+  "東泵東西向": "270/270",
+  "東泵南北向": "270/270"
+ },
+ "視線檢查": {
+  "射線": 76160,
+  "看到背面": 1,
+  "背面來源": {
+   "Truss_3": 1
+  },
+  "射出場外（窗）": 1075
+ },
+ "逐物件背面補測": {
+  "看得到的取樣點": 22735,
+  "看到背面": 1,
+  "來源": {
+   "Truss_2": [
+    1,
+    [
+     [
+      26.73,
+      12.2,
+      14.3
+     ]
+    ]
+   ]
+  }
+ },
+ "同平面重疊面（可能閃爍）": {
+  "Column_W5 × Wall_Cap": [
+   1,
+   [
+    [
+     -0.51,
+     3.05,
+     43.91
+    ]
+   ]
+  ],
+  "Pump_West_Motor_0 × Pump_West_Motor_0": [
+   1,
+   [
+    [
+     7.16,
+     1.86,
+     25.65
+    ]
+   ]
+  ],
+  "South_Shutter × Wall_South": [
+   1,
+   [
+    [
+     22.88,
+     4.19,
+     46.53
+    ]
+   ]
+  ]
+ },
+ "Pivot_Needle": {
+  "軸心（場地座標）": [
+   24.0,
+   5.5,
+   -0.02
+  ],
+  "軸心到針尖": 1.0,
+  "獨立節點": true,
+  "軸套與軸心偏差": 0.002
+ },
+ "共用網格": {
+  "Column_N0": 20,
+  "Window_N1": 11,
+  "Drain_0_0": 8,
+  "Truss_0": 8,
+  "Window_N0": 8,
+  "Lamp_Off_0": 6,
+  "Pump_West_Motor_0": 4,
+  "Pump_West_Volute_0": 4,
+  "Crane_Runway_W": 2,
+  "Low_Cover_South": 2,
+  "Pump_West_Skid": 2
+ },
+ "檔案 MB": 20.27,
+ "燈光／相機節點": 0
+}

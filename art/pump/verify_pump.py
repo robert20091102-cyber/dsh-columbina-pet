@@ -42,6 +42,18 @@ for e in eyes:
         if h[0] is None: miss += 1
         elif h[1].dot(Vector(q)) > 1e-4 and not dbl[S[h[2]]]: back += 1; o = str(own[S[h[2]]]); who[o] = who.get(o, 0) + 1
 R['視線檢查'] = {'射線': tot, '看到背面': back, '背面來源': who, '射出場外（窗）': miss}
+# 小零件補測：每個物件各取 300 個表面點，從隨機站位瞄準；先被別的東西擋住就不計
+tgt = {}; seen = 0; ey = np.array(eyes)
+for o in sorted(set(own)):
+    c = np.where((own == o) & ~alpha)[0]
+    if not len(c): continue
+    pick = rng.choice(c, 300, p=area[c] / area[c].sum() * .5 + .5 / len(c)); uv = rng.random((300, 2)); ff = uv.sum(1) > 1; uv[ff] = 1 - uv[ff]; pp = A[pick] + (B - A)[pick] * uv[:, :1] + (C - A)[pick] * uv[:, 1:]; e_ = ey[rng.integers(0, len(ey), 300)]
+    for e, q in zip(e_, pp):
+        d = Vector(q - e).normalized(); h = ray(e, d, 200)
+        if h[0] is None or own[S[h[2]]] != o: continue
+        seen += 1
+        if h[1].dot(d) > 1e-4 and not dbl[S[h[2]]]: tgt.setdefault(str(o), []).append([round(float(x), 2) for x in h[0]])
+R['逐物件背面補測'] = {'看得到的取樣點': seen, '看到背面': sum(map(len, tgt.values())), '來源': {k: [len(x), x[:2]] for k, x in tgt.items()}}
 # 重疊面：同平面、同朝向、彼此覆蓋（會閃爍）
 key = {}; big = np.where(area > .0004)[0]; pl = np.round(np.column_stack([n[big] * 200, (n[big] * A[big]).sum(1) * 1250])).astype(int)
 for i, kk in zip(big, map(tuple, pl)): key.setdefault(kk, []).append(i)

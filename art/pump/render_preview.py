@@ -9,10 +9,10 @@ def aim(o, at, to): o.location = C(at); o.rotation_euler = (C(to) - C(at)).to_tr
 def light(kind, at, to, col, e, **k):
     d = bpy.data.lights.new(kind, kind); d.color = srgb(col); d.energy = e; [setattr(d, a, b) for a, b in k.items()]; o = bpy.data.objects.new(kind, d); PV.objects.link(o); aim(o, at, to); return o
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*srgb('#8fa5b8'), 1); bg.inputs[1].default_value = .8
-beam = light('SPOT', (-31.7, 22.9, -.7), (19, 0, 18), '#b9cede', 260000, spot_size=math.radians(9.5), spot_blend=.05, shadow_soft_size=.12)  # 唯一一束直射光，穿過西側缺玻璃的高窗
-for i, (at, to) in enumerate((((-.3, 8.8, z), (12, 3, z)) for z in (3.6, 10.8, 18, 25.2, 32.4, 40))): light('AREA', at, to, '#a9bdcc', 1040, shape='RECTANGLE', size=5, size_y=2.5)
-for z in (3.6, 10.8, 18, 25.2, 32.4, 40): light('AREA', (48.3, 8.8, z), (36, 3, z), '#a3b4c2', 800, shape='RECTANGLE', size=5, size_y=2.5)
-for x in (4.8, 14.4, 33.6, 43.2): light('AREA', (x, 8.8, -.3), (x, 3, 12), '#a9bdcc', 960, shape='RECTANGLE', size=5, size_y=2.5); light('AREA', (x, 8.8, 46.3), (x, 3, 34), '#a3b4c2', 800, shape='RECTANGLE', size=5, size_y=2.5)
+beam = light('SPOT', (-31.7, 22.9, -.7), (19, 0, 18), '#b9cede', 2600000, spot_size=math.radians(9.5), spot_blend=.05, shadow_soft_size=.12)  # 唯一一束直射光，穿過西側缺玻璃的高窗
+for i, (at, to) in enumerate((((-.3, 8.8, z), (12, 3, z)) for z in (3.6, 10.8, 18, 25.2, 32.4, 40))): light('AREA', at, to, '#a9bdcc', 374, shape='RECTANGLE', size=5, size_y=2.5)
+for z in (3.6, 10.8, 18, 25.2, 32.4, 40): light('AREA', (48.3, 8.8, z), (36, 3, z), '#a3b4c2', 288, shape='RECTANGLE', size=5, size_y=2.5)
+for x in (4.8, 14.4, 33.6, 43.2): light('AREA', (x, 8.8, -.3), (x, 3, 12), '#a9bdcc', 345, shape='RECTANGLE', size=5, size_y=2.5); light('AREA', (x, 8.8, 46.3), (x, 3, 34), '#a3b4c2', 288, shape='RECTANGLE', size=5, size_y=2.5)
 light('SPOT', (-.22, 4.7, 40), (1.6, 0, 40), '#ffb566', 1500, spot_size=math.radians(150), spot_blend=.9, shadow_soft_size=.1); light('POINT', (-1.8, 3.2, 40), (0, 0, 0), '#ffb566', 110, shadow_soft_size=.2)
 VIEWS = {  # 名稱: (位置, 目標, 焦段或正交寬, 寬, 高, 樣本)
  'entry': ((24, 1.65, 39), (24, 2.9, 0), 24, 1600, 900, 96), 'pump': ((14.6, 1.75, 29.8), (9.2, 1.75, 24), 30, 1600, 900, 96), 'plan': ((24, 60, 23), (24, 0, 23), 'o', 1470, 1410, 48),

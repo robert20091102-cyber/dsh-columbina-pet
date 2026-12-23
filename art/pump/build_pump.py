@@ -8,7 +8,7 @@ from meshkit import *
 FIELD = json.loads('{"id":"pump","name":"北渠舊泵站","size":[48,46],"p":[24,39],"out":[7,40],"obj":[[11,13],[37,16]],"e":[[24,7]],"wall":[[5,21,8,5],[34,25,8,5]],"low":[[15,31,5,2],[28,13,5,2]]}')
 W, D = FIELD['size']; TEX = os.path.join(HERE, 'textures'); os.makedirs(TEX, exist_ok=True)
 TEAL, OLD, YEL = '#294247', '#D6D2C1', '#C1964B'; DRAIN = (20.5, 27.5); BX = [0, 9.6, 19.2, 28.8, 38.4, 48]; BZ = [0, 7.2, 14.4, 21.6, 28.8, 36, 44, 46]; FACE = .5  # 牆面退到界外 0.5 m
-FAST = os.environ.get('FAST'); PX = 1024 if FAST else 2048; AP, SPP = (512, 2) if FAST else (2048, 6)  # FAST=1 為低解析預覽
+FAST = os.environ.get('FAST'); PX = 1024 if FAST else 2048; AP, SPP = (512, 2) if FAST else (2048, 6)  # FAST=1 為低解析試做；REUSE=1 沿用已烘好的圖集（主機件造型沒改時）
 if bpy.context.scene.name == 'Scene' and '--keep' not in sys.argv and bpy.app.background: bpy.ops.wm.read_factory_settings(use_empty=True)
 COL = bpy.data.collections.new('PUMP_EXPORT'); bpy.context.scene.collection.children.link(COL)
 ROOT = place('pump_root', None, COL); GRP = {n: place(n, None, COL, ROOT) for n in ('Floor', 'Walls', 'Roof', 'Pump_West', 'Pump_East', 'Low_Covers', 'Gauge', 'Exit', 'Crane', 'Details')}
@@ -39,7 +39,7 @@ def footprints(sh, ox, oz, px):
 def floor_textures():
     N = PX; px = N / 4; n = fbm(N, N, 4, 7, 21); n2 = fbm(N, N, 32, 4, 22); fine = fbm(N, N, 128, 3, 23); y, x = np.mgrid[0:N, 0:N] / px
     j = np.minimum(np.minimum(x % 2, 2 - x % 2), np.minimum(y % 2, 2 - y % 2)); joint = step(.013, .007, j); slab = np.random.default_rng(5).random((2, 2))[(y // 2).astype(int) % 2, (x // 2).astype(int) % 2]
-    agg = step(.7, .8, fine) * .5; crack = step(.012, .0, np.abs(fbm(N, N, 5, 6, 31) - .5)) * step(.56, .7, fbm(N, N, 3, 3, 32)); base = mix(rgb('#6d7472'), rgb('#8b8f87'), n * .7 + slab * .3); base = mix(base, rgb('#a9a89b'), agg * .35); base = base * (.86 + .22 * n2[..., None]); base = mix(base, rgb('#39403f'), joint * .85); base = mix(base, rgb('#3f4443'), crack * .7)
+    agg = step(.7, .8, fine) * .5; crack = step(.012, .0, np.abs(fbm(N, N, 5, 6, 31) - .5)) * step(.56, .7, fbm(N, N, 3, 3, 32)); base = mix(rgb('#6d7472'), rgb('#8b8f87'), n * .28 + slab * .16 + .24); base = mix(base, rgb('#a9a89b'), agg * .35); base = base * (.86 + .22 * n2[..., None]); base = mix(base, rgb('#39403f'), joint * .85); base = mix(base, rgb('#3f4443'), crack * .7)
     h = -joint * .0022 - crack * .0016 + (fine - .5) * .0007 + n2 * .0006; B = save(base, TEX + '/floor_base.jpg', 'sRGB'); Nn = normal(h, px); Ni = save(Nn, TEX + '/floor_normal.png', 'x')
     M = PX; yy, xx = np.mgrid[0:M, 0:M].astype(np.float32); X = (xx + .5) / M * W; Z = (yy + .5) / M * D; wet = wetness(X, Z); r0 = .56 + (fbm(M, M, 40, 4, 8) - .5) * .28; fp = np.zeros((M, M), np.float32)
     f0 = footprints((int(D * 64), int(W * 64)), 0, 0, 64); iy = np.minimum((Z * 64).astype(int), f0.shape[0] - 1); ix = np.minimum((X * 64).astype(int), f0.shape[1] - 1); fp = f0[iy, ix]
@@ -59,8 +59,8 @@ _wl = None
 def floor_tint(x, z):
     """潮濕處底色壓暗（材質吸水，非陰影）。取自低解析濕度圖，頂點色與小塊貼圖一致。"""
     global _wl
-    if _wl is None: yy, xx = np.mgrid[0:256, 0:256].astype(np.float32); w = wetness((xx + .5) / 256 * W, (yy + .5) / 256 * D); from scipy import ndimage as nd; _wl = nd.gaussian_filter(w, 2)
-    return 1 - .36 * _wl[np.clip((np.asarray(z) / D * 256).astype(int), 0, 255), np.clip((np.asarray(x) / W * 256).astype(int), 0, 255)]
+    if _wl is None: yy, xx = np.mgrid[0:256, 0:256].astype(np.float32); w = wetness((xx + .5) / 256 * W, (yy + .5) / 256 * D); from scipy import ndimage as nd; _wl = nd.gaussian_filter(w, 2); _wl = (1 - .36 * _wl) * (.86 + .26 * nd.gaussian_filter(fbm(256, 256, 7, 4, 77), 3))
+    return _wl[np.clip((np.asarray(z) / D * 256).astype(int), 0, 255), np.clip((np.asarray(x) / W * 256).astype(int), 0, 255)]
 def floor_mesh():
     P = {t: (c[0] - 1.5, c[1] - 1.5, c[0] + 1.5, c[1] + 1.5) for t, c in zip('AB', FIELD['obj'])}; g = G(); xs = sorted(set(list(range(W + 1)) + [d + s for d in DRAIN for s in (-.25, .25)] + [p[i] for p in P.values() for i in (0, 2)])); zs = sorted(set(list(range(D + 1)) + [p[i] for p in P.values() for i in (1, 3)]))
     inp = lambda x, z: any(p[0] < x < p[2] and p[1] < z < p[3] for p in P.values()); g.sheet((0, 0, D), (1, 0, 0), (0, 0, -1), xs, [D - z for z in reversed(zs)], lambda u, v: inp(u, D - v) or any(abs(u - d) < .25 for d in DRAIN), 'M_Floor'); o = put(g, 'Floor_Main', 'Floor'); me = o.data; u2 = me.uv_layers.new(name='Unique').data; co = np.array([me.vertices[l.vertex_index].co[:] for l in me.loops]); u2.foreach_set('uv', np.stack([co[:, 0] / W, 1 + co[:, 1] / D], -1).astype(np.float32).ravel())
@@ -151,7 +151,7 @@ def roof():
     for i in range(len(g.f)):
         f = g.f[i]; nn = (g.v[f[1]] - g.v[f[0]]).cross(g.v[f[2]] - g.v[f[0]])
         if (nn.y > 0) == (i < m - 1): g.f[i] = tuple(reversed(f))
-    put(g, 'Roof_Deck', 'Roof', angle=20); g = G(); g.lathe((0, 0, 0), (0, -1, 0), [(0, .05), (.14, .08), (.2, .27), (.36, .3)], F, 20, (True, False)); g.lathe((0, 0, 0), (0, -1, 0), [(.36, .3), (.35, .29), (.21, .255), (.168, .03)], 'M_Cream', 20, (False, False)); g.lathe((0, -.16, 0), (0, -1, 0), [(0, .03), (.06, .045), (.13, .06), (.18, .03)], 'M_LampOff', 12); g.lathe((0, 0, 0), (0, 1, 0), [(0, .012), (1.25, .012)], 'M_Black', 6); lm = None  # 未亮的舊燈
+    put(g, 'Roof_Deck', 'Roof', angle=20); g = G(); g.lathe((0, 0, 0), (0, -1, 0), [(0, .05), (.14, .08), (.2, .27), (.36, .3)], F, 20, (True, False)); g.lathe((0, 0, 0), (0, -1, 0), [(.36, .3), (.35, .29), (.21, .255), (.172, .008)], 'M_Cream', 20, (False, False)); g.lathe((0, -.16, 0), (0, -1, 0), [(0, .03), (.06, .045), (.13, .06), (.18, .03)], 'M_LampOff', 12); g.lathe((0, 0, 0), (0, 1, 0), [(0, .012), (1.25, .012)], 'M_Black', 6); lm = None  # 未亮的舊燈
     for i, (x, z) in enumerate((x, z) for z in (14.4, 28.8) for x in (12, 24, 36)):
         if lm is None: lm = put(g, 'Lamp_Off_0', 'Roof', (x, 10.9, z)).data
         else: place(f'Lamp_Off_{i}', lm, COL, GRP['Roof'], (x, 10.9, z))
@@ -266,7 +266,7 @@ def gauge():
     for i in range(0, 11, 2): f.text(str(i), tuple(pt(A(i / 10), .67, Z + .004)), .2, 'M_Black')
     f.text('流量', (0, -.42, Z + .004), .17, 'M_Black'); f.text('×100 m³/h', (0, -.62, Z + .004), .1, 'M_Black')
     n = G(); a0 = A(0); n.T = rot('Z', 225); k = [(-.3, .05), (-.24, .075), (-.05, .045), (.86, .02), (1.0, .004)]; P = [V((x, s * y, z)) for z in (-.137, -.125) for s in (1, -1) for x, y in (k if s == 1 else k[::-1])]; m = len(k) * 2; n.add(P, [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [((i + 1) % m, i, m + i, m + (i + 1) % m) for i in range(m)], 'M_Needle'); n.lathe((0, 0, -.19), (0, 0, 1), [(0, .035), (.045, .035), (.05, .1), (.075, .1), (.085, .08)], 'M_Black', 24)
-    gl = G(); gl.lathe((0, 0, -.045), (0, 0, 1), [(0, 1.205), (.0001, 0.001)], 'M_GaugeGlass', 72, (False, True)); at = (24, 5.5, -.02); GRP['Gauge'].location = conv(at)
+    gl = G(); gl.lathe((0, 0, -.045), (0, 0, 1), [(0, 1.205), (.0001, .02)], 'M_GaugeGlass', 72, (False, True)); at = (24, 5.5, -.02); GRP['Gauge'].location = conv(at)
     b = put(body, 'Gauge_Body', 'Gauge'); put(f, 'Gauge_Dial', 'Gauge'); nd = put(n, 'Pivot_Needle', 'Gauge'); nd.rotation_euler = (0, math.radians(270 * .16), 0); nd['note'] = '旋轉軸為本地 +Z（glTF）；單位旋轉＝零點，順時針 270 度為滿刻度'
     o = put(gl, 'Gauge_Glass', 'Gauge'); d = o.data.uv_layers['UVMap'].data
     for l in o.data.loops: v = o.data.vertices[l.vertex_index].co; d[l.index].uv = (v.x / 2.42 + .5, v.z / 2.42 + .5)
@@ -281,7 +281,7 @@ def exit_door():
     at = (0, 0, FIELD['out'][1]); GRP['Exit'].location = conv(at); o = put(g, 'Exit_Frame', 'Exit'); h = G(); x0, x1 = -3.6, -.95
     h.box((x0 + .01, -.2, -2.205), (-.0, 0, 2.205), 'M_Concrete', 0); h.add([V((x0, 0, -2.2)), V((x0, 3.7, -2.2)), V((x1, 3.7, -2.2)), V((x1, 0, -2.2))], [(0, 3, 2, 1)], 'M_Tile', False); h.add([V((x0, 0, 2.2)), V((x0, 3.7, 2.2)), V((x1, 3.7, 2.2)), V((x1, 0, 2.2))], [(0, 1, 2, 3)], 'M_Tile', False)
     h.sheet((x0, 0, 2.2), (0, 0, -1), (0, 1, 0), [0, .7, 3.7, 4.4], [0, 2.95, 3.7], lambda u, v: .7 < u < 3.7 and v < 2.95, 'M_Tile', .2, 'M_Concrete', 'M_Concrete'); h.box((x0 - .19, 3.7, -2.39), (x1, 3.91, 2.39), 'M_Concrete', 0); [h.box((x0 - .2, -.21, s * 2.215), (x1, 3.9, s * 2.4), 'M_Concrete', 0) for s in (-1, 1)]; h.box((-3.63, -.19, -2.205), (-3.55, 2.9, 2.205), 'M_Concrete', 0); put(h, 'Exit_Corridor', 'Exit')
-    l = G(); l.lathe((-.49, 4.98, 0), (1, 0, 0), [(0, .09), (.03, .09)], 'M_PaintTeal', 16); l.sweep([(-.47, 4.98, 0), (-.36, 5.06, 0), (-.27, 5.06, 0), (-.22, 5.0, 0), (-.22, 4.9, 0)], .018, 'M_PaintTeal', 8); l.lathe((-.22, 4.92, 0), (0, -1, 0), [(0, .04), (.08, .06), (.12, .19), (.24, .205)], 'M_PaintTeal', 24, (True, False)); l.lathe((-.22, 4.92, 0), (0, -1, 0), [(.24, .205), (.235, .198), (.13, .178), (.085, .03)], 'M_Cream', 24, (False, False)); l.lathe((-.22, 4.86, 0), (0, -1, 0), [(0, .03), (.05, .05), (.11, .065), (.16, .035)], 'M_LampWarm', 16); put(l, 'Exit_Lamp', 'Exit'); return o
+    l = G(); l.lathe((-.49, 4.98, 0), (1, 0, 0), [(0, .09), (.03, .09)], 'M_PaintTeal', 16); l.sweep([(-.47, 4.98, 0), (-.36, 5.06, 0), (-.27, 5.06, 0), (-.22, 5.0, 0), (-.22, 4.9, 0)], .018, 'M_PaintTeal', 8); l.lathe((-.22, 4.92, 0), (0, -1, 0), [(0, .04), (.08, .06), (.12, .19), (.24, .205)], 'M_PaintTeal', 24, (True, False)); l.lathe((-.22, 4.92, 0), (0, -1, 0), [(.24, .205), (.235, .198), (.13, .178), (.08, .008)], 'M_Cream', 24, (False, False)); l.lathe((-.22, 4.86, 0), (0, -1, 0), [(0, .03), (.05, .05), (.11, .065), (.16, .035)], 'M_LampWarm', 16); put(l, 'Exit_Lamp', 'Exit'); return o
 def crane():
     F = 'M_PaintTeal'; g = G(); L = D + .6
     for a, b in (((-.13, 0, 0), (.13, .03, L)), ((-.13, .47, 0), (.13, .5, L)), ((-.012, .02, 0), (.012, .48, L)), ((-.03, .5, 0), (.03, .55, L))): g.box(a, b, F, 0)
@@ -305,7 +305,7 @@ def details():
     put(g, 'North_Pipes', 'Details'); g = G(); x = 21.0  # 值班角：擱板、日誌、搪瓷杯、班表、掛鉤
     g.box((x - .6, 1.02, -.5), (x + .6, 1.06, -.08), 'M_Wood', .008); [g.box((x + s * .45 - .02, .8, -.5), (x + s * .45 + .02, 1.02, -.16), T, .004) for s in (-1, 1)]; g.T = tr(x - .2, 1.06, -.28) @ rot('Y', 8); g.box((-.15, 0, -.1), (.15, .03, .1), 'M_Black', .004); g.box((-.143, .004, -.094), (.147, .026, .097), 'M_Cream', .002); g.T = Matrix.Identity(4); g.sweep([(x + .02, 1.068, -.2), (x + .17, 1.068, -.25)], .005, 'M_Yellow', 6)
     g.lathe((x + .36, 1.06, -.27), (0, 1, 0), [(0, .038), (.004, .042), (.09, .044)], 'M_Cream', 20, (True, False)); g.lathe((x + .36, 1.06, -.27), (0, 1, 0), [(.09, .041), (.075, .0405)], 'M_Black', 20, (False, True)); g.sweep([(x + .402, 1.13, -.27), (x + .432, 1.125, -.27), (x + .432, 1.09, -.27), (x + .402, 1.08, -.27)], .005, 'M_Cream', 6)
-    g.box((x - .42, 1.5, -.5), (x + .1, 2.2, -.47), 'M_Wood', .006); g.box((x - .37, 1.56, -.472), (x + .05, 2.12, -.466), 'M_Cream', 0); g.text('值班表', (x - .16, 2.05, -.464), .07, 'M_Black', d=.002); [g.box((x - .33, 1.62 + i * .052, -.468), (x + .01, 1.624 + i * .052, -.463), 'M_Black', 0) for i in range(7)]; [g.box((x + .3 + i * .16, 1.92, -.5), (x + .33 + i * .16, 1.95, -.44), 'M_SteelBright', .004) for i in range(2)]; g.ring((x + .315, 1.78, -.45), (0, 0, 1), .05, .062, .008, 'M_SteelBright', 16); [g.box((x + .3 + i * .02, 1.66, -.449 + i * .003), (x + .312 + i * .02, 1.73, -.446 + i * .003), 'M_Steel', 0) for i in range(3)]; put(g, 'Duty_Corner', 'Details')
+    g.box((x - .42, 1.5, -.5), (x + .1, 2.2, -.47), 'M_Wood', .006); g.box((x - .37, 1.56, -.472), (x + .05, 2.12, -.466), 'M_Cream', 0); g.text('值班表', (x - .16, 2.05, -.464), .07, 'M_Black', d=.002); [g.box((x - .33, 1.62 + i * .052, -.468), (x + .01, 1.624 + i * .052, -.463), 'M_Black', 0) for i in range(7)]; [g.box((x + .3 + i * .16, 1.92, -.5), (x + .33 + i * .16, 1.95, -.44), 'M_SteelBright', .004) for i in range(2)]; g.ring((x + .315, 1.78, -.45), (0, 0, 1), .05, .062, .008, 'M_SteelBright', 16, .002); [g.box((x + .3 + i * .02, 1.66, -.449 + i * .003), (x + .312 + i * .02, 1.73, -.446 + i * .003), 'M_Steel', 0) for i in range(3)]; put(g, 'Duty_Corner', 'Details')
     g = G()  # 東西牆：配電箱、直管、線管
     for s, X in ((1, -FACE), (-1, W + FACE)):
         for zc in (10.8, 25.2):

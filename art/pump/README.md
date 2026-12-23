@@ -24,7 +24,7 @@ GLB 不含燈光、相機、碰撞體或行為。預覽用的燈光寫在 `rende
 ## 重建
 ```
 pip install bpy==5.2.6 pillow scipy numpy pyoidn
-python build_pump.py        # FAST=1 為低解析試做
+python build_pump.py        # FAST=1 低解析試做；REUSE=1 沿用已烘圖集
 python verify_pump.py
 python render_preview.py    # 可接視角名稱，如 entry pump plan
 ```
