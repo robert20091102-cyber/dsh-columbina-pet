@@ -1,0 +1,35 @@
+{
+ "field": "keep",
+ "segment": "GateDamaged",
+ "name": "落閘受損",
+ "size": [
+  46,
+  44
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "pivots": {
+  "Pivot_DropGate_Damaged": {
+   "at": [
+    23,
+    0.1,
+    44.4
+   ],
+   "slide": [
+    0,
+    5.4,
+    0
+   ],
+   "note": "替換 DropGate_Intact"
+  }
+ },
+ "points": {
+  "GateDamaged_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

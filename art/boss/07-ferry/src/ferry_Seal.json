@@ -1,0 +1,20 @@
+{
+ "field": "ferry",
+ "segment": "Seal",
+ "name": "防風折門外的檐廊",
+ "size": [
+  48,
+  56
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Seal_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

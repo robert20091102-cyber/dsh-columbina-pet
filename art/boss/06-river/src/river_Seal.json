@@ -1,0 +1,20 @@
+{
+ "field": "river",
+ "segment": "Seal",
+ "name": "入府橋封口",
+ "size": [
+  60,
+  48
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Seal_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

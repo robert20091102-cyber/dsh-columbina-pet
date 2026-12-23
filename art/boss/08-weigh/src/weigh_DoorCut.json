@@ -1,0 +1,20 @@
+{
+ "field": "weigh",
+ "segment": "DoorCut",
+ "name": "斜切車門",
+ "size": [
+  60,
+  46
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "DoorCut_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

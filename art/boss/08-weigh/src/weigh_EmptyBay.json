@@ -1,0 +1,20 @@
+{
+ "field": "weigh",
+ "segment": "EmptyBay",
+ "name": "空車位封板",
+ "size": [
+  60,
+  46
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "EmptyBay_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}
