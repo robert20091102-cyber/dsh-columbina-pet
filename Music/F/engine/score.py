@@ -148,7 +148,7 @@ def make_ir(rt, bright, pre, early, seed, lowrt=None, modes=()):
 class Section:
     def __init__(self, trk, name, bars, loop, tail=5.):
         self.trk, self.name, self.bars, self.loop = trk, name, bars, loop
-        self.spb = 60 / trk.BPM
+        self.spb = 60 / getattr(trk, 'TEMPO', {}).get(name, trk.BPM)
         self.mus = int(round(bars * 4 * self.spb * SR))
         self.N = self.mus + (0 if loop else int(tail * SR))
         self.buf, self.midi, self.marks = {}, [], []

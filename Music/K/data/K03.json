@@ -1,0 +1,417 @@
+{
+ "id": "K03",
+ "title": "丙／主城",
+ "stops": [
+  "倒懸鑄造井",
+  "山口總調度場",
+  "主爐日晷宮"
+ ],
+ "bpm": [
+  92,
+  144,
+  90
+ ],
+ "keys": [
+  "E♭ 小調",
+  "B 小調",
+  "D 小調"
+ ],
+ "meter": "4/4",
+ "sample_rate": 48000,
+ "extra": "暖琴：停電時最後留下的一層",
+ "note": "分區停電：每撤一區用 2 小節淡出一軌，順序 pulse → place → tone；extra 留到最後。復電反向加回。",
+ "stems": {
+  "place": "場所空氣",
+  "tone": "和聲與材質",
+  "pulse": "脈搏",
+  "extra": "變體層"
+ },
+ "sections": {
+  "K03_h1_收束_place.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 644870
+  },
+  "K03_h1_收束_tone.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 644870
+  },
+  "K03_h1_收束_pulse.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 644870
+  },
+  "K03_h1_收束_extra.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 644870
+  },
+  "K03_h1_收束_mix.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 644870
+  },
+  "K03_w1_等待_循環_place.wav": {
+   "bpm": 92,
+   "bars": 8,
+   "music_samples": 1001739,
+   "file_samples": 1001739,
+   "loop_start": 0,
+   "loop_end": 1001739
+  },
+  "K03_w1_等待_循環_tone.wav": {
+   "bpm": 92,
+   "bars": 8,
+   "music_samples": 1001739,
+   "file_samples": 1001739,
+   "loop_start": 0,
+   "loop_end": 1001739
+  },
+  "K03_w1_等待_循環_pulse.wav": {
+   "bpm": 92,
+   "bars": 8,
+   "music_samples": 1001739,
+   "file_samples": 1001739,
+   "loop_start": 0,
+   "loop_end": 1001739
+  },
+  "K03_w1_等待_循環_extra.wav": {
+   "bpm": 92,
+   "bars": 8,
+   "music_samples": 1001739,
+   "file_samples": 1001739,
+   "loop_start": 0,
+   "loop_end": 1001739
+  },
+  "K03_w1_等待_循環_mix.wav": {
+   "bpm": 92,
+   "bars": 8,
+   "music_samples": 1001739,
+   "file_samples": 1001739,
+   "loop_start": 0,
+   "loop_end": 1001739
+  },
+  "K03_g1_直通_place.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_g1_直通_tone.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_g1_直通_pulse.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_g1_直通_extra.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_g1_直通_mix.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_d1_改道_place.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 752000
+  },
+  "K03_d1_改道_tone.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 752000
+  },
+  "K03_d1_改道_pulse.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 752000
+  },
+  "K03_d1_改道_extra.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 752000
+  },
+  "K03_d1_改道_mix.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 752000
+  },
+  "K03_b1_封閉返回_place.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 740870
+  },
+  "K03_b1_封閉返回_tone.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 740870
+  },
+  "K03_b1_封閉返回_pulse.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 740870
+  },
+  "K03_b1_封閉返回_extra.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 740870
+  },
+  "K03_b1_封閉返回_mix.wav": {
+   "bpm": 92,
+   "bars": 4,
+   "music_samples": 500870,
+   "file_samples": 740870
+  },
+  "K03_h2_收束_place.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_h2_收束_tone.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_h2_收束_pulse.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_h2_收束_extra.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_h2_收束_mix.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 464000
+  },
+  "K03_w2_等待_循環_place.wav": {
+   "bpm": 144,
+   "bars": 8,
+   "music_samples": 640000,
+   "file_samples": 640000,
+   "loop_start": 0,
+   "loop_end": 640000
+  },
+  "K03_w2_等待_循環_tone.wav": {
+   "bpm": 144,
+   "bars": 8,
+   "music_samples": 640000,
+   "file_samples": 640000,
+   "loop_start": 0,
+   "loop_end": 640000
+  },
+  "K03_w2_等待_循環_pulse.wav": {
+   "bpm": 144,
+   "bars": 8,
+   "music_samples": 640000,
+   "file_samples": 640000,
+   "loop_start": 0,
+   "loop_end": 640000
+  },
+  "K03_w2_等待_循環_extra.wav": {
+   "bpm": 144,
+   "bars": 8,
+   "music_samples": 640000,
+   "file_samples": 640000,
+   "loop_start": 0,
+   "loop_end": 640000
+  },
+  "K03_w2_等待_循環_mix.wav": {
+   "bpm": 144,
+   "bars": 8,
+   "music_samples": 640000,
+   "file_samples": 640000,
+   "loop_start": 0,
+   "loop_end": 640000
+  },
+  "K03_g2_直通_place.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 656000
+  },
+  "K03_g2_直通_tone.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 656000
+  },
+  "K03_g2_直通_pulse.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 656000
+  },
+  "K03_g2_直通_extra.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 656000
+  },
+  "K03_g2_直通_mix.wav": {
+   "bpm": 90,
+   "bars": 4,
+   "music_samples": 512000,
+   "file_samples": 656000
+  },
+  "K03_d2_改道_place.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_d2_改道_tone.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_d2_改道_pulse.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_d2_改道_extra.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_d2_改道_mix.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_b2_封閉返回_place.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_b2_封閉返回_tone.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_b2_封閉返回_pulse.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_b2_封閉返回_extra.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  },
+  "K03_b2_封閉返回_mix.wav": {
+   "bpm": 144,
+   "bars": 4,
+   "music_samples": 320000,
+   "file_samples": 560000
+  }
+ },
+ "qa": {
+  "和聲": {
+   "音數": 175,
+   "不在允許音內": []
+  },
+  "接點跳差比": {
+   "w1→w1": [
+    0.31,
+    0.09
+   ],
+   "w2→w2": [
+    0.72,
+    0.17
+   ],
+   "h1→w→w→g1": [
+    0.03,
+    0.1,
+    0.36
+   ],
+   "h1→w→w→d1": [
+    0.03,
+    0.11,
+    0.11
+   ],
+   "h1→w→w→b1": [
+    0.03,
+    0.11,
+    0.11
+   ],
+   "h2→w→w→g2": [
+    0.33,
+    0.2,
+    0.17
+   ],
+   "h2→w→w→d2": [
+    0.36,
+    0.21,
+    0.21
+   ],
+   "h2→w→w→b2": [
+    0.36,
+    0.21,
+    0.21
+   ]
+  },
+  "長度誤差_samples": {
+   "h1": 0.43,
+   "w1": -0.13,
+   "g1": 0.0,
+   "d1": 0.0,
+   "b1": 0.43,
+   "h2": 0.0,
+   "w2": 0.0,
+   "g2": 0.0,
+   "d2": 0.0,
+   "b2": 0.0
+  },
+  "直通路線_LUFS": -20.0,
+  "峰值_dBFS": -5.5,
+  "單聲道損失_dB": -1.7,
+  "封閉返回_檔尾_dBFS": [
+   -151.0,
+   -150.0
+  ],
+  "問題": []
+ }
+}
