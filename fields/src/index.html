@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>小隊戰鬥場地原型</title>
+<meta name="claude:search" content="第一人稱 3D 關卡原型：遠端駕駛一具機體，帶四位戰友走進舊泵站、修配廠、溫室與廢料場，操作機關、救人、撤離。三渲二低多邊形風格，支援手機橫向觸控與桌機鍵鼠，可暫停、重試、關閉敵人測動線，結算可複製。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>/*__CSS__*/</style>
+</head>
+<body class="menu">
+<canvas id="view" aria-label="3D 場地畫面"></canvas>
+
+<div id="hud">
+  <div id="status"><b id="place"></b><span id="chips"></span><span id="mechbar"><i></i></span><span id="mechtxt"></span></div>
+  <button id="btnPause" aria-label="暫停"><i></i><i></i></button>
+  <div id="dot"></div>
+  <div id="prompt" role="status"><span id="ptext"></span><i id="pbar"></i></div>
+  <div id="order"><kbd>F</kbd>交給 Iris</div>
+  <div id="stick"><i></i></div>
+  <div id="touch">
+    <button id="tOrder">交給<br>Iris</button>
+    <button id="tRun" aria-pressed="false">衝刺</button>
+    <button id="tAct"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle id="ring" cx="50" cy="50" r="46" pathLength="100"/></svg><span>互動</span></button>
+  </div>
+  <p id="toast"></p>
+</div>
+
+<main id="menu" class="sheet">
+  <header><h1>小隊戰鬥場地</h1><p>人在地下基地，遠端開一具機體，帶四位戰友進場、辦完事、一起離開。</p></header>
+  <section id="maps" aria-label="選擇場地"></section>
+  <section id="brief"></section>
+  <section class="row" id="mechs" role="group" aria-label="選擇機體"></section>
+  <div class="go"><button id="btnStart" class="main">進場</button><button id="btnOpt">測試設定</button></div>
+  <p class="keys mouse">WASD 移動，滑鼠轉視角，E 長按互動，F 交給 Iris，Shift 衝刺，P 暫停。鎖不住滑鼠時按住拖曳。</p>
+  <p class="keys finger">左半邊拖曳移動，右半邊滑動轉視角。建議橫著拿。</p>
+</main>
+
+<section id="options" class="sheet side" hidden>
+  <h2>測試設定</h2>
+  <label class="sw"><input type="checkbox" id="oEnemy"><span>敵人開啟<small>關掉就能單純走動線</small></span></label>
+  <label class="sw"><input type="checkbox" id="oBase"><span>假設軍事基地已解鎖<small>開放廢料場</small></span></label>
+  <label class="sw"><input type="checkbox" id="oSound"><span>場景音效<small>只有腳步、水花與機械聲</small></span></label>
+  <label class="fld">進場狀態<select id="oVisit"><option value="auto">依首通紀錄</option><option value="first">當作第一次來</option><option value="again">當作重訪</option></select></label>
+  <label class="fld">步行 <output id="vWalk"></output><input type="range" id="oWalk" min="2" max="6" step="0.5"></label>
+  <label class="fld">衝刺 <output id="vSprint"></output><input type="range" id="oSprint" min="5" max="10" step="0.5"></label>
+  <label class="fld">轉向靈敏度 <output id="vSens"></output><input type="range" id="oSens" min="0.4" max="2.4" step="0.1"></label>
+  <label class="fld">視野 <output id="vFov"></output><input type="range" id="oFov" min="55" max="85" step="1"></label>
+  <div class="go"><button id="optClose" class="main">完成</button><button id="optReset">清除測試紀錄</button></div>
+</section>
+
+<section id="pause" class="sheet mid" hidden>
+  <h2>暫停</h2><p id="pauseGoal"></p>
+  <div class="col"><button id="pResume" class="main">繼續</button><button id="pRetry">重試這張場地</button><button id="pOpt">測試設定</button><button id="pMenu">換場地</button></div>
+</section>
+
+<section id="result" class="sheet mid" hidden>
+  <h2 id="rTitle"></h2><p id="rLine"></p>
+  <pre id="rJson" tabindex="0"></pre>
+  <ul id="rNotes" aria-label="經營端替身收帳結果"></ul>
+  <div class="go"><button id="rCopy" class="main">複製結果</button><button id="rResend">再送一次</button><button id="rRetry">重試</button><button id="rMenu">換場地</button></div>
+</section>
+<p id="loading">場地載入中…</p>
+<script>/*__JS__*/</script>
+</body>
+</html>

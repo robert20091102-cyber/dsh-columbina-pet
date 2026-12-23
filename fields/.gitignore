@@ -1,0 +1,5 @@
+node_modules/
+assets/packed/
+__pycache__/
+blender/blend/*.blend1
+.shots/
