@@ -84,6 +84,7 @@ class View:
             else: d.lens = v.get('f', 24)
             hid = [q for q in bpy.data.objects if not q.hide_render and any(s.up(q, h) for h in v.get('hide', ()))]; [setattr(q, 'hide_render', True) for q in hid]; v.get('pre', lambda: None)(); v.get('neutral') and s.neutral(True); sc.cycles.samples = int(v.get('n', 1) * spp); sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.render.image_settings.file_format = 'OPEN_EXR'; p = os.path.join(out, f'_{n}_{os.getpid()}.exr'); sc.render.filepath = p; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(p); a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(im.size[1], im.size[0], 4)[::-1, :, :3]; bpy.data.images.remove(im); os.remove(p); v.get('neutral') and s.neutral(False); [setattr(q, 'hide_render', False) for q in hid]
             a = np.maximum(a, 0); ev = v.get('ev', exposure) * (float(np.clip(.17 / max(1e-3, np.median(a.mean(-1))), 1, 2.6)) if '_near' in n else 1)   # 近照依畫面中位亮度補曝光
+            if '_near' in n and float(np.median(a.mean(-1))) < .012: print('SKIP', n, '死角太暗'); continue
             a = a * ev; a = np.where(a < .6, a, .6 + .4 * (1 - np.exp(-(a - .6) / .4))); a = np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-6) ** (1 / 2.4) - .055); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(out, n + '.png')); print('SHOT', n, flush=True)
     @staticmethod
     def up(o, name):
