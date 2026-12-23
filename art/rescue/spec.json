@@ -1,0 +1,139 @@
+{
+ "id": "rescue",
+ "field": null,
+ "files": {
+  "rescue_LinkPlug.glb": [
+   "LinkPlug"
+  ],
+  "rescue_TowReel.glb": [
+   "TowReel"
+  ],
+  "rescue_RescueCase.glb": [
+   "RescueCase"
+  ]
+ },
+ "blocks": [],
+ "pivots": [
+  {
+   "node": "Pivot_Latch",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "LinkPlug_Dock"
+  },
+  {
+   "node": "LinkPlug_Grip",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Spool",
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "Pivot_Crank"
+  },
+  {
+   "node": "Slide_Pin"
+  },
+  {
+   "node": "TowReel_Grip",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Lid",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Clasp_L",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Clasp_R",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Handle",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "RescueCase_Grip"
+  }
+ ],
+ "moves": [],
+ "dims": [
+  {
+   "file": "rescue_LinkPlug.glb",
+   "node": "LinkPlug_Body",
+   "size": [
+    0.056,
+    0.05,
+    0.19
+   ]
+  },
+  {
+   "file": "rescue_LinkPlug.glb",
+   "node": "Socket"
+  },
+  {
+   "file": "rescue_TowReel.glb",
+   "node": "TowReel_Frame",
+   "size": [
+    0.32,
+    0.32,
+    null
+   ]
+  },
+  {
+   "file": "rescue_TowReel.glb",
+   "node": "TowReel"
+  },
+  {
+   "file": "rescue_RescueCase.glb",
+   "node": "RescueCase",
+   "size": [
+    0.54,
+    0.21,
+    0.34
+   ]
+  }
+ ],
+ "mates": [
+  [
+   "LinkPlug_Dock",
+   "Socket_Dock",
+   1
+  ]
+ ]
+}
