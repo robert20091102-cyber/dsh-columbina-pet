@@ -79,7 +79,7 @@ def export_masters(trk, out, root):
     for k in STEMS:
         put(f'{trk.ID}_loop_{k}.wav', lp[k], role=ZH[k], loop_start=0, loop_end=N)
     put(f'{trk.ID}_loop_mix100.wav', sum(lp.values()), role='四軌相加（兩控制皆 100%）', loop_start=0, loop_end=N)
-    for sec, zh in (('enter', '進場'), ('exit', '退場')):
+    for sec, zh in (('enter', '進場'), ('exit', '退場')) + (('halt', '停爐'),) * ('halt' in out):
         st = out[sec][1]
         for name, z in (('air', '空氣天候'), ('con', '異物污染')):
             put(f'{trk.ID}_{sec}_cue_{name}.wav', st[name + '_thin'] + st[name + '_dense'], role=f'{z}{zh}單發，2 小節＋尾音', music_samples=out[sec][0].mus)

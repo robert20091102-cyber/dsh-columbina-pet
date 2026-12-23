@@ -20,7 +20,7 @@ def one(tid, wavs):
     t = time.time()
     trk = importlib.import_module(f'tracks.{tid.lower()}')
     trk.STEM_LV = {k: trk.BASE_LUFS + d for k, d in dict(dict(air_thin=-16.5, air_dense=-12.5, con_thin=-16, con_dense=-12), **getattr(trk, 'TRIM', {})).items()}
-    out = score.render(trk, layer.SECTIONS, layer.STEMS)
+    out = score.render(trk, layer.SECTIONS + getattr(trk, 'EXTRA', ()), layer.STEMS)
     q = qa.run(trk, out)
     y = layer.timeline(trk, out, **layer.SOLO)
     g = 10 ** ((-19 - score.lufs(score.blocks(y))) / 20)

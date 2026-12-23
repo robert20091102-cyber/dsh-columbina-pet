@@ -1,0 +1,223 @@
+{
+ "id": "F11",
+ "title": "白潮穿山",
+ "place": "卡俄斯／山口總調度場",
+ "base": "B11",
+ "bpm": 144,
+ "meter": "4/4",
+ "key": "B 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1280000,
+ "loop_seconds": 26.6667,
+ "interface_bars": 2,
+ "interface_samples": 160000,
+ "exit_rule": "潮退：被吞掉的第三音回來，三音齊響一次後停。",
+ "entry_grid": "每 2 小節的格線",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 700,
+    "db_at_100": -4,
+    "octaves": 1.4
+   },
+   {
+    "b_stem": "threat",
+    "hz": 2600,
+    "db_at_100": -2.5,
+    "octaves": 1.0
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "theme",
+    "hz": 520,
+    "db_at_100": -2.5,
+    "octaves": 0.7
+   },
+   {
+    "b_stem": "pulse",
+    "hz": 330,
+    "db_at_100": -2,
+    "octaves": 0.7
+   }
+  ]
+ },
+ "preview_gain_db": 8.7,
+ "marks": [
+  [
+   1,
+   "窄弦三音"
+  ],
+  [
+   5,
+   "第三音開始被吞"
+  ],
+  [
+   13,
+   "只剩兩個音高"
+  ]
+ ],
+ "files": {
+  "F11_loop_air_thin.wav": {
+   "samples": 1280000,
+   "seconds": 26.6667,
+   "lufs": -33.5,
+   "sample_peak_db": -20.1,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1280000
+  },
+  "F11_loop_air_dense.wav": {
+   "samples": 1280000,
+   "seconds": 26.6667,
+   "lufs": -29.5,
+   "sample_peak_db": -15.8,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1280000
+  },
+  "F11_loop_con_thin.wav": {
+   "samples": 1280000,
+   "seconds": 26.6667,
+   "lufs": -33.0,
+   "sample_peak_db": -21.9,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1280000
+  },
+  "F11_loop_con_dense.wav": {
+   "samples": 1280000,
+   "seconds": 26.6667,
+   "lufs": -29.0,
+   "sample_peak_db": -15.7,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1280000
+  },
+  "F11_loop_mix100.wav": {
+   "samples": 1280000,
+   "seconds": 26.6667,
+   "lufs": -24.8,
+   "sample_peak_db": -11.9,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1280000
+  },
+  "F11_enter_cue_air.wav": {
+   "samples": 328000,
+   "seconds": 6.8333,
+   "lufs": -32.9,
+   "sample_peak_db": -19.6,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 160000
+  },
+  "F11_enter_cue_con.wav": {
+   "samples": 328000,
+   "seconds": 6.8333,
+   "lufs": -37.0,
+   "sample_peak_db": -28.0,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 160000
+  },
+  "F11_exit_cue_air.wav": {
+   "samples": 376000,
+   "seconds": 7.8333,
+   "lufs": -36.7,
+   "sample_peak_db": -23.5,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 160000
+  },
+  "F11_exit_cue_con.wav": {
+   "samples": 376000,
+   "seconds": 7.8333,
+   "lufs": -32.2,
+   "sample_peak_db": -20.2,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 160000
+  },
+  "F11_enter_baked80.wav": {
+   "samples": 328000,
+   "seconds": 6.8333,
+   "lufs": -25.7,
+   "sample_peak_db": -15.4,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 160000
+  },
+  "F11_exit_baked80.wav": {
+   "samples": 376000,
+   "seconds": 7.8333,
+   "lufs": -27.9,
+   "sample_peak_db": -16.1,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 160000
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.0,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    1.03,
+    0.72
+   ],
+   "air_dense": [
+    0.06,
+    0.15
+   ],
+   "con_thin": [
+    0.67,
+    0.07
+   ],
+   "con_dense": [
+    0.53,
+    0.22
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 39,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   4,
+   11
+  ],
+  "接口音_exit": [
+   2,
+   4,
+   11
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -33.5,
+    -33.0,
+    -30.2
+   ],
+   "80%": [
+    -29.6,
+    -29.0,
+    -26.3
+   ],
+   "100%": [
+    -28.1,
+    -27.5,
+    -24.8
+   ]
+  },
+  "峰值_dBFS": -11.9,
+  "單聲道損失_dB": {
+   "air_thin": -3.0,
+   "air_dense": -2.8,
+   "con_thin": -2.5,
+   "con_dense": -2.8,
+   "mix": -2.7
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.59,
+   -16.0
+  ],
+  "問題": []
+ }
+}
