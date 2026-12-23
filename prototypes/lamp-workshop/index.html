@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>燈下工場</title>
+<meta name="claude:search" content="A single-player post-apocalyptic base-building game in Traditional Chinese. The player starts in an underground workshop lit by one bulb, taps buildings to build and assign crews, opens truck routes to outposts and delivers three regional contracts. Isometric SVG city, autosave, offline progress. 末世基地經營、單機網頁遊戲、類寒霜啟示錄。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1618">
+<style>
+:root{color-scheme:dark;--ink:#f6ecdc;--dim:#c0b0a6;--deep:#1c1618;--panel:#2c2427;--plate:#3b3134;--line:#5b4b4d;--hot:#ff8047;--hotink:#2a1006;--teal:#7cc8b8;--lamp:#ffd88c;--bad:#ff9d8a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+svg{display:block}
+h2,h3,p{margin:0}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{position:relative;z-index:5;background:var(--panel);padding:calc(6px + var(--st)) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));box-shadow:0 3px 0 #120d0f}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1.2fr)) minmax(0,.8fr);gap:4px;max-width:720px;margin:auto}
+.res>div{display:grid;grid-template-columns:20px 1fr;column-gap:5px;align-items:center;line-height:1.15}
+.res svg{width:20px;height:20px;grid-row:1/3}
+.res b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res b i{font:500 13px/1 inherit;font-style:normal;color:var(--dim);font-size:13px}
+.res small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.res .up{color:var(--teal)}.res .dn{color:var(--bad)}
+.clock{display:flex;align-items:center;gap:4px;max-width:720px;margin:2px auto 0;height:44px}
+.clock .st{flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock .st small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+.clock button{min-width:44px;height:36px;border-radius:6px;font-size:14px;font-weight:700;color:var(--dim);display:grid;place-items:center;position:relative}
+.clock button::after{content:"";position:absolute;inset:-4px 0}
+.clock button[aria-pressed=true]{background:var(--plate);color:var(--lamp)}
+.clock svg{width:18px;height:18px}
+#bar{height:4px;margin:0 calc(-1*max(10px,env(safe-area-inset-left,0px)));background:#120d0f}
+#bar i{display:block;height:100%;width:100%;background:var(--hot);transform-origin:0 0;transform:scaleX(0)}
+#view{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0}.scr[hidden]{display:none}
+#base svg.w,#region svg.w{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#base [data-b],#region [data-b]{cursor:pointer;outline:none}
+[data-b]:focus-visible .hl{stroke:var(--lamp);stroke-width:3}
+#hang{overflow-y:auto;background:#241d20;padding:0 0 24px}
+#goal{position:absolute;z-index:3;left:10px;top:10px;width:min(236px,62vw);text-align:left;background:var(--ink);color:#2a2020;border-radius:4px 14px 14px 4px;padding:8px 12px 9px;box-shadow:0 4px 0 #0006;line-height:1.35}
+#goal b{display:block;font-size:15px}#goal span{display:block;font-size:13px;color:#5d4a45}
+#goal .need{display:flex;gap:10px;flex-wrap:wrap;color:#2a2020;font-weight:700;font-variant-numeric:tabular-nums}#goal .need em{font-style:normal;color:#b3341a}
+#side{position:absolute;z-index:3;right:10px;top:10px;display:grid;gap:8px;justify-items:end}
+#side button{background:var(--panel);border-radius:22px;min-height:44px;min-width:44px;padding:0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #0006}
+#side .face{padding:0;width:52px;height:52px;border-radius:50%;overflow:hidden;border:3px solid var(--hot);justify-content:center;position:relative}
+#side .face>*{width:100%;height:100%;object-fit:cover}
+#zoom{position:absolute;z-index:2;right:10px;bottom:12px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:50%;background:var(--panel);font-size:22px;line-height:1;box-shadow:0 3px 0 #0006;display:grid;place-items:center}#zoom svg{width:20px}
+nav{position:relative;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);padding-bottom:var(--sb);box-shadow:0 -3px 0 #120d0f}
+nav button{height:56px;display:grid;place-items:center;align-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--dim);position:relative}
+nav button[aria-pressed=true]{color:var(--lamp);background:var(--plate)}nav button:disabled{opacity:.45}
+nav svg{width:22px;height:22px}
+nav .dot::after{content:"";position:absolute;top:8px;left:calc(50% + 14px);width:9px;height:9px;border-radius:50%;background:var(--hot)}
+#sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:58%;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -6px 0 #0004;display:flex;flex-direction:column;max-width:560px;margin:auto}
+#sheet[hidden]{display:none}#sheet.full{max-height:92%}
+#sheet header{display:flex;align-items:center;gap:10px;padding:10px 8px 6px 18px}
+#sheet h2{flex:1;font-size:21px;line-height:1.2;font-weight:800}#sheet h2 small{display:block;font-size:14px;color:var(--dim);font-weight:500;margin-top:2px}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.x svg{width:20px;height:20px}
+#body{overflow-y:auto;padding:2px 18px 20px;display:grid;gap:12px;overscroll-behavior:contain}
+#body p{font-size:15px;color:var(--dim)}#body p.k{color:var(--ink)}#body p.warn{color:var(--bad)}
+#body h3,#hang h3{font-size:16px;font-weight:800}
+.btn{display:flex;width:100%;min-height:50px;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--plate);border-radius:8px;padding:8px 14px;font-weight:700;line-height:1.3;box-shadow:inset 0 -3px 0 #0003}
+.btn small{display:block;font-weight:500;font-size:14px;color:var(--dim)}
+.btn.go{background:var(--hot);color:var(--hotink)}.btn.go small{color:#5a2410}
+.btn:disabled{background:#322a2d;color:#a4958d;box-shadow:none}.btn:disabled small{color:#a4958d}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.cost{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;flex:none;max-width:55%}
+.btn .cost em{font-style:normal;color:var(--bad)}.btn.go .cost em{color:#7a1400}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:7px;background:var(--plate);font-size:14px;font-weight:700;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#0d2723}.seg button:disabled{opacity:.45}
+.card{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.card .hd{display:flex;align-items:center;gap:8px}.card .hd b{flex:1;font-size:16px}
+.card .hd b small{display:block;font-weight:500;font-size:14px;color:var(--dim)}.card .hd b small.warn{color:var(--bad)}.card .hd b small.good{color:var(--teal)}
+.ic{width:44px;height:44px;border-radius:8px;background:var(--plate);display:grid;place-items:center;font-weight:700;flex:none!important}.ic:disabled{opacity:.35}.ic svg{width:18px}
+.sw{display:flex;width:100%;min-height:50px;align-items:center;justify-content:space-between;font-weight:700;text-align:left}
+.sw small{display:block;font-weight:500;color:var(--dim);font-size:14px}
+.sw i{width:58px;height:32px;border-radius:16px;background:#171214;position:relative;flex:none}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--dim);transition:transform .15s}
+.sw[aria-checked=true] i{background:var(--teal)}.sw[aria-checked=true] i::after{transform:translateX(26px);background:#fff}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;margin:0;padding:0;font-size:13px;text-align:center;color:var(--dim)}
+.steps li{border-top:6px solid var(--plate);padding-top:4px;line-height:1.25}.steps li.on{border-color:var(--hot);color:var(--ink);font-weight:700}.steps li.was{border-color:var(--teal)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:15px}dt{color:var(--dim)}dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.prog{height:10px;border-radius:5px;background:#171214;overflow:hidden}.prog i{display:block;height:100%;background:var(--hot)}
+textarea{width:100%;height:84px;background:#171214;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:16px/1.3 ui-monospace,monospace;padding:8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pick button{background:var(--plate);border-radius:10px;padding:8px;text-align:center;font-weight:700;border:3px solid transparent;font-size:15px}.pick button small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.pick button[aria-pressed=true]{border-color:var(--teal)}.pick button:disabled{opacity:.5}.pick svg{height:96px;margin:auto}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.cast button,.squad span{text-align:center;font-size:14px;font-weight:700;line-height:1.3}.cast small{display:block;font-weight:500;color:var(--dim);font-size:13px}
+.cast .pt{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--plate);display:block;margin-bottom:4px}.pt>*{width:100%;height:100%;object-fit:cover}
+.squad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.squad .pt{display:block;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--plate)}
+#talk{position:absolute;z-index:8;inset:0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#1c161800 30%,#1c1618d9 72%)}#talk[hidden]{display:none}
+.say{width:100%;max-width:560px;position:relative;padding:0 14px 16px}
+.say .bust{height:min(38vh,300px);width:min(38vh,300px);margin:0 0 -26px -6px;pointer-events:none}.say .bust>*{width:100%;height:100%;object-fit:contain;object-position:left bottom}
+.say .box{position:relative;background:var(--ink);color:#2a2020;border-radius:4px 16px 16px 16px;padding:26px 16px 14px}
+.say .who{position:absolute;left:0;top:-14px;background:var(--hot);color:var(--hotink);font-weight:800;padding:4px 14px;border-radius:4px;font-size:16px}.say .who small{font-weight:600;font-size:14px;margin-left:8px}
+.say p{font-size:18px;line-height:1.55;font-weight:500}
+.say .x{position:absolute;right:4px;top:0;color:#5d4a45}
+.say .opts{display:grid;gap:8px;margin-top:12px}.say .opts .btn{background:#e2d2bd;color:#2a2020}.say .opts .btn small{color:#6a5148}.say .opts .btn:disabled{background:#eadfce;color:#76655c}.say .opts .btn em{font-style:normal;color:#b3341a}
+#toast{position:absolute;z-index:9;left:10px;right:70px;top:92px;display:grid;gap:5px;justify-items:start;pointer-events:none}
+#toast div{background:#120d0fee;color:var(--ink);padding:6px 14px;border-radius:4px 12px 12px 4px;font-size:15px;font-weight:600;max-width:420px;animation:pop .2s}
+#toast .bad{color:var(--bad)}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+.lb{pointer-events:none}.lb rect{fill:#1c1618}.lb text{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle}.lb.t rect{fill:var(--hot)}.lb.t text{fill:var(--hotink)}.lb.bad rect{fill:#7a2a1c}
+.lamp{fill:var(--lamp)}.off .lamp{fill:#4a4041}.off .glow{opacity:0}
+.arm{transform-box:fill-box;transform-origin:100% 100%}.run .arm{animation:arm 2.4s ease-in-out infinite}
+@keyframes arm{0%,100%{transform:rotate(0)}30%,45%{transform:rotate(-24deg)}70%{transform:rotate(10deg)}}
+.run .belt{animation:belt 1s linear infinite}@keyframes belt{to{stroke-dashoffset:-16}}
+.spark{opacity:0}.run .spark{animation:sp 1.2s steps(2) infinite}@keyframes sp{0%,60%{opacity:0}70%,100%{opacity:1}}
+.fan{transform-box:fill-box;transform-origin:center;animation:sway 4s ease-in-out infinite}@keyframes sway{50%{transform:rotate(5deg)}}
+.pul{animation:pul 1.6s ease-in-out infinite}@keyframes pul{50%{opacity:.35}}
+.still *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+@media(min-width:900px){#sheet{right:16px;left:auto;margin:0;width:400px;bottom:16px;border-radius:18px;max-height:calc(100% - 32px)}#sheet.full{max-height:calc(100% - 32px)}#zoom{right:auto;left:10px}#toast{right:440px}}
+@media(max-width:350px){.res{gap:2px}.res>div{grid-template-columns:15px 1fr;column-gap:3px}.res svg{width:15px}.res b{font-size:15px}.res b i{font-size:12px}.res small{font-size:12px}}
+@media(max-height:620px){#sheet{max-height:72%}.say .bust{height:26vh;width:26vh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="res" id="res"></div>
+    <div class="clock">
+      <div class="st" id="stage"></div>
+      <button data-act="pause" id="bPause" aria-label="暫停"></button>
+      <button data-act="step" id="bStep" aria-label="單步：直接跑完這一輪"></button>
+      <button data-act="speed" data-arg="1" id="b1">1倍</button>
+      <button data-act="speed" data-arg="10" id="b10">10倍</button>
+    </div>
+    <div id="bar"><i></i></div>
+  </div>
+  <div id="view">
+    <div class="scr" id="base"></div>
+    <div class="scr" id="region" hidden></div>
+    <div class="scr" id="hang" hidden></div>
+    <button id="goal" data-act="goal"></button>
+    <div id="side"></div>
+    <div id="zoom"><button data-act="zoom" data-arg="1.3" aria-label="放大">＋</button><button data-act="zoom" data-arg="0.77" aria-label="縮小">－</button></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <section id="sheet" hidden aria-label="操作面板"><header><h2 id="ttl"></h2><button class="x" data-act="close" aria-label="關閉"></button></header><div id="body"></div></section>
+    <div id="talk" hidden role="dialog" aria-label="對話"></div>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<input type="file" id="fSave" accept=".json,application/json" hidden>
+<input type="file" id="fPort" accept=".json,application/json" hidden>
+<script id="core">
+/* ===== 設定表：所有試玩數值都在這裡 ===== */
+const CFG = {
+  round: 30,                 // 一輪秒數
+  offlineMax: 8 * 3600,      // 離線最多試算秒數
+  cap: { scrap: 120, parts: 80, supply: 60 },
+  storeMul: 1.5,             // 倉庫加蓋後容量倍率
+  basePower: 2, bonusPower: 2, machinePower: 2,
+  rackScrap: 2,
+  recycler: { out: 6, upOut: 8 },
+  bench: { in: 4, out: 2, upOut: 3 },
+  extra: { in: 4, out: 2 },  // 工場班加開的加工線
+  pumpCost: { parts: 4 },
+  water: 1,                  // 共用水路每輪補給
+  firstGift: 4,              // 首個打通的地點送的補給，整局一次
+  teams: 3, upTeams: 1, food: 1, reserve: 6,
+  guardMul: 2,               // 直轄產出倍率
+  buildRounds: 2,
+  cost: {
+    station: { parts: 8, supply: 4 },
+    dorm: { parts: 16, supply: 8 },
+    truck: { scrap: 20, parts: 10 },
+    post: { parts: 24, supply: 12 },
+    water: { scrap: 12, parts: 10 },
+    power: { parts: 6, supply: 10 },
+    up: { scrap: 12, parts: 8 }
+  },
+  fix: { cost: { parts: 4 }, rounds: 2 },
+  rebuild: { cost: { parts: 12 }, rounds: 6 },
+  temp: { cost: { scrap: 12 }, rounds: 4 },
+  contract: { batches: 3, parts: 12, supply: 6 }
+};
+const RES = { scrap: '廢料', parts: '零件', supply: '補給' };
+const R1 = { scrap: '廢', parts: '件', supply: '補' };
+const RK = ['scrap', 'parts', 'supply'];
+const STAGES = ['地下實驗室', '地下據點', '生存聚落', '軍事基地', '區域勢力'];
+const SITES = {
+  garage: { name: '修配廠', res: 'parts', n: 2, desc: '廠房塌了半邊，零件櫃還鎖著。' },
+  green: { name: '溫室', res: 'supply', n: 2, desc: '玻璃破了幾片，苗床還活著。' },
+  yard: { name: '外圍廢料場', res: 'scrap', n: 4, desc: '吊車還能動，底下壓著整列舊機體。' }
+};
+const SK = Object.keys(SITES);
+const MECHS = { frame: '自製 Frame', hauler: '重型搬運機', temp: '拼裝臨時機' };
+const TEAMS = ['甲班', '乙班', '丙班', '丁班'];
+const UPS = { recycler: '回收台', bench: '維修架', dorm: '宿舍', store: '倉庫' };
+const STOPS = {
+  off: '手動關機', scrap: '缺廢料', full: '零件倉放不下', power: '電力不足', food: '補給低於保留量',
+  line: '合約：有站點未通車', cparts: '合約：零件不足', csupply: '合約：補給不足'
+};
+
+/* ===== 規則核心：不碰畫面，線上與離線共用 ===== */
+const Core = (() => {
+  const zero = () => ({ scrap: 0, parts: 0, supply: 0 });
+  function fresh() {
+    return {
+      v: 1, round: 0, t: 0, hub: 1, res: zero(), rack: false, partsMade: 0,
+      auto: false, on: { recycler: false, bench: false },
+      pump: { cleared: false, route: null, water: false, power: false },
+      up: { recycler: false, bench: false, dorm: false, store: false },
+      built: { dorm: false, post: false, barracks: false },
+      sites: Object.fromEntries(SK.map(k => [k, { survey: false, cleared: false, station: false }])),
+      trucks: [null], teams: [], reserve: CFG.reserve, queue: [],
+      mechs: { frame: 'ready', hauler: 'ready', temp: null }, bay: null,
+      gift: false, flags: { first: false, two: false, three: false },
+      contract: null, contracts: 0, lastContract: null,
+      seen: {}, talk: [], last: null,
+      stats: { stops: {}, saved: 0, lost: 0, rebuilt: 0, rescues: 0, sorties: 0, retreats: 0 },
+      speed: 1, paused: false, savedAt: 0
+    };
+  }
+  const caps = s => Object.fromEntries(RK.map(k => [k, Math.floor(CFG.cap[k] * (s.up.store ? CFG.storeMul : 1))]));
+  const powerCap = s => CFG.basePower + (s.pump.route === 'strip' || s.pump.power ? CFG.bonusPower : 0);
+  const hasWater = s => s.pump.route === 'share' || s.pump.water;
+  const lack = (s, c) => { const o = {}; let n = 0; for (const k in c) if (s.res[k] < c[k]) { o[k] = c[k] - s.res[k]; n++; } return n ? o : null; };
+  const costText = c => RK.filter(k => c && c[k]).map(k => c[k] + ' ' + R1[k]).join('、');
+  const pay = (s, c) => { for (const k in c) s.res[k] -= c[k]; };
+  const siteTruck = (s, k) => s.trucks.indexOf(k);
+  const siteGuard = (s, k) => s.teams.findIndex(t => t.type === 'guard' && t.job === k);
+  const running = (s, k) => s.sites[k].station && siteTruck(s, k) >= 0;
+  const readyMechs = s => Object.keys(s.mechs).filter(m => s.mechs[m] === 'ready');
+  const truckMax = s => s.hub >= 4 ? 3 : s.hub >= 3 && s.built.dorm ? 2 : 1;
+  const inQueue = (s, k, a) => s.queue.findIndex(q => q.k === k && (a === undefined || q.a === a));
+  const itemName = q => q.k === 'station' ? SITES[q.a].name + '中繼站' : q.k === 'up' ? UPS[q.a] + '加蓋'
+    : { dorm: '宿舍', truck: '運輸車', post: '指揮所', water: '共用水路', power: '泵芯增電' }[q.k];
+
+  function buildBlock(s, k, a) {           // 回傳不能蓋的原因；null 代表可排入
+    if (k !== 'truck' && inQueue(s, k, a) >= 0) return '已在施工佇列';
+    if (k === 'station') {
+      if (!s.sites[a]) return '沒有這個地點';
+      if (!s.sites[a].cleared) return '要先出勤打通';
+      if (s.sites[a].station) return '已建好';
+    } else if (k === 'dorm') { if (s.hub < 3) return '中樞三級開放'; if (s.built.dorm) return '已建好'; }
+    else if (k === 'truck') {
+      if (s.hub < 3 || !s.built.dorm) return '宿舍蓋好後開放';
+      if (s.trucks.length + s.queue.filter(q => q.k === 'truck').length >= truckMax(s)) return s.hub < 4 ? '第三輛要等軍事基地' : '車隊已滿編';
+    } else if (k === 'post') { if (s.hub < 3) return '中樞三級開放'; if (s.built.post) return '已建好'; if (!s.flags.two) return '要先讓兩站同一輪都有貨到'; }
+    else if (k === 'water') { if (s.pump.route !== 'strip') return '不需要'; if (s.pump.water) return '已建好'; }
+    else if (k === 'power') { if (s.pump.route !== 'share') return '不需要'; if (s.pump.power) return '已建好'; }
+    else if (k === 'up') { if (!UPS[a]) return '不能加蓋'; if (s.hub < 3) return '中樞三級開放'; if (s.up[a]) return '已加蓋'; if (a === 'dorm' && !s.built.dorm) return '要先蓋宿舍'; }
+    else return '沒有這個項目';
+    return null;
+  }
+  function kick(s) {                        // 隊首材料夠就開工扣料
+    const q = s.queue[0];
+    if (!q || q.st || lack(s, CFG.cost[q.k])) return null;
+    pay(s, CFG.cost[q.k]); q.st = true; q.left = CFG.buildRounds; return CFG.cost[q.k];
+  }
+  function finish(s, q) {
+    if (q.k === 'station') s.sites[q.a].station = true;
+    else if (q.k === 'dorm') { s.built.dorm = true; for (let i = 0; i < CFG.teams; i++) s.teams.push({ id: i, type: 'work', job: null }); }
+    else if (q.k === 'truck') s.trucks.push(null);
+    else if (q.k === 'post') s.built.post = true;
+    else if (q.k === 'water') s.pump.water = true;
+    else if (q.k === 'power') s.pump.power = true;
+    else if (q.k === 'up') { s.up[q.a] = true; if (q.a === 'dorm') for (let i = 0; i < CFG.upTeams; i++) s.teams.push({ id: s.teams.length, type: 'work', job: null }); }
+  }
+  const hubReady = s => [0, !!s.pump.route, s.flags.first, s.built.post, s.flags.three, false][s.hub];
+
+  /* 一輪結算。順序：基礎機器 → 工作班 → 水路與車貨 → 合約 → 工程與維修 */
+  function resolve(s) {
+    const cap = caps(s), start = { ...s.res }, inc = zero(), out = zero();
+    const rep = { inc, out, flow: zero(), waste: zero(), mach: {}, teams: {}, ship: [], contract: null, done: [], ev: [], stops: [] };
+    const stop = (k) => { rep.stops.push(k); s.stats.stops[k] = (s.stats.stops[k] || 0) + 1; };
+    let raw = start.scrap, food = start.supply, power = powerCap(s);
+    const add = (k, n) => { const v = Math.min(n, Math.max(0, cap[k] - s.res[k])); s.res[k] += v; inc[k] += v; rep.waste[k] += n - v; return v; };
+    const use = (k, n) => { s.res[k] -= n; out[k] += n; };
+    let made = 0, scrapIn = 0;
+    // 1 基礎機器：加工優先
+    const bo = s.up.bench ? CFG.bench.upOut : CFG.bench.out;
+    let why = !s.on.bench ? 'off' : raw < CFG.bench.in ? 'scrap' : start.parts + bo > cap.parts ? 'full' : power < CFG.machinePower ? 'power' : null;
+    if (!why) { power -= CFG.machinePower; raw -= CFG.bench.in; use('scrap', CFG.bench.in); made += bo; } else if (s.hub > 1 || s.partsMade) stop(why);
+    rep.mach.bench = { run: !why, why, gain: why ? 0 : bo };
+    why = !s.on.recycler ? 'off' : power < CFG.machinePower ? 'power' : null;
+    if (!why) { power -= CFG.machinePower; scrapIn += s.up.recycler ? CFG.recycler.upOut : CFG.recycler.out; }
+    else if ((s.hub > 1 || s.partsMade) && !(why === 'power' && rep.mach.bench.run)) stop(why);
+    rep.mach.recycler = { run: !why, why, gain: scrapIn, yield: why === 'power' && rep.mach.bench.run };
+    // 2 工作班：依玩家排序吃飯
+    const guarded = {}; let push = 0;
+    for (const t of s.teams) {
+      let st = 'rest', y = null, gain = '';
+      if (t.job) {
+        if (t.job === 'shop') y = raw < CFG.extra.in ? '缺廢料' : start.parts + made + CFG.extra.out > cap.parts ? '零件倉放不下' : null;
+        else if (t.job === 'hangar') y = !s.bay ? '機庫沒有待修機體' : s.bay.left <= 1 ? '本輪就會完工' : null;
+        else y = !running(s, t.job) ? '這條線沒通車' : null;
+        if (y) st = 'idle';
+        else if (food - CFG.food < s.reserve) { st = 'hungry'; y = '補給會低於保留量'; stop('food'); }
+        else {
+          st = 'work'; food -= CFG.food; use('supply', CFG.food);
+          if (t.job === 'shop') { raw -= CFG.extra.in; use('scrap', CFG.extra.in); made += CFG.extra.out; gain = '+' + CFG.extra.out + ' 件'; }
+          else if (t.job === 'hangar') { push = 1; gain = '修復多推 1 輪'; }
+          else { guarded[t.job] = true; gain = '+' + SITES[t.job].n * (CFG.guardMul - 1) + ' ' + R1[SITES[t.job].res]; }
+        }
+      }
+      rep.teams[t.id] = { st, why: y, gain };
+    }
+    if (made) { add('parts', made); s.partsMade += made; }
+    if (scrapIn) add('scrap', scrapIn);
+    // 3 水路與車貨
+    if (hasWater(s)) add('supply', CFG.water);
+    for (const k of SK) if (running(s, k)) {
+      const n = SITES[k].n * (guarded[k] ? CFG.guardMul : 1);
+      rep.ship.push({ k, n, got: add(SITES[k].res, n), direct: !!guarded[k] });
+    }
+    if (rep.ship.length) { if (!s.flags.first) rep.ev.push('firstShip'); s.flags.first = true; }
+    if (rep.ship.length >= 2) s.flags.two = true;
+    if (rep.ship.length === 3) s.flags.three = true;
+    for (const k of RK) rep.flow[k] = inc[k] - out[k];
+    // 4 合約
+    const c = s.contract;
+    if (c && s.round >= c.from) {
+      c.rounds++;
+      const m = contractGap(s);
+      if (!m) {
+        use('parts', CFG.contract.parts); use('supply', CFG.contract.supply); c.done++;
+        rep.contract = { sent: true, done: c.done };
+        if (c.done >= CFG.contract.batches) {
+          s.lastContract = { rounds: c.rounds, stalls: c.stalls, total: s.round + 1 }; s.contract = null; s.contracts++; rep.ev.push('contractDone');
+        }
+      } else {
+        c.stalls++; rep.contract = { sent: false, gap: m };
+        if (m.lines.length) stop('line'); if (m.parts) stop('cparts'); if (m.supply) stop('csupply');
+      }
+    }
+    // 5 工程、維修；完工後下一輪生效
+    const q = s.queue[0];
+    if (q && q.st && --q.left <= 0) { s.queue.shift(); finish(s, q); rep.done.push(itemName(q)); rep.ev.push('built:' + q.k + (q.a ? ':' + q.a : '')); }
+    if (s.bay && (s.bay.left -= 1 + push) <= 0) {
+      const b = s.bay; s.bay = null; s.mechs[b.m] = 'ready';
+      if (b.kind === 'fix') s.stats.saved++; else s.stats.rebuilt++;
+      rep.done.push(MECHS[b.m] + (b.kind === 'fix' ? '修復' : '重造')); rep.ev.push('mech');
+    }
+    const paid = kick(s); if (paid) for (const k in paid) out[k] += paid[k];
+    if (rep.stops.includes('food')) rep.ev.push('hungry');
+    s.round++; s.last = { teams: rep.teams, mach: rep.mach, ship: rep.ship, contract: rep.contract, waste: rep.waste };
+    return rep;
+  }
+  function contractGap(s) {
+    const lines = SK.filter(k => !running(s, k)).map(k => ({ k, why: !s.sites[k].station ? '沒有中繼站' : '沒有派車' }));
+    const parts = Math.max(0, CFG.contract.parts - s.res.parts), supply = Math.max(0, CFG.contract.supply - s.res.supply);
+    return lines.length || parts || supply ? { lines, parts, supply } : null;
+  }
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const forecast = s => { const c = clone(s); return resolve(c); };
+
+  /* 離線或補算：逐輪追算，保留不足一輪的零頭 */
+  function away(s, sec) {
+    const real = Math.max(0, sec || 0), use = Math.min(real, CFG.offlineMax);
+    const r = { real, use, rounds: 0, inc: zero(), out: zero(), done: [], stops: {}, ev: [], sent: 0, paused: s.paused, before: { ...s.res } };
+    if (s.paused) return r;
+    s.t += use;
+    while (s.t >= CFG.round) {
+      s.t -= CFG.round; const p = resolve(s); r.rounds++;
+      for (const k of RK) { r.inc[k] += p.inc[k]; r.out[k] += p.out[k]; }
+      r.done.push(...p.done); p.stops.forEach(k => r.stops[k] = (r.stops[k] || 0) + 1);
+      p.ev.forEach(e => { if (!r.ev.includes(e)) r.ev.push(e); }); if (p.contract && p.contract.sent) r.sent++;
+    }
+    return r;
+  }
+
+  /* 玩家操作。回傳 {ok} 或 {err} */
+  const no = err => ({ err }), ok = (x = {}) => ({ ok: true, ...x });
+  const ACT = {
+    dismantle(s) { if (s.rack) return no('舊機架已拆完'); s.rack = true; s.res.scrap = Math.min(caps(s).scrap, s.res.scrap + CFG.rackScrap); kick(s); return ok({ msg: '拆下舊機架，+' + CFG.rackScrap + ' 廢' }); },
+    toggle(s, m) {
+      if (!(m in s.on)) return no('沒有這台機器');
+      if (!s.rack) return no('先拆掉舊機架，清出工作空間');
+      s.on[m] = !s.on[m]; let msg = '';
+      if (s.on[m] && !s.auto && powerCap(s) < 2 * CFG.machinePower) { const o = m === 'bench' ? 'recycler' : 'bench'; if (s.on[o]) { s.on[o] = false; msg = '電只夠一台，已從' + UPS[o] + '切到' + UPS[m]; } }
+      return ok({ msg });
+    },
+    auto(s) {
+      if (s.hub < 2) return no('中樞二級開放'); s.auto = !s.auto;
+      if (s.auto) s.on.recycler = s.on.bench = true; else if (powerCap(s) < 2 * CFG.machinePower && s.on.recycler && s.on.bench) s.on.recycler = false;
+      return ok({ msg: s.auto ? '自動配電開啟' : '改為手動配電' });
+    },
+    sortie(s, to, m, result, bomb) {
+      const pump = to === 'pump', st = pump ? s.pump : s.sites[to];
+      if (!st) return no('沒有這個地點');
+      if (st.cleared) return no('這裡已經打通');
+      if (pump && !s.partsMade) return no('先做出第一批零件');
+      if (!pump && s.hub < 2) return no('升降梯還沒通');
+      if (to === 'yard' && !s.built.barracks) return no('先啟用兵營');
+      if (!pump && !st.survey) return no('要先勘查');
+      if (s.mechs[m] !== 'ready') return no('這具機體不能出勤');
+      if (!['good', 'hurt', 'lost', 'retreat'].includes(result)) return no('未知結果');
+      s.stats.sorties++;
+      if (result === 'retreat') { s.stats.retreats++; return ok({ msg: '小隊撤回，可以再試' }); }
+      if (result === 'hurt') s.mechs[m] = 'hurt';
+      if (result === 'lost') { s.mechs[m] = m === 'temp' ? null : 'lost'; s.stats.lost++; s.stats.rescues++; }
+      st.cleared = true; let gift = 0;
+      if (!pump && !s.gift && to !== 'yard') { s.gift = true; const b = s.res.supply; s.res.supply = Math.min(caps(s).supply, b + CFG.firstGift); gift = s.res.supply - b; kick(s); }
+      return ok({ gift, cleared: to, msg: (pump ? '泵站' : SITES[to].name) + '打通了' + (gift ? '，帶回 ' + gift + ' 補' : '') + (result === 'lost' ? (bomb ? '。機甲在撤離後引爆，按報廢結算' : '。機甲擋下攻擊，全員撤回') : '') });
+    },
+    route(s, r) {
+      if (!s.pump.cleared) return no('先打通泵站'); if (s.pump.route) return no('已經選過');
+      if (r !== 'strip' && r !== 'share') return no('未知選項');
+      if (lack(s, CFG.pumpCost)) return no('要 ' + costText(CFG.pumpCost));
+      pay(s, CFG.pumpCost); s.pump.route = r; s.t = 0;      // 確認後從新的一輪開始
+      return ok({ msg: r === 'strip' ? '泵芯裝上，現在有 4 電' : '水路接通，這輪起每輪 +1 補' });
+    },
+    hub(s) {
+      if (s.hub >= 5) return no('已是最高階段'); if (!hubReady(s)) return no('條件還沒達成');
+      s.hub++; if (s.hub === 2) { s.auto = true; s.on.recycler = s.on.bench = true; }
+      return ok({ msg: '中樞升級：' + STAGES[s.hub - 1], up: s.hub });
+    },
+    survey(s, k) { const x = s.sites[k]; if (!x) return no('沒有這個地點'); if (s.hub < 2) return no('升降梯還沒通'); if (k === 'yard' && !s.built.barracks) return no('先啟用兵營'); if (x.survey) return no('已勘查'); x.survey = true; return ok({ msg: SITES[k].name + '勘查完成' }); },
+    build(s, k, a) { const b = buildBlock(s, k, a); if (b) return no(b); const q = { k, a: a || null, st: false, left: CFG.buildRounds }; s.queue.push(q); kick(s); return ok({ msg: itemName(q) + (q.st ? '開工' : '排入施工') }); },
+    cancel(s, i) { const q = s.queue[i]; if (!q) return no('沒有這一項'); if (q.st) return no('已開工，不能取消'); s.queue.splice(i, 1); kick(s); return ok({ msg: '已取消，沒有扣料' }); },
+    move(s, i, d) { const j = i + d, a = s.queue[i], b = s.queue[j]; if (!a || !b || a.st || b.st) return no('不能再移'); s.queue[i] = b; s.queue[j] = a; kick(s); return ok(); },
+    truck(s, i, k) {
+      if (i < 0 || i >= s.trucks.length) return no('沒有這輛車');
+      if (k === null) { s.trucks[i] = null; return ok({ msg: '車輛撤回，這條線停運' }); }
+      if (!s.sites[k] || !s.sites[k].station) return no('要先建中繼站');
+      if (siteTruck(s, k) >= 0) return no('這條線已有車');
+      s.trucks[i] = k; return ok({ msg: (i + 1) + ' 號車開往' + SITES[k].name });
+    },
+    job(s, i, j) {
+      const t = s.teams[i]; if (!t) return no('沒有這一班');
+      if (j === null) { t.job = null; return ok(); }
+      if (t.type === 'work' ? !['shop', 'hangar'].includes(j) : !SITES[j]) return no(t.type === 'work' ? '工作班不能駐守' : '守備班要先召回才能進廠');
+      if (t.type === 'guard' && !s.sites[j].station) return no('要先建中繼站');
+      const o = s.teams.find(x => x !== t && x.job === j); if (o) return no(TEAMS[o.id] + '已經在那裡');
+      t.job = j; return ok();
+    },
+    order(s, i, d) { const j = i + d; if (!s.teams[i] || !s.teams[j]) return no('不能再移'); [s.teams[i], s.teams[j]] = [s.teams[j], s.teams[i]]; return ok(); },
+    reserve(s, n) { s.reserve = Math.max(0, Math.min(caps(s).supply, n)); return ok(); },
+    barracks(s) { if (s.hub < 4) return no('軍事基地開放'); if (s.built.barracks) return no('已啟用'); s.built.barracks = true; return ok({ msg: '兵營啟用，外圍廢料場開放勘查' }); },
+    enlist(s, i) { const t = s.teams[i]; if (!t) return no('沒有這一班'); if (!s.built.barracks) return no('先啟用兵營'); t.type = t.type === 'work' ? 'guard' : 'work'; t.job = null; return ok({ msg: TEAMS[t.id] + (t.type === 'guard' ? '改編為守備班' : '召回為工作班') }); },
+    repair(s, m) {
+      if (s.bay) return no('機庫工位正在忙'); const st = s.mechs[m];
+      if (st !== 'hurt' && st !== 'lost') return no('不需要維修');
+      const kind = st === 'hurt' ? 'fix' : 'rebuild', c = CFG[kind];
+      if (lack(s, c.cost)) return no('要 ' + costText(c.cost)); pay(s, c.cost); s.bay = { m, kind, left: c.rounds, total: c.rounds };
+      return ok({ msg: MECHS[m] + (kind === 'fix' ? '開始修復' : '開始重造') });
+    },
+    temp(s) {
+      if (s.mechs.frame !== 'lost' || s.mechs.hauler !== 'lost' || s.mechs.temp) return no('機體全損時才能拼裝');
+      if (s.bay) return no('機庫工位正在忙'); if (lack(s, CFG.temp.cost)) return no('要 ' + costText(CFG.temp.cost));
+      pay(s, CFG.temp.cost); s.bay = { m: 'temp', kind: 'temp', left: CFG.temp.rounds, total: CFG.temp.rounds }; return ok({ msg: '開始拼裝臨時機' });
+    },
+    contract(s) { if (s.hub < 5) return no('區域勢力開放'); if (s.contract) return no('合約進行中'); s.contract = { from: s.round + 1, done: 0, rounds: 0, stalls: 0 }; return ok({ msg: '合約已接，下輪開始交付' }); }
+  };
+  const act = (s, n, ...a) => ACT[n](s, ...a);
+
+  /* 當前目標：只回一個 */
+  const supplyIncome = s => (hasWater(s) ? CFG.water : 0) + (running(s, 'green') ? SITES.green.n : 0);
+  function howto(s, k) {
+    if (k === 'scrap') return '開著回收台，每輪 +' + (s.up.recycler ? CFG.recycler.upOut : CFG.recycler.out) + ' 廢' + (s.sites.yard.station && !running(s, 'yard') ? '；也能派車去廢料場' : '');
+    if (k === 'parts') return '維修架每輪用 4 廢做 ' + (s.up.bench ? 3 : 2) + ' 件' + (s.sites.garage.station && !running(s, 'garage') ? '；也能派車去修配廠' : '') + (s.teams.length && !s.teams.some(t => t.job === 'shop') ? '；可派一班加開加工線' : '');
+    if (s.sites.green.station && !running(s, 'green')) return '派車去溫室，每輪 +2 補';
+    if (s.pump.route === 'strip' && !s.pump.water) return '補建共用水路（12 廢、10 件），每輪 +1 補';
+    if (s.teams.some(t => t.job)) return '先讓在職班休息，省下每輪的飯';
+    if (!s.sites.green.cleared && s.hub >= 2) return (supplyIncome(s) ? '水路每輪 +1 補，' : '') + '打通溫室並建站每輪再 +2 補';
+    return '等水路與溫室送補給入庫';
+  }
+  function goal(s) {
+    const G = (t, b, how, o = {}) => ({ t, b, how, need: null, do: null, ...o });
+    const mk = (k, a, t, b, how) => {
+      const i = inQueue(s, k, a === null ? undefined : a), c = CFG.cost[k];
+      if (i >= 0) {
+        const q = s.queue[i];
+        if (q.st) return G(t, b, '施工中，還要 ' + q.left + ' 輪');
+        if (i > 0) return G(t, b, s.queue[0].st ? '施工隊在忙' + itemName(s.queue[0]) + '，做完就輪到' : '排在' + itemName(s.queue[0]) + '後面，可到施工佇列往前移', { need: c, do: s.queue[0].st ? null : ['move', i, -1] });
+        return G(t, b, '材料到齊就自動開工', { need: c });
+      }
+      return G(t, b, how, { need: c, do: ['build', k, a] });
+    };
+    const mech = () => {
+      if (readyMechs(s).length) return null;
+      if (s.bay) return G('等機庫把機體修好', 'hangar', '還要 ' + s.bay.left + ' 輪');
+      const m = Object.keys(s.mechs).find(x => s.mechs[x] === 'hurt');
+      if (m) return G('修好一具機體', 'hangar', '修復後才能出勤', { need: CFG.fix.cost, do: ['repair', m] });
+      return G('拼出一具臨時機', 'hangar', '機體全損，可用廢料拼裝；也能花 12 件重造', { need: CFG.temp.cost, do: ['temp'] });
+    };
+    const opening = k => {
+      const x = s.sites[k], n = SITES[k];
+      if (!x.survey) return G('勘查' + n.name, k, '到區域圖點' + n.name, { do: ['survey', k] });
+      if (!x.cleared) return mech() || G('出勤打通' + n.name, k, '選一具機體，跟小隊出動', { do: ['sortie', k, readyMechs(s)[0], 'good'] });
+      if (!x.station) return supplyFix(CFG.cost.station.supply) || mk('station', k, '在' + n.name + '建中繼站', k, '建好就能派車');
+      if (siteTruck(s, k) < 0) {
+        const i = s.trucks.indexOf(null);
+        return i >= 0 ? G('派車跑' + n.name, k, '指派一輛閒置的車', { do: ['truck', i, k] }) : null;
+      }
+      return null;
+    };
+    const supplyFix = need => {
+      if (s.res.supply >= need || supplyIncome(s) > 0) return null;
+      if (s.sites.green.station) return G('把車調往溫室', 'green', '補給沒有來源，溫室每輪 +2 補', { do: s.trucks.includes(null) ? ['truck', s.trucks.indexOf(null), 'green'] : ['truck', s.trucks.indexOf('garage'), 'green'] });
+      if (s.pump.route === 'strip' && !s.pump.water) return mk('water', null, '補建共用水路', 'pump', '沒有補給來源，居民會沒飯吃');
+      return null;
+    };
+    if (s.hub < 5 && hubReady(s)) return G('升級能源中樞', 'hub', '條件達成，免費升為' + STAGES[s.hub], { do: ['hub'] });
+    if (s.hub === 1) {
+      if (!s.rack) return G('拆掉舊機架', 'rack', '拆下來有 2 廢，也清出工作空間', { do: ['dismantle'] });
+      const need = CFG.pumpCost.parts - s.res.parts;
+      if (need > 0) {
+        const want = Math.ceil(need / CFG.bench.out) * CFG.bench.in, m = s.res.scrap >= want ? 'bench' : 'recycler';
+        const d = s.on[m] ? null : ['toggle', m];
+        return m === 'bench' ? G('把電切到維修架', 'bench', '廢料夠了，每輪 4 廢做 2 件', { need: CFG.pumpCost, do: d }) : G('用回收台收廢料', 'recycler', '先攢 ' + want + ' 廢，再切去加工', { need: { scrap: want }, do: d });
+      }
+      if (!s.pump.cleared) return mech() || G('親自處理泵站', 'pump', '零件夠了，選一具機體出動', { do: ['sortie', 'pump', readyMechs(s)[0], 'good'] });
+      return G('決定泵站怎麼用', 'pump', '兩案都花 4 件，另一項之後能補建', { need: CFG.pumpCost, do: ['route', 'strip'] });
+    }
+    if (s.hub === 2) {
+      const k = ['garage', 'green'].find(x => s.sites[x].station && siteTruck(s, x) >= 0); if (k) return G('等第一車到庫', k, '車已出發，這輪結束就到');
+      const c = ['garage', 'green'].find(x => s.sites[x].station) || ['garage', 'green'].find(x => s.sites[x].cleared) || ['garage', 'green'].find(x => s.sites[x].survey);
+      if (!c) return G('選一條路打通', 'region', '修配廠給零件，溫室給補給', { do: ['survey', 'garage'] });
+      return opening(c);
+    }
+    const early = s.pump.route === 'share' && !s.pump.power;
+    if (s.hub === 3) {
+      if (early) return mk('power', null, '把泵站升到 4 電', 'pump', '兩台機器一起開，後面會快很多');
+      if (!s.built.dorm) return supplyFix(CFG.cost.dorm.supply) || mk('dorm', null, '蓋宿舍，接三班人進來', 'dorm', '蓋好後能排班，也能造第二輛車');
+      if (!s.flags.two) {
+        for (const k of ['garage', 'green']) { const x = s.sites[k]; if (!x.station) { const g = opening(k); if (g) return g; } }
+        if (s.trucks.length < 2) return mk('truck', null, '造第二輛車', 'depot', '兩站才能同時運作');
+        return opening('green') || opening('garage') || G('等兩站同一輪到貨', 'depot', '兩輛車都在路上');
+      }
+      return supplyFix(CFG.cost.post.supply) || mk('post', null, '蓋指揮所', 'post', '完成後就能升為軍事基地');
+    }
+    if (s.hub === 4) {
+      if (!s.built.barracks) return G('啟用兵營', 'barracks', '指揮所附設，免費', { do: ['barracks'] });
+      if (!s.sites.yard.station) return opening('yard');
+      if (s.trucks.length < 3) return mk('truck', null, '造第三輛車', 'depot', '三站都要有車');
+      return opening('yard') || opening('green') || opening('garage') || G('等三站同一輪到貨', 'depot', '三輛車都在路上');
+    }
+    if (s.contract) {
+      const g = contractGap(s), c = { parts: CFG.contract.parts, supply: CFG.contract.supply };
+      if (g && g.lines.length) { const k = g.lines[0].k, i = s.trucks.indexOf(null); return G('恢復' + SITES[k].name + '通車', k, '三站都通車才能交貨', { do: i >= 0 ? ['truck', i, k] : null }); }
+      return G('交付第 ' + (s.contract.done + 1) + ' 批，共 ' + CFG.contract.batches + ' 批', 'post', g ? howto(s, g.supply ? 'supply' : 'parts') : '貨夠了，輪末自動交付', { need: c });
+    }
+    if (!s.contracts) return G('接下跨區供貨', 'post', '三批，每批 12 件、6 補', { do: ['contract'] });
+    const u = Object.keys(UPS).find(k => !s.up[k]);
+    if (u) return mk('up', u, '加蓋' + UPS[u], u, '強化設施，或回指揮所重接合約');
+    return G('重接合約', 'post', '基地已滿編，可以繼續供貨', { do: ['contract'] });
+  }
+
+  /* 讀檔：只收認得的欄位，數字夾在合法範圍 */
+  function normalize(o) {
+    if (!o || typeof o !== 'object' || o.v !== 1 || !o.res || !o.pump || !o.sites) throw Error('不是這款遊戲的存檔');
+    const s = fresh(), B = v => v === true, N = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d, I = (...a) => Math.floor(N(...a));
+    const J = v => v && typeof v === 'object' ? v : {};
+    s.hub = I(o.hub, 1, 5, 1); s.round = I(o.round, 0, 1e9, 0); s.t = N(o.t, 0, CFG.round - .001, 0); s.rack = B(o.rack); s.partsMade = I(o.partsMade, 0, 1e9, 0);
+    s.auto = B(o.auto) && s.hub > 1; for (const k in s.on) s.on[k] = B(J(o.on)[k]);
+    s.pump = { cleared: B(o.pump.cleared), route: ['strip', 'share'].includes(o.pump.route) ? o.pump.route : null, water: B(o.pump.water), power: B(o.pump.power) };
+    for (const k in s.up) s.up[k] = B(J(o.up)[k]); for (const k in s.built) s.built[k] = B(J(o.built)[k]);
+    for (const k of SK) for (const f in s.sites[k]) s.sites[k][f] = B(J(o.sites[k])[f]);
+    const c = caps(s); for (const k of RK) s.res[k] = I(o.res[k], 0, c[k], 0);
+    const tr = Array.isArray(o.trucks) ? o.trucks.slice(0, 3) : [null], used = {}; s.trucks = (tr.length ? tr : [null]).map(k => SITES[k] && s.sites[k].station && !used[k] ? (used[k] = 1, k) : null);
+    const max = s.built.dorm ? CFG.teams + (s.up.dorm ? CFG.upTeams : 0) : 0, ids = new Set(), jobs = new Set();
+    for (const t of Array.isArray(o.teams) ? o.teams : []) { const id = J(t).id; if (Number.isInteger(id) && id >= 0 && id < max && !ids.has(id)) { ids.add(id); const g = t.type === 'guard' && s.built.barracks; let j = g ? (SITES[t.job] && s.sites[t.job].station ? t.job : null) : ['shop', 'hangar'].includes(t.job) ? t.job : null; if (j && jobs.has(j)) j = null; if (j) jobs.add(j); s.teams.push({ id, type: g ? 'guard' : 'work', job: j }); } }
+    for (let i = 0; i < max; i++) if (!ids.has(i)) s.teams.push({ id: i, type: 'work', job: null });
+    s.reserve = I(o.reserve, 0, c.supply, CFG.reserve);
+    for (const q of Array.isArray(o.queue) ? o.queue.slice(0, 20) : []) { const k = J(q).k, a = q && q.a || null; if (!CFG.cost[k]) continue; if (buildBlock(s, k, a)) continue; s.queue.push({ k, a, st: B(q.st) && !s.queue.length, left: I(q.left, 1, CFG.buildRounds, CFG.buildRounds) }); }
+    const m = J(o.mechs); for (const k of ['frame', 'hauler']) s.mechs[k] = ['ready', 'hurt', 'lost'].includes(m[k]) ? m[k] : 'ready'; s.mechs.temp = ['ready', 'hurt'].includes(m.temp) ? m.temp : null;
+    const b = o.bay; if (b && MECHS[b.m] && ['fix', 'rebuild', 'temp'].includes(b.kind)) { const n = CFG[b.kind].rounds; s.bay = { m: b.m, kind: b.kind, left: I(b.left, 1, n, n), total: n }; }
+    s.gift = B(o.gift); for (const k in s.flags) s.flags[k] = B(J(o.flags)[k]);
+    if (o.contract && s.hub === 5) s.contract = { from: I(o.contract.from, 0, 1e9, s.round), done: I(o.contract.done, 0, CFG.contract.batches - 1, 0), rounds: I(o.contract.rounds, 0, 1e9, 0), stalls: I(o.contract.stalls, 0, 1e9, 0) };
+    s.contracts = I(o.contracts, 0, 1e9, 0); if (o.lastContract) s.lastContract = { rounds: I(o.lastContract.rounds, 0, 1e9, 0), stalls: I(o.lastContract.stalls, 0, 1e9, 0), total: I(o.lastContract.total, 0, 1e9, 0) };
+    const st = J(o.stats); for (const k in STOPS) { const n = I(J(st.stops)[k], 0, 1e9, 0); if (n) s.stats.stops[k] = n; } for (const k in s.stats) if (k !== 'stops') s.stats[k] = I(st[k], 0, 1e9, 0);
+    const EV = ['firstPower', 'pump', 'route', 'dorm', 'secondTruck', 'guard', 'supplyLow', 'patrol', 'repair', 'frontier', 'contract'];
+    for (const e of EV) if (B(J(o.seen)[e])) s.seen[e] = true; s.talk = Array.isArray(o.talk) ? EV.filter(e => o.talk.includes(e) && !s.seen[e]) : [];
+    s.speed = o.speed === 10 ? 10 : 1; s.paused = B(o.paused); s.savedAt = N(o.savedAt, 0, 1e15, 0);
+    return s;
+  }
+  return { fresh, caps, powerCap, hasWater, lack, costText, siteTruck, siteGuard, running, readyMechs, truckMax, inQueue, itemName, buildBlock, hubReady, resolve, contractGap, clone, forecast, away, act, goal, howto, supplyIncome, normalize };
+})();
+</script>
+<script>
+/* ===== 圖示 ===== */
+const IC = {
+  scrap: '<svg viewBox="0 0 24 24"><path d="M3 15l5-9 5 3 7-4 1 9-5 6-9 1z" fill="#c98a5e"/><path d="M8 6l5 3-2 6-8 0z" fill="#e8b184"/><circle cx="15" cy="14" r="2.4" fill="#2c2427"/></svg>',
+  parts: '<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#8fb6c4"/><path d="M12 2l9 5-9 5-9-5z" fill="#c4dde4"/><circle cx="12" cy="12" r="4" fill="#2c2427"/></svg>',
+  supply: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="#d8674a"/><rect x="5" y="9" width="14" height="7" fill="#f6ecdc"/><ellipse cx="12" cy="4.6" rx="7" ry="2.2" fill="#ded3c4"/></svg>',
+  power: '<svg viewBox="0 0 24 24"><path d="M14 1L4 14h6l-1 9 11-14h-7z" fill="#ffd88c"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l15 9-15 9z"/></svg>',
+  step: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4l11 8-11 8zM17 4h4v16h-4z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 15l7-7 7 7"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg>',
+  base: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21V11l6 3v-3l6 3V3h5l1 18z"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15" stroke="#2c2427" stroke-width="1.4"/></svg>',
+  mech: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8v5h5v8h-3v-4h-1v4l2 7h-5l-2-6-2 6H5l2-7v-4H6v4H3V7h5z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  crew: '<svg viewBox="0 0 24 24" fill="#ffd88c"><path d="M3 15a9 9 0 0118 0zM10 4h4v7h-4zM2 17h20v3H2z"/></svg>'
+};
+
+/* ===== 等角繪圖工具 ===== */
+const TW = 32, TH = 16, TZ = 32;
+let O = [0, 0];
+const SOFF = -490;                                 // 地面城區相對地下的位移
+const P = (x, y, z = 0) => [(x - y) * TW + O[0], (x + y) * TH - z * TZ + O[1]];
+const at = (off, x, y, z = 0) => [(x - y) * TW, (x + y) * TH - z * TZ + off];
+const f1 = n => Math.round(n * 10) / 10;
+const pts = a => a.map(p => P(...p).map(f1).join(',')).join(' ');
+const mix = (h, k) => { const t = k > 0 ? [255, 236, 205] : [24, 14, 24], a = Math.abs(k); return '#' + [1, 3, 5].map((i, j) => Math.round(parseInt(h.substr(i, 2), 16) * (1 - a) + t[j] * a).toString(16).padStart(2, '0')).join(''); };
+const poly = (a, f, x = '') => `<polygon points="${pts(a)}" fill="${f}" ${x}/>`;
+const line = (a, c, w = 1.5, x = '') => `<polyline points="${pts(a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const qL = (y, x0, x1, z0, z1, f, x) => poly([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], f, x);
+const qR = (X, y0, y1, z0, z1, f, x) => poly([[X, y0, z1], [X, y1, z1], [X, y1, z0], [X, y0, z0]], f, x);
+const box = (x, y, z, w, d, h, c) => qL(y + d, x, x + w, z, z + h, mix(c, -.14)) + qR(x + w, y, y + d, z, z + h, mix(c, -.46))
+  + poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], mix(c, .2)) + line([[x, y + d, z + h], [x + w, y + d, z + h], [x + w, y, z + h]], mix(c, .5), .8);
+const cyl = (x, y, z, r, h, c) => {
+  const [a, b] = P(x, y, z), rx = r * 45, ry = r * 22.6, H = h * TZ, body = (l, t, f) => { const e = u => b + ry * Math.sqrt(Math.max(0, 1 - ((u - a) / rx) ** 2)); let s = `M${f1(l)} ${f1(e(l) - H)}`; for (let i = 0; i <= 6; i++) { const u = l + (t - l) * i / 6; s += `L${f1(u)} ${f1(e(u))}`; } return `<path d="${s}L${f1(t)} ${f1(e(t) - H)}z" fill="${f}"/>`; };
+  return body(a - rx, a + rx, mix(c, -.16)) + body(a + rx * .3, a + rx, mix(c, -.46)) + body(a - rx * .7, a - rx * .38, mix(c, .14)) + `<ellipse cx="${f1(a)}" cy="${f1(b - H)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${mix(c, .24)}"/>`;
+};
+const ring = (x, y, z, r, c, w, k = '') => { const [a, b] = P(x, y, z); return `<path class="${k}" d="M${f1(a - r * 45)} ${f1(b)}A${f1(r * 45)} ${f1(r * 22.6)} 0 0 0 ${f1(a + r * 45)} ${f1(b)}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+const shade = (x, y, w, d, s = .7) => poly([[x, y], [x + w, y], [x + w + s, y - s * .1], [x + w + s, y + d - s * .3], [x + w, y + d], [x, y + d]], '#140c12', 'opacity=".38"');
+const pipe = (a, c, w = 5) => line(a, mix(c, -.5), w + 2) + line(a, c, w) + line(a, mix(c, .4), 1.2, 'transform="translate(-1 -1.4)"');
+const glow = (x, y, z, r, o = .5, c = 'gl') => { const [a, b] = P(x, y, z); return `<ellipse class="glow" cx="${f1(a)}" cy="${f1(b)}" rx="${r}" ry="${f1(r * .55)}" fill="url(#${c})" opacity="${o}" pointer-events="none"/>`; };
+const winL = (y, x0, n, w, g, z, h) => Array.from({ length: n }, (_, i) => qL(y, x0 + i * (w + g), x0 + i * (w + g) + w, z, z + h, '#ffd88c', 'class="lamp"')).join('');
+const winR = (X, y0, n, w, g, z, h) => Array.from({ length: n }, (_, i) => qR(X, y0 + i * (w + g), y0 + i * (w + g) + w, z, z + h, '#d9a55c', 'class="lamp"')).join('');
+const stripe = (y, x0, x1, z, h) => { let r = qL(y, x0, x1, z, z + h, '#33272a'); for (let i = x0; i < x1 - .1; i += .4) r += poly([[i, y, z], [i + .2, y, z], [Math.min(x1, i + .36), y, z + h], [Math.min(x1, i + .16), y, z + h]], '#f0b03c'); return r; };
+const lot = (x, y, w, d) => poly([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], '#00000022', 'stroke="#f6ecdc" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="7 6"') + [[x, y], [x + w, y], [x, y + d], [x + w, y + d]].map(p => box(p[0] - .1, p[1] - .1, 0, .2, .2, .22, '#8d7f78')).join('');
+const scaffold = (x, y, w, d, h, k) => {
+  const c = '#e0a35c', D = '#8a5a30'; let r = poly([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], '#6b5c57');
+  if (k > 0) r += box(x + .15, y + .15, 0, w - .3, d - .3, h * .5 * k, '#8d827b');
+  for (const X of [x, x + w]) r += line([[X, y, 0], [X, y, h]], D, 3);
+  for (let z = .7; z <= h; z += .8) r += line([[x + w, y, z], [x, y, z], [x, y + d, z]], D, 2);
+  for (const p of [[x, y + d], [x + w / 2, y + d], [x + w, y + d], [x + w, y + d / 2], [x + w, y]]) r += line([[p[0], p[1], 0], [p[0], p[1], h]], c, 3);
+  for (let z = .7; z <= h; z += .8) r += line([[x, y + d, z], [x + w, y + d, z], [x + w, y, z]], mix(c, .3), 3.4);
+  return r + line([[x, y + d, 0], [x + w / 2, y + d, .7], [x + w, y + d, 0]], D, 1.6) + stripe(y + d + .02, x, x + w, 0, .22);
+};
+const label = (off, x, y, z, t, k = '') => { const p = at(off, x, y, z), w = [...t].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0) + 16; return `<g class="lb ${k}" data-x="${f1(p[0])}" data-y="${f1(p[1])}" transform="translate(${f1(p[0])} ${f1(p[1])})"><rect x="${-w / 2}" y="-11" width="${w}" height="21" rx="4" opacity=".92"/><text y="4.5">${t}</text></g>`; };
+
+/* ===== 建築位置：off 決定在地下(0)或地面(SOFF) ===== */
+const BLD = {
+  lift: { off: 0, x: .3, y: .3, w: 1.4, d: 1.4, h: 3, name: '升降梯' },
+  bench: { off: 0, x: 3, y: .6, w: 2.4, d: 1.2, h: 1.7, name: '維修架' },
+  recycler: { off: 0, x: .6, y: 3.1, w: 1.6, d: 2.2, h: 1.9, name: '回收台' },
+  store: { off: 0, x: 6.5, y: .6, w: 2.1, d: 1.9, h: 1.5, name: '倉庫' },
+  hub: { off: 0, x: 3.7, y: 3.7, w: 1.8, d: 1.8, h: 2.6, name: '能源中樞' },
+  pump: { off: 0, x: .6, y: 6.5, w: 1.9, d: 1.9, h: 1.5, name: '泵站' },
+  rack: { off: 0, x: 3.5, y: 7.1, w: 1.8, d: 1.1, h: 1.7, name: '舊機架' },
+  hangar: { off: 0, x: 6.3, y: 4.9, w: 2.3, d: 2.3, h: 2.6, name: '機庫' },
+  lifttop: { off: SOFF, x: 8.1, y: 8.1, w: 1.4, d: 1.4, h: 2.2, name: '升降梯' },
+  dorm: { off: SOFF, x: 2.2, y: 6.7, w: 2.7, d: 1.9, h: 2, name: '宿舍' },
+  depot: { off: SOFF, x: 6.6, y: 3, w: 2.4, d: 2.3, h: 1.5, name: '車場' },
+  post: { off: SOFF, x: 2.2, y: 1.7, w: 2.2, d: 2.2, h: 2.6, name: '指揮所' },
+  barracks: { off: SOFF, x: .3, y: 4.3, w: 1.7, d: 1.7, h: 1.4, name: '兵營' }
+};
+const bldCenter = b => { const q = BLD[b]; return at(q.off, q.x + q.w / 2, q.y + q.d / 2, q.h / 2); };
+
+const DRAW = {
+  hub(s) {
+    const n = s.hub; let r = shade(3.7, 3.7, 1.8, 1.8) + box(3.7, 3.7, 0, 1.8, 1.8, .4, '#6f6866') + stripe(5.52, 3.8, 5.4, .06, .22);
+    if (n >= 2) for (const p of [[3.85, 3.85], [5.1, 3.85]]) r += box(p[0], p[1], .4, .25, .25, 1.3 + n * .12, '#b5523a');
+    const h = .9 + n * .28;
+    r += cyl(4.6, 4.6, .4, .52, h, '#4c8a86'); const [a, b] = P(4.6, 4.6, .4);
+    r += `<rect x="${a - 9}" y="${b - h * 32 + 14}" width="18" height="${h * 32 - 14}" rx="7" fill="#231a1d"/><rect class="pul" x="${a - 6}" y="${b - h * 32 + 17}" width="12" height="${h * 32 - 20}" rx="5" fill="${n > 3 ? '#fff0c4' : '#ffb765'}"/>`;
+    for (let i = 0; i < n; i++) r += ring(4.6, 4.6, .62 + i * .34, .54, i % 2 ? '#ffd88c' : '#e88149', 3.4);
+    r += cyl(4.6, 4.6, .4 + h, .36, .22, '#d8c7a4');
+    if (n >= 2) r += box(3.85, 5.1, .4, .25, .25, 1 + n * .12, '#b5523a') + box(5.1, 5.1, .4, .25, .25, 1 + n * .12, '#b5523a');
+    if (n >= 4) r += box(4, 5.2, .4, .5, .22, .7, '#e0c98f') + winL(5.43, 4.05, 3, .1, .06, .65, .25);
+    if (n >= 5) { const [x, y] = P(4.6, 4.6, .6 + h); r += `<path d="M${x} ${y}v-34M${x - 9} ${y - 20}h18" stroke="#e9dcc4" stroke-width="2.6"/><circle class="pul" cx="${x}" cy="${y - 36}" r="5" fill="#ff8047"/>`; }
+    return r;
+  },
+  recycler(s) {
+    const u = s.up.recycler; let r = shade(.6, 3.1, 1.6, 2.2) + box(.6, 3.1, 0, 1.6, 2.2, .7, '#8f4d38') + box(.75, 3.2, .7, 1.25, 1.1, .8, '#a65a3f');
+    r += poly([[.65, 3.1, 1.9], [2.1, 3.1, 1.9], [1.9, 4.2, 1.5], [.85, 4.2, 1.5]], '#5a332b') + poly([[.65, 3.1, 1.9], [.65, 4.4, 1.9], [.85, 4.2, 1.5], [.85, 3.3, 1.5]], '#c47350') + poly([[.65, 4.4, 1.9], [2.1, 4.4, 1.9], [1.9, 4.2, 1.5], [.85, 4.2, 1.5]], '#d88a60');
+    r += poly([[.9, 3.5, 1.86], [1.4, 3.3, 2.15], [1.8, 3.8, 1.9], [1.2, 4.1, 2]], '#93a0a0') + poly([[1.3, 3.6, 1.95], [1.7, 3.4, 2.2], [1.9, 3.9, 1.9]], '#c3aa86');
+    r += box(1, 4.4, .7, .9, .9, .16, '#3d3437') + line([[1.45, 4.45, .88], [1.45, 5.3, .88]], '#cbb891', 8, 'class="belt" stroke-dasharray="8 8" style="stroke-linecap:butt"');
+    if (u) r += box(.7, 4.5, .7, .3, .7, 1.5, '#4c8a86') + cyl(.85, 4.85, 2.2, .14, .5, '#d8c7a4');
+    return r + winR(2.21, 3.4, 2, .3, .2, .9, .3) + winL(5.31, .8, 3, .16, .12, .2, .22) + glow(1.6, 5.4, 0, 60, .5);
+  },
+  bench(s) {
+    const u = s.up.bench; let r = shade(3, .6, 2.4, 1.2) + box(3, .6, 0, 2.4, 1.2, .55, '#4a7f86') + box(3.1, .65, .55, 2.2, .16, 1.15, '#6b6463') + box(3.2, .9, .55, 1.3, .6, .12, '#cfc0a2');
+    const arm = (x, y) => { const [a, b] = P(x, y, .6); return `<g transform="translate(${a} ${b})"><ellipse rx="9" ry="5" fill="#3a2f33"/><rect x="-5" y="-14" width="10" height="13" rx="2" fill="#c96a3c"/><g class="arm"><path d="M0 -12L-14 -36L-34 -26" fill="none" stroke="#5a2c1c" stroke-width="9" stroke-linejoin="round"/><path d="M0 -12L-14 -36L-34 -26" fill="none" stroke="#f0914f" stroke-width="6" stroke-linejoin="round"/><circle cx="-14" cy="-36" r="5" fill="#f6ecdc"/><path d="M-34 -30v12M-37 -18h6" stroke="#e9dcc4" stroke-width="3"/><path class="spark" d="M-34 -14l-7 6M-34 -14l6 7M-34 -14l1 9" stroke="#ffe9a8" stroke-width="2"/></g></g>`; };
+    r += winL(.82, 3.3, 5, .22, .16, 1.15, .34) + box(3.4, 1.05, .67, .5, .3, .2, '#8fb6c4');
+    if (u) r += box(3.1, .62, 1.7, 2.2, .3, .3, '#c96a3c') + arm(3.95, 1.4);
+    return r + arm(4.95, 1.3) + winL(1.81, 3.2, 2, .3, .2, .16, .2) + glow(4.2, 2.2, 0, 70, .55);
+  },
+  store(s) {
+    let r = shade(6.5, .6, 2.1, 1.9); const f = Math.max(...RK.map(k => s.res[k] / Core.caps(s)[k])), n = Math.ceil(f * 6);
+    r += box(6.5, .6, 0, 2.1, .12, 1.5, '#7b6a5e') + poly([[6.5, .7], [8.6, .7], [8.6, 2.5], [6.5, 2.5]], '#5f4e48');
+    if (s.up.store) r += box(6.5, .6, 1.5, 2.1, .7, .9, '#4c8a86') + winL(1.31, 6.7, 4, .24, .2, 1.8, .32);
+    const cr = [[7.8, .8, 0, '#b0774d'], [7.1, .8, 0, '#8fa0a0'], [7.8, .8, .5, '#d8674a'], [6.6, 1, 0, '#c79a63'], [7.5, 1.6, 0, '#7f9aa0'], [6.8, 1.7, 0, '#d8674a']];
+    for (let i = 0; i < 6; i++) if (i < n) { const c = cr[i]; r += box(c[0], c[1], c[2], .62, .62, .48, c[3]) + line([[c[0], c[1] + .4, c[2] + .48], [c[0] + .62, c[1] + .4, c[2] + .48]], '#2c2427', 1); }
+    return r + line([[6.5, 2.5, 0], [6.5, 2.5, 1.2]], '#d8c7a4', 3) + line([[8.6, 2.5, 0], [8.6, 2.5, 1.2]], '#d8c7a4', 3) + line([[6.5, 2.5, 1.2], [8.6, 2.5, 1.2]], '#d8c7a4', 3);
+  },
+  pump(s) {
+    const w = Core.hasWater(s), c = s.pump.cleared; let r = shade(.6, 6.5, 1.9, 1.9) + box(.6, 6.5, 0, 1.9, 1.9, .35, '#5e6766');
+    r += poly([[.8, 6.7, .36], [1.7, 6.7, .36], [1.7, 7.6, .36], [.8, 7.6, .36]], c ? (w ? '#57b3b8' : '#394a4c') : '#2b2a2c');
+    if (w) r += line([[.95, 7, .36], [1.3, 7.1, .36], [1.55, 6.95, .36]], '#c8f0ec', 2, 'class="pul"');
+    r += cyl(2, 7.05, .35, .3, 1, s.pump.route === 'strip' ? '#7a716e' : '#3f8fa0') + cyl(1.1, 8, .35, .22, .7, '#a65a3f');
+    r += pipe([[2, 7.1, 1.35], [2, 7.9, 1.35], [1.1, 8, 1.35], [1.1, 8, 1.05]], w ? '#4fa9b8' : '#8a7f7b', 5);
+    if (!c) r += line([[.6, 8.45, .2], [2.5, 8.45, 1.2]], '#8a5a30', 5) + line([[.6, 8.45, 1.2], [2.5, 8.45, .2]], '#a87142', 5);
+    if (s.pump.route === 'strip' || s.pump.power) r += box(2.05, 7.9, .35, .4, .4, .7, '#e0c98f') + winL(8.31, 2.12, 2, .1, .06, .6, .25);
+    return r;
+  },
+  rack() { let r = shade(3.5, 7.1, 1.8, 1.1); for (const z of [0, .75, 1.5]) r += box(3.5, 7.1, z, 1.8, 1.1, .1, '#8a6a58') + (z < 1.5 ? box(3.7 + z * .4, 7.3, z + .1, .5, .5, .4, '#7f8f8f') + box(4.5, 7.4, z + .1, .4, .5, .3, '#a65a3f') : ''); for (const p of [[3.5, 8.2], [5.3, 8.2], [5.3, 7.1]]) r += line([[...p, 0], [...p, 1.6]], '#c3a083', 3.4); return r + line([[3.5, 8.2, .1], [5.3, 8.2, 1.5]], '#6d4c3d', 2.4) + line([[4.4, 7.3, 1.6], [4.9, 7.8, 2.1], [5.1, 7.6, 1.8]], '#c98a5e', 4); },
+  hangar(s) {
+    let r = shade(6.3, 4.9, 2.3, 2.3) + poly([[6.3, 4.9], [8.6, 4.9], [8.6, 7.2], [6.3, 7.2]], '#6a5d5b') + box(6.3, 4.9, 0, 2.3, .16, 2.5, '#5a6f73') + box(8.44, 5.05, 0, .16, .3, 2.5, '#c96a3c');
+    r += winL(5.07, 6.6, 3, .4, .2, 1.8, .3);
+    const m = s.bay ? s.bay.m : ['frame', 'hauler', 'temp'].find(k => s.mechs[k] && s.mechs[k] !== 'lost'), [a, b] = P(7.35, 6.2, 0);
+    r += `<ellipse cx="${a}" cy="${b}" rx="38" ry="16" fill="#140c12" opacity=".5"/>`; if (m) r += `<g transform="translate(${a} ${b + 4}) scale(.52)">${mechArt(m, s.bay ? 'hurt' : s.mechs[m])}</g>`;
+    r += line([[6.3, 7.2, 0], [6.3, 7.2, 2.5], [8.6, 7.2, 2.5], [8.6, 7.2, 0]], '#c96a3c', 5) + line([[8.6, 7.2, 2.5], [8.6, 4.9, 2.5]], '#f0914f', 4);
+    if (s.bay) { const [x, y] = P(7.6, 7.2, 2.5); r += `<path d="M${x} ${y}v26l-8 8" stroke="#e9dcc4" stroke-width="2" fill="none"/><path class="spark" d="M${x - 8} ${y + 34}l-8 6m8-6l7 7" stroke="#ffe9a8" stroke-width="2.4"/>`; }
+    return r + stripe(7.22, 6.3, 8.6, -.02, .16);
+  },
+  lift(s) {
+    const on = s.hub > 1; let r = box(.3, .3, 0, 1.4, 1.4, .14, '#7d7370') + poly([[.35, .35, 3.1], [.35, 1.65, 3.1], [.35, 1.65, .1], [.35, .35, .1]], '#1a1216');
+    for (const p of [[.3, .3], [.3, 1.7], [1.7, .3], [1.7, 1.7]]) r += line([[...p, 0], [...p, 4.6]], '#a88f6e', 4);
+    for (let z = .8; z < 4.6; z += .9) r += line([[.3, 1.7, z], [1.7, 1.7, z], [1.7, .3, z]], '#8a7458', 2.4);
+    return r + box(.45, .45, on ? .14 : 2.6, 1.1, 1.1, 1.1, on ? '#e0a35c' : '#6b5f5c') + qL(1.56, .65, 1.35, on ? .3 : 2.75, on ? 1.05 : 3.5, '#ffd88c', 'class="lamp"');
+  },
+  lifttop() { let r = shade(8.1, 8.1, 1.4, 1.4) + box(8.1, 8.1, 0, 1.4, 1.4, 1.5, '#7f8f8a') + qL(9.51, 8.35, 9.25, 0, 1.1, '#2a2024') + qL(9.52, 8.45, 9.15, .1, 1, '#ffd88c', 'class="lamp"'); r += box(8.3, 8.3, 1.5, 1, 1, .3, '#c96a3c'); return r + stripe(9.53, 8.1, 9.5, 1.15, .2) + glow(8.8, 9.8, 0, 50, .5); },
+  dorm(s) {
+    const u = s.up.dorm, k = ['#c98a5e', '#7fa39c', '#d9b777', '#b8705a']; let r = shade(2.2, 6.7, 2.7, 1.9);
+    const mod = (x, y, z, w, d, c, o) => box(x, y, z, w, d, .82, c) + winL(y + d + .01, x + .2, Math.floor((w - .3) / .45), .28, .17, z + .28, .34) + winR(x + w + .01, y + .3, 2, .35, .25, z + .28, .34);
+    r += mod(2.2, 6.7, 0, 2.7, 1.9, k[0]) + mod(2.35, 6.8, .82, 2.4, 1.6, k[1]);
+    if (u) r += mod(2.5, 6.85, 1.64, 1.8, 1.3, k[2]);
+    const z = u ? 2.46 : 1.64; r += box(2.9, 7.1, z, .5, .5, .4, '#8d827b') + line([[3.9, 7.2, z], [3.9, 7.2, z + .9]], '#e9dcc4', 2);
+    r += line([[2.35, 8.5, z], [3.3, 8.75, z - .15], [4.75, 8.4, z]], '#e9dcc4', 1) + [[2.7, '#d8674a'], [3.2, '#f6ecdc'], [3.7, '#7cc8b8'], [4.2, '#e0c98f']].map(([x, c]) => qL(8.6, x, x + .26, z - .5, z - .12, c, 'class="fan"')).join('');
+    return r + qL(8.61, 4.35, 4.7, 0, .62, '#33262a') + glow(4, 9, 0, 80, .6);
+  },
+  depot(s) {
+    let r = poly([[6.4, 2.6], [9.2, 2.6], [9.2, 5.7], [6.4, 5.7]], '#6d5a55') + shade(6.6, 3, 2.4, 1.1) + box(6.6, 3, 0, 2.4, 1.1, 1.3, '#8a9a94') + poly([[6.5, 2.9, 1.55], [9.1, 2.9, 1.55], [9.1, 4.25, 1.25], [6.5, 4.25, 1.25]], '#c96a3c');
+    for (let i = 0; i < 3; i++) r += qL(4.11, 6.75 + i * .75, 7.35 + i * .75, 0, 1, i < s.trucks.length ? '#2a2024' : '#6f7a75') + (i < s.trucks.length ? qL(4.12, 6.8 + i * .75, 7.3 + i * .75, .82, .92, '#ffd88c', 'class="lamp"') : '');
+    return r + line([[7.2, 4.6], [7.2, 5.6]], '#e9dcc4', 1.4) + line([[7.95, 4.6], [7.95, 5.6]], '#e9dcc4', 1.4) + line([[8.7, 4.6], [8.7, 5.6]], '#e9dcc4', 1.4);
+  },
+  post(s) {
+    let r = shade(2.2, 1.7, 2.2, 2.2) + box(2.2, 1.7, 0, 2.2, 2.2, 1.1, '#6f7f86') + winL(3.91, 2.4, 4, .32, .18, .45, .32) + winR(4.41, 1.95, 4, .3, .2, .45, .32) + stripe(3.92, 2.2, 4.4, .02, .18);
+    r += box(2.5, 1.9, 1.1, 1.5, 1.5, .9, '#a3b0ab') + qL(3.41, 2.6, 3.9, 1.4, 1.8, '#ffd88c', 'class="lamp"') + qR(4.01, 2, 3.3, 1.4, 1.8, '#d9a55c', 'class="lamp"') + box(2.4, 1.8, 2, 1.7, 1.7, .14, '#c96a3c');
+    const [a, b] = P(3.1, 2.4, 2.14); r += `<path d="M${a} ${b}v-46M${a - 8} ${b - 30}h16M${a - 5} ${b - 40}h10" stroke="#e9dcc4" stroke-width="2.6"/><circle class="pul" cx="${a}" cy="${b - 48}" r="4" fill="#ff8047"/><path class="fan" d="M${a + 26} ${b - 2}l-3-14a13 13 0 0118 6z" fill="#e9dcc4"/>`;
+    if (s.hub >= 5) r += `<path class="fan" d="M${a - 30} ${b + 20}v-40l22 6-22 8" fill="#ff8047" stroke="#e9dcc4" stroke-width="2"/>`;
+    return r + glow(3.2, 4.4, 0, 70, .5);
+  },
+  barracks(s) {
+    const on = s.built.barracks; let r = shade(.3, 4.3, 1.7, 1.7) + box(.3, 4.3, 0, 1.7, 1.7, .9, on ? '#6d8074' : '#7b706c');
+    r += poly([[.3, 6, .9], [2, 6, .9], [1.9, 5.15, 1.45], [.4, 5.15, 1.45]], on ? '#8fa394' : '#938782') + poly([[2, 6, .9], [2, 4.3, .9], [1.9, 5.15, 1.45]], '#4a4a4a');
+    return r + winL(6.01, .5, 2, .25, .15, .4, .28) + qL(6.01, 1.4, 1.8, 0, .7, '#2a2024') + (on ? qL(6.02, 1.44, 1.76, .1, .62, '#ffd88c', 'class="lamp"') : line([[1.3, 6.03, .1], [1.9, 6.03, .7]], '#a87142', 4)) + box(.2, 6.3, 0, .5, .25, .3, '#c7ad82') + box(.8, 6.3, 0, .5, .25, .3, '#b89b70') + box(.5, 6.3, .3, .5, .25, .28, '#d1b98e');
+  }
+};
+
+/* ===== 機體：正面立姿，腳底在 (0,0) ===== */
+function mechArt(m, st) {
+  const lost = st === 'lost', c = m === 'frame' ? ['#e9dcc4', '#c96a3c', '#4c8a86'] : m === 'hauler' ? ['#e8a93f', '#7d5a2c', '#6b6463'] : ['#a88f7c', '#7b8b8b', '#a65a3f'];
+  if (lost) return `<g><ellipse cy="-2" rx="60" ry="12" fill="#140c12" opacity=".5"/><path d="M-52 0l10-22 26 4 8-18 24 8 16-12 22 24 6 16z" fill="${mix(c[0], -.6)}"/><path d="M-30-4l8-16 22 4 4 12zM18-4l6-18 18 8 2 10z" fill="${mix(c[1], -.4)}"/><path d="M-10-26l-14-26M20-34l12-16" stroke="#6b5f5c" stroke-width="6"/></g>`;
+  const big = m === 'hauler', a = c[0], b = c[1], d = c[2], D = mix(a, -.35), K = '#2a2124', h = st === 'hurt';
+  let r = big ? `<path d="M-34 0l2-34h22v34zM12 0v-34h22l2 34z" fill="${D}"/><path d="M-40 0h32v-10h-28zM8 0h32l-4-10H8z" fill="${K}"/><path d="M-30-34h20v-16h-20zM10-34h20v-16H10z" fill="${d}"/><path d="M-44-110h88l-6 62h-76z" fill="${a}"/><path d="M8-110h36l-6 62H8z" fill="${D}"/><path d="M-20-104h40v26h-40z" fill="${K}"/><path d="M-15-99h30v8h-30z" fill="${h ? '#7a4a40' : '#7cc8b8'}"/><path d="M-72-112h30v26h-30zM42-112h30v26H42z" fill="${b}"/><path d="M-68-86h18v40h-18zM50-86h18v40H50z" fill="${d}"/><path d="M-76-48h34v22h-9v-10h-14v10h-11zM42-48h34v22H65v-10H51v10h-9z" fill="${a}"/><path d="M-36-60h72" stroke="${b}" stroke-width="6"/><path d="M-30-118h60v8h-60z" fill="${b}"/>`
+    : `<path d="M-24 0l4-40h15v40zM8 0l-2-40h15l4 40z" fill="${a}"/><path d="M8 0l-2-40h15l4 40z" fill="${D}"/><path d="M-28 0h24v-9h-20zM6 0h24l-5-9H6z" fill="${K}"/><path d="M-19-40h13v-24h-11zM6-40h13l-2-24H6z" fill="${d}"/><path d="M-20-62h40l6-44h-52z" fill="${a}"/><path d="M4-62h16l6-44H4z" fill="${D}"/><path d="M-14-100h28l-6 22h-16z" fill="${b}"/><circle cy="-88" r="5" fill="${h ? '#7a4a40' : '#ffd88c'}"/><path d="M-48-112h22v20h-18zM26-112h22l-4 20H26z" fill="${b}"/><path d="M-44-92h12v30h-12zM32-92h12v30H32z" fill="${d}"/><path d="M-46-62h15v22h-15zM31-62h15v22H31z" fill="${a}"/><path d="M-11-130h22v20h-22z" fill="${a}"/><path d="M-9-124h18v6H-9z" fill="${h ? '#7a4a40' : '#7cc8b8'}"/><path d="M8-130l12-14" stroke="${b}" stroke-width="4"/>`;
+  if (m === 'temp') r += `<path d="M-20-80h20v14h-18z" fill="#c79a63"/><path d="M-26-104l14 10M20-70l-12-10" stroke="${K}" stroke-width="3"/><path d="M31-62h15v22H31z" fill="#d8674a"/>`;
+  if (h) r += `<path d="M10-104l-12 14 8 4-10 16" fill="none" stroke="${K}" stroke-width="5"/><path d="M30-90l20-10-6 18z" fill="${K}"/><path class="pul" d="M34-96l8-14 6 6 6-12" stroke="#ffd88c" stroke-width="3" fill="none"/>`;
+  return r;
+}
+const mechSvg = (m, st) => `<svg viewBox="-82 -152 164 160" aria-hidden="true">${mechArt(m, st)}</svg>`;
+
+/* ===== 角色剪影（沒匯入立繪時用） ===== */
+const CAST = {
+  operator: ['主角', '機體工程師', '#8a7a72', 0], rin: ['Rin', '突進劍士', '#4f6fb0', 1], bastion: ['Bastion', '重鎚先鋒', '#c4603a', 2], vesper: ['Vesper', '機動射手', '#6f8a5c', 3], iris: ['Iris', '醫療支援', '#a77cb4', 4],
+  wen: ['溫汐', '水務技師', '#4f9aa8', 3], cen: ['岑野', '高架線信使', '#d07a3c', 0], sang: ['桑寧', '連結室衛隊長', '#5b6594', 1], zhuang: ['莊遠', '吊運班長', '#8f7a4c', 2], luo: ['羅苓', '種子庫保管員', '#7f9460', 4], he: ['賀弦', '訊號修復員', '#9a5668', 5]
+};
+const HAIR = ['M-34-150q-2-46 36-46t34 46l-8 14q-2-26-12-32-20 10-44 4-4 8-4 24z', 'M-36-128q-8-68 38-68t36 62l-6 22-6-40q-22 6-38-6-14 10-14 36z', 'M-30-160q0-34 32-34t30 34l-4 10-4-14h-46l-4 14z', 'M-38-120q-6-76 40-76t38 72l-4 34-10-4 2-46q-22 0-34-14-10 10-14 24l2 40-14 4z', 'M-46-176a16 16 0 0124-14q24-12 48 0a16 16 0 0122 16l-8 10q4 40-2 74l-12-8 0-50q-26-2-36-16-10 10-14 18l2 48-14 8q-6-36-4-72z', 'M-34-150q-2-46 36-46t34 46l-8 14q-2-26-12-32-20 10-44 4-4 8-4 24zM-44-150h12v26h-12zM34-150h12v26H34zM-40-150q0-54 42-54t40 54'];
+const bust = id => { const c = CAST[id] || CAST.operator, k = c[2]; return `<svg viewBox="-110 -215 220 215" aria-hidden="true"><path d="M-96 0q2-62 60-74l36-10 36 10q58 12 60 74z" fill="${k}"/><path d="M0-84l36 10q58 12 60 74H20z" fill="${mix(k, -.35)}"/><path d="M-16-110h32v34q-16 14-32 0z" fill="${mix(k, -.62)}"/><path d="M-28-160q0-20 28-20t28 20-6 40q-10 18-22 18t-22-18q-6-20-6-40z" fill="${mix(k, -.55)}"/><path d="M8-104q10-4 14-16 6-20 6-40 0-12-10-17z" fill="${mix(k, -.7)}"/><path d="${HAIR[c[3]]}" fill="${mix(k, -.78)}"/><path d="M-36-74l22 30 14-26 14 26 22-30-14-8q-22 16-44 0z" fill="${mix(k, .25)}"/><path d="M-60-40h22v8h-22z" fill="#ff8047"/></svg>`; };
+
+/* ===== 基地場景 ===== */
+const FAR = { garage: [-196, -606], green: [-20, -652], yard: [206, -626] };
+const ROAD = { garage: 'M80 -276L46 -296L182 -399C214 -440 150 -470 60 -500S-110 -540 -176 -588', green: 'M80 -276L46 -296L182 -399C214 -440 150 -470 90 -500S30 -590 0 -636', yard: 'M80 -276L46 -296L182 -399C214 -440 240 -500 180 -540S170 -590 188 -608' };
+const DEFS = `<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd88c"/><stop offset="1" stop-color="#ff9c50" stop-opacity="0"/></radialGradient><radialGradient id="blue"><stop offset="0" stop-color="#7cc8b8"/><stop offset="1" stop-color="#7cc8b8" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c3a56"/><stop offset=".5" stop-color="#a8616a"/><stop offset="1" stop-color="#f3b27e"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79a78"/><stop offset="1" stop-color="#9a6d62"/></linearGradient>
+<linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a49"/><stop offset=".35" stop-color="#3f2d33"/><stop offset="1" stop-color="#231a20"/></linearGradient></defs>`;
+function farArt(k, s, big = 1) {
+  const x = s.sites[k], on = x.station, lamp = on ? '#ffe3a0' : '#4a3a40'; let r = '';
+  if (k === 'garage') r = `<path d="M-32 0v-16l12-9v9l12-9v9l12-9v9l12-9V0z" fill="#6e5560"/><path d="M4 0v-16l12-9V0z" fill="#54414d"/><path d="M22 0v-34h7V0z" fill="#7d626b"/><path d="M-27-10h6v5h-6zM-15-10h6v5h-6zM-3-10h6v5h-6z" fill="${lamp}"/>`;
+  if (k === 'green') r = `<path d="M-30 0v-6a30 24 0 0160 0v6z" fill="${on ? '#8fd0a8' : '#6f7f7c'}" opacity=".9"/><path d="M-30-4h60M-15-3v-21M0-3v-27M15-3v-21M-27-14h54" stroke="#e9dcc4" stroke-width="1.6" fill="none"/><path d="M-20 0q4-12 9 0 4-14 9 0 5-12 10 0 4-10 9 0" fill="#4d7a55"/>`;
+  if (k === 'yard') r = `<path d="M-34 0l10-16 12 4 8-10 14 8 10-4 12 18z" fill="#7a5a55"/><path d="M-18 0l8-10 12 4 6 6z" fill="#a5705a"/><path d="M14 0v-40M6-36h34M14-44l22 8M34-36v14" stroke="#5b4650" stroke-width="3.4" fill="none"/><path d="M30-22h8v5h-8z" fill="${lamp}"/>`;
+  if (x.station) r += `<path d="M-38 0v-26M-44-20h12" stroke="#e9dcc4" stroke-width="2"/><circle class="pul" cx="-38" cy="-28" r="3.6" fill="#ff8047"/>`;
+  if (Core.siteGuard(s, k) >= 0) r += `<path d="M36 0v-24l13 4-13 5" fill="#7cc8b8" stroke="#e9dcc4" stroke-width="1.6"/><path d="M-20 3h40" stroke="#c7ad82" stroke-width="4" stroke-dasharray="6 2"/>`;
+  return `<g transform="scale(${big})" ${x.cleared ? '' : 'opacity=".72"'}>${r}</g>`;
+}
+function baseScene(s) {
+  const up = s.hub > 1, q = s.queue[0] && s.queue[0].st ? s.queue[0] : null, qp = q ? (CFG.buildRounds - q.left + .4) / CFG.buildRounds : 0, g = goalNow(s), last = s.last && s.last.mach || {};
+  const bay = Object.keys(BLD);
+  const fc = Core.forecast(s), mach = fc.mach;
+  const hit = (b, inner, cls = '', lab = true) => {
+    const d = BLD[b]; O = [0, d.off]; const { x, y, w, d: e, h } = d, a = [[x, y, h], [x + w, y, h], [x + w, y, 0], [x + w, y + e, 0], [x, y + e, 0], [x, y + e, h]];
+    const tgt = g.b === b || (b === 'lifttop' && g.b === 'lift');
+    return `<g data-b="${b === 'lifttop' ? 'lift' : b}" class="${cls}" tabindex="0" role="button" aria-label="${d.name}">${poly(a, '#000', 'opacity="0"')}${inner}${poly([[x - .15, y - .15], [x + w + .15, y - .15], [x + w + .15, y + e + .15], [x - .15, y + e + .15]], 'none', `class="hl ${tgt ? 'pul' : ''}" stroke="${tgt ? '#ff8047' : 'transparent'}" stroke-width="3"`)}</g>`;
+  };
+  const sc = (b, ks) => q && ks.some(k => q.k === k || q.k === 'up' && q.a === k);
+  const draw = (b, up2, cls) => { O = [0, BLD[b].off]; const d = BLD[b]; return hit(b, up2 ? scaffold(d.x, d.y, d.w, d.d, d.h, qp) : DRAW[b](s), cls); };
+  let r = DEFS;
+  // 岩層
+  r += `<rect x="-1600" y="-1500" width="3200" height="3000" fill="url(#rock)"/>`;
+  if (up) {
+    r += `<rect x="-1600" y="-1700" width="3200" height="1080" fill="url(#sky)"/><circle cx="-90" cy="-735" r="44" fill="#ffe2b0"/><circle cx="-90" cy="-735" r="78" fill="#ffe2b0" opacity=".22"/>`;
+    r += `<path d="M-1600-620V-690L-420-700-330-742-300-742-292-690-230-706-228-760-206-760-204-712-120-694-40-700 20-722 60-700 100-706 104-784 118-790 122-706 170-712 210-738 290-700 420-716 1600-690V-600z" fill="#8a5766"/><path d="M-1600-600v-60L-300-664-200-690-60-660 90-682 240-668 380-690 1600-650v80z" fill="#a86b69"/>`;
+    r += `<path d="M-1600-630L-280-636-120-656 60-650 230-640 1600-630V-330H320L0-170-320-330H-1600z" fill="url(#gr)"/>`;
+    r += `<path d="M-900-560q300-30 560 10M300-520q240-40 700-10M-700-430q180-16 330 6M340-420q200-20 420 0" stroke="#e8b792" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>`;
+    r += `<path d="M-400-420l8-30 14 4 4 26zM410-470l6-44 10-2 4 46zM-470-520l10-26 16 26z" fill="#7a5558"/>`;
+    // 斷面
+    r += `<path d="M-1600-330H-320L0-170V-90L-300-250-1600-262z" fill="#74504d"/><path d="M1600-330H320L0-170V-90L300-250 1600-262z" fill="#583c40"/><path d="M-1600-330H-320L0-170 320-330H1600" fill="none" stroke="#f0c49a" stroke-width="4"/>`;
+    for (const k of SK) if (k !== 'yard' || s.hub > 3) r += `<path id="r-${k}" d="${ROAD[k]}" fill="none" stroke="${s.sites[k].station ? '#6d5150' : '#b98468'}" stroke-width="${s.sites[k].station ? 9 : 5}" ${s.sites[k].station ? '' : 'stroke-dasharray="8 9"'} stroke-linecap="round" stroke-linejoin="round"/>`;
+    for (const k of SK) if (k !== 'yard' || s.hub > 3) r += `<g data-b="${k}" tabindex="0" role="button" aria-label="${SITES[k].name}" transform="translate(${FAR[k]})"><rect x="-44" y="-46" width="92" height="56" fill="#000" opacity="0"/><ellipse class="hl" rx="46" ry="9" fill="#6b4a4e" opacity=".5" ${g.b === k ? 'stroke="#ff8047" stroke-width="4"' : ''}/>${farArt(k, s)}</g>`;
+    O = [0, SOFF];
+    r += poly([[0, 0], [10, 0], [10, 10], [0, 10]], '#8c6a62') + line([[0, 10], [0, 0], [10, 0]], '#c99a7c', 3);
+    r += poly([[4.9, 0], [6.1, 0], [6.1, 7.6], [4.9, 7.6]], '#6a5352') + poly([[4.9, 7.2], [10, 7.2], [10, 7.8], [4.9, 7.8]], '#6a5352') + poly([[2, 4.6], [6, 4.6], [6, 5.6], [2, 5.6]], '#6a5352') + poly([[6.1, 5.2], [6.6, 4.6], [6.6, 5.6], [6.1, 5.6]], '#6a5352') + line([[5.5, .3], [5.5, 7.3]], '#d9b48e', 1.6, 'stroke-dasharray="8 9"');
+    // 圍牆與大門
+    for (let i = 0; i < 10; i++) if (i !== 5) r += box(i, -.15, 0, .94, .2, .55 + (i % 3) * .08, i % 2 ? '#8f7a70' : '#7d7672');
+    for (let i = 0; i < 10; i++) r += box(-.15, i, 0, .2, .94, .5 + (i % 2) * .1, i % 3 ? '#8f7a70' : '#a0624a');
+    r += box(4.6, -.2, 0, .35, .35, 1.4, '#c96a3c') + box(6.05, -.2, 0, .35, .35, 1.4, '#c96a3c') + line([[4.8, 0, 1.4], [6.2, 0, 1.4]], '#e9dcc4', 4);
+    r += `<g data-b="lot" tabindex="0" role="button" aria-label="預留建地">${lot(6.9, .5, 2.2, 1.6)}</g>`;
+    const on = !s.built.dorm;
+    r += s.built.post ? draw('post', false) : hit('post', q && q.k === 'post' ? scaffold(2.2, 1.7, 2.2, 2.2, 2.6, qp) : (O = [0, SOFF], lot(2.2, 1.7, 2.2, 2.2)));
+    r += s.hub > 3 ? draw('barracks', false, s.built.barracks ? '' : 'off') : (O = [0, SOFF], lot(.3, 4.3, 1.7, 1.7));
+    O = [0, SOFF]; r += draw('depot', false); if (q && q.k === 'truck') { O = [0, SOFF]; r += `<g pointer-events="none">${scaffold(7, 4.7, 1.6, .9, 1, qp)}</g>`; }
+    r += s.built.dorm ? draw('dorm', sc('dorm', ['dorm'])) : hit('dorm', on && q && q.k === 'dorm' ? scaffold(2.2, 6.7, 2.7, 1.9, 2, qp) : (O = [0, SOFF], lot(2.2, 6.7, 2.7, 1.9)));
+    O = [0, SOFF]; const lampPost = (x, y) => { const p = P(x, y); return `<path d="M${p[0]} ${p[1]}v-40h10" stroke="#5a4648" stroke-width="3" fill="none"/><circle cx="${p[0] + 11}" cy="${p[1] - 38}" r="4" fill="#ffe3a0"/>` + glow(x + .2, y - .1, 0, 44, .45); };
+    r += lampPost(4.6, 6.3) + lampPost(6.4, 8.1) + lampPost(4.6, 1);
+    r += draw('lifttop', false);
+  } else r += `<path d="M-900-420q300 60 700-20t900 40M-900-300q400-60 760 20t800-40" stroke="#7b5754" stroke-width="10" fill="none" opacity=".35"/><path d="M-160-300l40-26 50 14 10 30-60 14zM170-240l30-20 40 24-20 22zM-330-120l30-20 30 26-26 20z" fill="#59403f"/>`;
+  // 地下工場
+  O = [0, 0]; const W = 9, H = 3.3;
+  r += poly([[-.25, -.25, H + .25], [W, -.25, H + .25], [W, -.25, 0], [W, W, 0], [-.25, W, 0], [-.25, W, H + .25]], '#1a1217');
+  r += poly([[0, 0, 0], [0, W, 0], [0, W, H], [0, 0, H]], '#6a5451') + poly([[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]], '#513f42');
+  for (let i = 1; i < 9; i += 2) r += line([[0, i, 0], [0, i, H]], '#7d6660', 4) + line([[i, 0, 0], [i, 0, H]], '#66504f', 4);
+  r += line([[0, W, 1.1], [0, 0, 1.1], [W, 0, 1.1]], '#40302f', 2) + poly([[0, 0], [W, 0], [W, W], [0, W]], '#7a6862');
+  for (let i = 1; i < 9; i++) r += line([[i, 0], [i, W]], '#6b5a56', 1) + line([[0, i], [W, i]], '#6b5a56', 1);
+  r += poly([[2.6, 2.2], [6.1, 2.2], [6.1, 6.7], [2.6, 6.7]], '#655450') + qL(W, 0, W, -.6, 0, '#4a3a3a') + qR(W, 0, W, -.6, 0, '#33272b') + line([[0, W], [W, W], [W, 0]], '#a88f82', 2);
+  const wc = Core.hasWater(s) ? '#4fa9b8' : '#8a6f66';
+  r += pipe([[.12, 8.6, 2.3], [.12, 2, 2.3]], wc, 6) + pipe([[2.2, .12, 2.5], [8.8, .12, 2.5]], '#c96a3c', 6) + pipe([[.12, 6.9, 2.3], [.12, 6.9, .4], [.8, 6.9, .4]], wc, 5);
+  r += line([[4.6, 4.6, .08], [2.2, 4.4, .08]], '#2c2024', 4) + line([[4.6, 4.6, .08], [4.4, 1.8, .08]], '#2c2024', 4) + line([[4.6, 4.6, .08], [6.4, 6, .08]], '#2c2024', 4) + line([[4.6, 4.6, .08], [2.4, 7.4, .08]], '#2c2024', 4);
+  const mc = m => (mach[m].run ? 'run' : 'off');
+  r += draw('lift', false, up ? '' : 'off') + draw('bench', sc('bench', ['bench']), mc('bench')) + draw('recycler', sc('recycler', ['recycler']), mc('recycler')) + draw('store', sc('store', ['store'])) + glow(6.5, 4.2, 0, 150, .6) + glow(4.6, 4.9, 0, 110, .4) + draw('hub', false);
+  r += draw('pump', sc('pump', ['water', 'power']), s.pump.route ? '' : 'off') + (s.rack ? `<g pointer-events="none">${lot(3.5, 7.1, 1.8, 1.1)}</g>` : draw('rack', false)) + draw('hangar', false, s.bay ? 'run' : '');
+  // 燈泡
+  O = [0, 0]; const bulbs = [[6.7, 4.1]].concat(s.hub > 1 ? [[2.6, 6]] : [], s.hub > 2 ? [[6, 8]] : []);
+  let bl = ''; for (const [x, y] of bulbs) { const p = P(x, y, 2.3), z = s.hub < 2 ? 1.5 : 1; bl += `<path d="M${p[0]} ${p[1] - 150}V${p[1]}" stroke="#1a1217" stroke-width="2.4"/><circle cx="${p[0]}" cy="${p[1] + 6}" r="${30 * z}" fill="url(#gl)" opacity=".85"/><path d="M${p[0] - 10} ${p[1]}h20l-4-8h-12z" fill="#4c8a86"/><circle cx="${p[0]}" cy="${p[1] + 6}" r="${6 * z}" fill="#fff3cf"/>`; }
+  r += '<g id="agents"></g>';
+  const dk = [.72, .4, .22, .12, .04][s.hub - 1], b0 = P(5.6, 4.4, 1);
+  r += `<radialGradient id="dark" gradientUnits="userSpaceOnUse" cx="${b0[0]}" cy="${b0[1]}" r="330" gradientTransform="translate(0 ${b0[1] * .3}) scale(1 .7)"><stop offset=".28" stop-color="#140b14" stop-opacity="0"/><stop offset="1" stop-color="#140b14" stop-opacity="${dk}"/></radialGradient>`;
+  r += `<polygon pointer-events="none" points="${pts([[-.25, -.25, H + .25], [W, -.25, H + .25], [W, -.25, 0], [W, 0, -.6], [W, W, -.6], [0, W, -.6], [-.25, W, H + .25]])}" fill="url(#dark)"/><g pointer-events="none">${bl}</g>`;
+  // 名牌
+  const L = (b, t, k) => { const d = BLD[b]; return label(d.off, d.x + d.w / 2, d.y + d.d / 2, d.h + .75, t, (g.b === b ? 't ' : '') + (k || '')); };
+  const mt = m => BLD[m].name + (mach[m].run ? '' : mach[m].why === 'off' ? '・關' : mach[m].yield ? '・讓電' : mach[m].why === 'power' ? '・沒電' : mach[m].why === 'full' ? '・滿倉' : '・缺料');
+  r += L('bench', s.rack ? mt('bench') : '維修架') + L('recycler', s.rack ? mt('recycler') : '回收台') + L('store', '倉庫') + L('hub', '能源中樞') + L('pump', s.pump.cleared ? '泵站' : '泵站・未通') + (s.rack ? '' : L('rack', '舊機架')) + L('hangar', s.bay ? '機庫・還要 ' + s.bay.left + ' 輪' : '機庫');
+  if (up) {
+    r += L('dorm', s.built.dorm ? '宿舍' : '宿舍建地') + L('depot', '車場') + L('post', s.built.post ? '指揮所' : '指揮所建地') + (s.hub > 3 ? L('barracks', s.built.barracks ? '兵營' : '兵營・待啟用') : '') + label(SOFF, 8.8, 8.8, 2.9, '升降梯');
+    for (const k of SK) if (k !== 'yard' || s.hub > 3) r += `<g class="lb ${g.b === k ? 't' : ''}" data-x="${FAR[k][0]}" data-y="${FAR[k][1] - 62}" transform="translate(${FAR[k][0]} ${FAR[k][1] - 62})"><rect x="-44" y="-11" width="88" height="21" rx="4" opacity=".92"/><text y="4.5">${SITES[k].name}</text></g>`;
+  }
+  return r;
+}
+
+/* ===== 會動的人與車 ===== */
+const S = (x, y) => at(SOFF, x, y), U = (x, y) => at(0, x, y);
+const NODE = {
+  dorm: S(4.6, 9.05), d2: S(5.4, 7.5), liftS: S(7.7, 7.5), liftU: U(2, 2.1), ua: U(2.7, 2.6), shop: U(4.2, 2.25), ub: U(5.9, 2.6), uc: U(5.9, 5.4), hangar: U(5.8, 6.6), ud: U(2.9, 5), pump: U(2.8, 7), ue: U(3, 6.4),
+  cross: S(5.4, 5.1), barr: S(2.3, 5.2), gate: S(5.5, .4), post: S(4.8, 4.2), depot: S(6.5, 5.1), mid: [90, -500], yardm: [210, -520], garage: [-160, -582], green: [10, -628], yard: [176, -604]
+};
+const EDGE = [['dorm', 'd2'], ['d2', 'liftS'], ['liftS', 'liftU'], ['liftU', 'ua'], ['ua', 'shop'], ['shop', 'ub'], ['ub', 'uc'], ['uc', 'hangar'], ['ua', 'ud'], ['ud', 'ue'], ['ue', 'pump'], ['ue', 'hangar'], ['d2', 'cross'], ['cross', 'barr'], ['cross', 'depot'], ['cross', 'post'], ['cross', 'gate'], ['post', 'gate'], ['gate', 'mid'], ['mid', 'garage'], ['mid', 'green'], ['gate', 'yardm'], ['yardm', 'yard']];
+function route(a, b) { const prev = { [a]: null }, q = [a]; while (q.length) { const n = q.shift(); if (n === b) break; for (const [x, y] of EDGE) for (const [u, v] of [[x, y], [y, x]]) if (u === n && !(v in prev)) { prev[v] = n; q.push(v); } } const r = []; for (let n = b; n; n = prev[n]) r.unshift(n); return r; }
+const person = (c, hat) => `<ellipse cy="0" rx="6" ry="2.6" fill="#140c12" opacity=".4"/><path class="lg" d="M-2.6-7V0M2.6-7V0" stroke="#2c2226" stroke-width="3.4" stroke-linecap="round"/><path d="M-5.4-16q5.4-4 10.8 0l.8 9.6h-12.4z" fill="${c}"/><path d="M1-17.5q3 .4 4.4 1.5l.8 9.6H1z" fill="${mix(c, -.35)}"/><circle cy="-21" r="4.4" fill="#e0a883"/><path d="M-4.8-21.4a4.8 4.8 0 019.6 0z" fill="${hat}"/>`;
+const TC = ['#e88149', '#7cc8b8', '#ffd88c', '#d98aa6'];
+const truckArt = c => `<g><ellipse cx="0" cy="1" rx="22" ry="4" fill="#140c12" opacity=".4"/><path d="M-21-15h26v12h-26z" fill="${c}"/><path d="M-21-15h26v3h-26z" fill="${mix(c, .35)}"/><path d="M6-12h8l6 6v4H6z" fill="#e9dcc4"/><path d="M9-10h4l4 4H9z" fill="#3b4a52"/><path d="M-22-4h43v3h-43z" fill="#3a2f33"/><circle cx="-13" r="4.2" fill="#1c1416"/><circle cx="-13" r="1.7" fill="#a89a90"/><circle cx="12" r="4.2" fill="#1c1416"/><circle cx="12" r="1.7" fill="#a89a90"/><path d="M20-5l16 3v5l-16-4z" fill="#ffe3a0" opacity=".5"/></g>`;
+const CARGO = { garage: '#6f9fb4', green: '#d8674a', yard: '#c98a5e' };
+const roadPt = {};                                  // 路徑快取
+function along(id, d, f) {
+  if (!roadPt[id]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); const L = p.getTotalLength(), a = []; for (let i = 0; i <= 80; i++) { const q = p.getPointAtLength(L * i / 80); a.push([q.x, q.y]); } roadPt[id] = a; }
+  const a = roadPt[id], i = Math.min(79, Math.floor(f * 80)), t = f * 80 - i; return [a[i][0] + (a[i + 1][0] - a[i][0]) * t, a[i][1] + (a[i + 1][1] - a[i][1]) * t, a[i + 1][0] - a[i][0]];
+}
+
+/* ===== 區域圖 ===== */
+const RM = { base: [200, 560], garage: [96, 392], green: [300, 316], yard: [150, 168] };
+const RR = { garage: 'M200 548C190 500 210 470 160 450S110 430 100 404', green: 'M200 548C204 500 250 480 262 430S280 370 298 330', yard: 'M200 548C200 480 214 400 206 340S150 260 152 184' };
+function regionScene(s) {
+  const g = goalNow(s), open = k => k !== 'yard' || s.built.barracks;
+  let r = DEFS + `<rect x="-900" y="-600" width="2200" height="1900" fill="#b67f69"/><path d="M-900-600h2200V120Q900 60 560 130T60 90-900 150z" fill="#7d5863"/><path d="M-900 150Q-300 60 60 90t500 40 740-10v90Q900 160 520 210T-900 230z" fill="#966566"/>`;
+  r += `<path d="M-200 640Q-40 560 40 610t120 90 300-20 340 60v560H-300zM330 480q90-50 200-10t300-30v180q-260 40-380 0t-120-140z" fill="#a47061"/><path d="M-300 300q160-60 250 0t60 90-140 50-170-40z" fill="#c68f74"/><path d="M240 230q70-40 160-20t120 60-60 60-140-10-80-90z" fill="#c68f74"/>`;
+  r += `<path d="M-300 520C-120 470-40 540 40 500S150 330 330 400 520 520 1100 470" fill="none" stroke="#5f8088" stroke-width="22" opacity=".85"/><path d="M-300 516C-120 466-40 536 40 496S150 326 330 396 520 516 1100 466" fill="none" stroke="#8fb3b4" stroke-width="5" opacity=".7"/>`;
+  for (const [x, y, h] of [[30, 250, 40], [58, 262, 26], [352, 214, 34], [380, 226, 50], [20, 560, 30], [370, 560, 42], [340, 570, 24], [60, 130, 38]]) r += `<path d="M${x} ${y}l-9-4v${-h}l9 4z" fill="#8f6b66"/><path d="M${x} ${y}l9-4v${-h}l-9 4z" fill="#6a4c50"/><path d="M${x - 9} ${y - h - 4}l9-4 9 4-9 4z" fill="#c79a80"/>`;
+  for (const k of SK) if (open(k)) { const t = s.sites[k].station; r += `<path d="${RR[k]}" fill="none" stroke="#5c4144" stroke-width="${t ? 13 : 0}" stroke-linecap="round"/><path d="${RR[k]}" fill="none" stroke="${s.sites[k].cleared ? '#f0cfa4' : '#e9b48c'}" stroke-width="${t ? 8 : 4}" stroke-linecap="round" ${t ? '' : 'stroke-dasharray="3 12"'}/>`; }
+  // 基地
+  r += `<g data-b="home" tabindex="0" role="button" aria-label="回基地" transform="translate(${RM.base})"><ellipse rx="86" ry="34" fill="#6a4d4c"/><ellipse class="hl" rx="78" ry="29" fill="#8c6a62"/>`;
+  O = [0, -16]; r += `<g transform="scale(.62)">` + box(-.6, -1.6, 0, 1.6, 1.2, 1.1, '#8a9a94') + (s.built.post ? box(-2.2, -1.2, 0, 1.3, 1.3, 1.9, '#6f7f86') + winL(.11, -2.1, 3, .25, .15, .8, .4) : '') + (s.built.dorm ? box(-1.2, .5, 0, 1.6, 1, 1.3, '#c98a5e') + winL(1.51, -1.1, 3, .3, .2, .5, .4) : '') + box(1, .3, 0, 1, 1, 1.2, '#c96a3c') + winL(1.31, 1.2, 1, .5, 0, .1, .8) + `</g></g>`;
+  for (const k of SK) {
+    const [x, y] = RM[k], o = open(k), z = s.sites[k];
+    r += `<g data-b="${k}" tabindex="0" role="button" aria-label="${SITES[k].name}" transform="translate(${x} ${y})"><ellipse class="hl" cy="4" rx="72" ry="26" fill="${z.station ? '#8c6a62' : '#6f4f54'}" ${g.b === k || g.b === 'region' && k !== 'yard' ? 'stroke="#ff8047" stroke-width="4"' : ''}/><rect x="-74" y="-84" width="148" height="116" opacity="0"/>${farArt(k, s, 1.75)}${o ? '' : '<ellipse cy="-14" rx="92" ry="54" fill="#7d5863" opacity=".86"/><ellipse cx="34" cy="-34" rx="60" ry="30" fill="#8d6670" opacity=".8"/>'}</g>`;
+  }
+  r += '<g id="ragents"></g>';
+  const tag = (x, y, a, b, k = '') => { const w = Math.max([...a].length * 16, [...b].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0)) + 20; return `<g transform="translate(${x} ${y})" pointer-events="none"><rect x="${-w / 2}" width="${w}" height="44" rx="5" fill="${k ? '#ff8047' : '#1c1618'}" opacity=".94"/><text y="18" text-anchor="middle" font-size="15" font-weight="800" fill="${k ? '#2a1006' : '#f6ecdc'}">${a}</text><text y="36" text-anchor="middle" font-size="13" fill="${k ? '#5a2410' : '#c0b0a6'}">${b}</text></g>`; };
+  r += tag(200, 604, '基地', STAGES[s.hub - 1]);
+  for (const k of SK) r += tag(RM[k][0], RM[k][1] + 36, open(k) ? SITES[k].name : '未知區域', siteState(s, k), g.b === k ? 't' : '');
+  return r + `<text text-anchor="middle" font-size="14" fill="#f0cdb8"><tspan x="322" y="128">更遠的領地</tspan><tspan x="322" y="147">留待後續開放</tspan></text>`;
+}
+function siteState(s, k) {
+  const x = s.sites[k], n = SITES[k];
+  if (k === 'yard' && !s.built.barracks) return '兵營啟用後開放';
+  if (!x.survey) return '等待勘查'; if (!x.cleared) return '可以出勤'; if (!x.station) return Core.inQueue(s, 'station', k) >= 0 ? '建站中' : '已打通，缺中繼站';
+  if (Core.siteTruck(s, k) < 0) return '停運，沒有車';
+  const f = Core.forecast(s).ship.find(e => e.k === k), gd = Core.siteGuard(s, k) >= 0; return (f.direct ? '直轄' : gd ? '合作・缺糧' : '合作') + '　每輪 +' + f.n + ' ' + R1[n.res];
+}
+</script>
+<script>
+/* ===== 介面 ===== */
+{
+const $ = id => document.getElementById(id), KS = 'lamp-workshop.save.v1', KP = 'lamp-workshop.portraits.v1';
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
+let s = Core.fresh(), ports = { portraits: {}, lines: {} }, tab = 'base', pan = null, talk = null, pick = {}, saveOK = true, reducing = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ----- 存讀 ----- */
+function save() { s.savedAt = Date.now(); const k = store.set(KS, JSON.stringify(s)); if (!k && saveOK) toast('這個瀏覽器不給存檔，請用選單匯出', 1); saveOK = k; }
+function toast(t, bad) { if (!t) return; const d = document.createElement('div'); d.textContent = t; if (bad) d.className = 'bad'; $('toast').append(d); while ($('toast').children.length > 2) $('toast').firstChild.remove(); setTimeout(() => d.remove(), 2800); }
+let goalC = null; window.goalNow = x => goalC || (goalC = Core.goal(x));
+
+function A(...a) {
+  const hub0 = s.hub, r = Core.act(s, ...a); goalC = null;
+  if (r.err) { toast(r.err, 1); render(); return false; }
+  toast(r.msg);
+  if (a[0] === 'dismantle') say('firstPower');
+  if (r.cleared === 'pump') say('pump');
+  if (r.cleared === 'yard') say('frontier');
+  if (a[0] === 'sortie' && ['hurt', 'lost'].includes(a[3])) say('repair');
+  if (a[0] === 'barracks') say('patrol');
+  if (r.up === 2) { say('route'); setTimeout(() => { if (tab === 'base') look(0, -400, fit(640)); }, 60); }
+  if (r.up === 3) focusOn('dorm'); if (r.up === 4) { focusOn('barracks'); } if (r.up === 5) { say('contract'); focusOn('post'); }
+  save(); render(); return true;
+}
+function events(ev, quiet) {
+  for (const e of ev) {
+    if (e === 'built:dorm') { say('dorm'); say('secondTruck'); }
+    if (e === 'hungry') say('supplyLow');
+    if (e === 'contractDone' && !quiet) open('done');
+    if (e === 'firstShip' && !quiet) toast('第一車貨到庫了');
+  }
+}
+function doRound() {
+  const p = Core.resolve(s); goalC = null; p.done.forEach(d => toast(d + '完成'));
+  if (p.contract) toast(p.contract.sent ? '合約第 ' + p.contract.done + ' 批已交付' : '合約缺貨，本輪暫停', !p.contract.sent);
+  if (!s.seen.guard && s.partsMade >= 4 && !s.pump.cleared) say('guard');
+  events(p.ev);
+}
+function comeBack(sec, force) {
+  const r = Core.away(s, sec); goalC = null; events(r.ev, true); save();
+  if (r.rounds && r.use >= 60 || force) { pan = { k: 'away', r }; talk = null; } render();
+}
+
+/* ----- 對話 ----- */
+const LINES = {
+  firstPower: ['operator', '這條線只夠開一台。先把廢料收齊，再切到維修架。'],
+  pump: ['wen', '拆下泵芯，今晚兩台就能一起開。留給下游，他們會定期送補給。'],
+  route: ['cen', '修配廠有現成零件，溫室能供應口糧。車只有一輛，先跑哪邊？'],
+  dorm: ['luo', '三班人都安頓好了。先給誰排班，得看倉裡還有幾餐。'],
+  secondTruck: ['zhuang', '有第二輛車就能兩頭跑。要先造車，還是把材料留給機庫？'],
+  guard: ['sang', '連結室我來守。你放心連上機體，外面的動靜交給我。'],
+  supplyLow: ['iris', '這樣排下去，下一班就沒飯了。先停一班，或把車調往溫室。'],
+  patrol: ['bastion', '我帶他們走過這條路。往後讓守備班接手，我們就能去更遠的地方。'],
+  repair: ['rin', '那台還能修。修好再出門，還是先把備用機推上來？'],
+  frontier: ['vesper', '外圍多了一條能走的路。要派人常駐，還是跟當地車隊合作？'],
+  contract: ['he', '三站都回報了。你點頭，我就按庫存分三批發車。']
+};
+const TT = { firstPower: '第一盞燈', pump: '泵站選擇', route: '首條運輸線', dorm: '接納居民', secondTruck: '第二輛車', guard: '連結室守衛', supplyLow: '補給吃緊', patrol: '守備班', repair: '機體受損', frontier: '外圍廢料場', contract: '區域合約' };
+const lineOf = e => { const l = ports.lines[e]; return l ? [l.speaker, l.text] : LINES[e]; };
+const who = id => { const p = ports.portraits[id], c = CAST[id]; return { name: p ? p.name : c ? c[0] : id, role: p ? p.role : c ? c[1] : '' }; };
+function face(id) { const p = ports.portraits[id]; if (p) { const i = new Image(); i.src = p.image; i.alt = ''; return i; } const t = document.createElement('template'); t.innerHTML = bust(id); return t.content.firstChild; }
+const short = c => { const l = Core.lack(s, c); return l ? '還缺 ' + Core.costText(l) : ''; };
+const hurtM = () => Object.keys(s.mechs).find(m => s.mechs[m] === 'hurt') || Object.keys(s.mechs).find(m => s.mechs[m] === 'lost');
+const free = () => s.trucks.indexOf(null);
+/* 選項：[標題, 成本與效果, 動作, 不能選的原因] */
+const OPTS = {
+  firstPower: () => [['先開回收台', '用 2 電，每輪 +6 廢', () => { if (!s.on.recycler) A('toggle', 'recycler'); focusOn('recycler'); }], ['我自己看著辦', '兩台都能點開操作', () => 0]],
+  pump: () => [['拆泵芯', '花 4 件，立即增加 2 電', () => A('route', 'strip'), short(CFG.pumpCost)], ['修共用水路', '花 4 件，下輪起每輪增加 1 補', () => A('route', 'share'), short(CFG.pumpCost)]],
+  route: () => ['garage', 'green'].map(k => ['先看' + SITES[k].name, '通車後每輪 +2 ' + R1[SITES[k].res] + '，首站另送 4 補' + (k === 'garage' && s.pump.route === 'strip' ? '。補給沒有來源，之後要補建水路' : ''), () => { go('region'); open('site', k); }]),
+  dorm: () => [['排一班進工場', '每輪吃 1 補、用 4 廢，多做 2 件', () => { const i = s.teams.findIndex(t => t.type === 'work' && !t.job); if (i >= 0) A('job', i, 'shop'); focusOn('dorm', 1); }, s.teams.some(t => t.job === 'shop') ? '已有一班在工場' : ''], ['先讓大家休息', '不耗補給', () => 0]],
+  secondTruck: () => [['造第二輛車', Core.costText(CFG.cost.truck) + '，2 輪完工', () => A('build', 'truck'), Core.buildBlock(s, 'truck')], ['材料留給機庫', '不花費，車場隨時能造', () => 0]],
+  guard: () => [['交給你了', '專職守衛，不佔工作班', () => 0]],
+  supplyLow: () => { const i = s.teams.map(t => !!t.job).lastIndexOf(true), g = s.sites.green, ti = free() >= 0 ? free() : Core.siteTruck(s, 'garage'); return [['停一班', i >= 0 ? TEAMS[s.teams[i].id] + '去休息，每輪省 1 補' : '沒有在職班', () => A('job', i, null), i < 0 ? '沒有在職班' : ''], ['派車去溫室', '每輪 +2 補' + (free() < 0 ? '，修配廠停運' : ''), () => A('truck', ti, 'green'), !g.station ? '溫室還沒有中繼站' : Core.siteTruck(s, 'green') >= 0 ? '溫室已有車' : ti < 0 ? '沒有可調的車' : '']]; },
+  patrol: () => { const i = s.teams.findIndex(t => t.type === 'work' && !t.job); return [['編一班守備', '免費，駐守時每輪吃 1 補，站點產出加倍', () => { A('enlist', i); focusOn('barracks', 1); }, i < 0 ? '沒有休息中的班' : ''], ['先留作工作班', '隨時能到兵營改編', () => 0]]; },
+  repair: () => { const m = hurtM(), c = m && CFG[s.mechs[m] === 'hurt' ? 'fix' : 'rebuild']; return [[m && s.mechs[m] === 'lost' ? '重造' : '先修好', c ? Core.costText(c.cost) + '，' + c.rounds + ' 輪' : '', () => A('repair', m), !m ? '沒有待修機體' : s.bay ? '工位正在忙' : short(c.cost)], ['換備用機', '不花費，受損機先停在機庫', () => 0]]; },
+  frontier: () => [['派守備班常駐', '建站通車後每輪 8 廢，每輪吃 1 補', () => { go('region'); open('site', 'yard'); }], ['跟車隊合作', '建站通車後每輪 4 廢，不佔人', () => { go('region'); open('site', 'yard'); }]],
+  contract: () => [['接下三批供貨', '每批 12 件、6 補，下輪起輪末交付', () => A('contract'), s.contract ? '進行中' : ''], ['先等等', '指揮所隨時能接', () => 0]]
+};
+const VALID = { pump: () => !s.pump.route, supplyLow: () => s.teams.some(t => t.job), repair: () => !!hurtM(), contract: () => !s.contract && !s.contracts, guard: () => !s.pump.cleared, secondTruck: () => s.trucks.length < 2 && Core.inQueue(s, 'truck') < 0, route: () => !SK.some(k => s.sites[k].survey), firstPower: () => !s.partsMade };
+function say(e) { if (s.seen[e] || s.talk.includes(e)) return; s.talk.push(e); if (!pan && !talk) talk = { e }; }
+function closeTalk(done) { if (done && talk && !talk.replay) { s.seen[talk.e] = true; s.talk = s.talk.filter(x => x !== talk.e); } talk = null; if (done && s.talk.length && !pan) talk = { e: s.talk[0] }; save(); }
+function drawTalk() {
+  s.talk = s.talk.filter(e => { if (VALID[e] && !VALID[e]()) { s.seen[e] = true; return false; } return true; });
+  if (talk && !talk.replay && !s.talk.includes(talk.e)) talk = null;
+  const T = $('talk'); if (!talk) { T.hidden = true; T.dataset.sig = ''; return; }
+  const [sp, tx] = lineOf(talk.e), o = talk.replay ? [] : OPTS[talk.e](), sig = JSON.stringify([talk, sp, tx, o]); if (T.dataset.sig === sig) return; const fresh = T.hidden;
+  T.dataset.sig = sig; T.hidden = false; T.innerHTML = `<div class="say"><div class="bust"></div><div class="box"><div class="who"></div><button class="x" data-act="shut" aria-label="收起對話">${IC.x}</button><p></p><div class="opts"></div></div></div>`;
+  T.querySelector('.bust').append(face(sp)); const w = who(sp), W = T.querySelector('.who'); W.textContent = w.name; const sm = document.createElement('small'); sm.textContent = w.role; W.append(sm);
+  T.querySelector('p').textContent = tx;
+  T.querySelector('.opts').innerHTML = o.map((x, i) => `<button class="btn" data-act="opt" data-arg="${i}" ${x[3] ? 'disabled' : ''}><span>${x[0]}<small>${x[1]}${x[3] ? '　<em>' + x[3] + '</em>' : ''}</small></span></button>`).join('') || '<button class="btn" data-act="shut">關閉</button>';
+  if (fresh) T.querySelector('.opts button:not(:disabled)')?.focus({ preventScroll: true, focusVisible: false });
+}
+
+/* ----- 面板 ----- */
+const cost = c => `<span class="cost">${RK.filter(k => c[k]).map(k => s.res[k] < c[k] ? `<em>${s.res[k]}/${c[k]} ${R1[k]}</em>` : c[k] + ' ' + R1[k]).join('　')}</span>`;
+const btn = (t, sub, act, arg, o = {}) => `<button class="btn ${o.go ? 'go' : ''}" data-act="${act}" data-arg="${esc(arg ?? '')}" ${o.dis ? 'disabled' : ''}><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>${o.cost ? cost(o.cost) : ''}</button>`;
+const need = c => { const l = Core.lack(s, c); return l ? `<p class="warn">還缺 ${Core.costText(l)}。${RK.filter(k => l[k]).map(k => Core.howto(s, k)).join('。')}。</p>` : ''; };
+const buildB = (k, a, t, sub) => {
+  const c = CFG.cost[k], b = Core.buildBlock(s, k, a), i = Core.inQueue(s, k, a);
+  if (i >= 0 && k !== 'truck') { const q = s.queue[i]; return q.st ? `<div><p class="k">${Core.itemName(q)}施工中，還要 ${q.left} 輪。完工後下一輪生效。</p><div class="prog"><i style="width:${(CFG.buildRounds - q.left + .15) / CFG.buildRounds * 100}%"></i></div></div>` : `<p class="k">${Core.itemName(q)}排在第 ${i + 1} 位，還沒扣料。</p>${need(c)}${btn('看施工佇列', '', 'open', 'crew')}`; }
+  return btn(t, sub || CFG.buildRounds + ' 輪完工' + (s.queue.length && !b ? '，排在 ' + s.queue.length + ' 項之後' : '') + (Core.lack(s, c) && !b ? '，材料到齊才開工' : ''), 'build', k + ':' + (a || ''), { go: !b && !Core.lack(s, c), dis: !!b, cost: c }) + (b ? `<p>${b}。</p>` : need(c));
+};
+const upB = (k, eff) => s.up[k] ? `<p class="k">已加蓋：${eff}。</p>` : s.hub < 3 ? '' : `<div class="card"><h3>加蓋</h3>${buildB('up', k, '加蓋' + UPS[k], eff + '，' + CFG.buildRounds + ' 輪')}</div>`;
+const sw = (t, sub, on, act, arg) => `<button class="sw" role="switch" aria-checked="${on}" data-act="${act}" data-arg="${arg}"><span>${t}<small>${sub}</small></span><i></i></button>`;
+const JOB = { shop: '工場加工', hangar: '機庫協修' };
+const mechSt = m => s.bay && s.bay.m === m ? (s.bay.kind === 'fix' ? '修復中' : '製造中') + '，還要 ' + s.bay.left + ' 輪' : { ready: '完好，可出勤', hurt: '受損，暫停出勤', lost: '已報廢' }[s.mechs[m]] || '尚未拼裝';
+const machine = k => {
+  const f = Core.forecast(s).mach[k], b = k === 'bench', y = b ? '每輪 4 廢 → ' + (s.up.bench ? 3 : 2) + ' 件' : '每輪 +' + (s.up.recycler ? 8 : 6) + ' 廢';
+  if (!s.rack) return ['回收與加工要先有空間', `<p class="k">${y}，用 2 電。</p>` + btn('去拆舊機架', '', 'b', 'rack', { go: 1 })];
+  const st = f.run ? '這輪會運轉，' + (b ? '+' + f.gain + ' 件' : '+' + f.gain + ' 廢') : f.yield ? '電力先給維修架，這輪待機' : '這輪不會動：' + STOPS[f.why];
+  return [st, sw('開機', y + '，用 2 電', s.on[k], 'toggle', k) + (s.hub > 1 ? sw('自動配電', '加工優先，做不了才回收', s.auto, 'auto', '') : '') + (f.why === 'scrap' ? `<p class="warn">${Core.howto(s, 'scrap')}。</p>` : '') + (f.why === 'full' ? `<p class="warn">零件倉快滿了，先拿去蓋東西，或加蓋倉庫。</p>` : '') + upB(k, b ? '同樣 4 廢改出 3 件' : '每輪再 +2 廢')];
+};
+const PAN = {
+  hub() {
+    const r = Core.hubReady(s), c = ['', '選定泵站用途', '第一車貨到庫', '蓋好指揮所', '三站同一輪都有貨到'][s.hub], x = ['', '開啟自動配電、升降梯通到地面', '開放宿舍、第二輛車與加蓋', '開放兵營與外圍廢料場', '開放跨區供貨合約'][s.hub];
+    return ['能源中樞', '第 ' + s.hub + ' 階段・' + STAGES[s.hub - 1], `<ol class="steps">${STAGES.map((n, i) => `<li class="${i + 1 === s.hub ? 'on' : i + 1 < s.hub ? 'was' : ''}">${n}</li>`).join('')}</ol>` + (s.hub < 5 ? btn('升為' + STAGES[s.hub], r ? x : '條件：' + c, 'hub', '', { go: r, dis: !r }) + (r ? '' : `<p>升級免費。${x}。</p>`) : `<p class="k">基地已是區域勢力。</p>` + btn('去指揮所看合約', '', 'b', 'post')) + `<p class="k">電力 ${Core.powerCap(s)}，同時能開 ${Core.powerCap(s) / 2} 台機器。</p>` + (s.hub > 1 ? sw('自動配電', '加工優先，做不了才回收', s.auto, 'auto', '') : '')];
+  },
+  rack: () => ['舊機架', s.rack ? '已清空' : '擋著半個工場', s.rack ? '<p>這塊地清出來了，留作日後擴充。</p>' : btn('拆掉', '全局只能拆一次，+2 廢', 'do', 'dismantle', { go: 1 })],
+  recycler: () => ['回收台', ...machine('recycler')], bench: () => ['維修架', ...machine('bench')],
+  store() { const c = Core.caps(s), f = Core.forecast(s); return ['倉庫', '收滿後多的廢料與補給會捨去', `<dl>${RK.map(k => `<dt>${RES[k]}</dt><dd>${s.res[k]} / ${c[k]}　每輪 ${f.flow[k] >= 0 ? '+' : ''}${f.flow[k]}</dd>`).join('')}</dl>` + (RK.some(k => f.waste[k]) ? `<p class="warn">這輪會溢出 ${Core.costText(f.waste)}。</p>` : '') + upB('store', '容量全增一半')]; },
+  pump() {
+    const p = s.pump; let h = '';
+    if (!p.cleared) return ['泵站', '入口被塌落的支架堵住', s.partsMade ? btn('選機體出勤', '打通後決定泵站用途', 'open', 'sortie:pump', { go: 1 }) : '<p class="k">先做出第一批零件，才有東西能修泵。</p>' + btn('去維修架', '', 'b', 'bench')];
+    if (!p.route) return ['泵站', '等你決定用途', `<p class="k">兩案都花 4 件，另一項之後能補建。</p>` + btn('做決定', '開啟時暫停計時', 'talk', 'pump', { go: 1 }) + need(CFG.pumpCost)];
+    h += `<dl><dt>電力</dt><dd>${Core.powerCap(s)}</dd><dt>水路補給</dt><dd>${Core.hasWater(s) ? '每輪 +1 補' : '沒有'}</dd></dl>`;
+    if (p.route === 'strip') h += p.water ? '<p>泵芯與共用水路都已就緒。</p>' : buildB('water', null, '補建共用水路', '完工後每輪 +1 補，2 輪');
+    else h += p.power ? '<p>共用水路與增電都已就緒。</p>' : buildB('power', null, '升到 4 電', '兩台機器能同時開，2 輪');
+    return ['泵站', p.route === 'strip' ? '泵芯拆去供電' : '與下游共用水路', h];
+  },
+  lift: () => ['升降梯', s.hub > 1 ? '通往地面' : '封閉中', s.hub > 1 ? btn('去區域圖', '勘查地點、派車', 'tab', 'region', { go: 1 }) + btn('看地面城區', '', 'surface', '') : '<p class="k">中樞升到二級，升降梯就能通到地面。</p>'],
+  hangar: () => (go('hang'), null),
+  lot: () => ['預留建地', '日後擴充', '<p class="k">食堂、醫護與輪班會先蓋在這裡。這一版還不能動工。</p>'],
+  dorm() {
+    if (!s.built.dorm) return ['宿舍', '接三班人進來住', '<p class="k">有了工作班，才能加開加工線、加快修復，之後改編守備班。</p>' + buildB('dorm', null, '蓋宿舍')];
+    const f = Core.forecast(s), on = s.teams.filter(t => f.teams[t.id].st === 'work').length, L = s.last ? s.last.teams : {};
+    return ['宿舍', `${s.teams.length} 班，這輪 ${on} 班上工、吃 ${on} 補`, `<div class="row"><p class="k">民生保留<br>扣完會低於這個量就停班</p><button class="ic" data-act="reserve" data-arg="-1" aria-label="減少保留量">－</button><b style="flex:none;font-size:22px;min-width:36px;text-align:center">${s.reserve}</b><button class="ic" data-act="reserve" data-arg="1" aria-label="增加保留量">＋</button></div>` + s.teams.map((t, i) => {
+      const x = f.teams[t.id], l = L[t.id], gd = t.type === 'guard', st = x.st === 'work' ? ['good', '這輪上工，' + x.gain] : x.st === 'hungry' ? ['warn', '缺餐停班：' + x.why] : x.st === 'idle' ? ['', '待命不吃飯：' + x.why] : ['', '休息中'];
+      return `<div class="card"><div class="hd"><b><span style="color:${TC[t.id]}">●</span> ${TEAMS[t.id]}・${gd ? '守備' : t.job ? JOB[t.job] : '工作'}${gd && t.job ? '，駐' + SITES[t.job].name : ''}<small class="${st[0]}">${st[1]}</small><small>上一輪：${l ? l.gain || { rest: '休息', idle: '待命', hungry: '缺餐停班' }[l.st] || '無' : '尚未結算'}</small></b><button class="ic" data-act="order" data-arg="${i}:-1" ${i ? '' : 'disabled'} aria-label="${TEAMS[t.id]}吃飯順序往前">${IC.up}</button><button class="ic" data-act="order" data-arg="${i}:1" ${i < s.teams.length - 1 ? '' : 'disabled'} aria-label="${TEAMS[t.id]}吃飯順序往後">${IC.down}</button></div>${jobs(t, i)}</div>`;
+    }).join('') + `<p>越上面的班越先吃飯。在職班每輪吃 1 補。</p>` + upB('dorm', '多住一班')];
+  },
+  depot() {
+    const f = Core.siteTruck; return ['車場', `${s.trucks.length} 輛車，一車跑一線`, s.trucks.map((k, i) => `<div class="card"><div class="hd"><b>${i + 1} 號車<small class="${k ? 'good' : ''}">${k ? '往返' + SITES[k].name : '停在車場'}</small></b></div><div class="seg"><button data-act="truck" data-arg="${i}:" aria-pressed="${!k}">待命</button>${SK.filter(x => x !== 'yard' || s.hub > 3).map(x => `<button data-act="truck" data-arg="${i}:${x}" aria-pressed="${k === x}" ${s.sites[x].station && (k === x || f(s, x) < 0) ? '' : 'disabled'}>${SITES[x].name}</button>`).join('')}</div></div>`).join('') + (SK.some(k => s.sites[k].station) ? '' : '<p>建好中繼站才能派車。</p>') + `<div class="card">${s.trucks.length < 3 ? s.queue.some(q => q.k === 'truck') && Core.buildBlock(s, 'truck') ? '<p class="k">新車已在施工佇列。</p>' + btn('看施工佇列', '', 'open', 'crew') : buildB('truck', null, '造第' + ['', '二', '三'][s.trucks.length] + '輛車') : '<p>車隊已滿編。</p>'}</div>`];
+  },
+  post() {
+    if (!s.built.post) return ['指揮所', '統籌多條運輸線', buildB('post', null, '蓋指揮所')];
+    if (s.hub < 5) return ['指揮所', '三站同一輪到貨，就能升為區域勢力', btn('去兵營', s.hub > 3 ? '' : '先點中樞升級', 'b', 'barracks', { dis: s.hub < 4 })];
+    const c = s.contract, g = Core.contractGap(s); let h = '';
+    if (c) {
+      h += `<div><p class="k">已交 ${c.done} / ${CFG.contract.batches} 批</p><div class="prog"><i style="width:${c.done / CFG.contract.batches * 100}%"></i></div></div>`;
+      const fc = Core.forecast(s).contract, m = fc && !fc.sent ? fc.gap : null;
+      h += s.round < c.from ? '<p class="k">下輪開始交付。</p>' : m ? `<div><p class="warn">這輪還交不出去：</p>${m.lines.map(l => `<p class="k">${SITES[l.k].name}停運，${l.why}</p>`).join('')}${m.parts ? `<p class="k">零件輪末還差 ${m.parts} 件。${Core.howto(s, 'parts')}。</p>` : ''}${m.supply ? `<p class="k">補給輪末還差 ${m.supply} 補。${Core.howto(s, 'supply')}。</p>` : ''}</div>` + m.lines.map(l => btn('處理' + SITES[l.k].name, l.why, 'b', l.k)).join('') + (m.supply && s.teams.some(t => t.job) ? btn('調整班組', '停一班每輪省 1 補', 'b', 'dorm') : '') + (m.parts ? btn('加開加工線', '派一班進工場', 'b', 'dorm') : '') : '<p class="k">貨夠了，這輪結束就交付。</p>';
+    } else h += btn(s.contracts ? '重接供貨合約' : '接下三批跨區供貨', '每批 12 件、6 補，下輪起輪末交付', 'do', 'contract', { go: 1 }) + (g && g.lines.length ? `<p class="warn">${g.lines.map(l => SITES[l.k].name).join('、')}還沒通車，要三站都通才能交貨。</p>` : '');
+    if (s.contracts) h += btn('看上次交付結果', '已完成 ' + s.contracts + ' 份合約', 'open', 'done');
+    return ['指揮所', c ? '跨區供貨進行中' : '區域合約', h];
+  },
+  barracks() {
+    if (s.hub < 4) return ['兵營', '指揮所附設', '<p class="k">升為軍事基地後免費啟用。</p>'];
+    if (!s.built.barracks) return ['兵營', '指揮所附設', btn('啟用兵營', '免費，並開放外圍廢料場', 'do', 'barracks', { go: 1 })];
+    return ['兵營', '守備班駐站，產出加倍', s.teams.map((t, i) => `<div class="card"><div class="hd"><b><span style="color:${TC[t.id]}">●</span> ${TEAMS[t.id]}・${t.type === 'guard' ? '守備班' : '工作班'}<small>${t.job ? (JOB[t.job] || '駐守' + SITES[t.job].name) : t.type === 'guard' ? '在營待命' : '休息中'}</small></b></div>${t.type === 'guard' ? jobs(t, i) : ''}${btn(t.type === 'guard' ? '召回為工作班' : '編成守備班', '免費' + (t.job ? '，會離開目前崗位' : ''), 'enlist', i)}</div>`).join('') + '<p>駐守每輪吃 1 補。撤班或斷糧，站點就回到合作產量。</p>'];
+  },
+  site(k) {
+    const x = s.sites[k], n = SITES[k], open = k !== 'yard' || s.built.barracks, i = Core.siteTruck(s, k), gi = Core.siteGuard(s, k); let h = '';
+    if (!open) return ['未知區域', '兵營啟用後開放', '<p class="k">升為軍事基地並啟用兵營，偵察隊就能過去。</p>'];
+    if (!x.survey) h = `<p class="k">還不清楚裡面的狀況。</p>` + btn('勘查', '免費，馬上有結果', 'do', 'survey:' + k, { go: 1 });
+    else if (!x.cleared) h = `<p class="k">${n.desc}</p><p>打通並建站後，每輪 +${n.n} ${R1[n.res]}。${s.gift || k === 'yard' ? '' : '第一個打通的地點另送 4 補。'}</p>` + (k === 'garage' && s.pump.route === 'strip' && !s.pump.water ? '<p class="warn">你拆了泵芯，補給沒有固定來源。先去修配廠的話，記得補建共用水路供養居民。</p>' : '') + btn('選機體出勤', '', 'open', 'sortie:' + k, { go: 1 });
+    else if (!x.station) h = `<p class="k">路已打通，建好中繼站就能派車。</p>` + buildB('station', k, '建中繼站');
+    else {
+      const fr = free(); h = `<div class="card"><h3>運輸車</h3>${i >= 0 ? btn('撤回 ' + (i + 1) + ' 號車', '這條線會停運，重派不用重打', 'truck', i + ':') : fr >= 0 ? btn('派 ' + (fr + 1) + ' 號車', '每輪 +' + n.n + ' ' + R1[n.res], 'truck', fr + ':' + k, { go: 1 }) : '<p class="k">車都派出去了，可以從別條線調來。</p>' + s.trucks.map((t, j) => btn('調 ' + (j + 1) + ' 號車過來', SITES[t].name + '會停運', 'truck', j + ':' + k)).join('')}</div>`;
+      if (s.built.barracks) h += `<div class="card"><h3>守備班</h3>${gi >= 0 ? btn('撤回' + TEAMS[s.teams[gi].id], '回到合作產量', 'job', gi + ':') : s.teams.map((t, j) => [t, j]).filter(([t]) => !t.job).map(([t, j]) => btn('派' + TEAMS[t.id] + '駐守', (t.type === 'work' ? '順便改編為守備班，' : '') + '產出加倍，每輪吃 1 補', 'station', j + ':' + k)).join('') || '<p class="k">沒有空閒的班，先到宿舍讓一班休息。</p>'}</div>`;
+    }
+    return [n.name, siteState(s, k), h];
+  },
+  sortie(k) {
+    const n = k === 'pump' ? '泵站' : SITES[k].name, r = Core.readyMechs(s); if ((k === 'pump' ? s.pump : s.sites[k]).cleared) return PAN[k === 'pump' ? 'pump' : 'site'](k);
+    if (!r.includes(pick.m)) pick.m = r[0];
+    return ['出勤：' + n, '選一具無人機體，跟四位戰友出動', `<div class="pick">${['frame', 'hauler', 'temp'].filter(m => m !== 'temp' || s.mechs.temp).map(m => `<button data-act="mech" data-arg="${m}" aria-pressed="${pick.m === m}" ${r.includes(m) ? '' : 'disabled'}>${mechSvg(m, s.mechs[m])}${MECHS[m]}<small>${mechSt(m)}</small></button>`).join('')}</div><div class="squad">${['rin', 'bastion', 'vesper', 'iris'].map(c => `<span><span class="pt" data-face="${c}"></span>${esc(who(c).name)}</span>`).join('')}</div>` + sw('選配自爆模組', '只在友軍與平民撤離後，由你確認才引爆', !!pick.bomb, 'bomb', '') +
+      (r.length ? `<h3>模擬出勤結果</h3><p>戰鬥還沒做，用按鈕代替。前三種都算打通。</p>` + (pick.sure ? `<p class="warn">確認友軍與平民都已撤離？引爆後機甲按報廢結算。</p><div class="row">${btn('確認引爆', '', 'sortie', k + ':lost', { go: 1 })}${btn('先不要', '', 'sure', '')}</div>` : btn('完好歸隊', '機體沒事', 'sortie', k + ':good', { go: 1 }) + btn('受損歸隊', '之後花 4 件、2 輪修復', 'sortie', k + ':hurt') + btn(pick.bomb ? '引爆機甲，掩護隊友撤離' : '掩護隊友，損失機甲', '機體報廢，全員平安', pick.bomb ? 'sure' : 'sortie', pick.bomb ? '1' : k + ':lost') + btn('撤退', '保留重試，沒有獎勵', 'sortie', k + ':retreat')) : `<p class="warn">沒有能出勤的機體。</p>` + btn('去機庫', '', 'tab', 'hang', { go: 1 }))];
+  },
+  crew() {
+    return ['施工隊', s.queue.length ? '一次做一項，每項 2 輪' : '閒著，沒有工程', s.queue.map((q, i) => `<div class="card"><div class="hd"><b>${Core.itemName(q)}<small class="${q.st ? 'good' : ''}">${q.st ? '施工中，還要 ' + q.left + ' 輪' : i ? '排隊，還沒扣料' : '等材料，到齊就開工'}</small></b>${q.st ? '' : `<button class="ic" data-act="move" data-arg="${i}:-1" ${i && !s.queue[i - 1].st ? '' : 'disabled'} aria-label="往前">${IC.up}</button><button class="ic" data-act="move" data-arg="${i}:1" ${i < s.queue.length - 1 ? '' : 'disabled'} aria-label="往後">${IC.down}</button>`}</div>${q.st ? `<div class="prog"><i style="width:${(CFG.buildRounds - q.left + .15) / CFG.buildRounds * 100}%"></i></div>` : (i ? `<p>要 ${Core.costText(CFG.cost[q.k])}</p>` : need(CFG.cost[q.k])) + btn('取消', '免費，不扣料', 'cancel', i)}</div>`).join('') || '<p class="k">點建地或建築就能安排工程。</p>'];
+  },
+  away(_, p) {
+    const r = p.r, h = r.use >= 3600 ? Math.floor(r.use / 3600) + ' 小時 ' : '', m = Math.floor(r.use % 3600 / 60); goalC = null; const g = goalNow(s);
+    if (r.paused) return ['你回來了', '離開前按了暫停', '<p class="k">時間停在你離開的那一刻，這段期間沒有收支。</p>' + btn('繼續經營', '', 'resume', '', { go: 1 })];
+    return ['你回來了', `離開 ${h}${m} 分，結算 ${r.rounds} 輪${r.real > CFG.offlineMax ? '（最多算 8 小時）' : ''}`, `<dl>${RK.map(k => `<dt>${RES[k]}</dt><dd>收 ${r.inc[k]}　支 ${r.out[k]}　現有 ${s.res[k]}</dd>`).join('')}</dl>` + (r.done.length ? `<p class="k">完成：${r.done.join('、')}</p>` : '<p>這段時間沒有工程完工。</p>') + (r.sent ? `<p class="k">合約交了 ${r.sent} 批。</p>` : '') + stops(r.stops) + `<p class="k">下一步：${g.t}</p>` + btn('回到工場', '', 'close', '', { go: 1 })];
+  },
+  done() {
+    const l = s.lastContract; if (!l) return ['合約', '', '<p>還沒有完成的合約。</p>']; const t = l.total * CFG.round;
+    return ['三批都交完了', '你帶出來的人撐起了這條線', `<dl><dt>開局到交完</dt><dd>${l.total} 輪，${Math.floor(t / 60)} 分 ${t % 60 ? t % 60 + ' 秒' : ''}</dd><dt>這份合約</dt><dd>${l.rounds} 輪，缺貨 ${l.stalls} 輪</dd><dt>救回機體</dt><dd>${s.stats.saved} 具</dd><dt>損失機體</dt><dd>${s.stats.lost} 具</dd><dt>重造與拼裝</dt><dd>${s.stats.rebuilt} 具</dd><dt>出勤／撤退</dt><dd>${s.stats.sorties}／${s.stats.retreats} 次</dd></dl>` + stops(s.stats.stops) + `<p>還能加蓋設施、改派班組，或重接合約。</p>` + btn('繼續經營', '', 'close', '', { go: 1 })];
+  },
+  menu: () => ['選單', '自動保存' + (saveOK ? '中' : '失敗，請匯出存檔'), btn('匯入立繪', Object.keys(ports.portraits).length ? '已有 ' + Object.keys(ports.portraits).length + ' 位，重匯會取代' : '選本機的 JSON，不影響進度', 'port', '') + btn('人物名冊', '重看聽過的對話', 'open', 'cast') + btn('匯出存檔', '', 'open', 'exp') + btn('匯入存檔', '', 'open', 'imp') + btn('玩法說明', '', 'open', 'help') + btn('重新開局', '會先再問一次', 'open', 'reset') + '<claude-share></claude-share>'],
+  exp: () => ['匯出存檔', '下載檔案，或複製文字自己收著', btn('下載存檔', '', 'dl', '', { go: 1 }) + `<textarea id="tx" readonly aria-label="存檔文字">${esc(JSON.stringify(s))}</textarea>` + btn('複製文字', '', 'copy', '')],
+  imp: () => ['匯入存檔', '會蓋掉目前進度', btn('選存檔檔案', '', 'file', '', { go: 1 }) + `<textarea id="tx" aria-label="貼上存檔文字" placeholder="或把存檔文字貼在這裡"></textarea>` + btn('讀取貼上的文字', '', 'paste', '')],
+  reset: () => ['重新開局？', '目前進度會清掉，立繪會留著', btn('清掉進度，重新開始', '', 'reset', '', { go: 1 }) + btn('先匯出存檔', '', 'open', 'exp') + btn('取消', '', 'open', 'menu')],
+  help: () => ['玩法說明', '一輪 30 秒，輪末結算', `<p class="k">每輪輪末照這個順序結算：基礎機器、工作班、水路與車貨、合約、工程與維修。</p><p>原料只認結算前的庫存，當輪收進來的廢料下輪才能用。電力是同時能開機的容量，不會用掉。</p><p>工程在開工時才扣料。排隊中的可以免費取消。完工後下一輪生效。</p><p>離線最多算 8 小時，用 1 倍速逐輪推算。離開前若按了暫停，時間就停著。離線不會出勤，也不會替你做選擇。</p><p>隊友無法行動時，要取得本人授權才能連結外骨骼協助撤退。這一版只記錄救援與機損。</p>`],
+  cast: () => ['人物名冊', '點人物重看對話', `<div class="cast">${[...new Set([...Object.keys(CAST), ...Object.keys(ports.portraits)])].map(c => `<button data-act="open" data-arg="${esc('who:' + c)}"><span class="pt" data-face="${esc(c)}"></span>${esc(who(c).name)}<small>${esc(who(c).role)}</small></button>`).join('')}</div>`],
+  who(c) { const e = Object.keys(LINES).filter(x => s.seen[x] && lineOf(x)[0] === c); return [esc(who(c).name), esc(who(c).role), (e.map(x => btn(TT[x], esc(lineOf(x)[1]), 'replay', x)).join('') || '<p class="k">還沒有聽過這個人的對話。</p>') + btn('回名冊', '', 'open', 'cast')]; }
+};
+const stops = o => { const a = Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 4); return a.length ? `<div><h3>停工原因</h3><dl>${a.map(([k, n]) => `<dt>${STOPS[k]}</dt><dd>${n} 輪</dd>`).join('')}</dl></div>` : '<p class="k">沒有停工。</p>'; };
+function jobs(t, i) {
+  const g = t.type === 'guard', o = g ? SK.filter(k => s.sites[k].station) : ['shop', 'hangar'];
+  return `<div class="seg"><button data-act="job" data-arg="${i}:" aria-pressed="${!t.job}">${g ? '待命' : '休息'}</button>${o.map(k => { const u = s.teams.some(x => x !== t && x.job === k); return `<button data-act="job" data-arg="${i}:${k}" aria-pressed="${t.job === k}" ${u ? 'disabled' : ''}>${JOB[k] || '駐' + SITES[k].name}</button>`; }).join('')}</div>`;
+}
+
+/* ----- 鏡頭 ----- */
+const cam = { x: 0, y: 130, k: 1 }; let svg, world, W = 1, H = 1, anim = 0;
+const fit = w => Math.min(1.7, W / w);
+function clampCam() { const up = s.hub > 1; cam.k = Math.max(Math.min(W / 700, H / 1150, .9) * .9, Math.min(3, cam.k)); cam.x = Math.max(-320, Math.min(320, cam.x)); cam.y = Math.max(up ? -780 : -60, Math.min(320, cam.y)); }
+function applyCam() {
+  if (!world) return; clampCam(); world.setAttribute('transform', `translate(${f1(W / 2 - cam.x * cam.k)} ${f1(H / 2 - cam.y * cam.k)}) scale(${cam.k.toFixed(4)})`);
+  const z = 1 / cam.k * (cam.k < .75 ? .9 : 1); world.querySelectorAll('.lb').forEach(l => l.setAttribute('transform', `translate(${l.dataset.x} ${l.dataset.y}) scale(${z.toFixed(3)})`));
+}
+function look(x, y, k, dy = 0) { cancelAnimationFrame(anim); y += dy / k; const a = { ...cam }, t0 = performance.now(), D = reducing ? 1 : 420; const f = t => { const u = Math.min(1, (t - t0) / D), e = 1 - (1 - u) ** 3; cam.x = a.x + (x - a.x) * e; cam.y = a.y + (y - a.y) * e; cam.k = a.k + (k - a.k) * e; applyCam(); if (u < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); }
+function focusOn(b, panel) {
+  if (SITES[b]) { go('region'); if (panel) open('site', b); return; } if (b === 'region') return go('region'); if (b === 'hangar' && panel) return go('hang');
+  go('base'); const c = BLD[b]; if (!c) return; const p = bldCenter(b), k = Math.max(cam.k, fit(430)); if (panel) open(b); const sh = $('sheet'); const wide = panel && !sh.hidden && innerWidth >= 900; look(p[0] + (wide ? 200 / Math.min(k, 1.7) : 0), p[1], Math.min(k, 1.7), panel && !sh.hidden && innerWidth < 900 ? Math.min(H * .3, sh.offsetHeight / 2 - 30) : 0);
+}
+function go(t) { if (t === 'region' && s.hub < 2) return toast('中樞二級後，升降梯才通到地面', 1); if (tab !== t) { tab = t; pan = null; } render(); }
+function open(k, a) { pan = { k, a }; talk = null; if (k === 'sortie') pick = { m: pick.m }; const b = $('body'); b.scrollTop = 0; render(); }
+
+/* ----- 繪製 ----- */
+const put = (el, h) => { if (el._h !== h) { const a = document.activeElement, key = a && el.contains(a) && a.dataset.act ? [a.dataset.act, a.dataset.arg] : null; el._h = h; el.innerHTML = h; if (key) [...el.querySelectorAll('[data-act]')].find(x => x.dataset.act === key[0] && x.dataset.arg === key[1])?.focus({ preventScroll: true }); return true; } };
+function render() {
+  goalC = null; const g = goalNow(s), f = Core.forecast(s), c = Core.caps(s), pc = Core.powerCap(s), used = (f.mach.bench.run + f.mach.recycler.run) * 2;
+  put($('res'), RK.map(k => `<div aria-label="${RES[k]}">${IC[k]}<b>${s.res[k]}<i>/${c[k]}</i></b><small class="${f.flow[k] > 0 ? 'up' : f.flow[k] < 0 ? 'dn' : ''}">${s.res[k] >= c[k] ? '滿倉' : (f.flow[k] >= 0 ? '+' : '') + f.flow[k] + '/輪'}</small></div>`).join('') + `<div aria-label="電力">${IC.power}<b>${pc - used}<i>/${pc}</i></b><small>可用電</small></div>`);
+  put($('stage'), `${STAGES[s.hub - 1]}<small>第 ${s.round + 1} 輪</small>`);
+  put($('bPause'), s.paused ? IC.play : IC.pause); $('bPause').setAttribute('aria-pressed', s.paused); $('bPause').setAttribute('aria-label', s.paused ? '繼續' : '暫停'); put($('bStep'), IC.step);
+  $('b1').setAttribute('aria-pressed', s.speed === 1); $('b10').setAttribute('aria-pressed', s.speed === 10);
+  put($('nav'), [['base', '基地', IC.base], ['region', '區域', IC.map], ['hang', '機庫', IC.mech]].map(([k, n, i]) => `<button data-act="tab" data-arg="${k}" aria-pressed="${tab === k}" ${k === 'region' && s.hub < 2 ? 'aria-disabled="true" style="opacity:.45"' : ''} class="${tab !== k && (k === 'region' && (SITES[g.b] || g.b === 'region') || k === 'hang' && g.b === 'hangar') ? 'dot' : ''}">${i}${n}</button>`).join('') + `<button data-act="open" data-arg="menu">${IC.menu}選單</button>`);
+  $('base').hidden = tab !== 'base'; $('region').hidden = tab !== 'region'; $('hang').hidden = tab !== 'hang'; $('zoom').hidden = tab === 'hang'; $('goal').hidden = $('side').hidden = tab === 'hang';
+  $('goal').style.display = $('side').style.display = $('zoom').style.display = tab === 'hang' ? 'none' : '';
+  put($('goal'), `<b>${g.t}</b>${g.need ? `<span class="need">${RK.filter(k => g.need[k]).map(k => s.res[k] < g.need[k] ? `<em>${s.res[k]}/${g.need[k]} ${R1[k]}</em>` : `<span>${s.res[k]}/${g.need[k]} ${R1[k]}</span>`).join('')}</span>` : ''}<span>${g.need && Core.lack(s, g.need) ? RK.filter(k => g.need[k] > s.res[k]).slice(0, 1).map(k => Core.howto(s, k)).join('') : g.how}</span>`);
+  if (put($('side'), (s.queue.length ? `<button data-act="open" data-arg="crew"><span style="width:20px">${IC.crew}</span>${s.queue[0].st ? s.queue[0].left + ' 輪' : '等料'}${s.queue.length > 1 ? '＋' + (s.queue.length - 1) : ''}</button>` : '') + (s.talk.length && !talk ? `<button class="face" data-act="talk" data-arg="${s.talk[0]}" aria-label="有人找你：${TT[s.talk[0]]}"></button>` : ''))) { const e = $('side').querySelector('.face'); if (e) e.append(face(lineOf(s.talk[0])[0])); }
+  if (tab === 'base') drawBase(); if (tab === 'region') drawRegion(); if (tab === 'hang') drawHang();
+  drawPan(); drawTalk(); syncAgents();
+}
+function drawPan() {
+  const el = $('sheet'); if (!pan) { el.hidden = true; return; }
+  const r = PAN[pan.k](pan.a, pan); if (!r) { pan = null; el.hidden = true; return; }
+  el.hidden = false; el.className = ['away', 'done', 'menu', 'cast', 'help', 'sortie', 'exp', 'imp', 'who'].includes(pan.k) ? 'full' : '';
+  put($('ttl'), r[0] + (r[1] ? `<small>${r[1]}</small>` : '')); if (put($('body'), r[2])) faces($('body'));
+}
+const faces = el => el.querySelectorAll('[data-face]').forEach(e => { if (!e.firstChild) e.append(face(e.dataset.face)); });
+function drawBase() {
+  const host = $('base'); if (!svg) { host.innerHTML = '<svg class="w" role="group" aria-label="基地"><g></g></svg>'; svg = host.firstChild; world = svg.firstChild; pointers(svg, cam); }
+  size(); const { t, savedAt, ...sig } = s, k = JSON.stringify([sig.hub, sig.res, sig.rack, sig.on, sig.auto, sig.pump, sig.up, sig.built, sig.sites, sig.trucks, sig.teams.map(t => [t.id, t.type, t.job]), sig.queue, sig.mechs, sig.bay, goalNow(s).b]);
+  if (world._k !== k) { world._k = k; const a = document.activeElement?.closest?.('#base [data-b]')?.dataset.b; world.innerHTML = baseScene(s); agentsHost = world.querySelector('#agents'); agentEls = {}; if (a) world.querySelector(`[data-b="${a}"]`)?.focus({ preventScroll: true }); } applyCam();
+}
+function size() { const r = $('view').getBoundingClientRect(); if (r.width && (Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1)) { const first = W === 1; W = r.width; H = r.height; if (first) { cam.k = s.hub > 1 ? Math.min(fit(640), H / 900) : Math.min(fit(540), H / 560); cam.y = s.hub > 1 ? -290 : 100; } } }
+/* 區域圖沿用同一套手勢 */
+const rcam = { x: 200, y: 340, k: 1 }; let rsvg, rworld;
+function applyR() { rcam.k = Math.max(Math.min(W / 420, H / 660) * .95, Math.min(3, rcam.k)); rcam.x = Math.max(40, Math.min(360, rcam.x)); rcam.y = Math.max(120, Math.min(560, rcam.y)); rworld.setAttribute('transform', `translate(${f1(W / 2 - rcam.x * rcam.k)} ${f1(H / 2 - rcam.y * rcam.k)}) scale(${rcam.k.toFixed(4)})`); }
+function drawRegion() {
+  if (!rsvg) { $('region').innerHTML = '<svg class="w" role="group" aria-label="區域圖"><g></g></svg>'; rsvg = $('region').firstChild; rworld = rsvg.firstChild; size(); rcam.k = Math.min(W / 400, H / 640); pointers(rsvg, rcam); }
+  size(); const h = regionScene(s); if (rworld._h !== h) { rworld._h = h; rworld.innerHTML = h; } applyR();
+}
+function drawHang() {
+  const f = Core.forecast(s), hg = s.teams.find(t => t.job === 'hangar'), allLost = s.mechs.frame === 'lost' && s.mechs.hauler === 'lost', L = ['frame', 'hauler'].concat(s.mechs.temp || allLost || s.bay && s.bay.m === 'temp' ? ['temp'] : []);
+  const bays = L.map((m, i) => { const st = s.bay && s.bay.m === m ? 'hurt' : s.mechs[m]; return `<g transform="translate(${i * 200} 0)"><path d="M8 0h184v232H8z" fill="#4d4042"/><path d="M8 0h184v14H8z" fill="#c96a3c"/><path d="M20 14v218M180 14v218" stroke="#6f5e5c" stroke-width="8"/><path d="M34 40h30v8H34zM136 40h30v8h-30z" class="lamp"/><path d="M60 14L30 232h140L140 14z" fill="#ffd88c" opacity="${st === 'ready' ? .14 : .05}"/><path d="M0 232h200v38H0z" fill="#6a5a57"/><path d="M8 232h184l-8 14H16z" fill="#8a7772"/>${st || s.bay && s.bay.m === m ? `<g transform="translate(100 240) scale(1.2)">${mechArt(m, st || 'hurt')}</g>` : '<path d="M60 236v-120h80v120" fill="none" stroke="#a88f82" stroke-width="3" stroke-dasharray="8 8"/>'}</g>`; }).join('');
+  const h = `<svg viewBox="0 0 ${L.length * 200} 270" style="width:100%;max-height:44vh" role="img" aria-label="機庫工位">${bays}</svg><div style="max-width:620px;margin:auto;padding:14px 18px;display:grid;gap:4px"><div class="hd row"><h3 style="font-size:21px">機庫</h3></div><p style="color:var(--dim);font-size:15px">獨立工位，一次修一具，可以跟建築施工同時進行。${hg ? TEAMS[hg.id] + '在這裡' + (f.teams[hg.id].st === 'work' ? '協修，每輪多推 1 輪。' : '待命，' + f.teams[hg.id].why + '。') : s.built.dorm ? '派一班來，每輪多推 1 輪。' : ''}</p>` +
+    (s.bay ? `<div class="card"><h3>${MECHS[s.bay.m]}：${mechSt(s.bay.m)}</h3><div class="prog"><i style="width:${(s.bay.total - s.bay.left + .15) / s.bay.total * 100}%"></i></div></div>` : '') +
+    L.map(m => { const st = s.mechs[m], busy = s.bay && s.bay.m === m, k = st === 'hurt' ? 'fix' : 'rebuild'; return `<div class="card"><div class="hd"><b>${MECHS[m]}<small class="${st === 'ready' ? 'good' : st === 'hurt' || st === 'lost' ? 'warn' : ''}">${mechSt(m)}</small></b></div>${busy ? '' : st === 'hurt' || st === 'lost' ? btn(st === 'hurt' ? '修復' : '重造', CFG[k].rounds + ' 輪' + (s.bay ? '，工位正在忙' : ''), 'do', 'repair:' + m, { cost: CFG[k].cost, dis: s.bay || Core.lack(s, CFG[k].cost), go: !s.bay && !Core.lack(s, CFG[k].cost) }) + need(CFG[k].cost) : m === 'temp' && !st ? btn('拼裝臨時機', CFG.temp.rounds + ' 輪，只在全損時能做' + (s.bay ? '，工位正在忙' : ''), 'do', 'temp', { cost: CFG.temp.cost, dis: s.bay || Core.lack(s, CFG.temp.cost), go: 1 }) + need(CFG.temp.cost) : ''}</div>`; }).join('') +
+    `<div class="card"><h3>出勤小隊</h3><div class="squad">${['rin', 'bastion', 'vesper', 'iris'].map(c => `<span><span class="pt" data-face="${c}"></span>${esc(who(c).name)}<small style="display:block;color:var(--dim);font-size:13px;font-weight:500">${esc(who(c).role)}</small></span>`).join('')}</div><p style="color:var(--dim);font-size:15px">${esc(who('sang').name)}專職守連結室。他們都不佔工作班。</p></div><dl class="card" style="grid-template-columns:auto 1fr"><dt>出勤／撤退</dt><dd>${s.stats.sorties}／${s.stats.retreats} 次</dd><dt>修復／損失</dt><dd>${s.stats.saved}／${s.stats.lost} 具</dd><dt>掩護隊友脫險</dt><dd>${s.stats.rescues} 次</dd></dl></div>`;
+  if (put($('hang'), h)) faces($('hang'));
+}
+
+/* ----- 人車動畫：車在輪末剛好回到車場 ----- */
+let agentsHost, agentEls = {}; const walk = {};
+const mk = (host, key, html) => { let e = agentEls[key]; if (!e || e.parentNode !== host) { e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.innerHTML = html; e.setAttribute('pointer-events', 'none'); host.append(e); agentEls[key] = e; } return e; };
+const dest = t => t.job === 'shop' || t.job === 'hangar' ? t.job : t.job ? t.job : t.type === 'guard' ? 'barr' : 'dorm';
+function syncAgents() { for (const t of s.teams) { const w = walk[t.id], d = dest(t); if (!w) walk[t.id] = { at: 'dorm', path: d === 'dorm' ? [] : route('dorm', d).slice(1), p: [...NODE.dorm], d }; else if (w.d !== d) { w.path = route(w.next || w.at, d); w.d = d; } } for (const k in walk) if (k !== 'op' && !s.teams.some(t => t.id == k)) delete walk[k]; }
+const farK = y => y > -399 ? 1 : Math.max(.42, 1 - (-399 - y) / 340);
+let ft = 0;
+const trip = i => { const u = s.t / CFG.round, out = u < .5; return [out, Math.max(0, Math.min(1, (out ? u * 2 : 2 - u * 2) * 1.25 - i * .12))]; };   // 錯開發車，免得疊在一起
+function agents(dt, now) {
+  if (tab === 'base' && agentsHost) {
+    const go = !(s.paused || held()); if (go) ft += dt;
+    const op = mk(agentsHost, 'op', person('#e9dcc4', '#2c2226')), spot = !s.rack ? [3.1, 6.7] : s.on.bench && !s.on.recycler ? [2.75, 2.3] : s.on.recycler && s.hub < 2 ? [2.7, 4.6] : [3, 5.6]; walk.op = walk.op || { p: U(...spot) }; const T = U(...spot); step(walk.op.p, T, dt * 40); place(op, walk.op.p, 1, dist(walk.op.p, T) > 2);
+    const q = s.queue[0] && s.queue[0].st ? s.queue[0] : null;
+    if (q) { const b = { dorm: 'dorm', truck: 'depot', post: 'post', water: 'pump', power: 'pump' }[q.k] || (q.k === 'up' ? q.a : null), n = b && BLD[b]; for (let i = 0; i < 2; i++) { const e = mk(agentsHost, 'c' + i, person('#ffd88c', '#ff8047')); const p = n ? at(n.off, n.x + n.w * (.25 + .5 * i) + Math.sin(ft + i * 3) * .3, n.y + n.d + .55) : [FAR[q.a][0] - 20 + i * 36, FAR[q.a][1] + 8]; place(e, p, n ? 1 : .55, go); } } else for (const k of ['c0', 'c1']) if (agentEls[k]) { agentEls[k].remove(); delete agentEls[k]; }
+    s.teams.forEach(t => { const w = walk[t.id]; if (!w) return; for (let i = 0; i < 2; i++) { const e = mk(agentsHost, 't' + t.id + i, person(TC[t.id], t.type === 'guard' ? '#33464a' : '#7d5a2c')); let o = 1; if (!i && dt) move(w, dt); if (w.path.length && (w.at === 'liftS' && w.next === 'liftU' || w.at === 'liftU' && w.next === 'liftS')) o = .0; const idle = !w.path.length, off = idle ? [(i ? 11 : -11) + (t.id - 1.5) * (w.d === 'dorm' ? 26 : 0) + Math.sin(ft * .5 + t.id * 2 + i) * 5, Math.cos(ft * .4 + i * 2 + t.id) * 3 + (w.d === 'dorm' ? (t.id - 1.5) * 9 : 0)] : [i * 11 - 5, i * 6]; e.setAttribute('opacity', o); const k = farK(w.p[1]); place(e, [w.p[0] + off[0] * k, w.p[1] + off[1] * k], k, !idle || go && Core.running && t.job); } });
+    s.trucks.forEach((k, i) => { if (s.hub < 2) return; const e = mk(agentsHost, 'v' + i + k, truckArt(k ? CARGO[k] : '#a89a90')); if (!k) { const p = S(6.95 + i * .75, 5.1); e.setAttribute('transform', `translate(${p[0]} ${p[1]})`); return; } const [out, d] = trip(i), p = along('b' + k, ROAD[k], d), z = farK(p[1]); e.setAttribute('transform', `translate(${f1(p[0])} ${f1(p[1])}) scale(${((p[2] > 0) === out ? 1 : -1) * z} ${z})`); });
+    for (const k in agentEls) if (k[0] === 'v' && !s.trucks.some((t, i) => 'v' + i + t === k)) { agentEls[k].remove(); delete agentEls[k]; }
+  }
+  if (tab === 'region' && rworld) { const h = rworld.querySelector('#ragents'); if (h) { s.trucks.forEach((k, i) => { const e = mk(h, 'r' + i + k, truckArt(k ? CARGO[k] : '#a89a90')); if (!k) return e.setAttribute('transform', `translate(${236 + i * 14} ${566 + i * 10}) scale(.8)`); const [out, d] = trip(i), p = along('m' + k, RR[k], d); e.setAttribute('transform', `translate(${f1(p[0])} ${f1(p[1])}) scale(${(p[2] > 0) === out ? .9 : -.9} .9)`); }); for (const k in agentEls) if (k[0] === 'r' && !s.trucks.some((t, i) => 'r' + i + t === k)) { agentEls[k].remove(); delete agentEls[k]; } } }
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function step(p, t, d) { const l = dist(p, t); if (l <= d || reducing) { p[0] = t[0]; p[1] = t[1]; return true; } p[0] += (t[0] - p[0]) / l * d; p[1] += (t[1] - p[1]) / l * d; }
+function move(w, dt) { if (!w.path.length) { w.next = null; return; } w.next = w.path[0]; if (step(w.p, NODE[w.next], dt * (w.at === 'liftS' || w.at === 'liftU' ? 130 : 46 * farK(w.p[1])))) { w.at = w.path.shift(); w.next = w.path[0] || null; } }
+function place(e, p, k, mv) { const b = mv && !reducing ? Math.abs(Math.sin(ft * 7 + p[0] * .02)) * 1.6 : 0; e.setAttribute('transform', `translate(${f1(p[0])} ${f1(p[1] - b)}) scale(${k})`); }
+
+/* ----- 手勢 ----- */
+function pointers(el, c) {
+  const P = new Map(); let moved = 0, last = null; const ap = () => c === cam ? applyCam() : applyR();
+  const zoomAt = (f, x, y) => { const r = el.getBoundingClientRect(), wx = c.x + (x - r.left - W / 2) / c.k, wy = c.y + (y - r.top - H / 2) / c.k; c.k *= f; ap(); c.x = wx - (x - r.left - W / 2) / c.k; c.y = wy - (y - r.top - H / 2) / c.k; ap(); };
+  el.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); el.setPointerCapture(e.pointerId); if (!P.size) moved = 0; P.set(e.pointerId, [e.clientX, e.clientY]); last = null; });
+  el.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId), n = [e.clientX, e.clientY]; moved += Math.hypot(n[0] - o[0], n[1] - o[1]); P.set(e.pointerId, n); if (P.size === 1) { if (moved > 8) { c.x -= (n[0] - o[0]) / c.k; c.y -= (n[1] - o[1]) / c.k; ap(); } } else { moved = 99; const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (last) { c.x -= (m[0] - last.m[0]) / c.k; c.y -= (m[1] - last.m[1]) / c.k; zoomAt(d / last.d, ...m); } last = { d, m }; } });
+  const up = e => { if (!P.delete(e.pointerId)) return; last = null; if (e.type === 'pointerup' && moved <= 8 && !P.size) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-b]'); if (t) tap(t.dataset.b); else if (pan) { pan = null; render(); } } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+  el.addEventListener('keydown', e => { const t = e.target.closest('[data-b]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(t.dataset.b); } });
+}
+function tap(b) { if (b === 'home') return go('base'); if (SITES[b]) { if (tab === 'region') open('site', b); else focusOn(b, 1); return; } if (b === 'lot') return open('lot'); focusOn(b, 1); }
+
+/* ----- 按鈕 ----- */
+const num = a => { const [i, k] = a.split(':'); return [+i, k || null]; };
+const CLICK = {
+  pause() { s.paused = !s.paused; save(); render(); }, resume() { s.paused = false; pan = null; save(); render(); },
+  step() { if (held()) return toast('先決定泵站用途', 1); s.t = 0; doRound(); save(); render(); },
+  speed(a) { s.speed = +a; s.paused = false; save(); render(); }, tab(a) { pan = null; go(a); },
+  goal() { const g = goalNow(s); if (g.b === 'hangar') return go('hang'); if (g.b === 'region') return go('region'); focusOn(g.b, 1); },
+  b(a) { focusOn(a, 1); }, open(a) { const i = a.indexOf(':'); i < 0 ? open(a) : open(a.slice(0, i), a.slice(i + 1)); }, close() { pan = null; if (s.talk.length && !talk) talk = { e: s.talk[0] }; render(); },
+  zoom(a) { if (tab === 'region') { rcam.k *= +a; applyR(); } else { cam.k *= +a; applyCam(); } }, surface() { pan = null; render(); look(0, -400, fit(640)); },
+  do(a) { A(...a.split(':')); }, hub() { if (A('hub')) { pan = null; if (s.talk.length && !talk) talk = { e: s.talk[0] }; render(); } }, toggle(a) { A('toggle', a); }, auto() { A('auto'); },
+  build(a) { const [k, x] = a.split(':'); A('build', k, x || null); }, cancel(a) { A('cancel', +a); }, move(a) { A('move', ...a.split(':').map(Number)); }, truck(a) { A('truck', ...num(a)); }, job(a) { A('job', ...num(a)); }, order(a) { A('order', ...a.split(':').map(Number)); }, reserve(a) { A('reserve', s.reserve + +a); }, enlist(a) { A('enlist', +a); },
+  station(a) { const [i, k] = num(a); if (s.teams[i].type === 'work') A('enlist', i); A('job', i, k); },
+  mech(a) { pick.m = a; render(); }, bomb() { pick.bomb = !pick.bomb; pick.sure = false; render(); }, sure(a) { pick.sure = !!a; render(); },
+  sortie(a) { const [k, r] = a.split(':'); if (r !== 'retreat') pan = null; if (A('sortie', k, pick.m, r, pick.bomb && r === 'lost') && !pan) { pick = {}; if (k !== 'pump') pan = { k: 'site', a: k }; if (s.talk.length && !talk) talk = { e: k === 'pump' ? 'pump' : s.talk[0] }; if (talk) pan = null; render(); } },
+  talk(a) { pan = null; talk = { e: a }; if (!s.talk.includes(a)) s.talk.push(a); render(); }, replay(a) { talk = { e: a, replay: 1 }; render(); },
+  shut() { closeTalk(false); render(); }, opt(a) { const o = OPTS[talk.e]()[+a]; if (!o || o[3]) return; closeTalk(true); const next = talk; talk = null; o[2](); if (!pan && !talk) talk = next; render(); },
+  port() { $('fPort').click(); }, file() { $('fSave').click(); }, paste() { loadSave($('tx').value); },
+  async dl() { const name = 'lamp-workshop-save.json', data = JSON.stringify(s); try { const d = window.claude?.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(r, 4000, null))]) : null; if (d) { await d.save({ filename: name, data }); return toast('存檔已匯出'); } } catch { return toast('沒有存成，可以改用複製文字', 1); } if (window.claude?.use) return toast('這裡不能下載，請用複製文字', 1); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('存檔已匯出'); },
+  async copy() { try { await navigator.clipboard.writeText($('tx').value); toast('已複製'); } catch { $('tx').select(); toast('請按住文字自行複製', 1); } },
+  reset() { s = Core.fresh(); for (const k in walk) delete walk[k]; pan = talk = null; pick = {}; tab = 'base'; W = 1; save(); render(); toast('重新開局'); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) CLICK[b.dataset.act](b.dataset.arg || ''); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (talk) CLICK.shut(); else if (pan) CLICK.close(); } });
+
+/* ----- 匯入 ----- */
+function loadSave(t) { try { const n = Core.normalize(JSON.parse(t)); n.savedAt = Date.now(); s = n; for (const k in walk) delete walk[k]; pan = talk = null; tab = 'base'; W = 1; save(); render(); toast('存檔讀好了'); } catch (e) { toast('讀不了：' + (e instanceof SyntaxError ? '內容不是 JSON' : e.message), 1); } }
+function parsePorts(t) {
+  const o = JSON.parse(t); if (!o || o.version !== 1 || typeof o.portraits !== 'object' || !o.portraits) throw Error('需要 version=1 與 portraits');
+  const r = { portraits: {}, lines: {}, bad: 0 }, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', okId = k => /^[\w-]{1,40}$/.test(k) && !(k in Object.prototype);
+  for (const [k, p] of Object.entries(o.portraits)) if (okId(k) && p && typeof p.image === 'string' && /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(p.image)) r.portraits[k] = { name: str(p.name, 20) || k, role: str(p.role, 20), image: p.image }; else r.bad++;
+  for (const [e, l] of Object.entries(o.lines && typeof o.lines === 'object' ? o.lines : {})) if (Object.hasOwn(LINES, e) && l && okId(str(l.speaker, 40)) && str(l.text, 200)) r.lines[e] = { speaker: l.speaker, text: str(l.text, 200) };
+  return r;
+}
+const readFile = (id, f) => $(id).addEventListener('change', e => { const x = e.target.files[0]; e.target.value = ''; if (!x) return; const r = new FileReader(); r.onload = () => f(r.result); r.onerror = () => toast('檔案讀不到', 1); r.readAsText(x); });
+readFile('fSave', loadSave);
+readFile('fPort', t => { try { const r = parsePorts(t); ports = r; const kept = store.set(KP, t); $('body')._h = $('hang')._h = $('side')._h = null; $('talk').dataset.sig = ''; render(); toast('匯入 ' + Object.keys(r.portraits).length + ' 位立繪' + (r.bad ? '，' + r.bad + ' 位格式不符' : '') + (kept ? '' : '。空間不足，下次要重匯')); } catch (e) { toast('讀不了：' + (e instanceof SyntaxError ? '內容不是 JSON' : e.message), 1); } });
+
+/* ----- 主迴圈 ----- */
+const held = () => !!(talk && talk.e === 'pump' && !talk.replay);          // 選路時停錶
+let prev = performance.now(), saveT = 0;
+function frame(now) {
+  const dt = (now - prev) / 1000; prev = now;
+  if (dt > 5) { if (!held()) comeBack(dt); }                                  // 分頁睡著，按離線規則補算
+  else if (!s.paused && !held() && pan?.k !== 'away') { s.t += dt * s.speed; let n = 0; while (s.t >= CFG.round) { s.t -= CFG.round; doRound(); n++; } if (n) { save(); render(); } else if ((saveT += dt) > 2) { saveT = 0; save(); } }
+  $('bar').firstChild.style.transform = `scaleX(${s.t / CFG.round})`; $('app').classList.toggle('still', s.paused || held());
+  agents(Math.min(dt, .1) * (s.paused || held() ? 0 : Math.min(s.speed, 3)), now); requestAnimationFrame(frame);
+}
+addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+new ResizeObserver(() => { size(); if (tab === 'base') applyCam(); else if (tab === 'region') drawRegion(); }).observe($('view'));
+document.querySelector('#sheet .x').innerHTML = IC.x;
+{ const p = store.get(KP); if (p) try { ports = parsePorts(p); } catch { } }
+let raw = store.get(KS), had = false; if (raw) try { s = Core.normalize(JSON.parse(raw)); had = true; } catch { store.set(KS + '.bad', raw); toast('舊存檔讀不了，已另存備份', 1); }
+if (had) comeBack((Date.now() - s.savedAt) / 1000, s.paused && Date.now() - s.savedAt > 60000); else render();
+if (!pan && s.talk.length) { talk = { e: s.talk[0] }; render(); }
+/* 給自動測試與除錯用 */
+window.__game = { get s() { return s; }, set s(v) { s = v; goalC = null; W = 1; render(); }, render, open, focusOn, cam, get ui() { return { tab, pan, talk }; } };
+requestAnimationFrame(t => { prev = t; frame(t); });
+}
+</script>
+</body>
+</html>
