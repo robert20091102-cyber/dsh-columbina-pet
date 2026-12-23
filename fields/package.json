@@ -1,0 +1,20 @@
+{
+  "name": "squad-fields-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "第一人稱小隊戰鬥場地原型（獨立網頁，與桌寵外掛無關）",
+  "scripts": {
+    "models": "python blender/build_models.py",
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

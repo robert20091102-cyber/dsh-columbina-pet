@@ -1,0 +1,140 @@
+{
+ "id": "hauler",
+ "field": null,
+ "files": {
+  "hauler.glb": [
+   "hauler"
+  ],
+  "hauler_Cargo_Parts.glb": [
+   "Cargo_Parts"
+  ],
+  "hauler_Cargo_Food.glb": [
+   "Cargo_Food"
+  ],
+  "hauler_Cargo_Scrap.glb": [
+   "Cargo_Scrap"
+  ]
+ },
+ "blocks": [],
+ "pivots": [
+  {
+   "node": "Pivot_Wheel_FL",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    -0.9,
+    0.39,
+    -1.68
+   ]
+  },
+  {
+   "node": "Pivot_Wheel_FR",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    0.9,
+    0.39,
+    -1.68
+   ]
+  },
+  {
+   "node": "Pivot_Wheel_RL",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    -0.82,
+    0.39,
+    1.42
+   ]
+  },
+  {
+   "node": "Pivot_Wheel_RR",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    0.82,
+    0.39,
+    1.42
+   ]
+  },
+  {
+   "node": "Pivot_Tailgate",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0.955,
+    2.44
+   ]
+  },
+  {
+   "node": "Pivot_Wiper"
+  },
+  {
+   "node": "Dock_Bed",
+   "at": [
+    0,
+    0.94,
+    0.78
+   ]
+  }
+ ],
+ "moves": [],
+ "dims": [
+  {
+   "file": "hauler.glb",
+   "node": "hauler",
+   "size": [
+    2.2,
+    2.5,
+    5.1
+   ],
+   "ground": 1
+  },
+  {
+   "file": "hauler_Cargo_Parts.glb",
+   "node": "Cargo_Parts",
+   "size": [
+    1.9,
+    null,
+    3.0
+   ],
+   "ground": 1
+  },
+  {
+   "file": "hauler_Cargo_Food.glb",
+   "node": "Cargo_Food",
+   "size": [
+    1.9,
+    null,
+    3.0
+   ],
+   "ground": 1
+  },
+  {
+   "file": "hauler_Cargo_Scrap.glb",
+   "node": "Cargo_Scrap",
+   "size": [
+    1.9,
+    null,
+    3.0
+   ],
+   "ground": 1
+  }
+ ]
+}

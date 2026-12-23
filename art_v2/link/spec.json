@@ -1,0 +1,62 @@
+{
+ "id": "link",
+ "field": null,
+ "files": {
+  "link.glb": [
+   "link_root"
+  ]
+ },
+ "blocks": [],
+ "pivots": [
+  {
+   "node": "Pivot_Visor",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Lever",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    0.48,
+    0.655,
+    -0.3
+   ]
+  },
+  {
+   "node": "Dock_Headset",
+   "at": [
+    0,
+    1.515,
+    0.4
+   ]
+  },
+  {
+   "node": "Socket_Cable",
+   "at": [
+    0,
+    0.125,
+    0.897
+   ]
+  }
+ ],
+ "moves": [],
+ "dims": [
+  {
+   "file": "link.glb",
+   "node": "link_root",
+   "size": [
+    1.2,
+    1.65,
+    1.8
+   ],
+   "ground": 1
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "模型": {
+  "tri": 28216,
+  "unique": 28056,
+  "mesh": 41,
+  "mats": 3,
+  "tex": 3,
+  "MiB": 16,
+  "bad": 0,
+  "sizes": {
+   "1024x1024": 3
+  }
+ },
+ "視角": {
+  "overview": {
+   "drawCalls": 84,
+   "三角面": 57216
+  },
+  "plug": {
+   "drawCalls": 65,
+   "三角面": 54736
+  },
+  "reel": {
+   "drawCalls": 76,
+   "三角面": 56428
+  },
+  "case": {
+   "drawCalls": 66,
+   "三角面": 44603
+  },
+  "case_open": {
+   "drawCalls": 70,
+   "三角面": 50403
+  }
+ }
+}

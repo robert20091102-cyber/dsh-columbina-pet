@@ -1,0 +1,108 @@
+{
+ "id": "bench",
+ "field": null,
+ "files": {
+  "bench_Reclaimer.glb": [
+   "Reclaimer"
+  ],
+  "bench_ServiceRack.glb": [
+   "ServiceRack"
+  ]
+ },
+ "blocks": [],
+ "pivots": [
+  {
+   "node": "Pivot_Arm_1",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "at": [
+    -1.14,
+    2.16,
+    -0.45
+   ]
+  },
+  {
+   "node": "Pivot_Arm_2",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Lamp_Base",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "node": "Pivot_Lamp_Head",
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "node": "Slide_Bin_1"
+  },
+  {
+   "node": "Slide_Bin_2"
+  },
+  {
+   "node": "Slide_Trolley"
+  },
+  {
+   "node": "Dock_Upgrade_Reclaimer",
+   "at": [
+    -0.3,
+    1.84,
+    0.35
+   ]
+  },
+  {
+   "node": "Dock_Upgrade_ServiceRack",
+   "at": [
+    0,
+    2.24,
+    -0.6
+   ]
+  }
+ ],
+ "moves": [],
+ "dims": [
+  {
+   "file": "bench_Reclaimer.glb",
+   "node": "Reclaimer",
+   "size": [
+    2.4,
+    2.6,
+    1.6
+   ],
+   "ground": 1
+  },
+  {
+   "file": "bench_ServiceRack.glb",
+   "node": "ServiceRack",
+   "size": [
+    2.4,
+    2.6,
+    1.6
+   ],
+   "ground": 1
+  },
+  {
+   "file": "bench_Reclaimer.glb",
+   "node": "Upgrade_SideHopper"
+  },
+  {
+   "file": "bench_ServiceRack.glb",
+   "node": "Upgrade_ToolRail"
+  }
+ ]
+}
