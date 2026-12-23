@@ -1,0 +1,20 @@
+{
+  "name": "glb-viewer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "GLB 檢視器（獨立網頁，與桌寵外掛無關）",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/glb.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "three": "0.187.0"
+  }
+}

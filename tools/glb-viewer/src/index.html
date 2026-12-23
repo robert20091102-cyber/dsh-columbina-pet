@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GLB 檢視器</title>
+<meta name="claude:search" content="在瀏覽器裡開啟 GLB、glTF、VRM 的 3D 模型檢視器。拖入檔案就能看材質、線框、UV、法線、動作與骨架，換光影環境、量尺寸、剖面、走進場景、加註記，也能改材質、檢查問題、瘦身後匯出，並輸出截圖與環繞影片。右側是分頁工具面板，中間是大面積 3D 畫面，支援手機觸控。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <h1 id="title">GLB 檢視器</h1>
+    <button id="bOpen" class="main"></button>
+    <span class="gap"></span>
+    <button id="bUndo" class="ic" aria-label="復原" title="復原 Ctrl+Z" disabled></button>
+    <button id="bRedo" class="ic" aria-label="重做" title="重做 Ctrl+Shift+Z" disabled></button>
+    <span id="modeSlot"></span>
+    <button id="bShot" class="ic" aria-label="快速截圖" title="快速截圖 P"></button>
+    <button id="bHelp" class="ic" aria-label="操作說明" title="操作說明 ?"></button>
+    <claude-comment></claude-comment><claude-share></claude-share>
+  </header>
+  <main id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D 模型畫面。拖曳旋轉，右鍵平移，滾輪縮放。"></canvas>
+    <div id="labels"></div>
+    <div id="tools" role="toolbar" aria-label="工具"></div>
+    <div id="views" role="toolbar" aria-label="視角"></div>
+    <div id="hud"></div>
+    <div id="stick" hidden><i></i></div>
+    <div id="walkbar" hidden></div>
+    <div id="toasts"></div>
+    <div id="busy" hidden><b id="busyText">載入中</b><i></i></div>
+    <div id="drop" hidden><div data-how="replace"><b>開啟</b><span>取代目前的模型</span></div><div data-how="add"><b>加入</b><span>和目前的模型並排</span></div></div>
+    <div id="timeline" hidden></div>
+  </main>
+  <aside id="side"><nav id="tabs" role="tablist" aria-label="工具面板"></nav><div id="panel" role="tabpanel" tabindex="-1"></div></aside>
+</div>
+<dialog id="dlg"></dialog>
+<input type="file" id="fOpen" multiple hidden accept=".glb,.gltf,.vrm,.bin,.zip,.hdr,.png,.jpg,.jpeg,.webp,.ktx2">
+<input type="file" id="fOne" hidden>
+<script>/*__JS__*/</script>
+</body>
+</html>
