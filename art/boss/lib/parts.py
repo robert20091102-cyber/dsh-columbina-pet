@@ -2,7 +2,7 @@
 from kit import *
 CONC, CODK, COLT = 'Conc#a3a8a5', 'Conc#7c8483', 'Conc#c2c5bf'; TEAL, TEDK, YELO, OLDW, INKD = 'Paint#38565b', 'Paint#294247', 'Paint#c1964b', 'Paint#d6d2c1', 'Paint#2c363b'; ALUM, ALDK, ALLT, IRON = 'Metal#a6b3b8', 'Metal#76858c', 'Metal#c2ccce', 'Metal#56646a'; RUBB = 'Rubber#2b3235'
 BASE = [('hazard', 384, 48, d_hazard()), ('arrow', 70, 170, d_arrow()), ('tire', 128, 384, d_tire()), ('streak', 256, 170, d_streak()), ('chip', 120, 120, d_chip()), ('stop', 150, 150, d_text('停', '#ffffff', bold=5, pad=.05, wr=.5)), ('slow', 96, 230, d_text('慢\n行', '#ffffff', bold=5, pad=.04, wr=.45))]
-one = lambda h, x, z: float(np.asarray(h(np.array([float(x)]), np.array([float(z)]))).ravel()[0])
+one = lambda h, x, z: float(np.ravel(h(np.ravel(x).astype(float), np.ravel(z).astype(float)))[0])
 # ---------- 排列 ----------
 def run(g, path, L, fn, h=None, start=0, **k):
     """沿折線排模組；局部 +z 為路徑右側＝場內。高度跟地形。"""
@@ -108,8 +108,76 @@ def sampan(g, x, z, y=0, ry=0, L=8., W=2.1, seed=0, side='Wood#8a6f58', cloth='C
 def coil(g, x, z, y=0, r=.55, n=4, m='Paint#a08c6a', t=.07):
     """盤繩。"""
     [g.ring((x, y + k * t * 1.7, z), (0, 1, 0), r - t * 2 - .02 * (k % 2), r - .03 * (k % 2), t * 1.9, shade(m, .92 + .08 * (k % 2)), 18) for k in range(n)]
+def chunk(g, b, t, m, top=None):
+    """不規則岩塊：底、頂各 n 點（順序相同）；依形心自動朝外。top 為頂面材質。"""
+    P, Q = [V(q) for q in b], [V(q) for q in t]; n = len(P); c = (sum(P, V((0, 0, 0))) + sum(Q, V((0, 0, 0)))) / (2 * n)
+    for k, q in enumerate([Q, P] + [[P[a], P[(a + 1) % n], Q[(a + 1) % n], Q[a]] for a in range(n)]):
+        e = sum(((q[a] - c).cross(q[(a + 1) % len(q)] - c) for a in range(len(q))), V((0, 0, 0))); mid = sum(q, V((0, 0, 0))) / len(q); q = q if e.dot(mid - c) > 0 else q[::-1]; g.add(q, [tuple(range(len(q)))], (top or shade(m, 1.14)) if k == 0 else m if k < 2 else shade(m, (1, 1.06, .95, 1.03, .97, 1)[(k - 2) % 6]), False)
+def walk(path, w, r, joints=False):
+    """沿折線走，回傳 (x, z, 方向x, 方向z, 半寬)。joints 會在轉折處補一塊。"""
+    p = None
+    for a, b in zip(path, path[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); u = 0
+        if joints and p: q = (d[0] + p[0], d[1] + p[1]); l = math.hypot(*q) or 1; q = (q[0] / l, q[1] / l); yield a[0] + q[1] * -.12 * w, a[1] + q[0] * .12 * w, q[0], q[1], w * .5
+        p = d
+        while u < L - 1e-3: e = min(L, u + w * (.65 + .8 * r.random())); e = L if L - e < w * .5 else e; m = (u + e) / 2; yield a[0] + d[0] * m, a[1] + d[1] * m, d[0], d[1], (e - u) / 2; u = e
+def cliff(g, path, H, m, seed=0, step=7., rows=5, lean=.3, y0=-4., rough=2.2, snow=None, top=8., back=True):
+    """分層塊狀岩壁：path 右側為露出面，逐層往左後退縮；snow 給色時岩階覆薄雪。"""
+    r = np.random.default_rng(seed)
+    for j in range(rows):
+        for x, z, dx, dz, w in walk(path, step * (1 + .1 * j), r, True):
+            hh = (H(x, z) if callable(H) else H) - y0; ya, yb = y0 + hh * j / rows - hh * .06 * (j > 0), y0 + hh * (j + 1 + (r.random() - .5) * (.6 if j < rows - 1 else 1.1)) / rows; ox, oz = dz, -dx; f = hh * j / rows * lean + rough * (r.random() - .35) * (1 if j else .5); w2 = w * (1.12 + .12 * r.random()); tw = (r.random() - .5) * .42 * w
+            Q = lambda u, v, y: (x + dx * u + ox * v, y, z + dz * u + oz * v); s = hh / rows * lean * (.25 + .9 * r.random()); D = f + top + hh * lean; k0, k1 = w2 * (.12 + .3 * r.random()), w2 * (.12 + .3 * r.random()); c0, c1 = w * .25 * r.random(), w * .25 * r.random(); sl = hh / rows * .22 * (r.random() - .5)
+            chunk(g, [Q(-w2, f + tw + k0 * 1.1, ya), Q(-w2 + k0, f + tw * .8, ya), Q(w2 - k1, f - tw * .8, ya), Q(w2, f - tw + k1 * 1.1, ya), Q(w2, D, ya), Q(-w2, D, ya)], [Q(-w2 + c0, f + s + tw + k0 * 1.1, yb - sl), Q(-w2 + k0 + c0, f + s + tw * .8, yb - sl), Q(w2 - k1 - c1, f + s - tw * .8, yb + sl), Q(w2 - c1, f + s - tw + k1 * 1.1, yb + sl), Q(w2, D, yb + sl), Q(-w2, D, yb - sl)], shade(m, .8 + .3 * r.random()), shade(snow, .92 + .1 * r.random()) if snow and r.random() < .8 else None)
+def crag(g, path, y0, y1, m, seed=0, w=2.2, row=1.5, depth=1.1, rough=.4, snow=None, over=0.):
+    """場邊岩面：塊面都退在 path 之後，不侵入右側走道。"""
+    r = np.random.default_rng(seed); n = max(1, round((y1 - y0) / row))
+    for j in range(n):
+        for x, z, dx, dz, h in walk(path, w * (1 + .15 * (j % 2)), r):
+            a, b = [y0 + (y1 - y0) * k / n for k in (j, j + 1)]; last = j == n - 1; b += (r.random() * .5 if last else .15); f, s = .02 + rough * r.random(), .2 * r.random(); Q = lambda u, v, y: (x + dx * u + dz * v, y, z + dz * u - dx * v); e = .06; k = min(h * .4, .12 + .3 * r.random()); D = depth + over * last; t = .1 * r.random()
+            chunk(g, [Q(-h - e, f + k * .8, a), Q(-h - e + k, f, a), Q(h + e - k, f + t, a), Q(h + e, f + t + k * .8, a), Q(h + e, D, a), Q(-h - e, D, a)], [Q(-h + .05, f + s + k * .8, b), Q(-h + k + .05, f + s, b), Q(h - k - .05, f + s + t, b - t), Q(h - .05, f + s + t + k * .8, b - t), Q(h, D, b - t), Q(-h, D, b)], shade(m, .82 + .3 * r.random()), snow if last else None)
+def crock(g, x, z, a, b, y0, H, m, seed=0, snow=None):
+    """大岩石：幾塊切面岩互相疊靠。"""
+    r = np.random.default_rng(seed)
+    for k, (u, v, s, h) in enumerate(((0, 0, .82, 1), (.36, .3, .6, .72), (-.4, .22, .56, .56), (.1, -.42, .62, .8), (-.22, -.3, .5, .42))):
+        A = sorted(np.linspace(0, math.tau, 8)[:-1] + r.random(7) * .5); R = [.86 + .22 * r.random() for _ in A]; tilt = (r.random() - .5, r.random() - .5); q = lambda f, y, w: [(x + a * (u + s * f * R[i] * math.cos(t)) , y + w * (tilt[0] * math.cos(t) + tilt[1] * math.sin(t)), z + b * (v + s * f * R[i] * math.sin(t))) for i, t in enumerate(A)]; yh = y0 + (H - y0) * h; ym = y0 + (yh - y0) * (.45 + .2 * r.random()); c = shade(m, .84 + .26 * r.random()); chunk(g, q(1, y0, 0), q(.94, ym, .5), c); chunk(g, q(.95, ym, .5), q(.56 + .14 * r.random(), yh, .5), shade(c, 1.06), snow if h > .6 else None)
+def cavetop(g, x0, z0, x1, z1, y, m, seed=0, n=3.2, j=.7):
+    """岩洞頂：朝下的起伏塊面，最低點為 y。"""
+    r = np.random.default_rng(seed); X, Z = [np.linspace(a, b, max(2, round((b - a) / n) + 1)) for a, b in ((x0, x1), (z0, z1))]; f = y if callable(y) else (lambda x, z: y); P = [[V((a, f(a, b) + j * r.random(), b)) for b in Z] for a in X]
+    for i in range(len(X) - 1):
+        for k in range(len(Z) - 1): q = [P[i][k], P[i + 1][k], P[i + 1][k + 1], P[i][k + 1]]; [g.add(t if (t[1] - t[0]).cross(t[2] - t[0]).y < 0 else t[::-1], [(0, 1, 2)], shade(m, .8 + .25 * r.random()), False) for t in ([q[0], q[1], q[2]], [q[0], q[2], q[3]])]
+def snowcap(g, x0, z0, x1, z1, y, rise, ov, cut=.45, m='Snow#c3cbce', lift=.35, **k):
+    """屋頂薄雪：比屋面略縮、略高，露出簷口。"""
+    h = min(x1 - x0, z1 - z0) / 2 + ov; h2 = h - cut; hiproof(g, x0, z0, x1, z1, y + rise * (cut / h / .93) ** 1.35 + .1, rise * h2 / h, m, ov - cut, lift * .5, m, n=k.get('n', 4))
+def planks(x0, z0, x1, z1, w, m, seed=0, along='x', L=(5, 11), j=.10, gap=.0, jm=None):
+    """木板鋪面的標記：每排依長度分段、逐片換明暗，回傳給 ground() 的 marks。"""
+    r = np.random.default_rng(seed); M = []; a0, a1, b0, b1 = (x0, x1, z0, z1) if along == 'x' else (z0, z1, x0, x1); n = max(1, round((b1 - b0) / w)); w = (b1 - b0) / n; R = lambda a, b, c, d: rect(a, c, b, d) if along == 'x' else rect(c, a, d, b)
+    for i in range(n):
+        a = a0 - r.random() * L[0]
+        while a < a1: b = a + L[0] + (L[1] - L[0]) * r.random(); u, v = max(a, a0), min(b, a1); v - u > .2 and M.append((R(u, v, b0 + i * w, b0 + (i + 1) * w), shade(m, 1 - j + 2 * j * r.random()))); a = b
+        jm and M.append((R(a0, a1, b0 + i * w - .02, b0 + i * w + .02), jm))
+    return M
+def retain(g, p, q, h, y0, m, cap, step=2., over=.02):
+    """擋土面：p→q，朝路徑右側，頂緣跟 h；大塊石與壓頂。"""
+    n = max(1, round(math.hypot(q[0] - p[0], q[1] - p[1]) / step)); r = np.random.default_rng(int(abs(p[0] * 7 + p[1]))); pt = lambda t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); d = V((q[0] - p[0], 0, q[1] - p[1])).normalized(); nn = V((-d.z, 0, d.x)); H = lambda t: one(h, *pt(t)) if callable(h) else h
+    for i in range(n):
+        a, b = i / n, (i + 1) / n; (xa, za), (xb, zb) = pt(a), pt(b); ya, yb = H(a) + over, H(b) + over; A, B = V((xa, y0, za)), V((xb, y0, zb)); g.add([A, B, V((xb, yb, zb)), V((xa, ya, za))], [(0, 1, 2, 3)], shade(m, .94 + .1 * r.random()), False); lo = min(ya, yb) - .28
+        k = max(1, round((lo - y0) / .9))
+        for j in range(k):
+            if r.random() < .62 and lo - y0 > .5: u, w = y0 + (lo - y0) * j / k + .03, y0 + (lo - y0) * (j + 1) / k - .03; c = A.lerp(B, .5); g.push(Matrix.Translation(V((c.x, 0, c.z))) @ rot('Y', -math.degrees(math.atan2(d.z, d.x)))); l = (B - A).length / 2 - .04; g.box((-l, u, -.02), (l, w, .03 + .05 * r.random()), shade(m, .9 + .2 * r.random()), .015, 'n'); g.pop()
+        cap and g.beam(V((xa, ya - .1, za)) - nn * .1, V((xb, yb - .1, zb)) - nn * .1, .36, .22, cap, .02)
+def sacks(g, x, z, y=0, ry=0, m='Cloth#bfae8a'): g.at(x, y, z, ry); [g.rbox((-.42 + a, b, -.3 + c), (.42 + a, b + .26, .3 + c), .12, shade(m, k), 'y', .06, 3) for a, b, c, k in ((-.45, 0, 0, 1), (.45, 0, .03, .92), (0, .25, 0, 1.05), (-.02, .5, .02, .96), (-.5, 0, .62, .9), (.42, 0, .64, 1.02), (0, .25, .6, .95))]; g.pop()
+def basket(g, x, z, y=0, r=.34, m='Wood#a88f72', full='Paint#8f9ca0'): g.lathe((x, y, z), (0, 1, 0), [(0, r * .75), (r * .9, r), (r * .95, r * .9), (r * .8, r * .85)], [m, shade(m, .85), full], 10)
+def handcart(g, x, z, y=0, ry=0, WOOD='Wood#80796e', WDL='Wood#97907f', WDK='Wood#57524b', BRZ='Metal#8b7d63', REED='Cloth#a08a68'):
+    g.at(x, y, z, ry); g.box((-1.0, .52, -.5), (1.0, .62, .5), WOOD, .02); [g.box((-1.0, .62, s * .5 - .03), (1.0, .9, s * .5 + .03), WDL, .015) for s in (-1, 1)]; [g.beam((-.9, .56, s * .42), (-2.1, .74, s * .36), .07, .07, WDK) for s in (-1, 1)]
+    for s in (-1, 1): g.ring((.15, .42, s * .62 - .03), (0, 0, 1), .33, .42, .07, WDK, 18); g.cyl((.15, .42, s * .62 - .05), (.15, .42, s * .62 + .06), .07, BRZ, 8); [g.beam((.15 - .36 * math.cos(a), .42 - .36 * math.sin(a), s * .62), (.15 + .36 * math.cos(a), .42 + .36 * math.sin(a), s * .62), .04, .04, WOOD) for a in (0, 1.047, 2.094)]
+    g.box((-.6, .62, -.36), (.5, 1.1, .36), WDL, .03); g.box((-.7, 1.06, -.42), (.6, 1.12, .42), REED, .02); g.pop()
 # ---------- 遠景 ----------
-def skydome(p, **k): p.put(dome(**k), 'Sky', 'Exterior', (p.W / 2, 0, p.D / 2))
+def shared(p):
+    """共用外景群組：各段內容相同、世界座標一致；多段同時載入時只留一份。"""
+    if 'SharedWorld' not in p.g: p.group('SharedWorld', 'Exterior')
+    return 'SharedWorld'
+def skydome(p, at=None, parent='Exterior', **k): p.put(dome(**k), 'Sky', parent, at or (p.W / 2, 0, p.D / 2))
 def hills(g, cx, cz, R, H, m, y0=-2., n=56, seed=0, gap=None, rows=3, rough=.5, lift=None):
     """環狀山影：R 內半徑、H 高；gap(角度°)→高度倍率，用來壓低某個方向。角度 0＝東、90＝南、270＝北。"""
     r = np.random.default_rng(seed); ph = r.random(6) * 6.28; P = []; K = []
@@ -120,7 +188,7 @@ def hills(g, cx, cz, R, H, m, y0=-2., n=56, seed=0, gap=None, rows=3, rough=.5, 
     mm = m if isinstance(m, (list, tuple)) else [m] * rows
     for i in range(n):
         for j in range(rows): a, b, c, d = P[i][j], P[(i + 1) % n][j], P[(i + 1) % n][j + 1], P[i][j + 1]; g.add([V(a), V(b), V(c), V(d)], [(0, 1, 2), (0, 2, 3)] if (i + j) % 2 else [(0, 1, 3), (1, 2, 3)], shade(mm[j], .93 + .14 * r.random()), False)
-def town(p, o, keep, Y=-24., R=220, seed=11, pal=('City#c3cbcc', 'City#d3d3c9', 'City#b3bfc4', 'City#c9c5b6', 'City#a7b4bb'), roofs=('Conc#8f9a9c', 'Conc#a4a8a2', 'Conc#7f8d92'), hmax=26, step=19, box=(-320, 380, -260, 560), name='City', cap=1.):
+def town(p, o, keep, Y=-24., R=220, seed=11, pal=('City#c3cbcc', 'City#d3d3c9', 'City#b3bfc4', 'City#c9c5b6', 'City#a7b4bb'), roofs=('Conc#8f9a9c', 'Conc#a4a8a2', 'Conc#7f8d92'), hmax=26, step=19, box=(-320, 380, -260, 560), name='City', cap=1., parent='Exterior'):
     """遠城：keep(x, z)→False 的格子不放。世界座標，各段一致。"""
     cx, cz = o[0] + p.W / 2, o[1] + p.D / 2; r = np.random.default_rng(seed); g = G(); g.push(tr(-o[0], 0, -o[1]))
     for x0 in np.arange(box[0], box[1], step):
@@ -129,7 +197,7 @@ def town(p, o, keep, Y=-24., R=220, seed=11, pal=('City#c3cbcc', 'City#d3d3c9', 
             if d > R or not keep(x, z) or a[6] > cap: continue
             w, l = step * (.42 + a[2] * .32), step * (.42 + a[3] * .32); h = 6 + (hmax - 6) * a[4] ** 2; m = pal[int(a[5] * (len(pal) - .01))]; g.box((x - w / 2, Y, z - l / 2), (x + w / 2, Y + h, z + l / 2), {'*': m, 't': roofs[int(a[1] * 2.99)]}, 0, 'b')
             if d < 140: g.box((x - w / 2 - .25, Y + h - .3, z - l / 2 - .25), (x + w / 2 + .25, Y + h + .35, z + l / 2 + .25), roofs[int(a[0] * 2.99)], 0, 'b'); a[3] > .5 and g.box((x - w * .2, Y + h + .3, z - l * .25), (x + w * .15, Y + h + 2.2, z + l * .1), m, 0, 'b'); a[2] > .55 and g.lathe((x + w * .3, Y + h + .3, z + l * .25), (0, 1, 0), [(0, .9), (1.6, .9), (1.8, .4)], 'Metal#9fb0b8', 10, (False, True))
-    g.f and p.put(g, name, 'Exterior', grad=(Y, Y + 20, .78, 1.04))
+    g.f and p.put(g, name, parent, grad=(Y, Y + 20, .78, 1.04))
 # ---------- 定位點 ----------
 def mobs(p, seg, mob=(), elite=(), h=None):
     for k, L in (('Mob', mob), ('Elite', elite)): [p.pt(f'{k}_{seg}_{i + 1}', x, z, one(h, x, z) if h else (q[0] if q else 0), role=r) for i, (x, z, r, *q) in enumerate(L)]

@@ -19,6 +19,12 @@ class View:
         skies = [o for o in bpy.data.objects if o.name.startswith('Sky') and o.type == 'MESH']; [setattr(o, 'hide_render', True) for o in skies[1:]]
         for n in ('City', 'Landmark_Arch_1', 'Landmark_Arch_2'):   # 多段同時載入時遠景只留一份
             for o in [o for o in bpy.data.objects if o.name.startswith(n) and o.type == 'MESH'][1:]: o.hide_render = True
+        W = [o for o in bpy.data.objects if o.name.startswith('SharedWorld')]; keep = next((o for o in W if 'Room' in (o.parent.parent or o.parent).name), W[0] if W else None)   # 共用外景只留一份，優先留房間那份
+        for w in W:
+            for o in w.children_recursive:
+                if o.type == 'MESH' and w is not keep: o.hide_render = True
+                elif o.type == 'MESH' and o.name.startswith('Sky'): o.hide_render = False
+        if keep: [setattr(o, 'hide_render', True) for o in skies if o not in keep.children_recursive]
         s.nofog = {'_sky'}
         if fog: s.fog(*fog)
     def fog(s, col, d0, d1, mx):

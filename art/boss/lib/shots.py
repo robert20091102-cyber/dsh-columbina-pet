@@ -14,7 +14,7 @@ def main(cfg):
         v = View(here, {f'{fid}_{p}.glb': OFF.get(p, (0, 0)) for p in parts}, cfg['fog']); v.world(*cfg['world']); s = cfg['sun']; v.light('SUN', s[0], (0, 0, 0), s[1], s[2], angle=s[3] if len(s) > 3 else .009); cfg.get('look') and [cfg['look'](v, p, OFF.get(p, (0, 0))) for p in parts]; return v
     top = dict(w=1500, h=1000); P = cfg['room']['spec']; W, D = P['size']; px, pz = P['p']; hide = tuple(cfg.get('hide_plan', ())) + ('Sky',)
     if a in ('Room', 'Sim'):
-        v = stage(['Room'] + ([x for x in ('Seal', 'Curtain') if os.path.exists(f'{here}/{fid}_{x}.glb')] if a == 'Sim' else [])); cfg['boss'](v); al = ((-4, 0, 'rin'), (4, 0, 'bastion'), (-2, 2.5, 'vesper'), (2, 2.5, 'iris')); e = P['e'][0]
+        v = stage(['Room'] + ([x for x in ('Seal', 'Curtain') + tuple(cfg.get('extra', ())) if os.path.exists(f'{here}/{fid}_{x}.glb')] if a == 'Sim' else [])); cfg['boss'](v); al = ((-4, 0, 'rin'), (4, 0, 'bastion'), (-2, 2.5, 'vesper'), (2, 2.5, 'iris')); e = P['e'][0]
         [v.char(n, px + dx, pz + dz, face=e) for dx, dz, n in (al if a == 'Sim' else ((-4, -4.5, 'rin'), (4.4, -5, 'bastion')))]; V_ = dict(cfg['sim'] if a == 'Sim' else cfg['views'])
         if a == 'Room': V_['room_plan'] = dict(at=(W / 2, 90, D / 2), to=(W / 2, 0, D / 2), o=max(W * 1.35, D * 1.35 * 1.5), hide=hide, **top); E = V_['room_entry']; V_['room_neutral'] = dict(E, neutral=1)
         v.shoot(V_)

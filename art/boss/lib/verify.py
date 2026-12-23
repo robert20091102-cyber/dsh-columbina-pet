@@ -43,7 +43,8 @@ def reach(ok, Y, st, climb=.32):
         for _ in range(24): n[1:] |= n[:-1] & E[0] & ok[1:]; n[:-1] |= n[1:] & E[0] & ok[:-1]; n[:, 1:] |= n[:, :-1] & E[1] & ok[:, 1:]; n[:, :-1] |= n[:, 1:] & E[1] & ok[:, :-1]
         if (n == seen).all(): return seen
         seen = n
-def check(f):
+def check(f, low=False):
+    """low：立體交叉的下層。略過名稱以 Upper 開頭的地面，只量下層。"""
     load(f); R = {}; name = os.path.basename(f)[:-4]; M = [o for o in bpy.data.objects if o.type == 'MESH']; root = next(o for o in bpy.data.objects if not o.parent); meta = {k: root[k] for k in root.keys() if isinstance(root[k], (str, int, float))}; W, D = json.loads(meta['size']); seg = meta['segment']; gr = lambda n: [o for o in M if n in anc(o)]
     R['檔案 MB'] = round(os.path.getsize(f) / 1e6, 2); R['網格數'] = len(M); mats = {s.material.name for o in M for s in o.material_slots}; R['材質數'] = len(mats); L = []; tot = 0
     for i in bpy.data.images:
@@ -51,8 +52,8 @@ def check(f):
     R['貼圖'] = sorted(L); R['貼圖估算 MiB（RGBA8＋mipmap）'] = round(tot / 2 ** 20, 2); R['外部貼圖'] = [i.name for i in bpy.data.images if i.size[0] and not i.packed_file]; R['燈光或相機'] = sum(o.type in ('LIGHT', 'CAMERA') for o in bpy.data.objects)
     P, T, O, F = soup(M); R['三角面'] = len(T); A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; N = np.cross(B - A, C - A); ar = np.linalg.norm(N, axis=1) / 2; R['退化三角面'] = int((ar < 1e-9).sum()); N = N / np.maximum(ar * 2, 1e-12)[:, None]; R['無效座標'] = int((~np.isfinite(P)).sum())
     pt = {o.name: (o.matrix_world.translation.x, o.matrix_world.translation.z, -o.matrix_world.translation.y) for o in bpy.data.objects if o.type == 'EMPTY' and 'Points' in anc(o)}; R['定位點'] = {k: [round(v, 2) for v in q] for k, q in pt.items() if k != 'Points' and not k.startswith('Limit_')}
-    if seg in ('Seal', 'Curtain'): return name, R
-    fl = [i for i, o in enumerate(M) if 'Floor' in anc(o) and 'Mark' not in o.name]; kf = np.isin(O, fl) & ((F & 1) == 0); Y = raster(P, T[kf], W, D); stp = ~np.isnan(raster(P, T[np.isin(O, [i for i in fl if 'Steps' in M[i].name])], W, D)); nz, nx = Y.shape; R['走道高度範圍'] = [round(float(np.nanmin(Y)), 3), round(float(np.nanmax(Y)), 3)]; R['宣告高度範圍'] = json.loads(meta['y_range'])
+    if seg in ('Seal', 'Curtain', 'RopesCut'): return name, R
+    fl = [i for i, o in enumerate(M) if 'Floor' in anc(o) and 'Mark' not in o.name]; fl = [i for i in fl if not (low and M[i].name.startswith('Upper'))]; kf = np.isin(O, fl) & ((F & 1) == 0); Y = raster(P, T[kf], W, D); stp = ~np.isnan(raster(P, T[np.isin(O, [i for i in fl if 'Steps' in M[i].name])], W, D)); nz, nx = Y.shape; R['走道高度範圍'] = [round(float(np.nanmin(Y)), 3), round(float(np.nanmax(Y)), 3)]; R['宣告高度範圍'] = json.loads(meta['y_range'])
     solid = (~kf) & (~np.isin(O, [i for i, o in enumerate(M) if 'Sky' in o.name])); near = (np.maximum(np.maximum(A, B), C)[:, 0] > 0) & (np.minimum(np.minimum(A, B), C)[:, 0] < W) & (np.maximum(np.maximum(A, B), C)[:, 2] > 0) & (np.minimum(np.minimum(A, B), C)[:, 2] < D); dec = np.array([m for m in F & 1], bool); Q = pts(P, T[solid & near & ~(dec & (np.abs(N[:, 1]) > .9))]); i = (Q[:, 0] / CS).astype(int); j = (Q[:, 2] / CS).astype(int); k = (Q[:, 0] > 0) & (Q[:, 2] > 0) & (i < nx) & (j < nz); Q, i, j = Q[k], i[k], j[k]; y = Q[:, 1] - Y[j, i]; bl = np.zeros_like(Y, bool); q = (y > .25) & (y < 2.35); bl[j[q], i[q]] = True; bl |= np.isnan(Y); q = y > 2.35; top = np.full(Y.shape, 99.); np.minimum.at(top, (j[q], i[q]), y[q])
     if seg == 'Room':   # 切角外不算場內
         lim = np.array(json.loads(next(o for o in bpy.data.objects if o.name == 'Limit')['polygon_xz'])); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from geo import inpoly; X, Z = np.meshgrid((np.arange(nx) + .5) * CS, (np.arange(nz) + .5) * CS); inn = inpoly(np.column_stack([X.ravel(), Z.ravel()]), lim).reshape(Y.shape); bl |= ~inn
@@ -69,7 +70,9 @@ def check(f):
         ok = (ds >= r) & ~(stp if r > 1 else False); se = reach(ok, np.nan_to_num(Y, nan=-50), s); d = {}
         for n, p in pt.items():
             if n.startswith(('Limit', 'Air', 'Thorn', 'Gate', 'Exit', 'Points', 'Landing', 'Gather', 'Rally', 'Sight', 'Ref', 'Boat')) or n == start: continue
-            jj, ii = cell(p); jj = min(nz - 15, max(14, jj)) if n in ('In', 'Out') and seg != 'Room' else jj
+            jj, ii = cell(p)
+            if n not in ('In', 'Out') and abs(np.nan_to_num(Y[jj, ii], nan=-99 if low else p[1]) - p[1]) > 1: continue   # 不在這一層
+            jj = min(nz - 15, max(14, jj)) if n in ('In', 'Out') and seg != 'Room' else jj
             w = 8; a = se[max(0, jj - w):jj + w + 1, max(0, ii - w):ii + w + 1]; d[n] = bool(a.any())
         R[f'可達 {tag}'] = d; hit[r] = se
         for n in ('Exit',):
@@ -107,6 +110,8 @@ def check(f):
     return name, R
 id_ = json.load(open(next(os.path.join(H, 'src', f) for f in sorted(os.listdir(H + '/src')) if f.endswith('.json') and not f.startswith('verify'))))['field']
 for sg in sys.argv[2:]:
-    n, R = check(os.path.join(H, f'{id_}_{sg}.glb')); json.dump(R, open(os.path.join(H, 'src', f'verify_{sg}.json'), 'w'), ensure_ascii=False, indent=1, default=lambda x: x.item()); print('=====', n)
+    n, R = check(os.path.join(H, f'{id_}_{sg}.glb'))
+    if any(o.name.startswith('Upper') and o.type == 'MESH' for o in bpy.data.objects): Q = check(os.path.join(H, f'{id_}_{sg}.glb'), True)[1]; R['下層'] = {k: Q[k] for k in ('可達 步行 0.65', '可達 重機 1.15', '重機路線最大坡度', '重機路線最低淨高', '主線淨寬 5 m 貫通')}
+    json.dump(R, open(os.path.join(H, 'src', f'verify_{sg}.json'), 'w'), ensure_ascii=False, indent=1, default=lambda x: x.item()); print('=====', n)
     for k, v in R.items():
         if k not in ('定位點', '貼圖', '掩體外框'): print(k, json.dumps(v, ensure_ascii=False, default=lambda x: x.item())[:420])

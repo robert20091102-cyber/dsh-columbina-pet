@@ -132,7 +132,7 @@ def d_tire(color='#20272a', n=2):
     return f
 def d_streak(color='#39443f', seed=4):
     """順重力往下的潮痕，上緣濃、往下淡。"""
-    def f(d, w, h, im): a = np.zeros((h, w, 4), np.float32); a[..., :3] = [int(color[i:i + 2], 16) for i in (1, 3, 5)]; y = np.arange(h)[:, None] / h; x = np.arange(w)[None] / w; q = np.repeat(fbm(w, 6, 4, seed)[:1], h, 0); a[..., 3] = np.clip(smooth(.35, .8, q) * smooth(0, .03, y) * np.clip(1 - y / (.25 + .75 * q), 0, 1) * np.clip(np.minimum(x, 1 - x) * 8, 0, 1), 0, 1) * 150; return Image.fromarray(a.astype(np.uint8))
+    def f(d, w, h, im): a = np.zeros((h, w, 4), np.float32); a[..., :3] = [int(color[i:i + 2], 16) for i in (1, 3, 5)]; y = np.arange(h)[:, None] / h; x = np.arange(w)[None] / w; q = np.repeat(fbm(w, 11, 4, seed)[:1], h, 0); a[..., 3] = np.clip(smooth(.35, .8, q) * smooth(0, .1, y) * np.clip(1 - y / (.15 + .85 * q), 0, 1) ** 1.3 * np.clip(np.minimum(x, 1 - x) * 8, 0, 1), 0, 1) * 150; return Image.fromarray(a.astype(np.uint8))
     return f
 def d_chip(color='#8d9690', seed=2, k=.5):
     """握把與碰撞處的掉漆。"""
