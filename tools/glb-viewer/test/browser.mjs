@@ -1,6 +1,7 @@
 // 在真的瀏覽器裡把每個功能跑一遍。用法：node test/browser.mjs [組別...]
 // 需要 playwright；截圖存在 .shots/，出錯時先看那裡。
 import { createRequire } from 'node:module';
+import { deflateSync, crc32 } from 'node:zlib';
 import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import { makePmx } from './make-pmx.mjs';
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.error('找不到 playwright，先執行 npm i -D playwright 和 npx playwright install chromium'); process.exit(1); }
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), page0 = new URL('../dist/index.html', import.meta.url).href;
 await mkdir(at('../.shots'), { recursive: true });
-const pump = await readFile(at('../samples/pump-unit.glb')), rin = await readFile(at('../samples/rin.glb')), draco = await readFile(at('./fixtures/draco-ktx2.glb'));
+const pump = await readFile(at('./fixtures/pump-unit.glb')), rin = await readFile(at('./fixtures/rin.glb')), draco = await readFile(at('./fixtures/draco-ktx2.glb'));
 
 /** 一個有變形、變體、相機、外部貼圖的小模型。 */
 async function toy() {
@@ -23,6 +24,19 @@ async function toy() {
   const m = d.createMesh('Card').addPrimitive(p).setExtras({ targetNames: ['bend'] }).setWeights([0]), cam = d.createCamera('Close').setType('perspective').setYFov(0.6).setZNear(0.1);
   d.createScene('S').addChild(d.createNode('Card').setMesh(m)).addChild(d.createNode('Close').setCamera(cam).setTranslation([0, 1, 5])); return new WebIO().registerExtensions([KHRMaterialsVariants]).writeBinary(d);
 }
+/** 單色大圖。 */
+function bigPng(n, rgb) { const row = Buffer.alloc(1 + n * 3); for (let i = 0; i < n; i++) row.set(rgb, 1 + i * 3); const ch = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(8); o.writeUInt32BE(d.length); o.writeUInt32BE(crc32(b), 4); return Buffer.concat([o.subarray(0, 4), b, o.subarray(4)]); }, h = Buffer.alloc(13); h.writeUInt32BE(n); h.writeUInt32BE(n, 4); h[8] = 8; h[9] = 2; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', h), ch('IDAT', deflateSync(Buffer.concat(Array(n).fill(row)), { level: 1 })), ch('IEND', Buffer.alloc(0))]); }
+/** 四塊板子，各貼一張 4096 的圖。 */
+async function textured() { const d = new Document(), b = d.createBuffer(), A = (t, x) => d.createAccessor().setType(t).setArray(x).setBuffer(b), s = d.createScene('S'), pos = A('VEC3', new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])), uv = A('VEC2', new Float32Array([0, 1, 1, 1, 1, 0, 0, 0])), idx = A('SCALAR', new Uint16Array([0, 1, 2, 0, 2, 3])); for (let i = 0; i < 4; i++) s.addChild(d.createNode('T' + i).setTranslation([i, 0, 0]).setMesh(d.createMesh('T' + i).addPrimitive(d.createPrimitive().setAttribute('POSITION', pos).setAttribute('TEXCOORD_0', uv).setIndices(idx).setMaterial(d.createMaterial('T' + i).setBaseColorTexture(d.createTexture('T' + i).setMimeType('image/png').setImage(new Uint8Array(bigPng(4096, [60 * i, 90, 200 - 40 * i])))))))); return new WebIO().writeBinary(d); }
+/** 180 個小零件，三種材質，含負縮放與巢狀節點。 */
+async function many() {
+  const d = new Document(), b = d.createBuffer(), sc = d.createScene('S'), A = (t, x) => d.createAccessor().setType(t).setArray(x).setBuffer(b), mats = [[1, 0.2, 0.1], [0.1, 0.5, 1], [0.8, 0.8, 0.2]].map((c, i) => d.createMaterial('M' + i).setBaseColorFactor([...c, 1]).setMetallicFactor(0.2).setRoughnessFactor(0.5));
+  for (let i = 0; i < 180; i++) { const s = 0.3 + (i % 5) * 0.05, P = [], N = [], I = []; for (let f = 0; f < 6; f++) { const ax = f >> 1, sg = f & 1 ? 1 : -1, u = (ax + 1) % 3, v = (ax + 2) % 3, o = P.length / 3; for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[ax] = sg * s; p[u] = a * s * sg; p[v] = c * s * (ax === 1 ? 1.5 : 1); n[ax] = sg; P.push(...p); N.push(...n); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+    const n = d.createNode('P' + i).setMesh(d.createMesh('P' + i).addPrimitive(d.createPrimitive().setMaterial(mats[i % 3]).setIndices(A('SCALAR', new Uint16Array(I))).setAttribute('POSITION', A('VEC3', new Float32Array(P))).setAttribute('NORMAL', A('VEC3', new Float32Array(N))))).setTranslation([(i % 12) * 0.9, 0.5, Math.floor(i / 12) * 0.9]).setRotation([0, Math.sin(i / 7), 0, Math.cos(i / 7)]); if (i % 4 === 0) n.setScale([-1, 1.2, 0.8]); if (i % 10 === 1) sc.addChild(d.createNode('G' + i).setTranslation([0, 0.4, 0]).addChild(n)); else sc.addChild(n); }
+  return new WebIO().writeBinary(d);
+}
+/** 一個 180 萬面的起伏地形。 */
+async function big() { const d = new Document(), b = d.createBuffer(), A = (t, x) => d.createAccessor().setType(t).setArray(x).setBuffer(b), W = 1200, H = 750, P = new Float32Array((W + 1) * (H + 1) * 3), I = new Uint32Array(W * H * 6); let k = 0; for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { P[k++] = x / 100; P[k++] = Math.sin(x / 50) * Math.cos(y / 40) * 0.8; P[k++] = y / 100; } k = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = y * (W + 1) + x, c = a + W + 1; I.set([a, c, a + 1, a + 1, c, c + 1], k); k += 6; } d.createScene('S').addChild(d.createNode('Land').setMesh(d.createMesh('Land').addPrimitive(d.createPrimitive().setMaterial(d.createMaterial('land').setBaseColorFactor([0.5, 0.6, 0.4, 1])).setIndices(A('SCALAR', I)).setAttribute('POSITION', A('VEC3', P))))); return new WebIO().writeBinary(d); }
 /** 把 GLB 拆成 .gltf、.bin 與貼圖檔。 */
 function split(glb) {
   const { json, bin } = readGlb(glb), j = structuredClone(json), files = {}; j.buffers = [{ byteLength: bin.length, uri: 'scene.bin' }]; files['scene.bin'] = bin.slice();
@@ -58,7 +72,7 @@ const G = {
   },
   async models(p, T) {
     const info = () => { const a = glbViewer, ms = a.V.meshes(); return { n: ms.length, size: a.V.size, skin: ms.filter((o) => o.isSkinnedMesh).length, clips: a.models[0].clips.map((c) => c.name), morphs: a.anim.morphs().map((m) => m.n), map: ms.filter((o) => a.V.shade.original(o).map?.image?.width > 1).length, mode: a.S.mode }; }, get = () => p.evaluate(info);
-    const box = () => p.evaluate(() => { const b = glbViewer.models[0].root, B = new glbViewer.V.box.constructor().setFromObject(b); return B.max.toArray().map((v, i) => +(v - B.min.toArray()[i]).toFixed(2)); });
+    const box = () => p.evaluate(() => { if (glbViewer.anim.act) glbViewer.anim.seek(0); const b = glbViewer.models[0].root, B = new glbViewer.V.box.constructor().setFromObject(b); return B.max.toArray().map((v, i) => +(v - B.min.toArray()[i]).toFixed(2)); });
     await T.open('arm.fbx', await readFile(at('./fixtures/arm.fbx'))); let r = await get(); T.eq('FBX 角色：骨架、動作、表情、內嵌貼圖', [r.skin, r.clips, r.morphs, r.map], [1, ['Wave'], ['smile'], 1]); T.eq('FBX 尺寸', (await box())[1], 2); await T.shot('fbx');
     const J = readGlb(pump).json, names = J.materials.map((m) => m.name), img = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, 4, 4); return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r))).arrayBuffer())]; });
     const tga = Buffer.alloc(18 + 4 * 4 * 4); tga[2] = 2; tga[12] = tga[14] = 4; tga[16] = 32; tga[17] = 0x28; for (let i = 18; i < tga.length; i += 4) tga.set([200, 120, 40, 255], i);
@@ -88,8 +102,26 @@ const G = {
     await p.evaluate(() => { GlbApp.full = true; }); await T.tab('out'); await p.locator('#panel button.main', { hasText: '匯出' }).click(); await T.idle(); await T.ok('空間不足時會說明', () => /空間不足/.test(document.getElementById('toasts').textContent)); T.errors.length = 0;
   },
   async recent(p, T) {
-    await T.open('ring.glb', draco); await p.getByRole('button', { name: '清除最近開啟的紀錄' }).waitFor(); await p.reload(); await T.ready(); await T.ok('重新整理後打開上次的檔案', () => glbViewer.models[0].name === 'ring.glb');
-    await p.getByRole('button', { name: '清除最近開啟的紀錄' }).click(); await p.waitForTimeout(100); await p.reload(); await T.ready(); await T.ok('清除後回到範例', () => glbViewer.models[0].name.includes('泵組'));
+    await T.ok('一開始沒有模型，只有開檔畫面', () => !glbViewer.models.length && !document.getElementById('empty').hidden && document.getElementById('hud').textContent === ''); await T.shot('empty'); for (const t of ['view', 'light', 'mat', 'anim', 'tool', 'check', 'out', 'scene']) await T.tab(t);
+    await T.open('ring.glb', draco); await T.ok('開檔後收起開場畫面', () => document.getElementById('empty').hidden); await p.getByRole('button', { name: '清除最近開啟的紀錄' }).waitFor(); await p.reload(); await T.ready(); await p.locator('#empty button', { hasText: 'ring.glb' }).click(); await p.waitForFunction(() => glbViewer.models.length); await T.idle(); await T.ok('從最近開啟的清單打開', () => glbViewer.models[0].name === 'ring.glb');
+    await p.getByRole('button', { name: '清除最近開啟的紀錄' }).click(); await p.waitForTimeout(100); await p.reload(); await T.ready(); await p.waitForTimeout(150); await T.ok('清除後清單是空的', () => !glbViewer.models.length && !document.querySelector('#empty .list button'));
+  },
+  // 大檔案的加速手段不能改變畫面與資料
+  async perf(p, T) {
+    await T.open('many.glb', await many()); await T.ok('小零件會合併', () => glbViewer.V.batches.list.length === 3 && glbViewer.V.batches.list.reduce((n, b) => n + b.of.length, 0) === 180); await T.key('0'); await T.still();
+    const diff = (setup) => p.evaluate(async (setup) => { const V = glbViewer.V, snap = () => { V.best(); V.resize(500, 400, 1); V.stale = true; V.draw(false, false); const c = document.createElement('canvas'); c.width = 500; c.height = 400; const g = c.getContext('2d'); g.drawImage(V.canvas, 0, 0); return g.getImageData(0, 0, 500, 400).data; }; V.busy = true; if (setup) glbViewer.st.many(setup); const a = snap(), l = V.batches.list, calls = V.stats.calls; V.batches.list = []; for (const [, t] of V.shade.pairs) t.layers.mask = 1; const b = snap(); V.batches.list = l; V.batches.dress(); V.busy = false; V.resize(); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return { off: n / (500 * 400), calls, plain: V.stats.calls }; }, setup);
+    // 半透明的線互相交疊，先後順序不同會有些微差異，所以線框放寬
+    for (const [n, x] of [['原始材質', null], ['三渲二', { mode: 'toon' }], ['線框', { mode: 'cwire' }], ['剖面', { mode: 'pbr', clip: 'x' }]]) { const d = await diff(x); T.true(`合併前後畫面相同：${n}（不同 ${(d.off * 100).toFixed(2)}%，${d.plain} → ${d.calls} 次）`, d.off < (n === '線框' ? 0.015 : 0.004) && d.calls < d.plain / 4); } await p.evaluate(() => glbViewer.st.many({ clip: 'off' }));
+    { const n = await p.evaluate(async () => { const V = glbViewer.V, q = V.quality, l = []; V.level = 4; V.judge = () => {}; V.quality = function (x) { if (x !== this.q) l.push(x.k); q.call(this, x); }; V.resize(); await new Promise((r) => setTimeout(r, 900)); l.length = 0; V.comp.render = () => {}; V.look(3); await new Promise((r) => setTimeout(r, 1800)); delete V.quality; delete V.judge; delete V.comp.render; V.level = 0; V.touch(3); return l; }); T.eq('停手後只恢復一次畫質，不會來回閃', n, [0.45, 1]); }
+    await p.evaluate(() => { const a = glbViewer; a.select(a.V.models.getObjectByName('P7')); a.transform(a.sel, '移動', (o) => { o.position.y += 5; }); }); await T.ok('移動零件後立刻拆開合併', () => !glbViewer.V.batches.list.length && glbViewer.V.box.max.y > 5); await p.waitForFunction(() => glbViewer.V.batches.list.length === 3, null, { timeout: 8000 }); await T.ok('停手後重新合併', () => { const b = glbViewer.V.batches.list.map((x) => x.mesh.geometry.boundingBox.max.y); return Math.max(...b) > 5; });
+    await p.evaluate(() => { const a = glbViewer; a.show([a.sel], false, '隱藏'); }); await p.waitForFunction(() => glbViewer.V.batches.list.length === 3, null, { timeout: 8000 }); await T.ok('隱藏的零件不在合併裡', () => !glbViewer.V.batches.list.some((b) => b.of.includes(glbViewer.sel))); await T.shot('perf');
+  },
+  async heavy(p, T) {
+    await T.open('big.glb', await big()); await p.waitForFunction(() => !glbViewer.V.preparing); const st0 = await p.evaluate(() => { const V = glbViewer.V, m = V.meshes()[0]; V.level = 4; V.prep.plan = () => {}; return { bvh: !!m.geometry.boundsTree, lod: !!V.prep.lod.get(m.geometry) }; }); T.eq('大網格備好點選資料與減面替身', st0, { bvh: true, lod: true });
+    const c = await T.mid(); await p.mouse.move(c.x, c.y); await p.mouse.down(); for (let i = 1; i < 9; i++) { await p.mouse.move(c.x + i * 9, c.y); await p.waitForTimeout(30); } const mv = await p.evaluate(() => ({ tris: glbViewer.V.stats.tris, scale: glbViewer.V.scale, own: glbViewer.V.meshes()[0].geometry.index.count / 3 })); await p.mouse.up(); T.true(`拖曳時換成替身（${Math.round(mv.tris)} 面）`, mv.tris < mv.own * 0.8 && mv.scale < 1); T.eq('資料本身沒有變', mv.own, 1800000);
+    await p.waitForFunction(() => glbViewer.V.scale === 1 && glbViewer.V.need <= 0, null, { timeout: 20000 }); await T.ok('停下來恢復完整畫質', () => glbViewer.V.stats.tris >= 1800000); await T.ok('陰影不會每格重算', () => { const V = glbViewer.V; V.draw(); const a = V.stats.tris; V.touch(); V.draw(); return V.stats.tris > a; });
+    const h = await p.evaluate(() => { const V = glbViewer.V, r = V.ray, n = { x: 0.05, y: 0.08 }, a = V.hit(n), g = a.object.geometry, t = g.boundsTree; g.boundsTree = null; const b = V.hit(n); g.boundsTree = t; return a.point.distanceTo(b.point) / V.size; }); T.true('加速點選的位置相同', h < 1e-5);
+    await T.open('Rin.glb', rin); await p.evaluate(() => glbViewer.anim.seek(0.4)); const s = await p.evaluate(() => { const V = glbViewer.V; let worst = 0, hits = 0; for (let i = 0; i < 40; i++) { const n = { x: (i % 8 - 4) * 0.05, y: ((i >> 3) - 2) * 0.2 }, a = V.hit(n); V.ray.setFromCamera(n, V.cam); const l = []; for (const m of V.meshes()) { m.computeBoundingSphere(); m.computeBoundingBox(); m.raycast(V.ray, l); } l.sort((x, y) => x.distance - y.distance); if (!!a !== !!l[0]) return -1; if (a) { hits++; worst = Math.max(worst, Math.abs(a.distance - l[0].distance)); } } return hits > 3 ? worst : -2; }); T.true(`骨架角色點選和原本一致（${s}）`, s >= 0 && s < 1e-4);
   },
   async edit(p, T) {
     await p.locator('#panel .tn .nm', { hasText: 'Pump_West' }).first().click(); await T.ok('從清單選取', () => glbViewer.sel?.name === 'Pump_West');
@@ -121,19 +153,23 @@ const G = {
     await T.tab('mat'); await p.getByRole('button', { name: '查看底色貼圖' }).click(); await p.locator('dialog .sw input').check(); await p.waitForTimeout(100); await p.screenshot({ path: at('../.shots/tex.png') }); await p.getByRole('button', { name: '關閉' }).click();
   },
   async anim(p, T) {
-    await p.getByRole('button', { name: 'Rin 與動作' }).click(); await p.waitForFunction(() => glbViewer.models[0]?.name === 'Rin.glb'); await T.idle(); await T.ok('動作自動播放', () => glbViewer.anim.playing && glbViewer.models[0].clips.length === 12); await T.ok('自動用小隊場地模式', () => glbViewer.S.mode === 'field'); await T.key(' '); await T.ok('空白鍵暫停', () => !glbViewer.anim.playing);
+    await T.open('Rin.glb', rin); await p.waitForFunction(() => glbViewer.models[0]?.name === 'Rin.glb'); await T.idle(); await T.ok('動作自動播放', () => glbViewer.anim.playing && glbViewer.models[0].clips.length === 12); await T.ok('自動用小隊場地模式', () => glbViewer.S.mode === 'field'); await T.key(' '); await T.ok('空白鍵暫停', () => !glbViewer.anim.playing);
     await p.locator('#tl-clip').selectOption({ index: 3 }); const t0 = await p.evaluate(() => (glbViewer.anim.seek(0.2), glbViewer.anim.act.time)); await p.locator('#view').focus(); await T.key('ArrowRight'); await T.ok('前進一格', (t) => Math.abs(glbViewer.anim.act.time - t - 1 / 30) < 0.02, t0); await T.shot('rin');
     await T.tab('out'); await p.evaluate(() => { const a = glbViewer; a.edit(a.V.shade.original(a.V.meshes()[0]), 'x', 'roughness', 0.5); a.refresh('out'); }); const g = readGlb(await T.save(() => p.locator('#panel button.main', { hasText: '匯出' }).click(), /-edited\.glb$/)).json; T.eq('匯出後動作與骨架都在', [g.animations.length, g.skins.length > 0], [12, true]); await T.file('rin-edited.glb', T.last); await T.ok('匯出後姿勢與模式不變', () => glbViewer.S.mode === 'field' && Math.abs(glbViewer.anim.act.time - 0.23) < 0.05);
     const J = readGlb(rin), bare = structuredClone(J.json); delete bare.animations; const { writeGlb } = await import('../src/glb.js'); await T.open('bare.glb', writeGlb(bare, J.bin), true); await T.ok('沒有動作的角色', () => glbViewer.models[0].clips.length === 0 && document.getElementById('timeline').hidden);
     await T.tab('anim'); const fc = p.waitForEvent('filechooser'); await p.getByRole('button', { name: '從檔案加入動作' }).click(); await (await fc).setFiles({ name: 'rin.glb', mimeType: '', buffer: rin }); await p.waitForFunction(() => glbViewer.models[0].clips.length === 12); await T.ok('借用別的檔案的動作', () => glbViewer.anim.playing);
   },
   async phone(p, T) {
-    await T.wide('手機直向'); await T.shot('phone'); await T.tab('light'); await T.shot('phone-light'); await T.tab('light'); await T.ok('再點一次收合面板', () => document.getElementById('app').classList.contains('folded')); await T.shot('phone-folded'); await T.tab('scene'); await p.getByRole('button', { name: 'Rin 與動作' }).click(); await p.waitForFunction(() => glbViewer.models[0]?.name === 'Rin.glb'); await T.idle(); await T.wide('手機加時間軸'); await T.shot('phone-anim'); await p.locator('#tools [data-k=walk]').click(); await p.waitForTimeout(300); await T.shot('phone-walk'); await T.ok('手機有走動搖桿', () => !document.getElementById('stick').hidden);
+    await T.wide('手機直向'); await T.shot('phone'); await T.tab('light'); await T.shot('phone-light'); await T.tab('light'); await T.ok('再點一次收合面板', () => document.getElementById('app').classList.contains('folded')); await T.shot('phone-folded'); await T.tab('scene'); await T.open('Rin.glb', rin); await p.waitForFunction(() => glbViewer.models[0]?.name === 'Rin.glb'); await T.idle(); await T.wide('手機加時間軸'); await T.shot('phone-anim'); await p.locator('#tools [data-k=walk]').click(); await p.waitForTimeout(300); await T.shot('phone-walk'); await T.ok('手機有走動搖桿', () => !document.getElementById('stick').hidden);
+  },
+  async phonetex(p, T) {
+    await T.open('tex4k.glb', await textured()); await T.eq('手機把大貼圖縮小顯示', await p.evaluate(() => { const a = glbViewer; return a.V.meshes().map((m) => a.V.shade.original(m).map.image.width); }), [2048, 2048, 2048, 2048]);
+    await p.evaluate(() => { const a = glbViewer; a.select(a.V.models.getObjectByName('T1')); a.transform(a.sel, '移動', (o) => { o.position.y = 1; }); }); await T.tab('out'); const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#panel button.main', { hasText: '匯出' }).click()]), g = readGlb(new Uint8Array(await readFile(await dl.path()))); const w = g.json.images.map((im) => { const v = g.json.bufferViews[im.bufferView], o = v.byteOffset || 0; return new DataView(g.bin.buffer, g.bin.byteOffset + o).getUint32(16); }); T.eq('修改後匯出仍是原尺寸', w, [4096, 4096, 4096, 4096]); await T.ok('匯出後畫面仍用縮小的貼圖', () => glbViewer.V.shade.original(glbViewer.V.meshes()[0]).map.image.width === 2048);
   },
   async tablet(p, T) { await T.wide('平板'); await T.shot('tablet'); for (const t of ['scene', 'view', 'light', 'mat', 'anim', 'tool', 'check', 'out']) { await T.tab(t); await T.wide('平板 ' + t); } },
   async dark(p, T) { await T.tab('check'); await T.shot('dark'); await p.locator('#bHelp').click(); await p.waitForTimeout(100); await p.screenshot({ path: at('../.shots/dark-help.png') }); },
 };
-const OPT = { phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }, tablet: { viewport: { width: 820, height: 1000 }, hasTouch: true }, dark: { colorScheme: 'dark' } };
+const OPT = { phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }, phonetex: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, tablet: { viewport: { width: 820, height: 1000 }, hasTouch: true }, dark: { colorScheme: 'dark' } };
 
 const pick = process.argv.slice(2), names = Object.keys(G).filter((n) => !pick.length || pick.includes(n)); let bad = 0, good = 0;
 // 每條線開自己的瀏覽器：共用一個的話，軟體繪圖會互相排隊
@@ -148,11 +184,11 @@ async function group(b, name) {
     ok: async (n, f, a) => { const r = await p.evaluate(f, a).catch((e) => e.message); pass(n, r === true, JSON.stringify(r)); }, eq: (n, x, y) => { try { assert.deepEqual(x, y); pass(n, true); } catch { pass(n, false, `${JSON.stringify(x)} ≠ ${JSON.stringify(y)}`); } }, true: (n, v) => pass(n, !!v),
     tab: async (t) => { await p.locator(`#tabs [data-t=${t}]`).click(); }, key: async (k) => { await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press(k); await p.waitForTimeout(60); }, mid: async () => { const q = await p.locator('#view').boundingBox(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; },
     save: async (f, re) => { const w = p.waitForEvent('download', { timeout: 40000 }); await f(); const d = await w; pass('檔名 ' + d.suggestedFilename(), re.test(d.suggestedFilename())); await T.idle(); return (T.last = await readFile(await d.path())); }, file: async (n, x) => (await import('node:fs/promises')).writeFile(at('../.shots/' + n), x),
-    shot: async (n) => { await p.evaluate(() => { const V = glbViewer.V; V.scale = 1; V.resize(); V.draw(); }); await p.waitForTimeout(80); await p.screenshot({ path: at(`../.shots/${n}.png`) }); },
+    shot: async (n) => { await p.evaluate(() => { const V = glbViewer.V; V.best(); V.resize(); V.draw(); }); await p.waitForTimeout(80); await p.screenshot({ path: at(`../.shots/${n}.png`) }); },
     still: () => p.waitForFunction(() => !glbViewer.V.fly),
     wide: (n) => T.ok(n + '沒有水平溢出', () => { const w = innerWidth, l = []; if (document.documentElement.scrollWidth > w) l.push('page'); const q = document.getElementById('panel'); if (q.scrollWidth > q.clientWidth + 1) l.push('panel'); return l.length ? l : true; }),
   };
-  try { await p.goto(page0); await T.ready(); await G[name](p, T); } catch (e) { pass('中斷', false, e.message.split('\n').slice(0, 6).join(' | ') + (e.stack.match(/browser\.mjs:\d+:\d+/) || [''])[0]); await p.screenshot({ path: at(`../.shots/fail-${name}.png`) }).catch(() => {}); }
+  try { await p.goto(page0); await T.ready(); if (!['app', 'recent', 'heavy', 'perf', 'phonetex'].includes(name)) await T.open('北渠舊泵站・泵組.glb', pump); await G[name](p, T); } catch (e) { pass('中斷', false, e.message.split('\n').slice(0, 6).join(' | ') + (e.stack.match(/browser\.mjs:\d+:\d+/) || [''])[0]); await p.screenshot({ path: at(`../.shots/fail-${name}.png`) }).catch(() => {}); }
   if (errors.length) pass('沒有錯誤訊息', false, [...new Set(errors)].slice(0, 4).join('\n').slice(0, 1200)); await ctx.close(); console.log(`${name}（${((Date.now() - t0) / 1000).toFixed(1)} 秒）\n${log.join('\n')}`);
 }
 const q = [...names]; await Promise.all(Array.from({ length: Math.min(3, q.length) }, async () => { const b = await launch(); while (q.length) await group(b, q.shift()); await b.close(); })); console.log(`\n${good} 項通過，${bad} 項失敗`); process.exit(bad ? 1 : 0);

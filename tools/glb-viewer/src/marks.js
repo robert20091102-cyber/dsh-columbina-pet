@@ -9,7 +9,8 @@ export class Marks {
     if (!hit) return null; if (!this.app.S.snap || !hit.face) return hit.point.clone(); const o = hit.object, V = this.V, s = V.project(hit.point); let best = hit.point, d = 14;
     for (const i of [hit.face.a, hit.face.b, hit.face.c]) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); const q = V.project(v.clone()), l = Math.hypot(q.x - s.x, q.y - s.y); if (l < d) { d = l; best = o.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(o.matrixWorld); } } return best.clone();
   }
-  hover(e) { const p = this.snap(this.V.hit(this.V.ndc(e))); this.dot.visible = !!p; if (p) this.dot.position.copy(p); this.live = p; this.V.touch(); }
+  hover(e) { this.at = e; if (this.wait) return; this.wait = requestAnimationFrame(() => { this.wait = 0; if (this.app.tool === 'rule') this.track(this.at); }); }
+  track(e) { const p = this.snap(this.V.hit(this.V.ndc(e))); this.dot.visible = !!p; if (p) this.dot.position.copy(p); this.live = p; this.V.look(); }
   click(hit) {
     if (!hit) return; const p = this.snap(hit); if (this.app.tool === 'pin') { const o = hit.object; this.pins.push({ o, local: o.worldToLocal(hit.point.clone()), node: this.nameOf(o), mat: this.V.shade.original(o).name || '', text: '' }); this.app.tab2('tool'); this.draw(); this.save(); setTimeout(() => $('pin-' + (this.pins.length - 1))?.focus(), 60); return; }
     if (!this.a) this.a = p; else { this.rules.push({ a: this.a, b: p }); this.a = null; this.app.refresh('tool'); } this.draw();
@@ -29,7 +30,7 @@ export class Marks {
   }
   /** 截圖時把標籤畫上去。 */
   paint = (g, w, hh) => { const k = Math.max(1, hh / 900), f = Math.round(15 * k); g.font = `700 ${f}px "Noto Sans TC",sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; for (const it of this.items || []) { const s = this.V.project(it.p()), t = it.e.textContent; if (!s.on || !t) continue; const tw = g.measureText(t).width + f; g.fillStyle = it.cls === 'pinl' ? '#d43a17' : '#1c1b19'; g.beginPath(); g.roundRect(s.x - tw / 2, s.y - f * 2.2, tw, f * 1.7, f * 0.35); g.fill(); g.fillStyle = '#fff'; g.fillText(t, s.x, s.y - f * 1.32); } };
-  key() { const m = this.app.models[0]; return m ? `glb-viewer.pins:${m.name}:${m.bytes.length}` : null; }
+  key() { const m = this.app.models[0]; return m ? `glb-viewer.pins:${m.name}:${m.size}` : null; }
   save() { const k = this.key(); if (!k) return; const m = this.app.models[0]; try { localStorage.setItem(k, JSON.stringify(this.pins.filter((p) => this.app.modelOf(p.o) === m).map((p) => ({ node: p.o.name, local: p.local.toArray(), text: p.text })))); } catch { /* 沒有儲存空間 */ } }
   load() { const k = this.key(); if (k === this.loaded) return; this.loaded = k; if (!k) return; try { for (const p of JSON.parse(localStorage.getItem(k) || '[]')) { const o = this.app.models[0].root.getObjectByName(p.node); if (o?.isMesh) this.pins.push({ o, local: new THREE.Vector3(...p.local), node: this.nameOf(o), mat: this.V.shade.original(o).name || '', text: p.text }); } } catch { /* 壞掉的紀錄就略過 */ } this.draw(); }
   clear(m) { if (m) this.pins = this.pins.filter((p) => { let o = p.o; while (o && o !== m.root) o = o.parent; return !o; }); this.rules = []; this.a = null; this.k = 0; this.base = null; this.loaded = null; this.draw(); }
@@ -37,6 +38,6 @@ export class Marks {
   /** 爆炸圖：零件從中心往外推。k 為 0 時完全回到原位。 */
   explode(k) {
     const V = this.V; if (!k && !this.k) return; if (!this.base) { const c = V.box.getCenter(new THREE.Vector3()); this.base = V.meshes().filter((m) => { if (m.isSkinnedMesh) return false; for (let p = m.parent; p; p = p.parent) if (p.isMesh) return false; return true; }).map((o) => { const w = V.boxOf(o, new THREE.Box3()).getCenter(new THREE.Vector3()), d = w.sub(c), inv = new THREE.Matrix3().setFromMatrix4(o.parent.matrixWorld).invert(); return { o, p: o.position.clone(), d: d.applyMatrix3(inv) }; }); if (this.base.length < 2) { this.base = null; toast('這個模型只有一個零件，沒有東西可以分開'); return; } }
-    this.k = k; for (const b of this.base) b.o.position.copy(b.p).addScaledVector(b.d, k * 1.6); if (!k) this.base = null; this.app.selBox(); V.touch(2);
+    this.k = k; V.unbatch(); for (const b of this.base) b.o.position.copy(b.p).addScaledVector(b.d, k * 1.6); if (!k) this.base = null; this.app.selBox(); V.touch(2);
   }
 }

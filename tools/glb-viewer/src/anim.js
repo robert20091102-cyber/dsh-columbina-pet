@@ -11,17 +11,17 @@ export class Anim {
   match(m, clips) { const names = new Set(); m.root.traverse((o) => names.add(o.name)); let n = 0, ok = 0; for (const c of clips) for (const t of c.tracks) { n++; if (names.has(THREE.PropertyBinding.parseTrackName(t.name).nodeName)) ok++; } return n ? ok / n : 0; }
   adopt(m, clips) {
     const names = new Set(); m.root.traverse((o) => names.add(o.name)); const rot = this.app.S.rotOnly; let lost = 0; const got = clips.map((c) => { const d = c.clone(); d.tracks = d.tracks.filter((t) => { const p = THREE.PropertyBinding.parseTrackName(t.name), ok = names.has(p.nodeName); if (!ok) lost++; return ok && (!rot || p.propertyName === 'quaternion'); }); return d; }).filter((c) => c.tracks.length);
-    if (!got.length) return toast('骨架名稱對不起來，沒有動作可以套用', 'bad'); m.clips.push(...got); this.m = m; m.mixer.stopAllAction(); this.act = null; this.play(got[0]); this.app.hist.push('加入動作', () => {}, () => { m.clips = m.clips.filter((c) => !got.includes(c)); this.rest(); this.refresh(); }); this.refresh(); toast(`已加入 ${got.length} 段動作` + (lost ? `，略過 ${lost} 條對不上的軌道` : ''));
+    if (!got.length) return toast('骨架名稱對不起來，沒有動作可以套用', 'bad'); m.clips.push(...got); this.V.unbatch(); this.m = m; m.mixer.stopAllAction(); this.act = null; this.play(got[0]); this.app.hist.push('加入動作', () => {}, () => { m.clips = m.clips.filter((c) => !got.includes(c)); this.rest(); this.refresh(); }); this.refresh(); toast(`已加入 ${got.length} 段動作` + (lost ? `，略過 ${lost} 條對不上的軌道` : ''));
   }
   get clip() { return this.act?.getClip() || null; }
   play(c, paused) {
     const m = this.m, S = this.app.S, prev = this.act, a = m.mixer.clipAction(c); a.reset(); a.setLoop(...LOOPS[S.loop]); a.clampWhenFinished = true; a.setEffectiveWeight(1); a.play();
-    if (prev && prev !== a) { if (this.playing && S.fade > 0) { prev.enabled = true; prev.fadeOut(S.fade); a.fadeIn(S.fade); } else prev.stop(); } this.act = a; this.playing = !paused; m.mixer.update(0); this.V.touch(2); this.draw(); this.app.refresh('anim');
+    if (prev && prev !== a) { if (this.playing && S.fade > 0) { prev.enabled = true; prev.fadeOut(S.fade); a.fadeIn(S.fade); } else prev.stop(); } this.act = a; this.playing = !paused; m.mixer.update(0); this.V.posed(2); this.draw(); this.app.refresh('anim');
   }
   toggle() { if (!this.m) return; if (!this.act) return this.play(this.m.clips[0]); this.playing = !this.playing; if (this.playing && this.act.paused) { this.act.paused = false; if (this.act.time >= this.clip.duration) this.act.reset(); } this.act.enabled = true; this.draw(); this.V.touch(2); }
-  seek(t) { if (!this.act) return; const a = this.act; this.playing = false; this.m.mixer.stopAllAction(); a.reset().play(); a.setEffectiveWeight(1); a.time = Math.max(0, Math.min(this.clip.duration, t)); this.m.mixer.update(0); this.app.selBox(); this.draw(); this.V.touch(2); }
+  seek(t) { if (!this.act) return; const a = this.act; this.playing = false; this.m.mixer.stopAllAction(); a.reset().play(); a.setEffectiveWeight(1); a.time = Math.max(0, Math.min(this.clip.duration, t)); this.m.mixer.update(0); this.V.posed(2); this.app.selBox(); this.draw(); }
   step(n) { if (this.act) this.seek(Math.round(this.act.time * this.app.S.fps + n) / this.app.S.fps); }
-  rest() { this.playing = false; this.m?.mixer.stopAllAction(); this.act = null; this.draw(); this.V.touch(3); this.app.refresh('anim'); }
+  rest() { this.playing = false; this.m?.mixer.stopAllAction(); this.act = null; this.draw(); this.V.posed(3); this.app.refresh('anim'); }
   setting(ks) { if (this.act && ks.includes('loop')) { this.act.setLoop(...LOOPS[this.app.S.loop]); this.act.paused = false; } if (ks.some((k) => ['speed', 'loop', 'fps'].includes(k))) this.draw(); }
   tick(dt) { if (!this.playing || !this.m) return false; this.m.mixer.update(dt * this.app.S.speed); this.sync(); return true; }
   sync() { if (!this.bar || !this.act) return; const t = this.act.time, f = this.app.S.fps; this.bar.value = t; this.out.textContent = `${t.toFixed(2)} / ${this.clip.duration.toFixed(2)} 秒，第 ${Math.round(t * f)} 格`; }

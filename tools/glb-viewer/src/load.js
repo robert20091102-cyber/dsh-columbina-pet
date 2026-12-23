@@ -10,7 +10,8 @@ import dracoJs from 'text:three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.
 import dracoWasm from 'three/examples/jsm/libs/draco/gltf/draco_decoder.wasm';
 import basisJs from 'text:three/examples/jsm/libs/basis/basis_transcoder.js';
 import basisWasm from 'three/examples/jsm/libs/basis/basis_transcoder.wasm';
-import { readGlb, pack, analyse } from './glb.js';
+import { readGlb, pack, analyse, imageSize } from './glb.js';
+import { shrunk } from './shade.js';
 import { convert, CONVERT, ADVICE } from './convert.js';
 import { readMmd, texturesOf } from './pmx.js';
 const own = (u) => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
@@ -27,17 +28,36 @@ class Ktx2 extends KTX2Loader {
     return this.transcoderPending;
   }
 }
-let loader;
-export function setupLoader(renderer) {
+let loader, plan = null, vram = 1200, maxTex = 8192, active = 0; const waiting = [];
+/** 同時最多解三張圖，免得記憶體瞬間爆量。 */
+async function turn(f) { if (active >= 3) await new Promise((r) => waiting.push(r)); active++; try { return await f(); } finally { active--; waiting.shift()?.(); } }
+/** 貼圖太多太大時，找出放得進顯示記憶體的最大邊長。只影響顯示，匯出仍是原尺寸。 */
+function planTextures(json, bin) {
+  const size = (json.images || []).map((im) => { const v = json.bufferViews?.[im.bufferView]; return v ? imageSize(bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)) : null; }), use = (m) => size.reduce((s, i) => { if (!i || i.type === 'KTX2') return s; const k = Math.min(1, m / Math.max(i.w, i.h)); return s + i.w * k * i.h * k * 4 * 4 / 3; }, 0) / 1048576;
+  let max = maxTex; while (max > 1024 && use(max) > vram) max /= 2; return { size, max, cut: size.some((i) => i && i.type !== 'KTX2' && Math.max(i.w, i.h) > max) };
+}
+/** 在背景解碼貼圖，並視需要縮小。解不開時退回瀏覽器一般的讀圖方式。 */
+function bitmaps(p) {
+  const plain = p.loadImageSource.bind(p), P = plan; p.loadImageSource = (i, l) => {
+    const def = p.json.images[i], s = P?.size[i]; if (p.sourceCache[i]) return p.sourceCache[i].then((t) => t.clone()); if (l.isKTX2Loader || def.bufferView === undefined || !s || !globalThis.createImageBitmap) return plain(i, l);
+    const run = p.getDependency('bufferView', def.bufferView).then((b) => turn(async () => {
+      const blob = new Blob([b], { type: def.mimeType }), k = Math.min(1, P.max / Math.max(s.w, s.h)), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (k < 1) Object.assign(o, { resizeWidth: Math.max(1, Math.round(s.w * k)), resizeHeight: Math.max(1, Math.round(s.h * k)), resizeQuality: 'high' });
+      const t = new THREE.Texture(await createImageBitmap(blob, o)); t.needsUpdate = true; t.userData.mimeType = def.mimeType; if (def.extras) Object.assign(t.userData, def.extras); if (k < 1) shrunk.set(t.source, { blob, w: s.w, h: s.h }); return t;
+    })).catch(() => { delete p.sourceCache[i]; return plain(i, l); }); p.sourceCache[i] = run; return run;
+  };
+}
+export function setupLoader(renderer, low) {
+  vram = low ? 260 : 1400; maxTex = Math.min(8192, renderer.capabilities.maxTextureSize); // 有些環境不准開背景執行緒，先試過能用才交給它，不然讀檔會一直等不到回應
+  try { const u = URL.createObjectURL(new Blob(['postMessage(1)'])), w = new Worker(u), end = () => { w.terminate(); URL.revokeObjectURL(u); }; w.onmessage = () => { end(); MeshoptDecoder.useWorkers?.(2); }; w.onerror = end; } catch { /* 在原地解 */ }
   loader = new GLTFLoader(); loader.setDRACOLoader(new Draco()).setKTX2Loader(new Ktx2().detectSupport(renderer)).setMeshoptDecoder(MeshoptDecoder);
-  loader.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'VIEWER_image_elements' }; }); // 用 <img> 解圖，嚴格的安全設定下也能讀
+  loader.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); bitmaps(p); return { name: 'VIEWER_image_elements' }; }); // 用 <img> 解圖，嚴格的安全設定下也能讀
 }
 /** 解析單一 GLB，回傳場景、動作、變體與檔案統計。 */
 export async function parse(bytes) {
-  const { json, bin } = readGlb(bytes), g = await loader.parseAsync(own(bytes), ''), info = analyse(json, bin, bytes.length), root = g.scene || g.scenes[0]; if (!root) throw new Error('檔案裡沒有場景');
+  const { json, bin } = readGlb(bytes), whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength; plan = planTextures(json, bin); const cut = plan.cut ? plan.max : 0, g = await loader.parseAsync(whole ? bytes.buffer : own(bytes), ''), info = analyse(json, bin, bytes.length), root = g.scene || g.scenes[0]; if (!root) throw new Error('檔案裡沒有場景');
   if (g.scenes.length > 1) for (const s of g.scenes) if (s !== root) { s.visible = false; root.add(s); }
   const thumbs = info.images.map((im) => { const v = json.images[im.index].bufferView; if (v == null || im.type === 'KTX2') return null; const w = json.bufferViews[v]; return new Blob([bin.subarray(w.byteOffset || 0, (w.byteOffset || 0) + w.byteLength)], { type: json.images[im.index].mimeType || 'image/png' }); });
-  return { root, clips: g.animations, cameras: g.cameras, json, info, thumbs, parser: g.parser, variants: g.userData?.gltfExtensions?.KHR_materials_variants?.variants?.map((v) => v.name) || [] };
+  return { root, clips: g.animations, cameras: g.cameras, json, info, thumbs, cut, parser: g.userData?.gltfExtensions?.KHR_materials_variants ? g.parser : null, variants: g.userData?.gltfExtensions?.KHR_materials_variants?.variants?.map((v) => v.name) || [] };
 }
 
 async function walkEntry(e, path, out) { if (e.isFile) { const f = await new Promise((ok, no) => e.file(ok, no)); out.push([path + f.name, f]); } else if (e.isDirectory) { const r = e.createReader(); for (;;) { const l = await new Promise((ok, no) => r.readEntries(ok, no)); if (!l.length) break; for (const c of l) await walkEntry(c, path + e.name + '/', out); } } }
@@ -76,6 +96,6 @@ const DB = () => new Promise((ok, no) => { const r = indexedDB.open('glb-viewer'
 const run = async (mode, f) => { const d = await DB(); return new Promise((ok, no) => { const q = f(d.transaction('recent', mode).objectStore('recent')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
 export const recent = {
   async list() { try { return (await run('readonly', (s) => s.getAll())).sort((a, b) => b.at - a.at); } catch { return []; } },
-  async add(name, bytes) { try { if (bytes.length > 80e6) return; await run('readwrite', (s) => s.put({ name, bytes: new Blob([bytes]), size: bytes.length, at: Date.now() })); let sum = 0, i = 0; for (const r of await this.list()) if ((sum += r.size) > 200e6 || ++i > 8) await run('readwrite', (s) => s.delete(r.name)); } catch { /* 存不下就算了 */ } },
+  async add(name, blob) { try { if (blob.size > 150e6) return; await run('readwrite', (s) => s.put({ name, bytes: blob, size: blob.size, at: Date.now() })); let sum = 0, i = 0; for (const r of await this.list()) if ((sum += r.size) > 400e6 || ++i > 8) await run('readwrite', (s) => s.delete(r.name)); } catch { /* 存不下就算了 */ } },
   async clear() { try { await run('readwrite', (s) => s.clear()); } catch { /* 同上 */ } },
 };

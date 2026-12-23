@@ -4,14 +4,13 @@ import { $, h, icon, btn, toast, History, Store, select, bind, len, num, bytes }
 import { Viewer, visibleUp } from './viewer.js';
 import { ENVS } from './env.js';
 import { MODES, looksLikeField } from './shade.js';
+import { readGlb } from './glb.js';
 import { setupLoader, parse, sort, filesFromDrop, filesFromInput, parseHdr, imageTexture, recent } from './load.js';
 import { save, shot } from './out.js';
 import { Anim } from './anim.js';
 import { Marks } from './marks.js';
 import { panels, TABS } from './panels.js';
 import { isApp, inbox } from './native.js';
-import pumpUnit from '../samples/pump-unit.glb';
-import rin from '../samples/rin.glb';
 
 const E0 = ENVS.studio;
 export const DEFAULTS = {
@@ -20,16 +19,15 @@ export const DEFAULTS = {
   fov: 35, spin: false, spinSpeed: 1.2, grid: true, axes: false, bounds: false, skeleton: false, human: false, hud: true, clip: 'off', clipAt: 0.5, clipFlip: false, eye: 1.6, walkSpeed: 2.6, flyMode: false, walls: true, snap: true,
   budget: 'desktop', fps: 30, speed: 1, loop: 'repeat', fade: 0.25, rotOnly: false, tab: 'scene', shotSize: 'view', shotClear: false, shotLabels: false, turnSec: 6, slimRatio: 1, slimTex: '1024', slimWebp: true, slimMode: 'quantize',
 };
-const SAMPLES = { pump: ['泵組模型', '有貼圖的靜態模型', '北渠舊泵站・泵組.glb', pumpUnit], rin: ['Rin 與動作', '有骨架和 12 段動作的角色', 'Rin.glb', rin] };
 
 const st = new Store(DEFAULTS, 'glb-viewer.v1'); Object.assign(st.v, { clip: 'off', spin: false, dof: 0, wireOver: false, mode: 'pbr' }); if (st.v.env === 'custom') st.v.env = 'studio';
 const S = st.v;
 /** 全部分頁共用的狀態。 */
-export const app = { st, S, models: [], sel: null, mat: null, tool: 'pick', gizmo: null, dirty: false, views: [], samples: SAMPLES };
+export const app = { st, S, models: [], sel: null, mat: null, tool: 'pick', gizmo: null, dirty: false, views: [] };
 globalThis.glbViewer = app; // 方便在主控台檢查，也供自動測試使用
 
 let V; try { V = app.V = new Viewer($('view'), S); } catch (e) { document.body.replaceChildren(h('p', { style: 'padding:32px;font-size:18px' }, '這個瀏覽器沒有開啟 WebGL，無法顯示 3D。請開啟硬體加速，或改用新版 Chrome、Edge、Safari。')); throw e; }
-setupLoader(V.r);
+setupLoader(V.r, V.low);
 app.hist = new History(() => { $('bUndo').disabled = !app.hist.i; $('bRedo').disabled = app.hist.i >= app.hist.l.length; app.dirty = app.hist.i > 0; });
 app.anim = new Anim(app); app.marks = new Marks(app);
 
@@ -52,22 +50,29 @@ app.ask = (title, text, yes) => new Promise((ok) => { const d = $('dlg'); d.repl
 /** 一包裡有好幾個模型時，讓使用者挑。 */
 app.choose = (l) => new Promise((ok) => { const d = $('dlg'); let got = []; const pick = (x) => () => { got = x; d.close(); }; d.replaceChildren(h('h2', null, `裡面有 ${l.length} 個模型`), h('div', { class: 'list', style: 'max-height:52vh;overflow:auto' }, l.map((m) => h('button', { style: 'justify-content:flex-start;text-align:start;white-space:normal;overflow-wrap:anywhere;flex:none', onclick: pick([m]) }, m.name))), h('div', { class: 'row' }, btn('取消', pick([])), l.length <= 6 && btn('全部並排', pick(l)))); d.onclose = () => ok(got); d.showModal(); });
 const freeTex = (m) => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); };
-app.remove = (m) => { app.anim.drop(m); app.models.splice(app.models.indexOf(m), 1); V.models.remove(m.root); const mats = new Set(); m.root.traverse((o) => { if (o.isMesh) { mats.add(V.shade.original(o)); o.geometry.dispose(); o.skeleton?.dispose(); } }); mats.forEach(freeTex); app.hist.clear(); app.marks.clear(m); if (app.sel && !V.models.getObjectById(app.sel.id)) app.select(null); changed(); };
+app.remove = (m) => { app.anim.drop(m); app.models.splice(app.models.indexOf(m), 1); V.models.remove(m.root); const mats = new Set(); m.root.traverse((o) => { if (o.isMesh) { mats.add(V.shade.original(o)); V.prep.drop(o.geometry); o.geometry.dispose(); o.skeleton?.dispose(); } }); mats.forEach(freeTex); app.hist.clear(); app.marks.clear(m); if (app.sel && !V.models.getObjectById(app.sel.id)) app.select(null); changed(); };
 function changed(fit) {
   const ms = V.meshes(); V.flip = ms.length > 0 && (app.models.every((m) => m.back) || (ms.some((o) => o.isSkinnedMesh) && looksLikeField(ms.map((o) => V.shade.original(o)))));
   V.applyMode(); V.measureScene(); V.applyClip(); app.anim.refresh(); app.marks.load(); $('title').textContent = app.models.length > 1 ? `${app.models.length} 個模型` : app.models[0]?.name || 'GLB 檢視器';
-  if (fit) V.fit(V.box, V.dir(0.62, 0.34, 0.8), true); hud(); app.draw();
+  if (fit) V.fit(V.box, V.dir(0.62, 0.34, 0.8), true); hud(); app.draw(); blank();
 }
 app.changed = changed;
+/** 會被動作帶著走的節點，底下的零件不能合併。 */
+V.moving = (o) => { const m = app.modelOf(o); if (!m) return true; if (m.animated?.n !== m.clips.length) { m.animated = new Set(); m.animated.n = m.clips.length; for (const c of m.clips) for (const t of c.tracks) m.animated.add(THREE.PropertyBinding.parseTrackName(t.name).nodeName); } if (!m.animated.size) return false; for (let p = o; p && p !== V.models; p = p.parent) if (m.animated.has(p.name) || m.animated.has(p.uuid)) return true; return false; };
+V.canBatch = () => !app.marks.k;
+const step = (t) => { $('busyText').textContent = t; };
 async function add(name, data, { replace, quiet, noRecent } = {}) {
-  const p = await parse(data); if (replace) for (const m of [...app.models]) app.remove(m);
-  const m = { id: Math.random().toString(36).slice(2), name, bytes: data, ...p }; m.root.name ||= name.replace(/\.\w+$/, ''); m.root.userData.model = undefined;
+  // 手機開大檔時先放掉舊模型，兩份同時在記憶體裡容易被系統關掉
+  const clear = () => { for (const m of [...app.models]) app.remove(m); }, tight = replace && V.low && app.models.reduce((n, m) => n + m.size, data.length) > 60e6; if (tight) { readGlb(data); clear(); }
+  const p = await parse(data); if (replace) clear();
+  const m = { id: Math.random().toString(36).slice(2), name, blob: new Blob([data]), size: data.length, ...p }; m.root.name ||= name.replace(/\.\w+$/, ''); m.root.userData.model = undefined;
   m.root.traverse((o) => { if (o.isMesh) { V.shade.setOriginal(o, o.material); for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) o.material[k].anisotropy = Math.min(8, V.r.capabilities.getMaxAnisotropy()); } });
+  V.busy = true; try { await V.warm(m.root, step);
   if (app.models.length) { const a = V.boxOf(V.models), b = V.boxOf(m.root, new THREE.Box3()); m.dx = a.max.x - b.min.x + Math.max(0.15, (b.max.x - b.min.x) * 0.15); m.root.position.x += m.dx; }
   app.models.push(m); V.models.add(m.root);
   const all = V.meshes(), mats = all.map((o) => V.shade.original(o)), anime = mats.some((x) => x.userData.mmd) || p.json.extensions?.VRM || p.json.extensions?.VRMC_vrm, want = looksLikeField(mats) ? 'field' : anime ? 'toon' : 'pbr'; m.back = !!p.json.extensions?.VRM && !p.json.extensions?.VRMC_vrm;
   for (const x of mats) if (x.userData.mmd && x.transparent) x.depthWrite = true; // MMD 的半透明材質會寫入深度，頭髮才不會前後錯亂
-  if (S.mode === 'pbr' || S.mode === app.auto) { app.auto = want; if (S.mode !== want) st.many({ mode: want }); if (want !== 'pbr') toast(want === 'field' ? '依專案的材質名稱顯示' : '動漫角色用三渲二顯示', '', ['看原始材質', () => st.set('mode', 'pbr')]); } if (!noRecent) recent.add(name, data).then(() => app.refresh('scene')); app.hist.clear(); app.anim.add(m); changed(true);
+  if (S.mode === 'pbr' || S.mode === app.auto) { app.auto = want; if (S.mode !== want) st.many({ mode: want }); if (want !== 'pbr') toast(want === 'field' ? '依專案的材質名稱顯示' : '動漫角色用三渲二顯示', '', ['看原始材質', () => st.set('mode', 'pbr')]); } if (!noRecent) recent.add(name, m.blob).then(() => app.refresh('scene')); app.hist.clear(); app.anim.add(m); changed(true); step('準備顯示'); await V.batch(); V.prepare(true); await V.compile(); } finally { V.busy = false; V.touch(3); } if (p.cut) toast(`貼圖很大，先以 ${p.cut} px 顯示，匯出仍是原尺寸`);
   const donors = app.models.filter((x) => x !== m); if (!quiet && m.clips.length && donors.length) { const to = donors.find((d) => !d.clips.length && app.anim.match(d, m.clips) > 0.8); if (to) toast(`${name} 的動作可以套到 ${to.name}`, '', ['套用', () => { app.anim.adopt(to, m.clips); app.remove(m); }]); }
   return m;
 }
@@ -82,7 +87,6 @@ app.open = async (list, how = 'replace') => {
     if (missing.length) toast(`找不到 ${missing.length} 個檔案：${missing.slice(0, 3).join('、')}。請把模型和貼圖一起選，或壓成 ZIP 再開`, 'bad'); if (r.advice) toast(r.advice, 'bad'); else if (!got && !r.images.length && !r.models.length) toast('沒有找到看得懂的 3D 檔案', 'bad');
   } catch (e) { app.fail(e); } finally { try { localStorage.removeItem('glb-viewer.opening'); } catch { /* 同上 */ } busy(); }
 };
-app.sample = (k) => app.open([[SAMPLES[k][2], SAMPLES[k][3]]], 'replace');
 app.pickFile = (accept, on) => { const f = $('fOne'); f.accept = accept; f.value = ''; f.onchange = () => f.files[0] && on(f.files[0]); f.click(); };
 let how = 'replace'; app.browse = (w = 'replace') => { how = w; $('fOpen').value = ''; $('fOpen').click(); }; $('fOpen').onchange = (e) => app.open(filesFromInput(e.target.files), how);
 { // 拖放
@@ -103,14 +107,14 @@ V.focusBox = () => { if (!app.sel) return null; const b = V.boxOf(app.sel, new T
 app.focus = () => V.fit(V.focusBox() || V.box);
 const trs = (o) => ({ p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }), put = (o, t) => { o.position.copy(t.p); o.quaternion.copy(t.q); o.scale.copy(t.s); V.measureScene(); app.selBox(); app.refresh('scene'); };
 app.transform = (o, label, fn, key) => { app.marks.explode(0); const a = trs(o); fn(o); const b = trs(o); put(o, b); app.hist.push(label, () => put(o, b), () => put(o, a), key && key + o.id); };
-{ let from; V.gizmo.addEventListener('mouseDown', () => { from = trs(app.sel); }); V.gizmo.addEventListener('mouseUp', () => { const o = app.sel, a = from, b = trs(o); app.hist.push('變形', () => put(o, b), () => put(o, a)); put(o, b); }); V.gizmo.addEventListener('objectChange', () => app.selBox()); }
+{ let from; V.gizmo.addEventListener('mouseDown', () => { from = trs(app.sel); }); V.gizmo.addEventListener('mouseUp', () => { const o = app.sel, a = from, b = trs(o); app.hist.push('變形', () => put(o, b), () => put(o, a)); put(o, b); }); V.gizmo.addEventListener('objectChange', () => { if (V.batches.list.length) V.unbatch(); if (app.sel?.isBone) V.poses.ver++; app.selBox(); }); }
 app.show = (list, on, label) => { const was = list.map((o) => o.visible), set = (f) => { list.forEach((o, i) => { o.visible = f(i); }); app.selBox(); V.measureScene(); app.refresh('scene'); }; app.hist.run(label, () => set(() => on), () => set((i) => was[i])); };
 app.isolate = (o) => { if (!o) return; const hide = [], keep = new Set(); for (let p = o; p && p !== V.models; p = p.parent) keep.add(p); const walk = (n) => { for (const c of n.children) { if (c === o || c.isBone) continue; if (keep.has(c)) walk(c); else if (c.visible) hide.push(c); } }; walk(V.models); if (hide.length) app.show(hide, false, '單獨顯示'); app.focus(); };
 app.showAll = () => { const l = []; V.models.traverse((o) => { if (!o.visible) l.push(o); }); if (l.length) app.show(l, true, '全部顯示'); };
 app.del = (o) => { const m = app.modelOf(o); if (!m) return; if (m.root === o) return app.remove(m); const p = o.parent, i = p.children.indexOf(o), sync = () => { V.applyMode(); V.measureScene(); app.select(null); }; app.hist.run('刪除物件', () => { p.remove(o); sync(); }, () => { p.add(o); p.children.splice(p.children.indexOf(o), 1); p.children.splice(i, 0, o); sync(); }); toast(`已刪除 ${o.name || '物件'}`, '', ['復原', () => app.undo()]); };
 
 // ---- 材質 ----
-app.edit = (mat, label, key, val) => { const old = mat[key], cp = (v) => (v?.isColor || v?.isVector2 ? v.clone() : v), a = cp(old), set = (v) => { if (old?.isColor || old?.isVector2) mat[key].copy(v); else mat[key] = v; mat.needsUpdate = true; if (S.mode !== 'pbr') V.applyMode(); V.touch(3); }; const b = cp(val); app.hist.run(label, () => { set(b); }, () => { set(a); app.refresh('mat'); }, key + mat.uuid); };
+app.edit = (mat, label, key, val) => { const old = mat[key], cp = (v) => (v?.isColor || v?.isVector2 ? v.clone() : v), a = cp(old), set = (v) => { if (old?.isColor || old?.isVector2) mat[key].copy(v); else mat[key] = v; if (key === 'alphaTest' || !(typeof v === 'number' || v?.isColor || v?.isVector2)) mat.needsUpdate = true; if (key === 'transparent' && V.batches.list.length) V.unbatch(); if (S.mode !== 'pbr') V.applyMode(); V.touch(3); }; const b = cp(val); app.hist.run(label, () => { set(b); }, () => { set(a); app.refresh('mat'); }, key + mat.uuid); };
 app.setTexture = async (mat, key, data) => { const srgb = key === 'map' || key === 'emissiveMap', t = data ? await imageTexture(data, srgb) : null; if (t && mat[key]) { t.repeat.copy(mat[key].repeat); t.offset.copy(mat[key].offset); t.channel = mat[key].channel; t.wrapS = mat[key].wrapS; t.wrapT = mat[key].wrapT; } if (key === 'emissiveMap' && t && !mat.emissive.getHex()) mat.emissive.set(0xffffff); app.edit(mat, '換貼圖', key, t); if (key === 'roughnessMap') mat.metalnessMap = t; app.refresh('mat'); toast(t ? '已換上貼圖' : '已移除貼圖'); };
 
 // ---- 工具列 ----
@@ -133,12 +137,12 @@ const help = () => { const d = $('dlg'); d.onclose = null; d.replaceChildren(h('
 {
   const c = $('view'); let down = null, look = null; const stick = $('stick'); const pts = new Set();
   c.addEventListener('pointerdown', (e) => { pts.add(e.pointerId); c.focus({ preventScroll: true }); down = pts.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; V.hold = true; if (V.walk) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); } });
-  c.addEventListener('pointermove', (e) => { if (V.walk && look?.id === e.pointerId) { V.walk.yaw -= (e.clientX - look.x) * 0.0042; V.walk.pitch = Math.max(-1.5, Math.min(1.5, V.walk.pitch - (e.clientY - look.y) * 0.0042)); look.x = e.clientX; look.y = e.clientY; V.touch(); } else if (app.tool === 'rule' && !pts.size) app.marks.hover(e); });
+  c.addEventListener('pointermove', (e) => { if (V.walk && look?.id === e.pointerId) { V.walk.yaw -= (e.clientX - look.x) * 0.0042; V.walk.pitch = Math.max(-1.5, Math.min(1.5, V.walk.pitch - (e.clientY - look.y) * 0.0042)); look.x = e.clientX; look.y = e.clientY; V.look(); } else if (app.tool === 'rule' && !pts.size) app.marks.hover(e); });
   const up = (e) => { pts.delete(e.pointerId); V.hold = pts.size > 0; if (look?.id === e.pointerId) look = null; }; c.addEventListener('pointercancel', (e) => { up(e); down = null; });
   c.addEventListener('pointerup', (e) => { up(e); const d = down; down = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600 || V.gizmo.dragging || V.walk) return; const hit = V.hit(V.ndc(e)); if (app.tool === 'rule' || app.tool === 'pin') return app.marks.click(hit, V.ndc(e)); if (V.gizmo.axis) return; if (hit) app.select(hit.object); else if (app.sel) app.select(null); });
   c.addEventListener('dblclick', (e) => { const hit = V.hit(V.ndc(e)); if (!hit) return; if (V.walk) { V.walk.pos.copy(hit.point).y += S.eye; V.walk.goal = V.walk.pos.y; V.touch(3); return; } if (app.tool === 'rule' || app.tool === 'pin') return; V.focus = hit.point.clone(); const d = V.cam.position.clone().sub(hit.point); V.go({ pos: hit.point.clone().addScaledVector(d, 0.6), target: hit.point.clone() }); });
   c.addEventListener('contextmenu', (e) => e.preventDefault());
-  const st2 = (e) => { const b = stick.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2), l = Math.max(1, Math.hypot(x, y)); if (V.walk) { V.walk.stick.x = x / l; V.walk.stick.y = y / l; } stick.firstChild.style.transform = `translate(${(x / l) * 40}px,${(y / l) * 40}px)`; V.touch(); };
+  const st2 = (e) => { const b = stick.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2), l = Math.max(1, Math.hypot(x, y)); if (V.walk) { V.walk.stick.x = x / l; V.walk.stick.y = y / l; } stick.firstChild.style.transform = `translate(${(x / l) * 40}px,${(y / l) * 40}px)`; V.look(); };
   stick.addEventListener('pointerdown', (e) => { stick.setPointerCapture(e.pointerId); st2(e); }); stick.addEventListener('pointermove', (e) => stick.hasPointerCapture(e.pointerId) && st2(e)); for (const n of ['pointerup', 'pointercancel']) stick.addEventListener(n, () => { if (V.walk) V.walk.stick.x = V.walk.stick.y = 0; stick.firstChild.style.transform = ''; });
 }
 function walkUi(on) { $('walkbar').hidden = !on; $('views').hidden = on; $('stick').hidden = !(on && matchMedia('(pointer:coarse)').matches); if (on) $('walkbar').replaceChildren(h('span', null, matchMedia('(pointer:coarse)').matches ? '搖桿走動，拖曳轉頭，點兩下瞬間移動' : 'WASD 走動，拖曳轉頭，Shift 加速，點兩下瞬間移動'), btn('離開', () => app.setTool('pick'))); }
@@ -154,12 +158,20 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); V.walk?.keys.delete({ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k); }); addEventListener('blur', () => V.walk?.keys.clear());
 
 // ---- 左上資訊與開場 ----
-function hud() { const b = V.box, s = b.getSize(new THREE.Vector3()), t = app.models.reduce((n, m) => n + m.info.tris, 0); $('hud').textContent = S.hud && app.models.length ? `${num(t)} 面\n${len(s.x)} × ${len(s.y)} × ${len(s.z)}\n${bytes(app.models.reduce((n, m) => n + m.bytes.length, 0))}` : ''; }
+function hud() { const b = V.box, s = b.getSize(new THREE.Vector3()), t = app.models.reduce((n, m) => n + m.info.tris, 0); $('hud').textContent = S.hud && app.models.length ? `${num(t)} 面\n${len(s.x)} × ${len(s.y)} × ${len(s.z)}\n${bytes(app.models.reduce((n, m) => n + m.size, 0))}` : ''; }
 app.hud = hud; st.sub('hud', () => app.models.length && hud(), []); V.after.add(() => app.marks.place());
 $('app').addEventListener('touchmove', (e) => { if (e.target === $('view')) e.preventDefault(); }, { passive: false });
+/** 還沒有模型時的開場畫面：開檔按鈕和最近開過的檔案。 */
+function blank() {
+  const on = !app.models.length, E = $('empty'); E.hidden = !on; $('stage').classList.toggle('none', on); if (!on) return; const L = h('div', { class: 'list' });
+  E.replaceChildren(h('h2', null, '開啟 3D 模型'), btn('選擇檔案', () => app.browse(), 'main', 'open'), h('p', null, 'GLB、VRM、FBX、MMD、OBJ、STL、ZIP 等格式。有另外的貼圖時，請一起選。'), L); app.recents(L);
+}
+app.reopen = async (r) => app.open([[r.name, new Uint8Array(await r.bytes.arrayBuffer())]]);
+app.blank = blank;
+app.recents = (L) => recent.list().then((l) => { L.replaceChildren(...(l.length ? [h('h3', null, '最近開啟')] : []), ...l.slice(0, 5).map((r) => h('button', { style: 'justify-content:space-between', onclick: () => app.reopen(r) }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis' }, r.name), h('small', null, bytes(r.size))))); return l; });
 app.ready = (async () => {
-  app.draw(); await busy('載入模型'); let crashed = false; try { crashed = !!localStorage.getItem('glb-viewer.opening'); localStorage.removeItem('glb-viewer.opening'); } catch { /* 沒有儲存空間 */ }
-  try { const sent = await inbox(); if (sent.length) await app.open(sent); const last = crashed || app.models.length ? null : (await recent.list())[0]; if (last) await app.open([[last.name, new Uint8Array(await last.bytes.arrayBuffer())]]); if (!app.models.length) await add(SAMPLES.pump[2], SAMPLES.pump[3], { replace: true, noRecent: true }); if (crashed) toast('上次的檔案沒有順利載入，這次先開範例'); } catch (e) { app.fail(e); } finally { busy(); }
+  let crashed = false; try { crashed = !!localStorage.getItem('glb-viewer.opening'); localStorage.removeItem('glb-viewer.opening'); } catch { /* 沒有儲存空間 */ } changed();
+  try { const sent = await inbox(); if (sent.length) await app.open(sent); else if (crashed) toast('上次的檔案沒有開成功，可能是記憶體不夠', 'bad'); } catch (e) { app.fail(e); }
 })();
 
 // ---- Android App：返回鍵與「用其他 App 開啟」 ----

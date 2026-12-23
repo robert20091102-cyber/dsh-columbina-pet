@@ -11,6 +11,9 @@ export const MODE_HINT = {
 };
 /** 只看資料的模式不套色調映射與後製，數值才準。 */
 export const isData = (m) => ['wire', 'normal', 'face', 'base', 'rough', 'metal', 'ao', 'nmap', 'emis', 'vcol', 'valpha', 'uv', 'uv2', 'density'].includes(m);
+/** 大貼圖顯示時可能縮小過，這裡記原本的尺寸與檔案，匯出和檢查要用。 */
+export const shrunk = new WeakMap();
+export const sizeOf = (t) => shrunk.get(t.source) || { w: t.image.width, h: t.image.height };
 const FIELD = /^(toon|static|glow|beam|outline|leaf[AB]?|glass|lamp)(\.\d+)?$/;
 export const looksLikeField = (mats) => mats.some((m) => /^(glow|beam|outline|leafA)(\.\d+)?$/.test(m.name));
 
@@ -51,7 +54,7 @@ function derive(mode, o, geo, S) {
     case 'valpha': return vc && geo.attributes.color.itemSize === 4 ? patch(basic({ vertexColors: true }), 'valpha', (s) => swap(s, 'fragmentShader', '#include <color_fragment>', 'diffuseColor.rgb=pow(vec3(vColor.a),vec3(2.2));')) : basic({ color: 0x5a5a5a });
     case 'uv': case 'uv2': { const has = mode === 'uv' ? uv : uv1; if (!has) return basic({ color: 0xe0218a }); const t = getChecker().clone(); t.channel = mode === 'uv' ? 0 : 1; t.repeat.setScalar(S.uvRepeat || 1); return basic({ map: t }); }
     case 'density': {
-      const t = o.map || o.normalMap || o.roughnessMap || o.emissiveMap, im = t?.image; if (!im || !uv) return basic({ color: 0x5a5a5a }); const w = im.width || 1, h = im.height || 1;
+      const t = o.map || o.normalMap || o.roughnessMap || o.emissiveMap, im = t?.image; if (!im || !uv) return basic({ color: 0x5a5a5a }); const real = sizeOf(t), w = real.w || 1, h = real.h || 1;
       return patch(basic({ map: t, color: new THREE.Color(w / 4096, h / 4096, 1) }), 'density', (s) => { swap(s, 'vertexShader', '#include <common>', '#include <common>\nvarying vec3 vFP;'); swap(s, 'vertexShader', '#include <project_vertex>', '#include <project_vertex>\nvFP=mvPosition.xyz;'); swap(s, 'fragmentShader', '#include <common>', '#include <common>\nvarying vec3 vFP;');
         swap(s, 'fragmentShader', '#include <map_fragment>', `vec2 px=diffuse.xy*4096., a=dFdx(vMapUv)*px, b=dFdy(vMapUv)*px; float d=sqrt(abs(a.x*b.y-a.y*b.x)/max(1e-12,length(cross(dFdx(vFP),dFdy(vFP))))); float k=clamp((log2(max(d,1.))-6.)/4.,0.,1.);
           diffuseColor.rgb=k<.5?mix(vec3(.03,.12,.7),vec3(.03,.5,.1),k*2.):k<.75?mix(vec3(.03,.5,.1),vec3(.9,.6,.02),k*4.-2.):mix(vec3(.9,.6,.02),vec3(.8,.03,.02),k*4.-3.); diffuseColor.rgb*=.75+.25*texture2D(map,vMapUv).g;`); });
@@ -76,12 +79,12 @@ function field(o, alpha, S) {
   });
 }
 
-const lineMat = (color, bias) => patch(new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.38, toneMapped: false }), 'line' + bias, (s) => swap(s, 'vertexShader', '#include <project_vertex>', `#include <project_vertex>\ngl_Position.z-=${bias}*gl_Position.w;`));
+const lineMat = (color, bias) => patch(new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.38, toneMapped: false }), 'line' + bias, (s) => swap(s, 'vertexShader', '#include <project_vertex>', `#include <project_vertex>\n{ vec4 near=projectionMatrix*vec4(mvPosition.xyz*(1.-${bias}),1.); gl_Position.z=near.z/near.w*gl_Position.w; }`));
 const inkMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: 0x0b0d10, side: THREE.BackSide }), u = { value: w }; patch(m, 'ink', (s) => { s.uniforms.uInk = u; swap(s, 'vertexShader', '#include <common>', '#include <common>\nuniform float uInk;'); swap(s, 'vertexShader', '#include <project_vertex>', '#include <project_vertex>\n{ vec2 nn=(projectionMatrix*vec4(-transformedNormal,0.)).xy; float asp=projectionMatrix[1][1]/projectionMatrix[0][0]; nn.x*=asp; float l=length(nn); if(l>1e-5){ nn/=l; nn.x/=asp; gl_Position.xy+=nn*uInk*gl_Position.w; } }'); swap(s, 'vertexShader', '#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )', '#if 1'); }); m.userData.u = u; return m; };
 
 /** 管理全場景的檢視材質與跟隨網格（線框、描邊、選取高亮）。 */
 export class Shader {
-  constructor() { this.orig = new WeakMap(); this.made = new Map(); this.twins = new THREE.Group(); this.twins.name = '檢視輔助'; this.pairs = []; this.owned = []; this.hot = new THREE.Group(); this.hotPairs = []; }
+  constructor() { this.orig = new WeakMap(); this.made = new Map(); this.twins = new THREE.Group(); this.twins.name = '檢視輔助'; this.pairs = []; this.owned = []; this.extras = []; this.trash = []; this.hot = new THREE.Group(); this.hotPairs = []; }
   original(mesh) { return this.orig.get(mesh) || mesh.material; }
   setOriginal(mesh, mat) { this.orig.set(mesh, mat); }
   apply(meshes, S) {
@@ -90,13 +93,15 @@ export class Shader {
       if (!this.orig.has(m)) this.orig.set(m, m.material); const o = this.orig.get(m), g = m.geometry, key = [o.uuid, !!g.attributes.color, g.attributes.color?.itemSize, !!g.attributes.uv, !!g.attributes.uv1].join();
       if (!this.made.has(key)) { const d = derive(mode, o, g, S); if (d !== o) this.owned.push(d); this.made.set(key, d); } m.material = this.made.get(key);
     }
-    if (mode === 'cwire' || S.wireOver) this.add(meshes, this.lm ??= lineMat(0x101418, 0.0004)); if (mode === 'toon' && S.ink > 0) { this.im ??= inkMat(0); this.im.userData.u.value = S.ink / 1000; this.add(meshes.filter((m) => m.geometry.attributes.normal && !/outline/.test(this.original(m).name)), this.im); }
+    if (mode === 'cwire' || S.wireOver) this.add(meshes, this.lm ??= lineMat(0x101418, 0.0015), () => true); if (mode === 'toon' && S.ink > 0) { this.im ??= inkMat(0); this.im.userData.u.value = S.ink / 1000; this.add(meshes, this.im, (m) => m.geometry.attributes.normal && !/outline/.test(this.original(m).name)); }
   }
-  twin(m, mat) { const t = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat); if (m.isSkinnedMesh) { t.bindMode = m.bindMode; t.bindMatrix.copy(m.bindMatrix); t.bindMatrixInverse.copy(m.bindMatrixInverse); t.skeleton = m.skeleton; } if (m.isInstancedMesh) { const i = new THREE.InstancedMesh(m.geometry, mat, m.count); i.instanceMatrix = m.instanceMatrix; i.frustumCulled = false; i.matrixAutoUpdate = false; return i; } t.morphTargetInfluences = m.morphTargetInfluences; t.morphTargetDictionary = m.morphTargetDictionary; t.frustumCulled = false; t.matrixAutoUpdate = false; return t; }
-  add(meshes, mat) { for (const m of meshes) { const t = this.twin(m, mat); this.twins.add(t); this.pairs.push([m, t]); } }
+  twin(m, mat) { const t = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat); if (m.isSkinnedMesh) { t.bindMode = m.bindMode; t.bindMatrix.copy(m.bindMatrix); t.bindMatrixInverse.copy(m.bindMatrixInverse); t.skeleton = m.skeleton; } if (m.isInstancedMesh) { const i = new THREE.InstancedMesh(m.geometry, mat, m.count); i.instanceMatrix = m.instanceMatrix; i.frustumCulled = false; i.matrixAutoUpdate = false; return i; } t.morphTargetInfluences = m.morphTargetInfluences; t.morphTargetDictionary = m.morphTargetDictionary; t.frustumCulled = !m.isSkinnedMesh && !m.morphTargetInfluences; t.matrixAutoUpdate = false; return t; }
+  add(meshes, mat, ok) { this.extras.push([mat, ok]); for (const m of meshes) { if (!ok(m)) continue; const t = this.twin(m, mat); this.twins.add(t); this.pairs.push([m, t]); } }
   highlight(meshes) { this.hot.clear(); this.hm ??= new THREE.MeshBasicMaterial({ color: 0xff5a36, transparent: true, opacity: 0.2, depthTest: false, depthWrite: false, toneMapped: false }); this.hotPairs = meshes.slice(0, 80).map((m) => { const t = this.twin(m, this.hm); this.hot.add(t); return [m, t]; }); }
   sync() { const shown = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; }; for (const l of [this.pairs, this.hotPairs]) for (const [m, t] of l) { t.visible = shown(m); t.matrix.copy(m.matrixWorld); if (t.isSkinnedMesh && t.bindMode === THREE.AttachedBindMode) t.bindMatrixInverse.copy(m.matrixWorld).invert(); t.matrixWorldNeedsUpdate = true; } }
-  release() { this.twins.clear(); this.pairs = []; for (const m of this.owned) m.dispose(); this.owned = []; this.made.clear(); }
+  /** 舊材質等下一次畫完再丟：太早丟會讓著色器重新編譯，拉滑桿時就會卡。 */
+  release() { this.twins.clear(); this.pairs = []; this.extras = []; this.trash.push(...this.owned); this.owned = []; this.made.clear(); }
+  empty() { if (this.trash.length) { for (const m of this.trash) m.dispose(); this.trash = []; } }
   /** 還原原始材質，匯出前後使用。 */
   restore(meshes) { for (const m of meshes) if (this.orig.has(m)) m.material = this.orig.get(m); }
 }

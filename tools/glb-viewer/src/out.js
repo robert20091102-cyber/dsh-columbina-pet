@@ -5,6 +5,7 @@ import * as TexUtils from 'three/examples/jsm/utils/WebGLTextureUtils.js';
 import { zipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { isApp, saveNative, share } from './native.js';
 import { toast } from './ui.js';
+import { shrunk } from './shade.js';
 const hosted = !!globalThis.claude?.use, cap = hosted ? globalThis.claude.use('downloads') : null;
 const REASON = { declined: '已取消存檔', rate_limited: '上一個存檔視窗還開著，稍等再試', too_large: '檔案太大，這裡存不了', host_unavailable: '這個 App 不能存檔，請改用電腦的瀏覽器開啟' };
 /** 存檔。放在 claude.ai 上時走平台的存檔功能，它不收 .glb，所以改包成 .zip。 */
@@ -19,8 +20,8 @@ const blobOf = (c, type = 'image/png', q) => new Promise((ok, no) => c.toBlob((b
 
 /** 以指定尺寸重畫一張，畫完還原。labels 會把標註一起畫上去。 */
 function render(V, w, h, { clear, overlay }, paint) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), old = [V.scale]; V.scale = 1; V.resize(w, h, 1);
-  try { V.draw(clear, overlay); g.drawImage(V.canvas, 0, 0, w, h); paint?.(g, w, h); } finally { V.scale = old[0]; V.resize(); } return c;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), old = [V.scale, V.q]; V.best(); V.resize(w, h, 1);
+  try { V.draw(clear, overlay); g.drawImage(V.canvas, 0, 0, w, h); paint?.(g, w, h); } finally { [V.scale, V.q] = old; V.resize(); } return c;
 }
 export async function shot(V, { w, h, clear, overlay }, labels) {
   const max = V.r.capabilities.maxTextureSize; if (Math.max(w, h) > max) throw new Error(`這台裝置最大只能輸出 ${max} px`);
@@ -35,8 +36,8 @@ export async function sheet(V, size, names) {
 export async function turntable(V, { seconds, size, step, signal }) {
   const type = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=vp9', 'video/webm'].find((t) => globalThis.MediaRecorder?.isTypeSupported(t)); if (!type) throw new Error('這個瀏覽器不能錄影，請改用 Chrome 或 Edge');
   const [w, h] = size, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), st = c.captureStream(30), rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }), parts = []; rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
-  const p0 = V.cam.position.clone(), T = V.orbit.target.clone(), off = p0.clone().sub(T), up = new THREE.Vector3(0, 1, 0), done = new Promise((ok) => { rec.onstop = ok; }); V.busy = true; V.scale = 1; V.resize(w, h, 1); const t0 = performance.now(); let prev = 0; rec.start();
-  try { for (;;) { const t = (performance.now() - t0) / 1000; if (t >= seconds || signal.aborted) break; V.cam.position.copy(off).applyAxisAngle(up, (t / seconds) * Math.PI * 2).add(T); V.cam.lookAt(T); for (const f of V.before) f(t - prev); prev = t; V.draw(false, false); g.drawImage(V.canvas, 0, 0); step(t / seconds); await new Promise(requestAnimationFrame); } } finally { rec.stop(); await done; st.getTracks().forEach((x) => x.stop()); V.busy = false; V.cam.position.copy(p0); V.resize(); V.orbit.update(); }
+  const p0 = V.cam.position.clone(), T = V.orbit.target.clone(), off = p0.clone().sub(T), up = new THREE.Vector3(0, 1, 0), done = new Promise((ok) => { rec.onstop = ok; }); V.busy = true; V.best(); V.resize(w, h, 1); const t0 = performance.now(); let prev = 0; rec.start();
+  try { for (;;) { const t = (performance.now() - t0) / 1000; if (t >= seconds || signal.aborted) break; V.cam.position.copy(off).applyAxisAngle(up, (t / seconds) * Math.PI * 2).add(T); V.cam.lookAt(T); for (const f of V.before) if (f(t - prev)) V.posed(); prev = t; V.draw(false, false); g.drawImage(V.canvas, 0, 0); step(t / seconds); await new Promise(requestAnimationFrame); } } finally { rec.stop(); await done; st.getTracks().forEach((x) => x.stop()); V.busy = false; V.cam.position.copy(p0); V.resize(); V.orbit.update(); }
   if (signal.aborted) throw new Error('已取消錄影'); return { blob: new Blob(parts, { type: type.split(';')[0] }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
 }
 /** 匯出目前的模型。呼叫端要先還原原始材質與爆炸圖位移。 */
@@ -45,6 +46,8 @@ export async function exportGlb(V, root, clips) {
   // 載入時多出來的外層群組不寫進檔案，不然每匯出一次就會多包一層
   root.updateMatrix(); const plain = root.matrix.equals(new THREE.Matrix4()) && !root.isMesh, kids = [...root.children], top = plain ? new THREE.Scene() : root, keep = root.userData;
   if (plain) { top.name = root.name; for (const k of kids) k.parent = top; top.children = kids; } root.userData = {};
-  try { return new Uint8Array(await ex.parseAsync(top, { binary: true, trs: true, animations: clips, onlyVisible: false, maxTextureSize: 8192 })); } finally { root.userData = keep; if (plain) for (const k of kids) k.parent = root; }
+  // 顯示時縮小過的貼圖，匯出前換回原尺寸
+  const swapped = new Map(); root.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) for (const k in m) if (m[k]?.isTexture && shrunk.has(m[k].source)) swapped.set(m[k].source, m[k].source.data); });
+  try { for (const s of swapped.keys()) s.data = await createImageBitmap(shrunk.get(s).blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); return new Uint8Array(await ex.parseAsync(top, { binary: true, trs: true, animations: clips, onlyVisible: false, maxTextureSize: 8192 })); } finally { for (const [s, d] of swapped) { if (s.data !== d) s.data.close?.(); s.data = d; } root.userData = keep; if (plain) for (const k of kids) k.parent = root; }
 }
 export { blobOf };

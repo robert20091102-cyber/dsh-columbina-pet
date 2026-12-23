@@ -86,7 +86,8 @@ export function imageSize(b) {
   return null;
 }
 
-const hash = (b) => { let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 0x01000193); return (h >>> 0) + ':' + b.length; };
+/** 大圖只抽樣，同長度又同抽樣值就當成同一張。 */
+const hash = (b) => { let h = 0x811c9dc5; const step = Math.max(1, Math.floor(b.length / 4e5)); for (let i = 0; i < b.length; i += step) h = Math.imul(h ^ b[i], 0x01000193); return (h >>> 0) + ':' + b.length; };
 const COMP = { 5120: [1, Int8Array], 5121: [1, Uint8Array], 5122: [2, Int16Array], 5123: [2, Uint16Array], 5125: [4, Uint32Array], 5126: [4, Float32Array] };
 const NUM = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 /** 讀一般（未壓縮）存取器；壓縮過或稀疏的回傳 null。 */
@@ -108,7 +109,7 @@ export const BUDGETS = {
 export function analyse(json, bin, byteLength) {
   const acc = json.accessors || [], view = (i) => json.bufferViews?.[i], usedViews = { mesh: new Set(), anim: new Set(), image: new Set() };
   const viewBytes = (set) => [...set].reduce((s, i) => { const v = view(i); return s + ((v?.extensions?.EXT_meshopt_compression || v?.extensions?.KHR_meshopt_compression)?.byteLength ?? v?.byteLength ?? 0); }, 0);
-  const uses = new Array(json.meshes?.length || 0).fill(0); (json.nodes || []).forEach((n) => { if (n.mesh != null) uses[n.mesh] += n.extensions?.EXT_mesh_gpu_instancing ? acc[Object.values(n.extensions.EXT_mesh_gpu_instancing.attributes)[0]]?.count || 1 : 1; });
+  const uses = new Array(json.meshes?.length || 0).fill(0), hosts = uses.slice(); (json.nodes || []).forEach((n) => { if (n.mesh != null) hosts[n.mesh]++; if (n.mesh != null) uses[n.mesh] += n.extensions?.EXT_mesh_gpu_instancing ? acc[Object.values(n.extensions.EXT_mesh_gpu_instancing.attributes)[0]]?.count || 1 : 1; });
   const flags = { noNormal: [], noUv: [], unindexed: [], degenerate: [], noTangent: [], fat: [] }, matUsed = new Set(), ghost = new Set();
   const texSlots = (m) => { const out = [], walk = (o, k) => { if (o && typeof o === 'object') { if (/Texture$/.test(k) && o.index != null) out.push([k, o.index]); for (const q in o) walk(o[q], q); } }; walk(m, ''); return out; };
   let degenerate = 0, checked = 0;
@@ -136,10 +137,10 @@ export function analyse(json, bin, byteLength) {
   });
   for (const a of json.animations || []) for (const s of a.samplers) for (const i of [s.input, s.output]) if (acc[i]?.bufferView != null) usedViews.anim.add(acc[i].bufferView);
   const bytes = { mesh: viewBytes(usedViews.mesh), image: viewBytes(usedViews.image), anim: viewBytes(usedViews.anim) }; bytes.other = Math.max(0, byteLength - bytes.mesh - bytes.image - bytes.anim);
-  const names = (json.nodes || []).map((n) => n.name).filter(Boolean), dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
+  const names = (json.nodes || []).map((n) => n.name).filter(Boolean), once = new Set(), dup = [...new Set(names.filter((n) => once.has(n) || !once.add(n)))];
   return {
     bytes, total: byteLength, meshes, images, flags, generator: json.asset?.generator || '', copyright: json.asset?.copyright || '',
-    tris: meshes.reduce((s, m) => s + m.tris * m.uses, 0), verts: meshes.reduce((s, m) => s + m.verts, 0), draws: meshes.reduce((s, m) => s + m.prims * (m.uses ? Math.min(m.uses, (json.nodes || []).filter((n) => n.mesh === m.index).length) : 0), 0), vram: images.reduce((s, m) => s + m.vram, 0),
+    tris: meshes.reduce((s, m) => s + m.tris * m.uses, 0), verts: meshes.reduce((s, m) => s + m.verts, 0), draws: meshes.reduce((s, m) => s + m.prims * (m.uses ? Math.min(m.uses, hosts[m.index]) : 0), 0), vram: images.reduce((s, m) => s + m.vram, 0),
     nodes: json.nodes?.length || 0, materials: json.materials?.length || 0, textures: images.length, skins: json.skins?.length || 0, joints: Math.max(0, ...(json.skins || []).map((s) => s.joints.length)), clips: json.animations?.length || 0,
     extensions: json.extensionsUsed || [], unsupported: (json.extensionsRequired || []).filter((e) => !SUPPORTED.has(e)), ignored: (json.extensionsUsed || []).filter((e) => !SUPPORTED.has(e)),
     unusedMaterials: (json.materials || []).map((m, i) => [m.name || `material_${i}`, i]).filter(([, i]) => !matUsed.has(i)).map(([n]) => n), unusedMeshes: meshes.filter((m) => !m.uses).map((m) => m.name), unnamed: (json.nodes || []).filter((n) => !n.name).length, dup, degenerate, checked: Math.round(checked),

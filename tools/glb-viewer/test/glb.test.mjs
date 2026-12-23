@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readGlb, writeGlb, pack, imageSize, analyse, review } from '../src/glb.js';
-const file = (p) => readFileSync(new URL(p, import.meta.url)), pump = file('../samples/pump-unit.glb'), rin = file('../samples/rin.glb'), info = (b) => { const { json, bin } = readGlb(b); return analyse(json, bin, b.length); };
+const file = (p) => readFileSync(new URL(p, import.meta.url)), pump = file('./fixtures/pump-unit.glb'), rin = file('./fixtures/rin.glb'), info = (b) => { const { json, bin } = readGlb(b); return analyse(json, bin, b.length); };
 const tri = (extra = {}) => ({ asset: { version: '2.0' }, buffers: [{ byteLength: 36 }], bufferViews: [{ buffer: 0, byteLength: 36 }], accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] }], meshes: [{ name: 'T', primitives: [{ attributes: { POSITION: 0 } }] }], nodes: [{ mesh: 0, name: 'T' }], scenes: [{ nodes: [0] }], ...extra });
 const pts = (...a) => new Uint8Array(new Float32Array(a).buffer);
 

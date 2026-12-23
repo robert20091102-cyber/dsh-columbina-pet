@@ -13,7 +13,6 @@ import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { DDSLoader } from 'three/examples/jsm/loaders/DDSLoader.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import * as TexUtils from 'three/examples/jsm/utils/WebGLTextureUtils.js';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { readMmd, texturesOf, mmdToGlb } from './pmx.js';
 export const CONVERT = /\.(fbx|obj|dae|stl|ply|3mf|usdz|3ds|pmx|pmd)$/i;
 /** 認得但讀不了的檔案，告訴使用者下一步怎麼做。 */
@@ -39,13 +38,23 @@ function standard(o, cache) {
   if (o.isMeshStandardMaterial) return o; if (cache.has(o)) return cache.get(o); const n = new THREE.MeshStandardMaterial({ name: o.name, color: o.color || 0xcccccc, metalness: 0, roughness: o.isMeshPhongMaterial ? Math.min(1, Math.max(0.25, Math.sqrt(2 / ((o.shininess || 0) + 2)))) : 0.85, side: o.side, transparent: o.transparent, opacity: o.opacity, alphaTest: o.alphaTest, vertexColors: o.vertexColors });
   for (const k of ['map', 'normalMap', 'emissiveMap', 'aoMap']) if (o[k]?.image) n[k] = o[k]; if (o.emissive) { n.emissive.copy(o.emissive); n.emissiveIntensity = o.emissiveIntensity ?? 1; } if (o.normalScale) n.normalScale.copy(o.normalScale); if (n.map && o.color && o.color.r + o.color.g + o.color.b < 0.02) n.color.set(0xffffff); if (n.opacity < 0.01) { n.opacity = 1; n.transparent = false; } cache.set(o, n); return n;
 }
+/** 合併完全相同的頂點。比對位元，不用字串，幾百萬面也只要幾秒。 */
+export function weld(g) {
+  const names = Object.keys(g.attributes), src = names.map((k) => { const a = g.attributes[k], f = new Float32Array(a.count * a.itemSize); if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) f.set(a.array.subarray(0, f.length)); else for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c); for (let i = 0; i < f.length; i++) if (f[i] === 0) f[i] = 0; return { s: a.itemSize, f, u: new Uint32Array(f.buffer) }; }), n = g.attributes.position.count;
+  let cap = 1; while (cap < n * 2) cap *= 2; const table = new Int32Array(cap).fill(-1), first = new Uint32Array(n), idx = new Uint32Array(n); let m = 0;
+  for (let i = 0; i < n; i++) {
+    let x = 0x9e3779b9; for (const { s, u } of src) for (let c = 0; c < s; c++) { x = Math.imul(x ^ u[i * s + c], 0x85ebca6b); x ^= x >>> 13; } x = Math.imul(x, 0xc2b2ae35); x = (x ^ (x >>> 16)) & (cap - 1);
+    for (;;) { const e = table[x]; if (e < 0) { table[x] = m; first[m] = i; idx[i] = m++; break; } const j = first[e]; let same = true; for (const { s, u } of src) { for (let c = 0; c < s; c++) if (u[i * s + c] !== u[j * s + c]) { same = false; break; } if (!same) break; } if (same) { idx[i] = e; break; } x = (x + 1) & (cap - 1); }
+  }
+  const out = new THREE.BufferGeometry(); out.name = g.name; names.forEach((k, q) => { const { s, f } = src[q], b = new Float32Array(m * s); for (let i = 0; i < m; i++) for (let c = 0; c < s; c++) b[i * s + c] = f[first[i] * s + c]; out.setAttribute(k, new THREE.BufferAttribute(b, s)); }); out.setIndex(new THREE.BufferAttribute(m < 65535 ? Uint16Array.from(idx) : idx, 1)); out.userData = g.userData; return out;
+}
 function tidy(root) {
   const cache = new Map(), drop = []; let tris = 0, points = 0;
   root.traverse((o) => {
     if (o.isPoints) points++; if (!o.isMesh) { if (o.isLine || o.isPoints || o.isLight || o.isCamera) drop.push(o); return; } if (!o.geometry.attributes.position?.count) return drop.push(o);
     o.material = Array.isArray(o.material) ? o.material.map((m) => standard(m, cache)) : standard(o.material, cache); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     // 這些格式多半沒有共用頂點，合併後檔案小很多。有表情的不能只看基本形狀，所以不動
-    if (!o.geometry.index && !Object.keys(o.geometry.morphAttributes).length) { const g = o.geometry.groups, n = mergeVertices(o.geometry, 1e-5); n.groups = g; o.geometry = n; } tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
+    if (!o.geometry.index && !Object.keys(o.geometry.morphAttributes).length) { const g = o.geometry.groups, n = weld(o.geometry); n.groups = g; o.geometry = n; } tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
   }); drop.forEach((o) => o.removeFromParent()); if (!tris) throw new Error(points ? '這是點雲，沒有面，目前不能顯示' : '檔案裡沒有模型'); return root;
 }
 /** 表情動作的軌道用編號，匯出器只認名稱；找不到對象的軌道會讓匯出中斷，一併拿掉。 */
