@@ -128,11 +128,12 @@ def manifold():
 PR, PB, MF = st.put(pipes(-1), 'Pipe_Red_Single', 'Pipes'), st.put(pipes(1), 'Pipe_Blue_Double', 'Pipes'), st.put(manifold(), 'Manifold_C', 'Pipes', (23, 5.45, 27))
 # ---------- 溫室外殼 ----------
 EV, RG = 6., 10.6; W, Dp = 46, 54; ax = lambda t: (23 - 23.5 * math.cos(t), EV + (RG - EV) * math.sin(t)); NA = 16; AR = [ax(math.pi * i / NA) for i in range(NA + 1)]; ZB = [-.5 + 55 * i / 11 for i in range(12)]
-def rib():
+def rib(gate=False):
+    """拱架；gate=True 的那一榀正好在東側出口中間，東柱改成立在門楣上。"""
     g = G(); o = [(x, y, 0) for x, y in AR]; n = [(23 + (x - 23) * .965, EV - .45 + (y - EV) * .965, 0) for x, y in AR]; g.sweep(o, .06, 'M_Frame', 8, False); g.sweep(n, .04, 'M_Frame', 6, False); [g.sweep([o[i], n[min(i + (1 if i % 2 else 0), NA)]] if False else [o[i], n[i + 1 if i % 2 == 0 and i < NA else i - 1]], .022, 'M_Frame', 5, False) for i in range(1, NA)]
-    for x in (-.5, 46.5): s = 1 if x < 0 else -1; g.box((x, -.1, -.07), (x + s * .16, EV + .05, .07), 'M_Frame', .01)
+    for x in (-.5, 46.5): s = 1 if x < 0 else -1; g.box((x, 4.5 if gate and s < 0 else -.1, -.07), (x + s * .16, EV + .05, .07), 'M_Frame', .01)
     return g
-rb = st.put(rib(), 'Rib_0', 'Roof', (0, 0, ZB[0])); [st.inst(f'Rib_{i}', rb, 'Roof', (0, 0, z)) for i, z in enumerate(ZB) if i]
+rb = st.put(rib(), 'Rib_0', 'Roof', (0, 0, ZB[0])); [st.inst(f'Rib_{i}', rb, 'Roof', (0, 0, z)) for i, z in enumerate(ZB) if i and i != 10]; st.put(rib(True), 'Rib_10', 'Roof', (0, 0, ZB[10]))
 def shell():
     g = G(); P = {(3, 4): 'M_PatchA', (9, 8): 'M_PatchB', (5, 11): 'M_PatchA', (8, 2): 'M_PatchB', (2, 6): 'M_PatchB'}
     for i in range(NA):
@@ -140,7 +141,7 @@ def shell():
         for j in range(11): z0, z1 = ZB[j], ZB[j + 1]; m = P.get((j, i), 'M_Glass'); g.quad([(x0, y0 + .07, z1), (x1, y1 + .07, z1), (x1, y1 + .07, z0), (x0, y0 + .07, z0)], m, m != 'M_Glass')
     for i in range(1, NA): x, y = AR[i]; g.box((x - .03, y - .0, -.5), (x + .03, y + .06, 54.5), 'M_Frame', 0)
     for x, s in ((-.5, 1), (46.5, -1)):
-        g.box((x - .04 * s, .9, -.5), (x + .1 * s, .98, 54.5), 'M_Frame', 0); [g.box((x - .02, y, -.5), (x + .06 * s, y + .06, 54.5), 'M_Frame', 0) for y in ((3.4, 5.925) if s > 0 else (5.925,))]
+        [g.box((x - .04 * s, .9, a), (x + .1 * s, .98, b), 'M_Frame', 0) for a, b in (((-.5, 54.5),) if s > 0 else ((-.5, 44.8), (51.2, 54.5)))]; [g.box((x - (.026 if s > 0 else .02), y, -.5), (x + .06 * s, y + .06, 54.5), 'M_Frame', 0) for y in ((3.4, 5.925) if s > 0 else (5.925,))]
         for j in range(11):
             z0, z1 = ZB[j], ZB[j + 1]
             if s < 0 and z1 > 44.6 and z0 < 51: continue
@@ -169,7 +170,7 @@ def fittings():
         home(g); [g.sweep([(x - .8, 2.15 + d, -.24), (x + .8, 2.15 + d, -.24)], .008, S, 5) for d in (-.5, -.25, 0, .25, .5)]
     for x in (19.5, 26.5): pass
     g.box((19, 1.1, -.5), (27, 3.3, -.3), T, .02); [g.box((19.15 + i * .98, 1.25, -.31), (20.05 + i * .98, 3.15, -.27), 'M_Frost', .01) for i in range(8)]; g.sweep([(18.8, 3.42, -.36), (27.2, 3.42, -.36)], .05, BLUE, 12)
-    [g.box((46.42, 0, z - .14), (46.95, 4.3, z + .14), T, .015) for z in (44.86, 51.14)]; g.box((46.42, 4.1, 44.72), (46.95, 4.55, 51.28), T, .015); g.T = tr(46.5, 0, 0) @ rot('Y', -90); g.text('東側出口', (48, 4.2, .085), .26, 'M_Cream', d=.004); home(g)
+    [g.box((46.435, 0, z - .125), (46.935, 4.2, z + .125), T, .015) for z in (44.86, 51.14)]; g.box((46.42, 4.1, 44.72), (46.95, 4.55, 51.28), T, .015); g.T = tr(46.5, 0, 0) @ rot('Y', -90); g.text('東側出口', (48, 4.2, .085), .26, 'M_Cream', d=.004); home(g)
     return g
 FT = st.put(fittings(), 'Shell_Fittings', 'Walls')
 def overhead():

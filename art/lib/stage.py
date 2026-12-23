@@ -38,6 +38,8 @@ class Stage:
     def export(s, file, roots):
         """把指定根節點與其子孫匯成一個 GLB。"""
         L = [o for r in roots for o in s.tree(r)]
+        from coplanar import separate
+        fix = {o.data.name: separate(o.data) for o in L if o.type == 'MESH' and not o.data.get('sep')}; [bpy.data.meshes[k].__setitem__('sep', 1) for k in fix]; print('同平面分層', {k: v for k, v in fix.items() if v}, flush=True)
         for o in bpy.data.objects: o.select_set(o in L)
         p = os.path.join(s.here, file); bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=False, export_cameras=False, export_lights=False, export_vertex_color='MATERIAL', export_tangents=False, export_extras=True); s.spec['files'][file] = [r.name for r in roots]; print('GLB', file, round(os.path.getsize(p) / 1e6, 2), 'MB', flush=True)
     def finish(s):

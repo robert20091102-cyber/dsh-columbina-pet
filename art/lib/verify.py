@@ -38,19 +38,13 @@ def backs(R, d, eyes, rng, wide):
             if h[1].dot(dr) > 1e-3 and not db[S[h[2]]]: bad.setdefault(str(o), []).append(r3(h[0]))
     R['逐物件背面檢查'] = {'看得到的取樣點': seen, '看到背面': sum(map(len, bad.values())), '來源': {k: [len(x), x[:3]] for k, x in bad.items()}}
     # 同平面同朝向重疊（會閃爍）
-    key = {}; big = np.where(area > (.0004 if wide else .00002))[0]; pl = np.round(np.column_stack([n[big] * 200, (n[big] * A[big]).sum(1) * (1250 if wide else 5000)])).astype(int); zf = {}
-    for i, kk in zip(big, map(tuple, pl)): key.setdefault(kk, []).append(i)
-    for L in key.values():
-        if len(L) < 2: continue
-        L = np.array(L); ax = int(np.abs(n[L[0]]).argmax()); o2 = [a for a in range(3) if a != ax]; P2 = np.stack([A[L], B[L], C[L]], 1)[:, :, o2]; lo, hi = P2.min(1), P2.max(1); ce = P2.mean(1)
-        for i in range(len(L)):
-            for j in np.where((lo < ce[i]).all(1) & (hi > ce[i]).all(1))[0]:
-                if j == i or (n[L[i]][1] < -.9 and A[L[i]][1] < (.01 if F else .003)): continue
-                a, b, q = P2[j]; c = ce[i]; cr = lambda x, y, z: (y[0] - x[0]) * (z[1] - x[1]) - (y[1] - x[1]) * (z[0] - x[0]); s = [cr(a, b, c), cr(b, q, c), cr(q, a, c)]
-                if min(s) > 1e-8 or max(s) < -1e-8:
-                    w3 = (A[L[i]] + B[L[i]] + C[L[i]]) / 3 + n[L[i]] * (.01 if wide else .002)
-                    if ray(w3, n[L[i]], .25 if wide else .03)[0] is None: zf.setdefault(' × '.join(sorted((str(own[L[i]]), str(own[L[j]])))), []).append(r3(w3))
-    R['同平面重疊面'] = {k: [len(x), x[:2]] for k, x in sorted(zf.items(), key=lambda x: -len(x[1]))[:14]}; return ray
+    from coplanar import pairs
+    zf = {}; T_ = np.stack((A, B, C), 1).reshape(-1, 3)
+    for i, j, a_, w in pairs(T_, np.arange(len(T_)).reshape(-1, 3), tol=1.5e-4)[0]:
+        if n[i][1] < -.9 and w[1] < (.01 if F else .003): continue
+        w3 = w + n[i] * (.01 if wide else .002)
+        if ray(w3, n[i], .25 if wide else .03)[0] is None: zf.setdefault(' × '.join(sorted((str(own[i]), str(own[j])))), []).append([round(a_ * 1e4, 1)] + r3(w3))
+    R['同平面重疊面'] = {k: {'處': len(x), '面積 cm²': round(sum(q[0] for q in x), 1), '例': [q[1:] for q in sorted(x, reverse=True)[:3]]} for k, x in sorted(zf.items(), key=lambda x: -sum(q[0] for q in x[1]))[:14]}; return ray
 def inrect(p, r, e=.002): return (p[:, 0] >= r[0] - e) & (p[:, 0] <= r[0] + r[2] + e) & (p[:, 2] >= r[1] - e) & (p[:, 2] <= r[1] + r[3] + e)
 def field(f):
     load(f); R = OUT[f] = {}; d = common(R, f); v, t, own, al, db, A, B, C, n, area = d; W, D = F['size']; rng = np.random.default_rng(0); R['根節點位置'] = g3(bpy.data.objects[SP['id'] + '_root'].matrix_world.translation)
