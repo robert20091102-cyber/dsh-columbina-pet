@@ -31,7 +31,7 @@ class Stage:
     def join(s, name, items, parent=None, loc=(0, 0, 0), angle=38): return join(name, items, s.col, s.par(parent), loc, angle)
     def empty(s, name, parent=None, loc=(0, 0, 0), rx=0, ry=0, rz=0):
         o = place(name, None, s.col, s.par(parent), loc); o.empty_display_size = .12; C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))); o.rotation_euler = (C @ (rot('Y', ry) @ rot('X', rx) @ rot('Z', rz)).to_3x3() @ C.inverted()).to_euler(); return o
-    def atlas(s, name, objs, size=None, spp=None, **k): atlas(name, objs, size or (1024 if FAST else 2048), s.tex, spp or (2 if FAST else 6), **k)
+    def atlas(s, name, objs, size=None, spp=None, big=1, **k): atlas(name, objs, size or (1024 if FAST else 2048 * big), s.tex, spp or (2 if FAST else 2 if big > 1 else 6), **k)
     def img(s, name): return os.path.join(s.tex, name)
     def drop(s, *objs): [bpy.data.objects.remove(o) for o in objs]
     def tree(s, o): return [o] + [q for c in o.children for q in s.tree(c)]

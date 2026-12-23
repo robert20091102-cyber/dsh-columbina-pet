@@ -249,14 +249,14 @@ def _unwrap(objs, size, sel):
         keep = wd * a > 3.
     k = a; sw = []; need = {}
     for q in info: q['small'] = q['isl'] & ~(q['wid'] * k > 3.); [need.setdefault(q['o'].data.materials[i], None) for i in np.unique(q['mat'][q['small']])]
-    d = 18 / k
-    for i, m in enumerate(need):   # 每種材質三塊直立色塊，烘出來的花紋才有變化
-        vs = [(700 + i * 40 + j * 9 + a_ * d, 700 + j * 3, 700 + b_ * d) for j in range(3) for a_, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))]; me = bpy.data.meshes.new(f'_sw{i}'); me.from_pydata(vs, [], [(4 * j, 4 * j + 1, 4 * j + 2, 4 * j + 3) for j in range(3)]); me.materials.append(m); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([(a_ * d, b_ * d + j * 2 * d) for j in range(3) for a_, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))], np.float32).ravel()); o = bpy.data.objects.new(f'_sw{i}', me); bpy.context.scene.collection.objects.link(o); select(o, np.ones(3, bool)); sw.append(o); need[m] = o
+    d = 18 / k; nm = list(need)   # 每種材質三塊直立色塊，烘出來的花紋才有變化；全部放同一個物件，少烘幾趟
+    if nm:
+        q4 = ((0, 0), (1, 0), (1, 1), (0, 1)); vs = [(700 + i * 40 + j * 9 + a_ * d, 700 + j * 3, 700 + b_ * d) for i in range(len(nm)) for j in range(3) for a_, b_ in q4]; n4 = len(nm) * 3; me = bpy.data.meshes.new('_sw'); me.from_pydata(vs, [], [tuple(range(4 * j, 4 * j + 4)) for j in range(n4)]); [me.materials.append(m) for m in nm]; me.polygons.foreach_set('material_index', np.repeat(np.arange(len(nm)), 3).astype(np.int32)); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([(a_ * d + i * 2 * d, b_ * d + j * 2 * d) for i in range(len(nm)) for j in range(3) for a_, b_ in q4], np.float32).ravel()); o = bpy.data.objects.new('_sw', me); bpy.context.scene.collection.objects.link(o); select(o, np.ones(n4, bool)); sw.append(o)
     put = lambda o, u: o.data.uv_layers['UVMap'].data.foreach_set('uv', u.astype(np.float32).ravel())
     for q in info: put(q['o'], np.where(q['isl'][q['li']][:, None], q['un'], q['u0'])); select(q['o'], (q['isl'] & ~q['small'])[q['ids']])
     sel(objs + sw); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', margin_method='FRACTION', margin=3 / size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT'); fin = []
     box = {}
-    for m, o in need.items(): u = np.empty(24, np.float32); o.data.uv_layers['UVMap'].data.foreach_get('uv', u); u = u.reshape(3, 4, 2); box[m] = (u.mean(1), (u.max(1) - u.min(1)).min())
+    if nm: u = np.empty(24 * len(nm), np.float32); sw[0].data.uv_layers['UVMap'].data.foreach_get('uv', u); u = u.reshape(len(nm), 3, 4, 2); box = {m: (u[i].mean(1), (u[i].max(1) - u[i].min(1)).min()) for i, m in enumerate(nm)}
     for q in info:
         o = q['o']; me = o.data; u = np.empty(len(me.loops) * 2, np.float32); me.uv_layers['UVMap'].data.foreach_get('uv', u); u = u.reshape(-1, 2).astype(float); sm = q['small'][q['li']]; f = u.copy(); rows = np.nonzero(sm)[0]
         if len(rows): C_ = np.array([box[me.materials[i]][0] if me.materials[i] in box else np.zeros((3, 2)) for i in range(len(me.materials))]); R_ = np.array([box[me.materials[i]][1] if me.materials[i] in box else 0. for i in range(len(me.materials))]); g = q['li'][rows]; mt = q['mat'][g]; s_ = np.minimum(k / size, .6 * R_[mt] / np.maximum(q['ext'][g].max(1), 1e-9)); f[rows] = C_[mt, g % 3] + q['un'][rows] * s_[:, None]
@@ -278,7 +278,8 @@ def atlas(name, objs, size, out, spp=12, vcol=False, double=False):
     for ps, sp_ in (('base', 'sRGB'), ('orm', 'Non-Color'), ('normal', 'Non-Color')):
         p = os.path.join(out, f'{name}_{ps}.jpg')
         if os.environ.get('REUSE') and os.path.exists(p): q = bpy.data.images.load(p); q.colorspace_settings.name = sp_; q.pack(); q.name = f'T_{name}_{ps}'; res[ps] = q; continue
-        im = bpy.data.images.new(f'{name}_{ps}', size, size); im.colorspace_settings.name = sp_
+        sz = size // 2 if ps == 'normal' and size > 2048 else size; im = bpy.data.images.new(f'{name}_{ps}', sz, sz);   # 大圖集的法線減半：凹凸節點要多算三倍
+        im.colorspace_settings.name = sp_
         if ps == 'normal': im.generated_color = (.5, .5, 1, 1)
         for m in mats:
             nt = m.node_tree; t = nt.nodes.get('TGT') or nt.nodes.new('ShaderNodeTexImage'); t.name = 'TGT'; t.image = im; nt.nodes.active = t; o = nt.nodes['OUT']; em = nt.nodes['EM']; a, b, q = m['src'].split('|')
@@ -286,11 +287,12 @@ def atlas(name, objs, size, out, spp=12, vcol=False, double=False):
             else: nt.links.new(next(s for s in nt.nodes[a].outputs if s.identifier == b) if ps == 'base' else nt.nodes[q].outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o.inputs[0])
         sc.cycles.samples = max(2, spp // 2) if ps == 'normal' else spp
         for i, o in enumerate(baked): sel([o]); bpy.ops.object.bake(type='NORMAL' if ps == 'normal' else 'EMIT', use_clear=i == 0 and ps != 'normal', margin=0)
-        px = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(size, size, 4); raw[ps] = px; im_[ps] = im
+        px = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(sz, sz, 4); raw[ps] = px; im_[ps] = im
     if raw:   # 全部物件烘完再一起外擴，不會互相蓋掉；遮罩用粗糙度（一定大於 0）
-        mask = raw['orm'][..., 1] > .004; near_ = ndimage.distance_transform_edt(~mask, return_distances=False, return_indices=True)
+        mask = raw['orm'][..., 1] > .004; near = {}
+        for h in {len(q) for q in raw.values()}: k = size // h; near[h] = ndimage.distance_transform_edt(~mask.reshape(h, k, h, k).all((1, 3)), return_distances=False, return_indices=True)
     for ps, im in im_.items():
-        sp_ = 'sRGB' if ps == 'base' else 'Non-Color'; p = os.path.join(out, f'{name}_{ps}.jpg'); px = raw[ps][near_[0], near_[1]]; px[..., 3] = 1; im.pixels.foreach_set(px.astype(np.float32).ravel()); im.update()
+        sp_ = 'sRGB' if ps == 'base' else 'Non-Color'; p = os.path.join(out, f'{name}_{ps}.jpg'); near_ = near[len(raw[ps])]; px = raw[ps][near_[0], near_[1]]; px[..., 3] = 1; im.pixels.foreach_set(px.astype(np.float32).ravel()); im.update()
         im.filepath_raw = p; im.file_format = 'JPEG'; im.save(quality=94 if ps == 'normal' else 90)
         q = bpy.data.images.load(p); q.colorspace_settings.name = sp_; q.pack(); q.name = f'T_{name}_{ps}'; res[ps] = q
         for m in mats: m.node_tree.nodes['TGT'].image = None
