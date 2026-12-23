@@ -45,7 +45,7 @@ def A(s):
         s.p('bas', b, f'{r}/1.6 r/2.4 {r}/1.2*.75', 0, .62, atk=.02, rel=.12, vib=None)
     s.pat('kick', (8, 16), 'x...............|........o.......', 'Eb2', .5), s.pat('slag', (4, 16), '......,...o.....', 'C7', .45, pans=(-.5, .5))
     s.p('bcl', 6, 'Bb3/1.5 Ab3/.5 Gb3/2.5', 1, .52, atk=.12, rel=.5), s.p('bcl', 14, 'Gb3/1.5 F3/.5 Eb3/2.5', 1, .52, atk=.12, rel=.5)
-    s.pad('st', 8, [(8, 'Eb3 Gb3'), (8, 'Eb3 Ab3'), (8, 'Eb3 Cb4'), (7, 'D3 F3')], .3, .5, atk=1.5, rel=1)
+    s.pad('st', 8, [(8, 'Eb3 Gb3'), (8, 'Eb3 Ab3'), (8, 'Eb3 Cb4'), (7, 'Eb3 Gb3')], .3, .5, atk=1.5, rel=1)
 
 
 ROOT = ['Eb2', 'Eb2', 'Cb2', 'Cb2', 'Ab1', 'Ab1', 'Bb1', 'Bb1']
@@ -74,7 +74,7 @@ def B(s):
     s.pat('chain', 16, 'x.....o...o.....|..o.....x.....o.', ['Bb4', 'Eb5', 'Gb4', 'Db5'], .55, .4, pans=(-.55, .4, .6, -.3))
     s.pat('kick', (8, 16), 'X.........x.....|x.....o...x.....', {8: 'Ab1', 12: 'Bb1'}, .78)
     s.pad('st', 0, CHB, .5, .7, atk=.6, rel=.7)
-    s.seq('cop', 0, 'Bb4/1.5 Ab4/.5 Gb4/2 F4/1 Gb4/2', vel=.6), s.seq('cop', 4, 'Eb5/1.5 Db5/.5 Cb5/2 Bb4/1 Ab4/2', vel=.6)
+    s.seq('cop', 0, 'Bb4/1.5 Ab4/.5 Gb4/2 Eb4/1 Gb4/2', vel=.6), s.seq('cop', 4, 'Eb5/1.5 Db5/.5 Cb5/2 Bb4/1 Ab4/2', vel=.6)
     s.seq('cop', 8, 'Eb4/1.5 Cb4/.5 Ab3/2 Bb3/1 Cb4/2', vel=.66), s.seq('cop', 12, 'Db4/1.5 Bb3/.5 F3/2 Ab3/1 Bb3/2', vel=.66)
     s.p('bcl', 6, 'Cb4/1 Bb3/.5 Ab3/2.5', 1, .54, atk=.1, rel=.4), s.p('bcl', 14, 'Ab3/1 Gb3/.5 F3/2.5', 1, .54, atk=.1, rel=.4)
 

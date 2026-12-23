@@ -12,7 +12,7 @@ SPACE = dict(rt=2.2, bright=.45, pre=20, early=((21, .2), (43, .15), (71, .1)), 
 SPACE_B2 = dict(rt=3.0, bright=.35, pre=45, early=((62, .16), (133, .11)))
 CH = dict(
     air=Ch('field', 'bow', -37, rev=.3, gm=None),
-    shift=Ch('field', 'bow', -27.5, pan=.1, rev=.7, far=.3, gm=42, body='cello', fc=1000, noise=.06, players=3, spread=.5),
+    shift=Ch('field', 'bow', -32, pan=.1, rev=.7, far=.3, gm=42, body='cello', fc=1000, noise=.06, players=3, spread=.5),
     bas=Ch('low', 'bass', -22, rev=.03, gm=38, fc=480, sub=.6, eq=(('lp', 1500, 1),)),
     cb=Ch('low', 'bow', -25, rev=.15, gm=43, body='bass', fc=850, noise=.06),
     clk=Ch('tick', 'modal', -31, pan=-.25, rev=.2, drum=76, mode='wood', t60=.10, click=.15, clickf=2400),
@@ -31,7 +31,7 @@ CH = dict(
 
 def bells(s, bars, v=.6, every=4):
     for b in range(0, bars, every):
-        s.p('shift', b + every - 2, 'G2/1.5 C3/4', 0, v, atk=.06, rel=1., swell=.1, vib=(8, 4, 1)), s.p('shift', b + every - 2, 'D3/1.5 G3/4', 0, v * .5, atk=.06, rel=1., swell=.1, vib=(8, 4, 1))
+        s.p('shift', b + every - 2, 'G2/1.5 C3/4', 0, v, atk=.06, rel=1., swell=.1, vib=(8, 4, 1)), s.p('shift', b + every - 2, 'r/1.5 Eb3/4', 0, v * .5, atk=.06, rel=1., swell=.1, vib=(8, 4, 1))
 
 
 def base(s, bars, v=.5):
@@ -46,7 +46,7 @@ def A(s):
     for b, r in zip(range(0, 16, 2), ('C2', 'C2', 'C2', 'C2', 'Ab1', 'Ab1', 'F1', 'G1')):
         s.p('bas', b, f'{r}/1.4 r/1.1 {r}/.4*.6 r/1.1 {r}/1*.7 r/2 {r}/.9*.6', 0, .68, atk=.012, rel=.07, vib=None)
     s.pat('kick', (4, 16), 'x.........o.....', 'C2', .55), s.pat('tomL', (8, 16), '............o...', 'G2', .5), s.pat('tomR', (8, 16), '..............o.', 'C3', .45)
-    s.pad('st', 4, [(16, 'Eb3 G3'), (8, 'Eb3 Ab3'), (8, 'Eb3 C4'), (8, 'F3 Ab3'), (7.5, 'D3 G3')], .35, .5, atk=1.3, rel=1)
+    s.pad('st', 4, [(16, 'Eb3 G3'), (8, 'Eb3 Ab3'), (8, 'Eb3 C4'), (8, 'F3 Ab3'), (7.5, 'Eb3 G3')], .35, .5, atk=1.3, rel=1)
     s.p('hn', 1, 'C4/2 D4/.5 Eb4/2', 0, .5, atk=.12, rel=.5), s.p('hn', 5, 'G4/2 F4/.5 Eb4/2', 0, .5, atk=.12, rel=.5), s.p('hn', 9, 'Ab4/2 G4/.5 Eb4/2', 0, .5, atk=.12, rel=.5), s.p('hn', 13, 'F4/2 Eb4/.5 D4/2', 0, .5, atk=.12, rel=.5)
 
 
@@ -61,7 +61,7 @@ def low_B(s):
         s.p('cb', i * 2, f'{r}/7.5', 0, .5, atk=.4, rel=.5, vib=None)
 
 
-CHB = [(8, 'Eb3 G3 C4'), (8, 'Eb3 G3 D4'), (8, 'Eb3 Ab3 C4'), (8, 'F3 Bb3 D4'), (8, 'F3 Ab3 C4'), (8, 'Eb3 Ab3 C4'), (8, 'D3 G3 C4'), (7.5, 'D3 G3 B3')]
+CHB = [(8, 'Eb3 G3 C4'), (8, 'Eb3 G3 D4'), (8, 'Eb3 Ab3 C4'), (8, 'F3 Bb3 D4'), (8, 'F3 Ab3 C4'), (8, 'Eb3 Ab3 C4'), (8, 'D3 G3 C4'), (7.5, 'Eb3 G3 C4')]
 
 
 def B(s):
@@ -111,7 +111,7 @@ def C(s):
         for t, q in ((0, r), (.75, r), (1.5, r), (2, r), (3, f), (3.5, r), (4, r), (4.75, r), (5.5, r), (6, r), (7, f)):
             s.p('bas', i * 2, f'{q}/{.4 if t % 2 == 0 else .22}', t, .88 if t % 2 == 0 else .58, atk=.007, rel=.04, vib=None)
         s.p('cb', i * 2, f'{r}/3.8 {r}/3.5', 0, .62, atk=.12, rel=.3, vib=None, leg=.4)
-    ch = ['Eb3 G3 C4', 'Eb3 G3 D4', 'Eb3 Ab3 C4', 'F3 G3 D4', 'F3 Ab3 C4', 'Eb3 Ab3 C4', 'F3 Bb3 D4', 'F3 G3 B3']
+    ch = ['Eb3 G3 C4', 'Eb3 G3 D4', 'Eb3 Ab3 C4', 'F3 G3 C4', 'F3 Ab3 C4', 'Eb3 Ab3 C4', 'F3 Bb3 D4', 'F3 G3 B3']
     s.pad('st', 0, [(8 if i < 7 else 7.5, c) for i, c in enumerate(ch)], .55, .75, atk=.2, rel=.35)
     for i, c in enumerate(ch):
         n = c.split()

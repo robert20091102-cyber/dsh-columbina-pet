@@ -3,7 +3,7 @@
 那個六度（D–B）整張圖都不在旋律裡出現：前景旋律沒有任何六度跳進，B♮ 只在內聲當經過音。"""
 from engine.score import Ch
 ID, DIR, TITLE, PLACE, LANDMARK = 'C08', 'C08_Raven', 'Raven', '第五簽字人・風切驗車場', '橫跨多條車道的白色驗車尺架'
-BPM, KEY, LUFS = 132, 'D 多利亞', -19
+BPM, KEY, LUFS = 132, 'D 多利亞', -19.5
 AREAS = dict(A='空車追道', B='交疊匝橋', B2='檢車地槽', C='空載磅房', D='驗車場前')
 LEAK = '只露 B08 左臂的重音排列 3+3+4+3+3（C 段第 8、16 小節，記錄筆敲在單一音高上），不露六度'
 THEME = '未使用共用記憶點'
@@ -39,7 +39,7 @@ def base(s, bars, v=.5, gale=.5):
     s.pat('lane', bars, 'x.o.x.o.x.o.x.o,', ['A5', 'D5', 'E5', 'D5'], v, pans=(0, .3, -.3))
     s.pat('tire', bars, 'X...o...x...o...', 'D2', v)
     if gale:
-        s.p('gale', 0, 'A3/20 ~G3/12 ~E3/12 ~A3/19', 0, gale, atk=2, rel=1.5, vib=None, swell=0)
+        s.p('gale', 0, 'A3/20 ~G3/12 ~D3/12 ~A3/19', 0, gale, atk=2, rel=1.5, vib=None, swell=0)
 
 
 def A(s):
@@ -79,8 +79,8 @@ def B(s):
             s.n('rR', b, i * 1., c if i % 2 else a, .3, .7 if i % 4 == 0 else .48)
         s.n('rL', b, 7.5, c, .3, .75), s.n('rR', b, 7.5, a, .3, .75)
     s.pat('kick', 16, 'X.....o.x.......|X.....o...x...o.', R4, .75)
-    s.pad('st', 0, CHB, .5, .75, atk=.4, rel=.5)
-    s.p('horn', 2, 'A4/1.5 G4/.5 F4/2 E4/3', 0, .56, atk=.08, rel=.4), s.p('horn', 6, 'G4/1.5 F4/.5 E4/2 D4/3', 0, .56, atk=.08, rel=.4)
+    s.pad('st', 0, CHB, .34, .6, atk=.4, rel=.5)
+    s.p('horn', 2, 'A4/1.5 B4/.5 G4/2 E4/3', 0, .56, atk=.08, rel=.4), s.p('horn', 6, 'G4/1.5 F4/.5 E4/2 D4/3', 0, .56, atk=.08, rel=.4)
     s.p('wire', 10, 'D5/1.5 E5/.5 F5/2 ~D5/3', 0, .5, atk=.15, rel=.6), s.p('horn', 14, 'E4/1.5 F4/.5 G4/2 A4/3', 0, .56, atk=.08, rel=.4)
     s.arp('epx', 0, ['D4 F4 A4', 'D4 E4 A4', 'C4 E4 G4', 'C4 D4 G4', 'C4 F4 A4', 'D4 G4 B4', 'C4 E4 A4', 'D4 E4 A4'], '....a..b......c.|..b.......a.....', .5, .6, per=2)
 
