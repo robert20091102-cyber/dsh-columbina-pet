@@ -1,0 +1,4136 @@
+[
+{
+"f": "cello_sus_057_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 57,
+"lay": 1,
+"rr": 1,
+"rms": 0.27803698465833554,
+"cents": 1.5,
+"noise": -108.47272303944813,
+"src": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+"on": 1422,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_047_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 47,
+"lay": 1,
+"rr": 1,
+"rms": 0.305119362506795,
+"cents": 3.0,
+"noise": -83.67321084993817,
+"src": "Strings/Cello Section/susvib/susvib_B1_v1_1.wav",
+"on": 3696,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_047_v3_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 47,
+"lay": 3,
+"rr": 1,
+"rms": 0.25173279477607113,
+"cents": 4.0,
+"noise": -42.90822037978769,
+"src": "Strings/Cello Section/susvib/susvib_B1_v3_1.wav",
+"on": 2,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_036_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 36,
+"lay": 1,
+"rr": 1,
+"rms": 0.1373140359492802,
+"cents": 1.5,
+"noise": -102.52834444385827,
+"src": "Strings/Cello Section/susvib/susvib_C1_v1_1.wav",
+"on": 4381,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_036_v3_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 36,
+"lay": 3,
+"rr": 1,
+"rms": 0.1903170015933113,
+"cents": 4.5,
+"noise": -54.18164820446528,
+"src": "Strings/Cello Section/susvib/susvib_C1_v3_1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_060_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 60,
+"lay": 1,
+"rr": 1,
+"rms": 0.20060179374882792,
+"cents": 0.5,
+"noise": -105.85244635931505,
+"src": "Strings/Cello Section/susvib/susvib_C3_v1_1.wav",
+"on": 1489,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_050_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 50,
+"lay": 1,
+"rr": 1,
+"rms": 0.1711588286807811,
+"cents": 6.5,
+"noise": -104.60101653424779,
+"src": "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+"on": 1754,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_040_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 40,
+"lay": 1,
+"rr": 1,
+"rms": 0.16605068885836102,
+"cents": 0.0,
+"noise": -104.07081479395731,
+"src": "Strings/Cello Section/susvib/susvib_E1_v1_1.wav",
+"on": 1228,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_040_v1_r2.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 40,
+"lay": 1,
+"rr": 2,
+"rms": 0.11435227828516624,
+"cents": 7.5,
+"noise": -100.75528438032856,
+"src": "Strings/Cello Section/susvib/susvib_E1_v1_2.wav",
+"on": 417,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_040_v3_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 40,
+"lay": 3,
+"rr": 1,
+"rms": 0.17646810853624892,
+"cents": -10.0,
+"noise": -45.01894790260252,
+"src": "Strings/Cello Section/susvib/susvib_E1_v3_1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_053_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 53,
+"lay": 1,
+"rr": 1,
+"rms": 0.19617689203875274,
+"cents": 3.5,
+"noise": -104.32640793903134,
+"src": "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+"on": 1111,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_043_v1_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 43,
+"lay": 1,
+"rr": 1,
+"rms": 0.25862708382461197,
+"cents": -3.5,
+"noise": -108.09899399028569,
+"src": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+"on": 5419,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_sus_043_v3_r1.flac",
+"inst": "cello",
+"art": "sus",
+"midi": 43,
+"lay": 3,
+"rr": 1,
+"rms": 0.26027420763071185,
+"cents": -1.0,
+"noise": -43.57951449223113,
+"src": "Strings/Cello Section/susvib/susvib_G1_v3_1.wav",
+"on": 57,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "cello_spic_057_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 57,
+"lay": 2,
+"rr": 1,
+"rms": 0.20595310561948513,
+"cents": 6.5,
+"noise": -66.98948930983344,
+"src": "Strings/Cello Section/spic/spic_A2_v2_RR1.wav",
+"on": 1507,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_057_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 57,
+"lay": 2,
+"rr": 2,
+"rms": 0.2692730904972936,
+"cents": 6.0,
+"noise": -72.68939656876648,
+"src": "Strings/Cello Section/spic/spic_A2_v2_RR2.wav",
+"on": 427,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_047_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 47,
+"lay": 1,
+"rr": 1,
+"rms": 0.22163023096859097,
+"cents": -13.5,
+"noise": -84.64005454844329,
+"src": "Strings/Cello Section/spic/spic_B1_v1_RR1.wav",
+"on": 335,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_047_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 47,
+"lay": 1,
+"rr": 2,
+"rms": 0.24213862192193325,
+"cents": -3.5,
+"noise": -86.43913588606603,
+"src": "Strings/Cello Section/spic/spic_B1_v1_RR2.wav",
+"on": 581,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_047_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 47,
+"lay": 2,
+"rr": 1,
+"rms": 0.20046659968790076,
+"cents": 2.5,
+"noise": -88.67641025140686,
+"src": "Strings/Cello Section/spic/spic_B1_v2_RR1.wav",
+"on": 494,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_047_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 47,
+"lay": 2,
+"rr": 2,
+"rms": 0.23256113723128988,
+"cents": -3.5,
+"noise": -89.46955941586933,
+"src": "Strings/Cello Section/spic/spic_B1_v2_RR2.wav",
+"on": 403,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_036_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 36,
+"lay": 1,
+"rr": 1,
+"rms": 0.2623353349294563,
+"cents": -16.0,
+"noise": -71.84445067061964,
+"src": "Strings/Cello Section/spic/spic_C1_v1_RR1.wav",
+"on": 396,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_036_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 36,
+"lay": 1,
+"rr": 2,
+"rms": 0.18355382915677793,
+"cents": 7.5,
+"noise": -77.89488311318784,
+"src": "Strings/Cello Section/spic/spic_C1_v1_RR2.wav",
+"on": 365,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_036_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 36,
+"lay": 2,
+"rr": 1,
+"rms": 0.2650449635083754,
+"cents": -9.5,
+"noise": -71.85695054781388,
+"src": "Strings/Cello Section/spic/spic_C1_v2_RR1.wav",
+"on": 481,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_036_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 36,
+"lay": 2,
+"rr": 2,
+"rms": 0.22220743432770235,
+"cents": -7.0,
+"noise": -71.68599784939579,
+"src": "Strings/Cello Section/spic/spic_C1_v2_RR2.wav",
+"on": 560,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_050_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 50,
+"lay": 1,
+"rr": 1,
+"rms": 0.22193831691337002,
+"cents": -1.5,
+"noise": -106.72961384730677,
+"src": "Strings/Cello Section/spic/spic_D2_v1_RR1.wav",
+"on": 367,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_050_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 50,
+"lay": 1,
+"rr": 2,
+"rms": 0.18866933529723684,
+"cents": -14.5,
+"noise": -105.45485686647787,
+"src": "Strings/Cello Section/spic/spic_D2_v1_RR2.wav",
+"on": 571,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_050_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 50,
+"lay": 2,
+"rr": 1,
+"rms": 0.19323172521710977,
+"cents": -2.5,
+"noise": -63.89022605317394,
+"src": "Strings/Cello Section/spic/spic_D2_v2_RR1.wav",
+"on": 380,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_050_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 50,
+"lay": 2,
+"rr": 2,
+"rms": 0.17415174099411418,
+"cents": -1.0,
+"noise": -65.27629385298982,
+"src": "Strings/Cello Section/spic/spic_D2_v2_RR2.wav",
+"on": 725,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_040_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 40,
+"lay": 1,
+"rr": 1,
+"rms": 0.15954502291439396,
+"cents": -5.0,
+"noise": -102.93882184264346,
+"src": "Strings/Cello Section/spic/spic_E1_v1_RR1.wav",
+"on": 476,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_040_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 40,
+"lay": 1,
+"rr": 2,
+"rms": 0.13639037059438325,
+"cents": 1.0,
+"noise": -102.56882039482045,
+"src": "Strings/Cello Section/spic/spic_E1_v1_RR2.wav",
+"on": 121,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_040_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 40,
+"lay": 2,
+"rr": 1,
+"rms": 0.16126342621894924,
+"cents": -13.0,
+"noise": -89.91396793540189,
+"src": "Strings/Cello Section/spic/spic_E1_v2_RR1.wav",
+"on": 419,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_040_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 40,
+"lay": 2,
+"rr": 2,
+"rms": 0.16595293947514997,
+"cents": 9.5,
+"noise": -93.9326591377633,
+"src": "Strings/Cello Section/spic/spic_E1_v2_RR2.wav",
+"on": 706,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_053_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 53,
+"lay": 1,
+"rr": 1,
+"rms": 0.1688611890817749,
+"cents": -0.5,
+"noise": -103.87375694264263,
+"src": "Strings/Cello Section/spic/spic_F2_v1_RR1.wav",
+"on": 383,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_053_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 53,
+"lay": 1,
+"rr": 2,
+"rms": 0.1327830688426428,
+"cents": 15.0,
+"noise": -102.13248552165874,
+"src": "Strings/Cello Section/spic/spic_F2_v1_RR2.wav",
+"on": 565,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_053_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 53,
+"lay": 2,
+"rr": 1,
+"rms": 0.1727347535164345,
+"cents": -16.0,
+"noise": -104.7439241128542,
+"src": "Strings/Cello Section/spic/spic_F2_v2_RR1.wav",
+"on": 517,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_053_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 53,
+"lay": 2,
+"rr": 2,
+"rms": 0.1417307482738388,
+"cents": -7.5,
+"noise": -97.58545319318577,
+"src": "Strings/Cello Section/spic/spic_F2_v2_RR2.wav",
+"on": 205,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_043_v1_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 43,
+"lay": 1,
+"rr": 1,
+"rms": 0.2361723967028119,
+"cents": -8.5,
+"noise": -83.82534420560675,
+"src": "Strings/Cello Section/spic/spic_G1_v1_RR1.wav",
+"on": 420,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_043_v1_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 43,
+"lay": 1,
+"rr": 2,
+"rms": 0.24914417076266962,
+"cents": -2.5,
+"noise": -93.27167269968994,
+"src": "Strings/Cello Section/spic/spic_G1_v1_RR2.wav",
+"on": 715,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_043_v2_r1.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 43,
+"lay": 2,
+"rr": 1,
+"rms": 0.19972225032014757,
+"cents": -4.0,
+"noise": -66.50626613739199,
+"src": "Strings/Cello Section/spic/spic_G1_v2_RR1.wav",
+"on": 450,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_spic_043_v2_r2.flac",
+"inst": "cello",
+"art": "spic",
+"midi": 43,
+"lay": 2,
+"rr": 2,
+"rms": 0.19796237199234726,
+"cents": -0.5,
+"noise": -65.03766905572368,
+"src": "Strings/Cello Section/spic/spic_G1_v2_RR2.wav",
+"on": 121,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_057_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 57,
+"lay": 1,
+"rr": 1,
+"rms": 0.2818220601409414,
+"cents": -1.5,
+"noise": -88.1682277478521,
+"src": "Strings/Cello Section/pizzT/pizzT_A2_v1_RR1.wav",
+"on": 147,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_057_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 57,
+"lay": 1,
+"rr": 2,
+"rms": 0.30293907983581847,
+"cents": 1.0,
+"noise": -88.50660075803874,
+"src": "Strings/Cello Section/pizzT/pizzT_A2_v1_RR2.wav",
+"on": 114,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_047_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 47,
+"lay": 1,
+"rr": 1,
+"rms": 0.26509743662319135,
+"cents": -11.0,
+"noise": -88.47525431824931,
+"src": "Strings/Cello Section/pizzT/pizzT_B1_v1_RR1.wav",
+"on": 50,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_047_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 47,
+"lay": 1,
+"rr": 2,
+"rms": 0.30385112930076574,
+"cents": 3.0,
+"noise": -85.00896461011675,
+"src": "Strings/Cello Section/pizzT/pizzT_B1_v1_RR2.wav",
+"on": 500,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_047_v2_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 47,
+"lay": 2,
+"rr": 1,
+"rms": 0.23395414153857222,
+"cents": -5.0,
+"noise": -93.43027916168033,
+"src": "Strings/Cello Section/pizzT/pizzT_B1_v2_RR1.wav",
+"on": 252,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_047_v2_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 47,
+"lay": 2,
+"rr": 2,
+"rms": 0.24176392664709903,
+"cents": 3.5,
+"noise": -91.00047103457507,
+"src": "Strings/Cello Section/pizzT/pizzT_B1_v2_RR2.wav",
+"on": 210,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_036_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 36,
+"lay": 1,
+"rr": 1,
+"rms": 0.22345507529785547,
+"cents": 1.5,
+"noise": -85.00009814209676,
+"src": "Strings/Cello Section/pizzT/pizzT_C1_v1_RR1.wav",
+"on": 310,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_036_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 36,
+"lay": 1,
+"rr": 2,
+"rms": 0.22477633326520033,
+"cents": 3.0,
+"noise": -84.33397516536324,
+"src": "Strings/Cello Section/pizzT/pizzT_C1_v1_RR2.wav",
+"on": 351,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_036_v2_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 36,
+"lay": 2,
+"rr": 1,
+"rms": 0.26194469836040196,
+"cents": -13.0,
+"noise": -81.67642748429067,
+"src": "Strings/Cello Section/pizzT/pizzT_C1_v2_RR1.wav",
+"on": 178,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_036_v2_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 36,
+"lay": 2,
+"rr": 2,
+"rms": 0.17039261564163266,
+"cents": -3.0,
+"noise": -87.96829890364607,
+"src": "Strings/Cello Section/pizzT/pizzT_C1_v2_RR2.wav",
+"on": 265,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_050_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 50,
+"lay": 1,
+"rr": 1,
+"rms": 0.20955994687668145,
+"cents": -1.5,
+"noise": -75.05167419264582,
+"src": "Strings/Cello Section/pizzT/pizzT_D2_v1_RR1.wav",
+"on": 286,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_050_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 50,
+"lay": 1,
+"rr": 2,
+"rms": 0.22905215495517986,
+"cents": 1.5,
+"noise": -82.76088460436235,
+"src": "Strings/Cello Section/pizzT/pizzT_D2_v1_RR2.wav",
+"on": 340,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_050_v2_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 50,
+"lay": 2,
+"rr": 1,
+"rms": 0.1852603717564674,
+"cents": 1.5,
+"noise": -82.97021833016461,
+"src": "Strings/Cello Section/pizzT/pizzT_D2_v2_RR1.wav",
+"on": 248,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_050_v2_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 50,
+"lay": 2,
+"rr": 2,
+"rms": 0.15970620592057033,
+"cents": 3.5,
+"noise": -86.77259247348252,
+"src": "Strings/Cello Section/pizzT/pizzT_D2_v2_RR2.wav",
+"on": 273,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_040_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 40,
+"lay": 1,
+"rr": 1,
+"rms": 0.2045886812873386,
+"cents": -3.0,
+"noise": -82.05439999383381,
+"src": "Strings/Cello Section/pizzT/pizzT_E1_v1_RR1.wav",
+"on": 516,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_040_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 40,
+"lay": 1,
+"rr": 2,
+"rms": 0.2927144143831245,
+"cents": -2.5,
+"noise": -108.28355369128195,
+"src": "Strings/Cello Section/pizzT/pizzT_E1_v1_RR2.wav",
+"on": 560,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_040_v2_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 40,
+"lay": 2,
+"rr": 1,
+"rms": 0.2068884376223176,
+"cents": -10.5,
+"noise": -86.25903333469626,
+"src": "Strings/Cello Section/pizzT/pizzT_E1_v2_RR1.wav",
+"on": 410,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_040_v2_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 40,
+"lay": 2,
+"rr": 2,
+"rms": 0.21475151886199492,
+"cents": -4.0,
+"noise": -79.0747202825014,
+"src": "Strings/Cello Section/pizzT/pizzT_E1_v2_RR2.wav",
+"on": 60,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_053_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 53,
+"lay": 1,
+"rr": 1,
+"rms": 0.2585541841517568,
+"cents": 3.5,
+"noise": -107.82387846484859,
+"src": "Strings/Cello Section/pizzT/pizzT_F2_v1_RR1.wav",
+"on": 270,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_053_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 53,
+"lay": 1,
+"rr": 2,
+"rms": 0.16096362664745584,
+"cents": 11.0,
+"noise": -76.46959252210812,
+"src": "Strings/Cello Section/pizzT/pizzT_F2_v1_RR2.wav",
+"on": 535,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_043_v1_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 43,
+"lay": 1,
+"rr": 1,
+"rms": 0.2968201250273075,
+"cents": -2.0,
+"noise": -86.90303127054156,
+"src": "Strings/Cello Section/pizzT/pizzT_G1_v1_RR1.wav",
+"on": 330,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_043_v1_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 43,
+"lay": 1,
+"rr": 2,
+"rms": 0.2964055284051303,
+"cents": -11.5,
+"noise": -82.79019783714293,
+"src": "Strings/Cello Section/pizzT/pizzT_G1_v1_RR2.wav",
+"on": 415,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_043_v2_r1.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 43,
+"lay": 2,
+"rr": 1,
+"rms": 0.2972875035243811,
+"cents": -2.0,
+"noise": -97.30753580257891,
+"src": "Strings/Cello Section/pizzT/pizzT_G1_v2_RR1.wav",
+"on": 416,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_pizz_043_v2_r2.flac",
+"inst": "cello",
+"art": "pizz",
+"midi": 43,
+"lay": 2,
+"rr": 2,
+"rms": 0.21542145384430486,
+"cents": 5.5,
+"noise": -89.69409088411523,
+"src": "Strings/Cello Section/pizzT/pizzT_G1_v2_RR2.wav",
+"on": 450,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_047_v1_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 47,
+"lay": 1,
+"rr": 1,
+"rms": 0.10601824521335496,
+"cents": 2.5,
+"noise": -98.66244639449903,
+"src": "Strings/Cello Section/trem/trem_B1_v1_1.wav",
+"on": 780,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_036_v2_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 36,
+"lay": 2,
+"rr": 1,
+"rms": 0.08886536863186802,
+"cents": -5.0,
+"noise": -78.71481078996538,
+"src": "Strings/Cello Section/trem/trem_C1_v2_1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_050_v1_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 50,
+"lay": 1,
+"rr": 1,
+"rms": 0.14378136471567457,
+"cents": -10.5,
+"noise": -98.19702099717418,
+"src": "Strings/Cello Section/trem/trem_D2_v1_1.wav",
+"on": 932,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_050_v2_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 50,
+"lay": 2,
+"rr": 1,
+"rms": 0.0742694679082927,
+"cents": -5.5,
+"noise": -96.1049577351198,
+"src": "Strings/Cello Section/trem/trem_D2_v2_1.wav",
+"on": 52,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_040_v1_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 40,
+"lay": 1,
+"rr": 1,
+"rms": 0.037778657880199844,
+"cents": -71.5,
+"noise": -35.78239915930926,
+"src": "Strings/Cello Section/trem/trem_E1_v1_1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_040_v2_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 40,
+"lay": 2,
+"rr": 1,
+"rms": 0.08418165082473227,
+"cents": 12.5,
+"noise": -94.09928846217946,
+"src": "Strings/Cello Section/trem/trem_E1_v2_1.wav",
+"on": 35,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "cello_trem_043_v1_r1.flac",
+"inst": "cello",
+"art": "trem",
+"midi": 43,
+"lay": 1,
+"rr": 1,
+"rms": 0.12413232239293649,
+"cents": -23.5,
+"noise": -99.86528030713049,
+"src": "Strings/Cello Section/trem/trem_G1_v1_1.wav",
+"on": 633,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "bass_sus_034_v1_r1.flac",
+"inst": "bass",
+"art": "sus",
+"midi": 34,
+"lay": 1,
+"rr": 1,
+"rms": 0.36493994552746095,
+"cents": 0.0,
+"noise": -111.24442805779309,
+"src": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_sus_034_v3_r1.flac",
+"inst": "bass",
+"art": "sus",
+"midi": 34,
+"lay": 3,
+"rr": 1,
+"rms": 0.3248524151720547,
+"cents": -1.0,
+"noise": -50.392005343300006,
+"src": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v3_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_sus_038_v1_r1.flac",
+"inst": "bass",
+"art": "sus",
+"midi": 38,
+"lay": 1,
+"rr": 1,
+"rms": 0.17138566694179827,
+"cents": 0.5,
+"noise": -47.70528365510629,
+"src": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_sus_038_v3_r1.flac",
+"inst": "bass",
+"art": "sus",
+"midi": 38,
+"lay": 3,
+"rr": 1,
+"rms": 0.2897375309773032,
+"cents": 0.0,
+"noise": -53.55676839089825,
+"src": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v3_rr1.wav",
+"on": 70,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_sus_031_v1_r1.flac",
+"inst": "bass",
+"art": "sus",
+"midi": 31,
+"lay": 1,
+"rr": 1,
+"rms": 0.1635211967218979,
+"cents": -4.5,
+"noise": -104.2714811365844,
+"src": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G0_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_034_v1_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 34,
+"lay": 1,
+"rr": 1,
+"rms": 0.3056943017616297,
+"cents": 4.0,
+"noise": -80.36154033311549,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr1.wav",
+"on": 110,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_034_v1_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 34,
+"lay": 1,
+"rr": 2,
+"rms": 0.2826031980385819,
+"cents": 4.5,
+"noise": -88.3108353422858,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_034_v3_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 34,
+"lay": 3,
+"rr": 1,
+"rms": 0.3071302244478923,
+"cents": 4.0,
+"noise": -96.12312735489012,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr1.wav",
+"on": 73,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_034_v3_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 34,
+"lay": 3,
+"rr": 2,
+"rms": 0.25659039790730215,
+"cents": 8.0,
+"noise": -86.93596259372045,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr2.wav",
+"on": 256,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_036_v3_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 36,
+"lay": 3,
+"rr": 1,
+"rms": 0.2645792969834531,
+"cents": 1.5,
+"noise": -98.02284006822404,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr1.wav",
+"on": 132,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_036_v3_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 36,
+"lay": 3,
+"rr": 2,
+"rms": 0.28865147532536956,
+"cents": 6.5,
+"noise": -97.16603824811511,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr2.wav",
+"on": 252,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_038_v1_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 38,
+"lay": 1,
+"rr": 1,
+"rms": 0.40221925542409187,
+"cents": 8.5,
+"noise": -63.28380421054203,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+"on": 232,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_038_v1_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 38,
+"lay": 1,
+"rr": 2,
+"rms": 0.3581705763214789,
+"cents": 2.5,
+"noise": -63.655616974662294,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr2.wav",
+"on": 291,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_040_v3_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 40,
+"lay": 3,
+"rr": 1,
+"rms": 0.23031627068065014,
+"cents": 1.5,
+"noise": -81.7092815844506,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr1.wav",
+"on": 107,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_040_v3_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 40,
+"lay": 3,
+"rr": 2,
+"rms": 0.19090925574125492,
+"cents": 0.0,
+"noise": -89.40470524769657,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr2.wav",
+"on": 5,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_031_v1_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 31,
+"lay": 1,
+"rr": 1,
+"rms": 0.21587076683691483,
+"cents": -13.0,
+"noise": -76.80502392648455,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_031_v1_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 31,
+"lay": 1,
+"rr": 2,
+"rms": 0.19720970879615302,
+"cents": -10.5,
+"noise": -105.8985658361204,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr2.wav",
+"on": 153,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_031_v3_r1.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 31,
+"lay": 3,
+"rr": 1,
+"rms": 0.20589592677440782,
+"cents": -0.5,
+"noise": -71.96308882153825,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr1.wav",
+"on": 7,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_pizz_031_v3_r2.flac",
+"inst": "bass",
+"art": "pizz",
+"midi": 31,
+"lay": 3,
+"rr": 2,
+"rms": 0.19438744340754432,
+"cents": -1.0,
+"noise": -70.95369962770742,
+"src": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr2.wav",
+"on": 758,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_034_v3_r1.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 34,
+"lay": 3,
+"rr": 1,
+"rms": 0.2411000998720982,
+"cents": 5.0,
+"noise": -85.78560945260145,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_A#0_v3_rr1.wav",
+"on": 150,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_034_v3_r2.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 34,
+"lay": 3,
+"rr": 2,
+"rms": 0.2247562428780546,
+"cents": 1.5,
+"noise": -78.382992675197,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_A#0_v3_rr2.wav",
+"on": 3,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_038_v3_r1.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 38,
+"lay": 3,
+"rr": 1,
+"rms": 0.26788262671731344,
+"cents": -8.5,
+"noise": -78.51729816363547,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v3_rr1.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_038_v3_r2.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 38,
+"lay": 3,
+"rr": 2,
+"rms": 0.20642122242616703,
+"cents": -12.5,
+"noise": -78.56699252956851,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v3_rr2.wav",
+"on": 580,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_031_v3_r1.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 31,
+"lay": 3,
+"rr": 1,
+"rms": 0.20665668604520135,
+"cents": 15.5,
+"noise": -85.72424999579238,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_G0_v3_rr1.wav",
+"on": 80,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "bass_spic_031_v3_r2.flac",
+"inst": "bass",
+"art": "spic",
+"midi": 31,
+"lay": 3,
+"rr": 2,
+"rms": 0.09761323522991722,
+"cents": -4.0,
+"noise": -79.78132458724556,
+"src": "Strings/Solo Contrabass/Spic/BKCtbss_Spic_G0_v3_rr2.wav",
+"on": 0,
+"lays": [
+1,
+3
+]
+},
+{
+"f": "viola_sus_069_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 69,
+"lay": 1,
+"rr": 1,
+"rms": 0.32906244932705403,
+"cents": -0.5,
+"noise": -78.72025658365531,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+"on": 4652,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_069_v2_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 69,
+"lay": 2,
+"rr": 1,
+"rms": 0.2055259554233784,
+"cents": 7.0,
+"noise": -34.176496472825725,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav",
+"on": 87,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_059_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 59,
+"lay": 1,
+"rr": 1,
+"rms": 0.13373477275330606,
+"cents": -3.0,
+"noise": -38.430747852297735,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+"on": 1467,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_072_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 72,
+"lay": 1,
+"rr": 1,
+"rms": 0.19547418862487323,
+"cents": -4.0,
+"noise": -68.58807830470259,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+"on": 804,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_072_v2_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 72,
+"lay": 2,
+"rr": 1,
+"rms": 0.1599747065892548,
+"cents": 2.5,
+"noise": -26.13159241287061,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v2_1.wav",
+"on": 146,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_050_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 50,
+"lay": 1,
+"rr": 1,
+"rms": 0.17383638939774132,
+"cents": -1.5,
+"noise": -72.50803778063545,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav",
+"on": 1085,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_062_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 62,
+"lay": 1,
+"rr": 1,
+"rms": 0.1787956251238929,
+"cents": 4.0,
+"noise": -44.094095997220435,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+"on": 1611,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_052_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 52,
+"lay": 1,
+"rr": 1,
+"rms": 0.21426928457310243,
+"cents": 5.5,
+"noise": -78.25341668928037,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_E2_v1_1.wav",
+"on": 3033,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_052_v2_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 52,
+"lay": 2,
+"rr": 1,
+"rms": 0.16649454000675817,
+"cents": 1.5,
+"noise": -31.6177373686809,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_E2_v2_1.wav",
+"on": 197,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_076_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 76,
+"lay": 1,
+"rr": 1,
+"rms": 0.18969290891754773,
+"cents": 4.5,
+"noise": -74.06431805408575,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v1_1.wav",
+"on": 2430,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_065_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 65,
+"lay": 1,
+"rr": 1,
+"rms": 0.18152745776396204,
+"cents": -2.5,
+"noise": -79.3614162744596,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+"on": 1927,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_sus_055_v1_r1.flac",
+"inst": "viola",
+"art": "sus",
+"midi": 55,
+"lay": 1,
+"rr": 1,
+"rms": 0.10057723137604077,
+"cents": 0.0,
+"noise": -71.60748982586425,
+"src": "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav",
+"on": 1537,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_069_v1_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 69,
+"lay": 1,
+"rr": 1,
+"rms": 0.1522494133998012,
+"cents": 0.0,
+"noise": -103.65111256038789,
+"src": "Strings/Viola Section/spic/Violas_spic_A3_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_069_v1_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 69,
+"lay": 1,
+"rr": 2,
+"rms": 0.17180349807899326,
+"cents": -3.5,
+"noise": -104.7006400444956,
+"src": "Strings/Viola Section/spic/Violas_spic_A3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_069_v2_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 69,
+"lay": 2,
+"rr": 1,
+"rms": 0.13451866326389064,
+"cents": 3.0,
+"noise": -100.39646316429082,
+"src": "Strings/Viola Section/spic/Violas_spic_A3_v2_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_069_v2_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 69,
+"lay": 2,
+"rr": 2,
+"rms": 0.2232320631918703,
+"cents": 2.0,
+"noise": -106.97513146366455,
+"src": "Strings/Viola Section/spic/Violas_spic_A3_v2_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_059_v1_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 59,
+"lay": 1,
+"rr": 1,
+"rms": 0.21393433302253842,
+"cents": 3.0,
+"noise": -106.60560974900066,
+"src": "Strings/Viola Section/spic/Violas_spic_B2_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_059_v1_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 59,
+"lay": 1,
+"rr": 2,
+"rms": 0.2393737179993917,
+"cents": 4.5,
+"noise": -107.58152930783885,
+"src": "Strings/Viola Section/spic/Violas_spic_B2_v1_rr2.wav",
+"on": 17,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_059_v2_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 59,
+"lay": 2,
+"rr": 1,
+"rms": 0.22788229924320882,
+"cents": 2.0,
+"noise": -74.80113817895163,
+"src": "Strings/Viola Section/spic/Violas_spic_B2_v2_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_059_v2_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 59,
+"lay": 2,
+"rr": 2,
+"rms": 0.21979803409646267,
+"cents": 0.0,
+"noise": -74.77582429187402,
+"src": "Strings/Viola Section/spic/Violas_spic_B2_v2_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_062_v1_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 62,
+"lay": 1,
+"rr": 1,
+"rms": 0.14799151107429273,
+"cents": -9.5,
+"noise": -103.40473609177401,
+"src": "Strings/Viola Section/spic/Violas_spic_D3_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_062_v1_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 62,
+"lay": 1,
+"rr": 2,
+"rms": 0.21847694531536435,
+"cents": 0.0,
+"noise": -106.78811229975955,
+"src": "Strings/Viola Section/spic/Violas_spic_D3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_062_v2_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 62,
+"lay": 2,
+"rr": 1,
+"rms": 0.2068401448410446,
+"cents": 1.5,
+"noise": -92.07530851206559,
+"src": "Strings/Viola Section/spic/Violas_spic_D3_v2_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_062_v2_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 62,
+"lay": 2,
+"rr": 2,
+"rms": 0.2896909806937539,
+"cents": -0.5,
+"noise": -89.10941705678763,
+"src": "Strings/Viola Section/spic/Violas_spic_D3_v2_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_065_v1_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 65,
+"lay": 1,
+"rr": 1,
+"rms": 0.18701577192958338,
+"cents": 2.5,
+"noise": -105.4375646840077,
+"src": "Strings/Viola Section/spic/Violas_spic_F3_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_065_v1_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 65,
+"lay": 1,
+"rr": 2,
+"rms": 0.159041779593347,
+"cents": -2.0,
+"noise": -104.0302245321169,
+"src": "Strings/Viola Section/spic/Violas_spic_F3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_065_v2_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 65,
+"lay": 2,
+"rr": 1,
+"rms": 0.21588532496140211,
+"cents": 6.5,
+"noise": -91.91920801412104,
+"src": "Strings/Viola Section/spic/Violas_spic_F3_v2_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_065_v2_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 65,
+"lay": 2,
+"rr": 2,
+"rms": 0.17759718358134932,
+"cents": -3.5,
+"noise": -97.75553426549565,
+"src": "Strings/Viola Section/spic/Violas_spic_F3_v2_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_055_v1_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 55,
+"lay": 1,
+"rr": 1,
+"rms": 0.16266998686910575,
+"cents": -4.5,
+"noise": -104.22614863224487,
+"src": "Strings/Viola Section/spic/Violas_spic_G2_v1_rr1.wav",
+"on": 119,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_055_v1_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 55,
+"lay": 1,
+"rr": 2,
+"rms": 0.14275971180725178,
+"cents": -4.5,
+"noise": -74.55791610628047,
+"src": "Strings/Viola Section/spic/Violas_spic_G2_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_055_v2_r1.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 55,
+"lay": 2,
+"rr": 1,
+"rms": 0.19213947558384076,
+"cents": -3.0,
+"noise": -97.41947286728299,
+"src": "Strings/Viola Section/spic/Violas_spic_G2_v2_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_spic_055_v2_r2.flac",
+"inst": "viola",
+"art": "spic",
+"midi": 55,
+"lay": 2,
+"rr": 2,
+"rms": 0.17298017423621884,
+"cents": -8.0,
+"noise": -90.86195990446194,
+"src": "Strings/Viola Section/spic/Violas_spic_G2_v2_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_069_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 69,
+"lay": 1,
+"rr": 1,
+"rms": 0.19276572078621956,
+"cents": 31.0,
+"noise": -75.17709694670404,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_A3_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_069_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 69,
+"lay": 1,
+"rr": 2,
+"rms": 0.18175589466095476,
+"cents": -3.5,
+"noise": -76.05118965025298,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_A3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_069_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 69,
+"lay": 2,
+"rr": 1,
+"rms": 0.1593052536783685,
+"cents": 5.0,
+"noise": -93.55750364873408,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_A3_v2_rr1.wav",
+"on": 19,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_069_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 69,
+"lay": 2,
+"rr": 2,
+"rms": 0.1394560935175493,
+"cents": 1.5,
+"noise": -97.18729757789589,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_A3_v2_rr2.wav",
+"on": 20,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_059_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 59,
+"lay": 1,
+"rr": 1,
+"rms": 0.3445656186048893,
+"cents": -6.5,
+"noise": -88.96324956832103,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_B2_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_059_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 59,
+"lay": 1,
+"rr": 2,
+"rms": 0.24543105872394952,
+"cents": -0.5,
+"noise": -79.95383534908692,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_B2_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_059_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 59,
+"lay": 2,
+"rr": 1,
+"rms": 0.35125379620344277,
+"cents": -17.5,
+"noise": -91.14660691981518,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_B2_v2_rr1.wav",
+"on": 130,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_059_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 59,
+"lay": 2,
+"rr": 2,
+"rms": 0.3099517047365327,
+"cents": 0.0,
+"noise": -100.04686997870687,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_B2_v2_rr2.wav",
+"on": 231,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_048_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 48,
+"lay": 1,
+"rr": 1,
+"rms": 0.17530467511909928,
+"cents": -0.5,
+"noise": -78.59469377860842,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C2_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_048_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 48,
+"lay": 1,
+"rr": 2,
+"rms": 0.3137960580483683,
+"cents": 0.0,
+"noise": -78.16679977893672,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C2_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_048_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 48,
+"lay": 2,
+"rr": 1,
+"rms": 0.22930624498481988,
+"cents": -6.5,
+"noise": -76.47305907123402,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr1.wav",
+"on": 68,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_048_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 48,
+"lay": 2,
+"rr": 2,
+"rms": 0.20403943304756647,
+"cents": -4.5,
+"noise": -65.52665741876771,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr2.wav",
+"on": 253,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_072_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 72,
+"lay": 1,
+"rr": 1,
+"rms": 0.17704380396779615,
+"cents": -0.5,
+"noise": -82.53020658652703,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C4_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_072_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 72,
+"lay": 1,
+"rr": 2,
+"rms": 0.12506182778544309,
+"cents": -2.0,
+"noise": -75.24002644186244,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_C4_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_062_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 62,
+"lay": 1,
+"rr": 1,
+"rms": 0.15135690972839624,
+"cents": 12.5,
+"noise": -83.10506247749228,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_D3_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_062_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 62,
+"lay": 1,
+"rr": 2,
+"rms": 0.15433184250398815,
+"cents": -0.5,
+"noise": -75.50881637998236,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_D3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_062_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 62,
+"lay": 2,
+"rr": 1,
+"rms": 0.20802544850581986,
+"cents": -0.5,
+"noise": -82.69550464323252,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_D3_v2_rr1.wav",
+"on": 121,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_062_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 62,
+"lay": 2,
+"rr": 2,
+"rms": 0.17679006867645525,
+"cents": -2.0,
+"noise": -82.87048259098226,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_D3_v2_rr2.wav",
+"on": 111,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_052_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 52,
+"lay": 1,
+"rr": 1,
+"rms": 0.10717572743723788,
+"cents": -0.5,
+"noise": -70.77949756900507,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E2_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_052_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 52,
+"lay": 1,
+"rr": 2,
+"rms": 0.15835966615932465,
+"cents": 17.0,
+"noise": -78.76228699891729,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E2_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_052_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 52,
+"lay": 2,
+"rr": 1,
+"rms": 0.1462176312980349,
+"cents": -5.0,
+"noise": -77.21902286343652,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr1.wav",
+"on": 136,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_052_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 52,
+"lay": 2,
+"rr": 2,
+"rms": 0.12485026796145586,
+"cents": -5.0,
+"noise": -91.22048628411683,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr2.wav",
+"on": 374,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_076_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 76,
+"lay": 1,
+"rr": 1,
+"rms": 0.1387260029327496,
+"cents": 6.0,
+"noise": -78.87771594183948,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E4_v1_rr1.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_076_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 76,
+"lay": 1,
+"rr": 2,
+"rms": 0.1523016396273848,
+"cents": 0.0,
+"noise": -75.07756823490615,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_E4_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_065_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 65,
+"lay": 1,
+"rr": 1,
+"rms": 0.15057942621846884,
+"cents": 2.0,
+"noise": -71.08785599693384,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_F3_v1_rr1.wav",
+"on": 31,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_065_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 65,
+"lay": 1,
+"rr": 2,
+"rms": 0.2133593515217194,
+"cents": -17.5,
+"noise": -87.1626573612592,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_F3_v1_rr2.wav",
+"on": 0,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_065_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 65,
+"lay": 2,
+"rr": 1,
+"rms": 0.19592957500522096,
+"cents": -11.0,
+"noise": -90.50385761488951,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_F3_v2_rr1.wav",
+"on": 141,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_065_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 65,
+"lay": 2,
+"rr": 2,
+"rms": 0.1637931663990769,
+"cents": 2.5,
+"noise": -89.7003661612326,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_F3_v2_rr2.wav",
+"on": 74,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_055_v1_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 55,
+"lay": 1,
+"rr": 1,
+"rms": 0.20610013840486752,
+"cents": -12.0,
+"noise": -80.14080607437813,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr1.wav",
+"on": 2,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_055_v1_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 55,
+"lay": 1,
+"rr": 2,
+"rms": 0.2006638415952643,
+"cents": -5.5,
+"noise": -73.82246429409982,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr2.wav",
+"on": 48,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_055_v2_r1.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 55,
+"lay": 2,
+"rr": 1,
+"rms": 0.21234863376117388,
+"cents": -5.5,
+"noise": -88.5610762713744,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr1.wav",
+"on": 465,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_pizz_055_v2_r2.flac",
+"inst": "viola",
+"art": "pizz",
+"midi": 55,
+"lay": 2,
+"rr": 2,
+"rms": 0.20709227306953115,
+"cents": 1.5,
+"noise": -73.64710785439244,
+"src": "Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr2.wav",
+"on": 182,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_trem_059_v1_r1.flac",
+"inst": "viola",
+"art": "trem",
+"midi": 59,
+"lay": 1,
+"rr": 1,
+"rms": 0.07406901173064077,
+"cents": -3.5,
+"noise": -32.33928569566666,
+"src": "Strings/Viola Section/trem/Violas_trem_B2_v1_rr1.wav",
+"on": 839,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_trem_062_v1_r1.flac",
+"inst": "viola",
+"art": "trem",
+"midi": 62,
+"lay": 1,
+"rr": 1,
+"rms": 0.08925203265380915,
+"cents": -20.0,
+"noise": -36.30966784816514,
+"src": "Strings/Viola Section/trem/Violas_trem_D3_v1_rr1.wav",
+"on": 114,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_trem_052_v1_r1.flac",
+"inst": "viola",
+"art": "trem",
+"midi": 52,
+"lay": 1,
+"rr": 1,
+"rms": 0.14097026625215534,
+"cents": 20.5,
+"noise": -35.80213834362559,
+"src": "Strings/Viola Section/trem/Violas_trem_E2_v1_rr1.wav",
+"on": 378,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_trem_065_v1_r1.flac",
+"inst": "viola",
+"art": "trem",
+"midi": 65,
+"lay": 1,
+"rr": 1,
+"rms": 0.07058352522067578,
+"cents": -9.5,
+"noise": -32.26541112352631,
+"src": "Strings/Viola Section/trem/Violas_trem_F3_v1_rr1.wav",
+"on": 2738,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "viola_trem_055_v1_r1.flac",
+"inst": "viola",
+"art": "trem",
+"midi": 55,
+"lay": 1,
+"rr": 1,
+"rms": 0.1485508968136505,
+"cents": -14.0,
+"noise": -39.456727430503605,
+"src": "Strings/Viola Section/trem/Violas_trem_G2_v1_rr1.wav",
+"on": 191,
+"lays": [
+1,
+2
+]
+},
+{
+"f": "harp_pluck_069_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 69,
+"lay": 2,
+"rr": 1,
+"rms": 0.13446568227048888,
+"cents": -10.5,
+"noise": -77.17954869839458,
+"src": "Strings/Harp/KSHarp_A4_mf.wav",
+"on": 927,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_059_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 59,
+"lay": 2,
+"rr": 1,
+"rms": 0.3418226641064105,
+"cents": -13.0,
+"noise": -74.2228426050662,
+"src": "Strings/Harp/KSHarp_B3_mf.wav",
+"on": 1587,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_048_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 48,
+"lay": 2,
+"rr": 1,
+"rms": 0.34926204905985697,
+"cents": -3.0,
+"noise": -63.94413196503146,
+"src": "Strings/Harp/KSHarp_C3_mf.wav",
+"on": 6,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_072_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 72,
+"lay": 2,
+"rr": 1,
+"rms": 0.14364804345132642,
+"cents": -11.0,
+"noise": -77.85124450305092,
+"src": "Strings/Harp/KSHarp_C5_mf.wav",
+"on": 1150,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_062_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 62,
+"lay": 2,
+"rr": 1,
+"rms": 0.23011138380396634,
+"cents": -13.0,
+"noise": -78.27071169414403,
+"src": "Strings/Harp/KSHarp_D4_mf.wav",
+"on": 1158,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_052_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 52,
+"lay": 2,
+"rr": 1,
+"rms": 0.21686139874156068,
+"cents": -5.0,
+"noise": -69.75859017897082,
+"src": "Strings/Harp/KSHarp_E3_mf.wav",
+"on": 2477,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_076_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 76,
+"lay": 2,
+"rr": 1,
+"rms": 0.28577942656117045,
+"cents": -12.5,
+"noise": -81.33382204130099,
+"src": "Strings/Harp/KSHarp_E5_mf.wav",
+"on": 1103,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_065_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 65,
+"lay": 2,
+"rr": 1,
+"rms": 0.3221097068576255,
+"cents": -1.5,
+"noise": -81.61387326288215,
+"src": "Strings/Harp/KSHarp_F4_mf.wav",
+"on": 603,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_055_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 55,
+"lay": 2,
+"rr": 1,
+"rms": 0.2872653698577887,
+"cents": -8.0,
+"noise": -63.99818770772676,
+"src": "Strings/Harp/KSHarp_G3_mf.wav",
+"on": 3166,
+"lays": [
+2
+]
+},
+{
+"f": "harp_pluck_079_v2_r1.flac",
+"inst": "harp",
+"art": "pluck",
+"midi": 79,
+"lay": 2,
+"rr": 1,
+"rms": 0.10944981313439055,
+"cents": -7.0,
+"noise": -70.89653570656591,
+"src": "Strings/Harp/KSHarp_G5_mf.wav",
+"on": 951,
+"lays": [
+2
+]
+},
+{
+"f": "marimba_hit_059_v2_r1.flac",
+"inst": "marimba",
+"art": "hit",
+"midi": 59,
+"lay": 2,
+"rr": 1,
+"rms": 0.30056978381164207,
+"cents": 2.5,
+"noise": -77.34372372541726,
+"src": "Percussion/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav",
+"on": 158,
+"lays": [
+2
+]
+},
+{
+"f": "marimba_hit_048_v2_r1.flac",
+"inst": "marimba",
+"art": "hit",
+"midi": 48,
+"lay": 2,
+"rr": 1,
+"rms": 0.11809026894764274,
+"cents": 2.5,
+"noise": -74.63126385878482,
+"src": "Percussion/Marimba/Marimba_hit_Outrigger_C2_loud_01.wav",
+"on": 99,
+"lays": [
+2
+]
+},
+{
+"f": "marimba_hit_072_v2_r1.flac",
+"inst": "marimba",
+"art": "hit",
+"midi": 72,
+"lay": 2,
+"rr": 1,
+"rms": 0.15435060261834244,
+"cents": 4.5,
+"noise": -101.48360829024259,
+"src": "Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav",
+"on": 167,
+"lays": [
+2
+]
+},
+{
+"f": "marimba_hit_065_v2_r1.flac",
+"inst": "marimba",
+"art": "hit",
+"midi": 65,
+"lay": 2,
+"rr": 1,
+"rms": 0.2857897211870572,
+"cents": -0.5,
+"noise": -83.02287611779985,
+"src": "Percussion/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav",
+"on": 183,
+"lays": [
+2
+]
+},
+{
+"f": "marimba_hit_055_v2_r1.flac",
+"inst": "marimba",
+"art": "hit",
+"midi": 55,
+"lay": 2,
+"rr": 1,
+"rms": 0.18318046247470138,
+"cents": -0.5,
+"noise": -76.38950566541878,
+"src": "Percussion/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav",
+"on": 137,
+"lays": [
+2
+]
+},
+{
+"f": "glock_hit_084_v2_r1.flac",
+"inst": "glock",
+"art": "hit",
+"midi": 84,
+"lay": 2,
+"rr": 1,
+"rms": 0.15404248836040893,
+"cents": 12.0,
+"noise": -60.013929509296695,
+"src": "Percussion/Glock/glock_medium_C5.wav",
+"on": 233,
+"lays": [
+2
+]
+},
+{
+"f": "glock_hit_079_v2_r1.flac",
+"inst": "glock",
+"art": "hit",
+"midi": 79,
+"lay": 2,
+"rr": 1,
+"rms": 0.1408328905724569,
+"cents": 8.0,
+"noise": -60.95124404408028,
+"src": "Percussion/Glock/glock_medium_G4.wav",
+"on": 0,
+"lays": [
+2
+]
+},
+{
+"f": "glock_hit_091_v2_r1.flac",
+"inst": "glock",
+"art": "hit",
+"midi": 91,
+"lay": 2,
+"rr": 1,
+"rms": 0.1556029066386895,
+"cents": 12.0,
+"noise": -67.34012690224651,
+"src": "Percussion/Glock/glock_medium_G5.wav",
+"on": 231,
+"lays": [
+2
+]
+},
+{
+"f": "piano_hit_041_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 41,
+"lay": 1,
+"rr": 1,
+"rms": 0.23014203260375385,
+"cents": -1.5,
+"noise": -60.10191653039969,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_010.wav",
+"on": 248,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_045_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 45,
+"lay": 1,
+"rr": 1,
+"rms": 0.37531053187096725,
+"cents": -8.0,
+"noise": -69.02809045426402,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_012.wav",
+"on": 229,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_049_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 49,
+"lay": 1,
+"rr": 1,
+"rms": 0.3157736861169165,
+"cents": -0.5,
+"noise": -79.37929443056544,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_014.wav",
+"on": 245,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_053_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 53,
+"lay": 1,
+"rr": 1,
+"rms": 0.2620482784137411,
+"cents": -1.0,
+"noise": -68.27051561670038,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_016.wav",
+"on": 234,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_057_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 57,
+"lay": 1,
+"rr": 1,
+"rms": 0.1802681728724719,
+"cents": 0.5,
+"noise": -65.83345935828531,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_018.wav",
+"on": 35,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_061_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 61,
+"lay": 1,
+"rr": 1,
+"rms": 0.23805948569504562,
+"cents": 2.5,
+"noise": -65.3880358090952,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_020.wav",
+"on": 78,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_065_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 65,
+"lay": 1,
+"rr": 1,
+"rms": 0.4254962527492501,
+"cents": 1.5,
+"noise": -76.24144073986567,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_022.wav",
+"on": 147,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_069_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 69,
+"lay": 1,
+"rr": 1,
+"rms": 0.3301600444622156,
+"cents": 2.5,
+"noise": -71.57057055271659,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_024.wav",
+"on": 19,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_073_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 73,
+"lay": 1,
+"rr": 1,
+"rms": 0.320687921220095,
+"cents": 5.0,
+"noise": -70.85159637713969,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_026.wav",
+"on": 137,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_077_v1_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 77,
+"lay": 1,
+"rr": 1,
+"rms": 0.1403449659754004,
+"cents": 4.5,
+"noise": -60.63402280355369,
+"src": "Keys/Upright Piano/Player_dyn1_rr1_028.wav",
+"on": 51,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_041_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 41,
+"lay": 2,
+"rr": 1,
+"rms": 0.2177171709466252,
+"cents": -1.5,
+"noise": -60.810182821065304,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_010.wav",
+"on": 236,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_045_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 45,
+"lay": 2,
+"rr": 1,
+"rms": 0.2883273117850435,
+"cents": -7.0,
+"noise": -62.81282634222325,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_012.wav",
+"on": 263,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_049_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 49,
+"lay": 2,
+"rr": 1,
+"rms": 0.29961911648015943,
+"cents": -1.5,
+"noise": -72.82671259469308,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_014.wav",
+"on": 255,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_053_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 53,
+"lay": 2,
+"rr": 1,
+"rms": 0.25620689633600213,
+"cents": -1.5,
+"noise": -70.92020400185004,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_016.wav",
+"on": 92,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_057_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 57,
+"lay": 2,
+"rr": 1,
+"rms": 0.1769803996756737,
+"cents": 0.0,
+"noise": -65.35576765744078,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_018.wav",
+"on": 117,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_061_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 61,
+"lay": 2,
+"rr": 1,
+"rms": 0.2459072673144123,
+"cents": 2.0,
+"noise": -68.0400731512003,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_020.wav",
+"on": 94,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_065_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 65,
+"lay": 2,
+"rr": 1,
+"rms": 0.36123115479330553,
+"cents": 0.5,
+"noise": -82.79311352176947,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_022.wav",
+"on": 141,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_069_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 69,
+"lay": 2,
+"rr": 1,
+"rms": 0.35675621775163086,
+"cents": 2.5,
+"noise": -78.40506435712065,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_024.wav",
+"on": 134,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_073_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 73,
+"lay": 2,
+"rr": 1,
+"rms": 0.27371767738281416,
+"cents": 4.0,
+"noise": -71.82471390180407,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_026.wav",
+"on": 152,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "piano_hit_077_v2_r1.flac",
+"inst": "piano",
+"art": "hit",
+"midi": 77,
+"lay": 2,
+"rr": 1,
+"rms": 0.15050923362518429,
+"cents": 3.5,
+"noise": -76.55985741776571,
+"src": "Keys/Upright Piano/Player_dyn2_rr1_028.wav",
+"on": 123,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v2_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 2,
+"rr": 1,
+"rms": 0.06764854894706052,
+"cents": 0.0,
+"noise": -54.48250808800104,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_mp_1.wav",
+"on": 720,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v2_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 2,
+"rr": 2,
+"rms": 0.07641435539116533,
+"cents": 0.0,
+"noise": -44.03820724422224,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_mp_2.wav",
+"on": 1769,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v2_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 2,
+"rr": 3,
+"rms": 0.06646221813791574,
+"cents": 0.0,
+"noise": -53.67289839884472,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_mp_3.wav",
+"on": 1393,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v1_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 1,
+"rr": 1,
+"rms": 0.10922218038350744,
+"cents": 0.0,
+"noise": -41.984396640435115,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_ppp_1.wav",
+"on": 645,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v1_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 1,
+"rr": 2,
+"rms": 0.10253679174486545,
+"cents": 0.0,
+"noise": -37.598547566856,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_ppp_2.wav",
+"on": 158,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v1_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 1,
+"rr": 3,
+"rms": 0.09189911302409097,
+"cents": 0.0,
+"noise": -48.33855653343157,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_ppp_3.wav",
+"on": 709,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_000_v1_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 0,
+"lay": 1,
+"rr": 4,
+"rms": 0.08484929796872262,
+"cents": 0.0,
+"noise": -47.07917660876436,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum0_ppp_4.wav",
+"on": 1095,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v2_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 2,
+"rr": 1,
+"rms": 0.07366064948108496,
+"cents": 0.0,
+"noise": -49.448140449514696,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_mp_1.wav",
+"on": 924,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v2_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 2,
+"rr": 2,
+"rms": 0.12869902010891343,
+"cents": 0.0,
+"noise": -50.837457931019195,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_mp_2.wav",
+"on": 628,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v2_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 2,
+"rr": 3,
+"rms": 0.13196125947140297,
+"cents": 0.0,
+"noise": -46.03923318625214,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_mp_3.wav",
+"on": 1004,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v2_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 2,
+"rr": 4,
+"rms": 0.14124044357748947,
+"cents": 0.0,
+"noise": -47.59771137719387,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_mp_4.wav",
+"on": 430,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v1_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 1,
+"rr": 1,
+"rms": 0.15056746496360765,
+"cents": 0.0,
+"noise": -52.492220680462125,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_ppp_1.wav",
+"on": 541,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v1_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 1,
+"rr": 2,
+"rms": 0.14941582667737216,
+"cents": 0.0,
+"noise": -44.58317478017949,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_ppp_2.wav",
+"on": 737,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v1_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 1,
+"rr": 3,
+"rms": 0.14178216543046462,
+"cents": 0.0,
+"noise": -47.48429848289387,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_ppp_3.wav",
+"on": 611,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_001_v1_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 1,
+"lay": 1,
+"rr": 4,
+"rms": 0.14987238919641277,
+"cents": 0.0,
+"noise": -44.62054211388044,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum1_ppp_4.wav",
+"on": 1091,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v2_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 2,
+"rr": 1,
+"rms": 0.05848277069020199,
+"cents": 0.0,
+"noise": -42.22079714980757,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_mp_1.wav",
+"on": 703,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v2_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 2,
+"rr": 2,
+"rms": 0.07860364344802592,
+"cents": 0.0,
+"noise": -49.00425721211219,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_mp_2.wav",
+"on": 1078,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v2_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 2,
+"rr": 3,
+"rms": 0.0727224652985372,
+"cents": 0.0,
+"noise": -50.55046272987796,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_mp_3.wav",
+"on": 289,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v2_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 2,
+"rr": 4,
+"rms": 0.061277322762236845,
+"cents": 0.0,
+"noise": -50.0982653362798,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_mp_4.wav",
+"on": 676,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v1_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 1,
+"rr": 1,
+"rms": 0.17447936972326342,
+"cents": 0.0,
+"noise": -48.97791544260721,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_ppp_1.wav",
+"on": 897,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v1_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 1,
+"rr": 2,
+"rms": 0.14773769398691186,
+"cents": 0.0,
+"noise": -47.082569987031356,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_ppp_2.wav",
+"on": 688,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v1_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 1,
+"rr": 3,
+"rms": 0.17527944968716397,
+"cents": 0.0,
+"noise": -35.91230270473841,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_ppp_3.wav",
+"on": 402,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_002_v1_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 2,
+"lay": 1,
+"rr": 4,
+"rms": 0.11240455734331059,
+"cents": 0.0,
+"noise": -43.43659097396998,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum2_ppp_4.wav",
+"on": 750,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v2_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 2,
+"rr": 1,
+"rms": 0.14671694965718454,
+"cents": 0.0,
+"noise": -53.0238606594427,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_mp_1.wav",
+"on": 545,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v2_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 2,
+"rr": 2,
+"rms": 0.1619061950164319,
+"cents": 0.0,
+"noise": -53.07503194795792,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_mp_2.wav",
+"on": 581,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v2_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 2,
+"rr": 3,
+"rms": 0.1411082384260776,
+"cents": 0.0,
+"noise": -62.36167440040904,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_mp_3.wav",
+"on": 631,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v2_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 2,
+"rr": 4,
+"rms": 0.1229612371297374,
+"cents": 0.0,
+"noise": -55.02571452433714,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_mp_4.wav",
+"on": 667,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v1_r1.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 1,
+"rr": 1,
+"rms": 0.16181734312753668,
+"cents": 0.0,
+"noise": -53.07365564266016,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_p_1.wav",
+"on": 0,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v1_r2.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 1,
+"rr": 2,
+"rms": 0.16324325901235512,
+"cents": 0.0,
+"noise": -53.26871856905215,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_p_2.wav",
+"on": 676,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v1_r3.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 1,
+"rr": 3,
+"rms": 0.1615208154803013,
+"cents": 0.0,
+"noise": -62.33988138099835,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_p_3.wav",
+"on": 471,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "slit_hit_003_v1_r4.flac",
+"inst": "slit",
+"art": "hit",
+"midi": 3,
+"lay": 1,
+"rr": 4,
+"rms": 0.16276239350973998,
+"cents": 0.0,
+"noise": -51.096953558557885,
+"src": "VSCO 1 Percussion/varWood/log_drum/slitdrum3_p_4.wav",
+"on": 677,
+"lays": [
+1,
+2,
+3
+]
+},
+{
+"f": "tumba_hit_000_v2_r1.flac",
+"inst": "tumba",
+"art": "hit",
+"midi": 0,
+"lay": 2,
+"rr": 1,
+"rms": 0.18966520129058556,
+"cents": 0.0,
+"noise": -78.12454551725952,
+"src": "Percussion/Tumba-HitN_v2_rr1_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3
+]
+},
+{
+"f": "tumba_hit_000_v2_r2.flac",
+"inst": "tumba",
+"art": "hit",
+"midi": 0,
+"lay": 2,
+"rr": 2,
+"rms": 0.16248447286975232,
+"cents": 0.0,
+"noise": -74.50626604082389,
+"src": "Percussion/Tumba-HitN_v2_rr2_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3
+]
+},
+{
+"f": "tumba_hit_000_v3_r1.flac",
+"inst": "tumba",
+"art": "hit",
+"midi": 0,
+"lay": 3,
+"rr": 1,
+"rms": 0.1920764674622303,
+"cents": 0.0,
+"noise": -73.42810061945401,
+"src": "Percussion/Tumba-HitN_v3_rr1_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3
+]
+},
+{
+"f": "tumba_hit_000_v3_r2.flac",
+"inst": "tumba",
+"art": "hit",
+"midi": 0,
+"lay": 3,
+"rr": 2,
+"rms": 0.18739764894546918,
+"cents": 0.0,
+"noise": -70.86122482841151,
+"src": "Percussion/Tumba-HitN_v3_rr2_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3
+]
+},
+{
+"f": "bdrum_hit_000_v3_r1.flac",
+"inst": "bdrum",
+"art": "hit",
+"midi": 0,
+"lay": 3,
+"rr": 1,
+"rms": 0.2205517638590774,
+"cents": 0.0,
+"noise": -106.87021070782477,
+"src": "Percussion/BDrumNewhit_v3_rr1_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3,
+4
+]
+},
+{
+"f": "bdrum_hit_000_v3_r2.flac",
+"inst": "bdrum",
+"art": "hit",
+"midi": 0,
+"lay": 3,
+"rr": 2,
+"rms": 0.2187347029758125,
+"cents": 0.0,
+"noise": -106.79835381487084,
+"src": "Percussion/BDrumNewhit_v3_rr2_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3,
+4
+]
+},
+{
+"f": "bdrum_hit_000_v4_r1.flac",
+"inst": "bdrum",
+"art": "hit",
+"midi": 0,
+"lay": 4,
+"rr": 1,
+"rms": 0.21922389914509868,
+"cents": 0.0,
+"noise": -93.29116861677961,
+"src": "Percussion/BDrumNewhit_v4_rr1_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3,
+4
+]
+},
+{
+"f": "bdrum_hit_000_v4_r2.flac",
+"inst": "bdrum",
+"art": "hit",
+"midi": 0,
+"lay": 4,
+"rr": 2,
+"rms": 0.22259980339810953,
+"cents": 0.0,
+"noise": -93.06397288478222,
+"src": "Percussion/BDrumNewhit_v4_rr2_Sum.wav",
+"on": 0,
+"lays": [
+2,
+3,
+4
+]
+}
+]

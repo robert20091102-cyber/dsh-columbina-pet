@@ -1,0 +1,1396 @@
+{
+ "sample_rate": 48000,
+ "bit_depth": 24,
+ "master_key": "D",
+ "items": {
+  "E01_LOOP": {
+   "id": "E01",
+   "title": "出發與感官接入｜三停點共用循環",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "進入選機畫面起播；面罩、睜眼由畫面狀態切混音快照",
+   "recover": "離開流程 400 ms 淡出",
+   "fade_in_ms": 250,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "piano_near": {
+     "role": "主奏",
+     "pitch_classes": "D E F♯ G A B",
+     "note": "暖琴・貼耳。文字框開啟時壓低"
+    },
+    "piano_far": {
+     "role": "伴奏",
+     "pitch_classes": "D E F♯ G A B",
+     "note": "同一段演奏搬到遠處"
+    },
+    "hum_core": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "無人機低頻・單聲道"
+    },
+    "hum_wide": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "低頻上方分音・展寬"
+    },
+    "systems": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "機體自檢律動，提供拍點"
+    }
+   },
+   "snapshots_db": {
+    "A_選機": {
+     "piano_near": 0,
+     "hum_core": -10
+    },
+    "B_戴面罩": {
+     "piano_near": -14,
+     "piano_far": 0,
+     "hum_core": -2
+    },
+    "C_機甲睜眼": {
+     "piano_far": -5,
+     "hum_core": 0,
+     "hum_wide": 0,
+     "systems": 0
+    }
+   }
+  },
+  "E01_T1": {
+   "id": "E01",
+   "title": "選機→面罩 轉場",
+   "loop": false,
+   "meter": null,
+   "beats": null,
+   "key": "D",
+   "trigger": "面罩畫面狀態確認後",
+   "recover": "自然結束；可被下一轉場取代",
+   "fade_in_ms": 0,
+   "variants": {
+    "free": {
+     "bpm": null,
+     "start_sample": 0,
+     "end_sample": 62400,
+     "file_samples": 62400
+    }
+   },
+   "stems": {
+    "swell": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    },
+    "string": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "swell": 0,
+     "string": 0
+    }
+   }
+  },
+  "E01_T2": {
+   "id": "E01",
+   "title": "面罩→機甲睜眼 轉場",
+   "loop": false,
+   "meter": null,
+   "beats": null,
+   "key": "D",
+   "trigger": "機體視野開啟後",
+   "recover": "自然結束",
+   "fade_in_ms": 0,
+   "variants": {
+    "free": {
+     "bpm": null,
+     "start_sample": 0,
+     "end_sample": 86400,
+     "file_samples": 86400
+    }
+   },
+   "stems": {
+    "swell": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    },
+    "string": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "swell": 0,
+     "string": 0
+    }
+   }
+  },
+  "E02_LOOP": {
+   "id": "E02",
+   "title": "普通交火至精英壓制",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "交火已成立（任一方命中或已被發現）後進 A；精英已現身並交戰後切 B",
+   "recover": "最後一名普通兵離開：下一拍播 E02_OUT 並淡出循環",
+   "fade_in_ms": 30,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "pulse": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "八分律動，偶數小節第 5、6 格留空"
+    },
+    "pulse_thin": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "精英進場後的骨架"
+    },
+    "skin": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "軟皮面鼓，無固定音高"
+    },
+    "mid_counter": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "中弦反相，填住缺格"
+    },
+    "lead": {
+     "role": "主奏",
+     "pitch_classes": "D E G A C",
+     "note": "主奏殘句；文字框開啟時退開"
+    },
+    "np_pulse": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無固定音高替代律動"
+    }
+   },
+   "snapshots_db": {
+    "A_普通交火": {
+     "pulse": 0,
+     "skin": 0,
+     "lead": 0
+    },
+    "B_精英壓制": {
+     "pulse_thin": 0,
+     "skin": 0,
+     "mid_counter": 0,
+     "lead": -3
+    },
+    "NP_無音高": {
+     "np_pulse": 0,
+     "skin": 2
+    }
+   }
+  },
+  "E02_OUT": {
+   "id": "E02",
+   "title": "交火鬆脫（不奏凱）",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "最後一名普通兵離開後的下一拍",
+   "recover": "回探索底樂；再交火可直接打斷",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 379886
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 318933
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 265600
+    }
+   },
+   "stems": {
+    "pulse": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    },
+    "ring": {
+     "role": "伴奏",
+     "pitch_classes": "D E A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "pulse": 0,
+     "ring": 0
+    }
+   }
+  },
+  "E03_LOOP": {
+   "id": "E03",
+   "title": "首領已突入後排",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "後排實際受傷，或與首領的交火已成立，才淡入；起手、假動作、位移一律不觸發",
+   "recover": "後排脫離威脅：600 ms 淡出；換另一位後排時循環續播、不重觸發、不改聲像",
+   "fade_in_ms": 150,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "weave_low": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "低弦碎弓織度"
+    },
+    "weave_mid": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "中弦織度，左右對稱、不帶方位"
+    },
+    "pulse_low": {
+     "role": "伴奏",
+     "pitch_classes": "D G A",
+     "note": "長撥奏拍點"
+    },
+    "cover": {
+     "role": "伴奏",
+     "pitch_classes": "D G A",
+     "note": "有人掩護：同拍點收短音值"
+    },
+    "np_grain": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高擦弦顆粒 + 軟皮拍點"
+    }
+   },
+   "snapshots_db": {
+    "A_已受壓": {
+     "weave_low": 0,
+     "weave_mid": 0,
+     "pulse_low": 0
+    },
+    "B_有人掩護": {
+     "weave_low": -4,
+     "weave_mid": -3,
+     "cover": 0
+    },
+    "NP_無音高": {
+     "np_grain": 0
+    }
+   }
+  },
+  "E04_LOOP": {
+   "id": "E04",
+   "title": "重裝護衛／劍士挑釁成功",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "挑釁判定成功後先播 E04_IN 再接循環；挑釁失敗：不播任何音樂",
+   "recover": "主動脫離或挑釁結束：E04_OUT，循環 500 ms 淡出",
+   "fade_in_ms": 400,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "brace": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "頂住的低弓，換弓錯開不斷音"
+    },
+    "anchor": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "拍點"
+    },
+    "edge": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "守線長音"
+    },
+    "tremble": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "首領猛壓時加入的顫弓"
+    },
+    "np_brace": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高低摩擦 + 拍點"
+    }
+   },
+   "snapshots_db": {
+    "A_頂住": {
+     "brace": 0,
+     "anchor": 0,
+     "edge": 0
+    },
+    "B_猛壓顫動": {
+     "brace": 0,
+     "anchor": 0,
+     "edge": -3,
+     "tremble": 0
+    },
+    "NP_無音高": {
+     "np_brace": 0
+    }
+   }
+  },
+  "E04_IN": {
+   "id": "E04",
+   "title": "挑釁成功・上弓",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 4,
+   "key": "D",
+   "trigger": "挑釁判定成功的當下（可不等拍）",
+   "recover": "自然交疊進循環",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 137143,
+     "file_samples": 185143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 106667,
+     "file_samples": 154667
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 80000,
+     "file_samples": 128000
+    }
+   },
+   "stems": {
+    "bow": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "bow": 0
+    }
+   }
+  },
+  "E04_OUT": {
+   "id": "E04",
+   "title": "撤層・收弓",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 4,
+   "key": "D",
+   "trigger": "主動脫離／挑釁時間結束",
+   "recover": "回宿主底樂",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 137143,
+     "file_samples": 223543
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 106667,
+     "file_samples": 193067
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 80000,
+     "file_samples": 166400
+    }
+   },
+   "stems": {
+    "bow": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "bow": 0
+    }
+   }
+  },
+  "E05_BREAK": {
+   "id": "E05",
+   "title": "護盾破裂",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "破盾結果確認（連擊或反擊皆同），立即播",
+   "recover": "2 小節自然結束；鎖定 2 秒，多段命中不重播",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 351086
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 290133
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 236800
+    }
+   },
+   "stems": {
+    "release": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "低頻瞬間鬆開（下滑後消失）；同時宿主低頻分軌靜音 0.9 拍"
+    },
+    "chords": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "短和弦，留給反攻"
+    },
+    "ring": {
+     "role": "伴奏",
+     "pitch_classes": "E A",
+     "note": ""
+    },
+    "np_hits": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高替代短擊"
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "release": 0,
+     "chords": 0,
+     "ring": 0
+    },
+    "NP_無音高": {
+     "release": 0,
+     "np_hits": 0
+    }
+   }
+  },
+  "E05_COUNTER": {
+   "id": "E05",
+   "title": "反擊成功・輕回應",
+   "loop": false,
+   "meter": null,
+   "beats": null,
+   "key": "D",
+   "trigger": "反擊判定成功；若同一刻破盾，與 E05_BREAK 同起點疊放",
+   "recover": "自然結束；0.4 秒內不重觸發",
+   "fade_in_ms": 0,
+   "variants": {
+    "free": {
+     "bpm": null,
+     "start_sample": 0,
+     "end_sample": 72000,
+     "file_samples": 72000
+    }
+   },
+   "stems": {
+    "light": {
+     "role": "伴奏",
+     "pitch_classes": "E A",
+     "note": ""
+    },
+    "np_light": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "light": 0
+    },
+    "NP_無音高": {
+     "np_light": 0
+    }
+   }
+  },
+  "E06_LOOP": {
+   "id": "E06",
+   "title": "隊友倒地・少一人的合奏",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "倒地狀態確認後抽掉該員分軌（120 ms 淡出，拍子不停）；進入救援距離切 NEAR 快照",
+   "recover": "隊員恢復：下一小節起點以 250 ms 淡回該員分軌",
+   "fade_in_ms": 120,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "clock": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "不變的拍子"
+    },
+    "p0_self": {
+     "role": "主奏",
+     "pitch_classes": "D E G A B",
+     "note": "主角：舊琴"
+    },
+    "m1_guard": {
+     "role": "伴奏",
+     "pitch_classes": "D G A",
+     "note": "隊員 1（暫配重裝護衛）：低弦"
+    },
+    "m2_blade": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "隊員 2（暫配劍士）：中提琴短弓"
+    },
+    "m3_member": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "隊員 3：豎琴"
+    },
+    "m4_member": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "隊員 4：馬林巴"
+    }
+   },
+   "snapshots_db": {
+    "FULL_五人": {
+     "clock": 0,
+     "p0_self": 0,
+     "m1_guard": 0,
+     "m2_blade": 0,
+     "m3_member": 0,
+     "m4_member": 0
+    },
+    "DOWN_1": {
+     "clock": 0,
+     "p0_self": 0,
+     "m2_blade": 0,
+     "m3_member": 0,
+     "m4_member": 0
+    },
+    "DOWN_2": {
+     "clock": 0,
+     "p0_self": 0,
+     "m1_guard": 0,
+     "m3_member": 0,
+     "m4_member": 0
+    },
+    "DOWN_3": {
+     "clock": 0,
+     "p0_self": 0,
+     "m1_guard": 0,
+     "m2_blade": 0,
+     "m4_member": 0
+    },
+    "DOWN_4": {
+     "clock": 0,
+     "p0_self": 0,
+     "m1_guard": 0,
+     "m2_blade": 0,
+     "m3_member": 0
+    },
+    "NEAR_1_接近救援": {
+     "clock": 5,
+     "m2_blade": -3,
+     "m3_member": -3,
+     "m4_member": -8
+    },
+    "NP_無音高": {
+     "clock": 3
+    }
+   }
+  },
+  "E07_LOOP": {
+   "id": "E07",
+   "title": "連結外骨骼・肩側視野",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "隊友失能且約定允許、連結完成後",
+   "recover": "恢復自主：E07_RECOVER；主動或被迫斷開：E07_RELEASE；兩者皆以循環 300 ms 淡出交疊",
+   "fade_in_ms": 300,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "dyad": {
+     "role": "伴奏",
+     "pitch_classes": "A B",
+     "note": "A3–B3 相黏二音，交替換弓"
+    },
+    "narrow_motif": {
+     "role": "主奏",
+     "pitch_classes": "D E G A B",
+     "note": "原旋律縮進窄頻肩側；固定位置、非方向提示"
+    },
+    "pulse_link": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "拍點"
+    },
+    "np_link": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高替代"
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "dyad": 0,
+     "narrow_motif": 0,
+     "pulse_link": 0
+    },
+    "NP_無音高": {
+     "np_link": 0
+    }
+   }
+  },
+  "E07_RECOVER": {
+   "id": "E07",
+   "title": "恢復自主",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "隊友恢復自主",
+   "recover": "回 E06 FULL 或宿主底樂",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 370286
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 309333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 256000
+    }
+   },
+   "stems": {
+    "open": {
+     "role": "伴奏",
+     "pitch_classes": "D E A B",
+     "note": ""
+    },
+    "harp": {
+     "role": "伴奏",
+     "pitch_classes": "D E A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "open": 0,
+     "harp": 0
+    }
+   }
+  },
+  "E07_RELEASE": {
+   "id": "E07",
+   "title": "平順斷開",
+   "loop": false,
+   "meter": null,
+   "beats": null,
+   "key": "D",
+   "trigger": "斷開連結",
+   "recover": "回宿主底樂",
+   "fade_in_ms": 0,
+   "variants": {
+    "free": {
+     "bpm": null,
+     "start_sample": 0,
+     "end_sample": 96000,
+     "file_samples": 96000
+    }
+   },
+   "stems": {
+    "let_go": {
+     "role": "伴奏",
+     "pitch_classes": "A B",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "let_go": 0
+    }
+   }
+  },
+  "E08_LOOP": {
+   "id": "E08",
+   "title": "強行掩護",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "機甲已擋住路線後進 A；有隊友開始撤離切 B",
+   "recover": "可無限延長；掩護結束播 E08_OUT。結局由事件決定（E09 或 E10）",
+   "fade_in_ms": 250,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "hold_low": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "低弦長弓，頂住"
+    },
+    "anchor": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "拍點，隊友撤退時退後"
+    },
+    "strain": {
+     "role": "伴奏",
+     "pitch_classes": "D E♭ F G G♯ A B♭ C♯",
+     "note": "不穩定音；宿主和聲衝突時關掉"
+    },
+    "retreat": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "四位隊友輪流從旁穿過的撤退節奏（固定編排，非方位資訊）"
+    },
+    "np_push": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高替代"
+    }
+   },
+   "snapshots_db": {
+    "A_頂住": {
+     "hold_low": 0,
+     "strain": 0,
+     "anchor": 0
+    },
+    "B_隊友撤退中": {
+     "hold_low": -1,
+     "strain": -3,
+     "anchor": -7,
+     "retreat": 0
+    },
+    "NP_無音高": {
+     "np_push": 0
+    }
+   }
+  },
+  "E08_OUT": {
+   "id": "E08",
+   "title": "掩護結束（中性）",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "掩護結束且結果未定",
+   "recover": "依實際結果接 E09／E10／宿主",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 360686
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 299733
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 246400
+    }
+   },
+   "stems": {
+    "low": {
+     "role": "伴奏",
+     "pitch_classes": "D G A",
+     "note": ""
+    },
+    "pluck": {
+     "role": "伴奏",
+     "pitch_classes": "D E A",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "low": 0,
+     "pluck": 0
+    }
+   }
+  },
+  "E09_CUT": {
+   "id": "E09",
+   "title": "斷線收束",
+   "loop": false,
+   "meter": null,
+   "beats": null,
+   "key": "D",
+   "trigger": "畫面斷線的同一刻；宿主與所有 E 層 15 ms 收掉",
+   "recover": "接 E09_EP；爆炸由音效負責",
+   "fade_in_ms": 0,
+   "variants": {
+    "free": {
+     "bpm": null,
+     "start_sample": 0,
+     "end_sample": 86400,
+     "file_samples": 86400
+    }
+   },
+   "stems": {
+    "collapse": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "機甲遠景向單聲道塌縮，0.9 秒後只剩乾室"
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "collapse": 0
+    }
+   }
+  },
+  "E09_EP": {
+   "id": "E09",
+   "title": "椅邊・電鋼琴補白",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "本體畫面出現後（可跳過）",
+   "recover": "接 E09_HOLD 或直接切 E07／E10／E12",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 389486
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 328533
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 275200
+    }
+   },
+   "stems": {
+    "ep": {
+     "role": "主奏",
+     "pitch_classes": "D E A B",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "ep": 0
+    }
+   }
+  },
+  "E09_HOLD": {
+   "id": "E09",
+   "title": "椅邊停留循環",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "E09_EP 之後停留；仍有救援可能時切 B",
+   "recover": "玩家行動後 200 ms 淡出",
+   "fade_in_ms": 300,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "ep": {
+     "role": "主奏",
+     "pitch_classes": "D E G A B",
+     "note": "電鋼琴"
+    },
+    "room": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "乾室環境（極輕）"
+    },
+    "still_moving": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "仍有隊友在撤退：遠遠的拍點"
+    },
+    "np_tick": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": "無音高替代"
+    }
+   },
+   "snapshots_db": {
+    "A_只剩本體": {
+     "ep": 0,
+     "room": 0
+    },
+    "B_仍可救援": {
+     "ep": 0,
+     "room": 0,
+     "still_moving": 0
+    },
+    "NP_無音高": {
+     "room": 3,
+     "np_tick": 0
+    }
+   }
+  },
+  "E10_END": {
+   "id": "E10",
+   "title": "安全撤離",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "撤離結果確認。A：小隊回、機甲留下；B：全員全機返還。兩者都不檢查首領是否擊破",
+   "recover": "接 E10_REST；按繼續可隨時離開",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 418286
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 357333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 304000
+    }
+   },
+   "stems": {
+    "band": {
+     "role": "伴奏",
+     "pitch_classes": "D G A",
+     "note": "小隊合奏"
+    },
+    "phrase3": {
+     "role": "主奏",
+     "pitch_classes": "D A B",
+     "note": "D4 A4 B4，三顆"
+    },
+    "note4": {
+     "role": "主奏",
+     "pitch_classes": "F♯",
+     "note": "F♯4，最後一顆；全員全機返還才放"
+    },
+    "color": {
+     "role": "伴奏",
+     "pitch_classes": "E C♯",
+     "note": "九度與大七度色彩"
+    }
+   },
+   "snapshots_db": {
+    "A_機甲未歸": {
+     "band": 0,
+     "phrase3": 0
+    },
+    "B_全員全機": {
+     "band": 0,
+     "phrase3": 0,
+     "note4": 0,
+     "color": 0
+    }
+   }
+  },
+  "E10_REST": {
+   "id": "E10",
+   "title": "撤離後停留循環",
+   "loop": true,
+   "meter": "4/4",
+   "beats": 32,
+   "key": "D",
+   "trigger": "E10_END 第 2 小節末起接",
+   "recover": "關閉結算／進下一畫面 500 ms 淡出",
+   "fade_in_ms": 600,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 1097143,
+     "file_samples": 1097143
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 853333,
+     "file_samples": 853333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 640000,
+     "file_samples": 640000
+    }
+   },
+   "stems": {
+    "bed": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": ""
+    },
+    "soft_pulse": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": ""
+    },
+    "color_bed": {
+     "role": "伴奏",
+     "pitch_classes": "D E F♯ B C♯",
+     "note": "只在 B 開"
+    }
+   },
+   "snapshots_db": {
+    "A_機甲未歸": {
+     "bed": 0,
+     "soft_pulse": 0
+    },
+    "B_全員全機": {
+     "bed": 0,
+     "soft_pulse": 0,
+     "color_bed": 0
+    }
+   }
+  },
+  "E11_STOP": {
+   "id": "E11",
+   "title": "行動中止與整備",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "行動中止確認",
+   "recover": "按重試：任何時刻 60 ms 淡出；否則 2 小節內接機庫底樂",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 303086
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 242133
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 188800
+    }
+   },
+   "stems": {
+    "wood": {
+     "role": "伴奏",
+     "pitch_classes": "E A",
+     "note": "兩顆下行木音"
+    },
+    "chord": {
+     "role": "伴奏",
+     "pitch_classes": "D E G A",
+     "note": "A7sus，不解決"
+    },
+    "np_wood": {
+     "role": "無音高",
+     "pitch_classes": "無固定音高",
+     "note": ""
+    }
+   },
+   "snapshots_db": {
+    "mix": {
+     "wood": 0,
+     "chord": 0
+    },
+    "NP_無音高": {
+     "np_wood": 0
+    }
+   }
+  },
+  "E12_CODA": {
+   "id": "E12",
+   "title": "實戰回聲歸零",
+   "loop": false,
+   "meter": "4/4",
+   "beats": 8,
+   "key": "D",
+   "trigger": "值守室畫面出現；前一段 8 ms 硬切後同刻起播，依前一機體選 S1–S4",
+   "recover": "自然結束後接值守室底樂；可隨時跳過",
+   "fade_in_ms": 0,
+   "variants": {
+    "84": {
+     "bpm": 84,
+     "start_sample": 0,
+     "end_sample": 274286,
+     "file_samples": 418286
+    },
+    "108": {
+     "bpm": 108,
+     "start_sample": 0,
+     "end_sample": 213333,
+     "file_samples": 357333
+    },
+    "144": {
+     "bpm": 144,
+     "start_sample": 0,
+     "end_sample": 160000,
+     "file_samples": 304000
+    }
+   },
+   "stems": {
+    "old_piano": {
+     "role": "主奏",
+     "pitch_classes": "D E G A B",
+     "note": "E01 的舊琴，第 0 sample 就起音；四種銜接共用同一份 PCM"
+    },
+    "s1_mech": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "從機甲切回：寬的低弦殘響收窄"
+    },
+    "s2_camera": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "從救援攝影機切回：小鏡頭窄頻熄滅"
+    },
+    "s3_link": {
+     "role": "伴奏",
+     "pitch_classes": "A B",
+     "note": "從外骨骼連結切回：相黏二音依序放手"
+    },
+    "s4_body": {
+     "role": "伴奏",
+     "pitch_classes": "D A",
+     "note": "從斷訊靜默切回：只剩值守室"
+    }
+   },
+   "snapshots_db": {
+    "S1_機甲戰鬥": {
+     "old_piano": 0,
+     "s1_mech": 0
+    },
+    "S2_救援攝影機": {
+     "old_piano": 0,
+     "s2_camera": 0
+    },
+    "S3_外骨骼連結": {
+     "old_piano": 0,
+     "s3_link": 0
+    },
+    "S4_本體斷訊": {
+     "old_piano": 0,
+     "s4_body": 0
+    }
+   }
+  }
+ }
+}
