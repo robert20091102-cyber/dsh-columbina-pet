@@ -1,0 +1,20 @@
+{
+ "field": "mail",
+ "segment": "Curtain",
+ "name": "窗簾背板",
+ "size": [
+  50,
+  44
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Curtain_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

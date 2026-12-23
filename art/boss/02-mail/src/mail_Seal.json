@@ -1,0 +1,20 @@
+{
+ "field": "mail",
+ "segment": "Seal",
+ "name": "南門封口",
+ "size": [
+  50,
+  44
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Seal_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+__pycache__/
+*.blend1
+# 貼圖已打包進 .blend 與 .glb，重建時會重新產生
+*/textures/
