@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 F 疊在 B 組成品上。 python overlay.py F01 ...  [--ref origin/claude/hopeful-clarke-67qok5]
+"""把 F 疊在 B 組成品上。 python overlay.py F01 ...  [--ref HEAD]
 從 git 物件讀 B 的二階四分軌（不落地、不改 B 的檔案），照 DUCK 讓頻，輸出 試聽/<曲>_疊在B版.m4a，並量疊合後的關係。
 一輪 32 小節：2–4（只能走四小節格線的曲子為 4–6）進場、到 9 為 30%、10–14 升 80%、14–20 升到 100%、20–26 還原、28–30 退場、最後兩小節只剩 B。"""
 import importlib
@@ -78,7 +78,7 @@ def one(tid, ref):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    ref = a.pop(a.index('--ref') + 1) if '--ref' in a else 'origin/claude/hopeful-clarke-67qok5'
+    ref = a.pop(a.index('--ref') + 1) if '--ref' in a else 'HEAD'
     with ProcessPoolExecutor(3) as ex:
         for r in ex.map(one, *zip(*[(i, ref) for i in a if i[0] != '-'])):
             print(*r, flush=True)

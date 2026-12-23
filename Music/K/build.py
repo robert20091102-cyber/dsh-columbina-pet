@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), 'F')]
 import numpy as np
 SR = 48000
-REF = 'origin/claude/hopeful-clarke-67qok5'
+REF = 'HEAD'
 
 
 def git(*a):

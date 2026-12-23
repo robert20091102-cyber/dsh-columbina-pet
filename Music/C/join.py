@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """接首領試聽：python join.py C01 …
-從 B 組分支讀同編號開場（只讀），把第一拍對在 Dout 的迄 sample，產生 listen/<ID>_接B組開場.m4a。"""
+從目前 commit 的 Music/B 讀同編號開場（只讀），把第一拍對在 Dout 的迄 sample，產生 listen/<ID>_接B組開場.m4a。"""
 import io, json, os, subprocess, sys
 import numpy as np
 import soundfile as sf
 from engine.export import rd24, aac, Q
 from engine.score import SR, lufs, blocks
 from pack import folder, meta
-REF = os.environ.get('B_REF', 'origin/claude/hopeful-clarke-67qok5')
+REF = os.environ.get('B_REF', 'HEAD')
 TOP = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
 
 
