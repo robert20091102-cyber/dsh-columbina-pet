@@ -109,10 +109,17 @@ export class Viewer {
   /** 物件被移動、隱藏或刪除時，合併的零件要重做。等動作停下來再做。 */
   unbatch() { this.batches.clear(); clearTimeout(this.later); this.later = setTimeout(() => (this.gizmo.dragging || this.canBatch?.() === false ? this.unbatch() : this.batch()), 900); }
   async batch() { clearTimeout(this.later); this.scene.updateMatrixWorld(); if (await this.batches.build(this.meshes().filter(visibleUp), this.moving || (() => false), this.low ? 1.5e6 : 5e6)) this.touch(2); this.prepare(); }
+  /** 網格座標放大多少倍才是畫面上的大小。骨架模型的倍率藏在骨頭裡，所以用變形前後的外框相比。 */
+  stretch(m) { const k = m.matrixWorld.getMaxScaleOnAxis(); if (!m.isSkinnedMesh) return k; const g = m.geometry, b = this.poses.box(m); if (!g.boundingBox) g.computeBoundingBox(); return b && b !== g.boundingBox ? (k * b.getSize(v1).length()) / (g.boundingBox.getSize(v1).length() || 1) : k; }
+  /** 這個網格在畫面上一個像素有多大，換算回網格座標。鏡頭在外框裡面時是 0，也就是不用替身。 */
+  pixel(m) {
+    const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const C = this.cam, H = this.r.domElement.height, k = this.stretch(m) || 1; if (!C.isPerspectiveCamera) return (C.top - C.bottom) / C.zoom / H / k;
+    tmpBox.copy((m.isSkinnedMesh && this.poses.box(m)) || g.boundingBox).applyMatrix4(m.matrixWorld); return (tmpBox.distanceToPoint(C.position) * 2 * Math.tan((C.fov * Math.PI) / 360)) / C.zoom / H / k;
+  }
   /** 背景準備減面替身與點選資料，並依模型大小決定一開始用哪一級。 */
   prepare(first) {
     const inside = new Set(this.batches.list.flatMap((b) => b.of)), l = [...this.meshes().filter((m) => !inside.has(m)), ...this.batches.list.map((b) => b.mesh)], budget = this.low ? 4e5 : 1.5e6; let n = 0; for (const m of l) n += (m.geometry.index?.count ?? m.geometry.attributes.position?.count ?? 0) / 3; if (first) { this.level = n > budget ? 2 : this.low && n > budget / 4 ? 1 : 0; this.pace = 0; this.good = 0; this.floorLevel = 0; }
-    this.prep.plan(l, budget); if (inside.size) this.prep.plan([...inside], Infinity); this.preparing = this.prep.busy;
+    this.prep.plan(l, budget, this.size, (m) => this.stretch(m)); if (inside.size) this.prep.plan([...inside], Infinity); this.preparing = this.prep.busy;
   }
   /** 先把貼圖一張張送進顯示卡、著色器在背景編好，第一次轉動才不會卡住。 */
   async warm(root, step) {
@@ -192,9 +199,14 @@ export class Viewer {
   tick(t) {
     const raw = (t - this.last) / 1000, dt = Math.min(0.1, raw), S = this.S, spin = S.spin && !this.walk && !this.hold; this.last = t; if (this.lost || this.busy) return;
     if (this.fly) { const F = this.fly; F.t = Math.min(1, F.t + dt / 0.45); const e = 1 - (1 - F.t) ** 3; this.cam.position.lerpVectors(F.p0, F.pos, e); this.orbit.target.lerpVectors(F.t0, F.target, e); this.lens(); if (F.t >= 1) this.fly = null; this.look(); }
-    this.orbit.autoRotate = spin; this.orbit.autoRotateSpeed = S.spinSpeed; if (this.walk) this.stepWalk(dt, t); else this.orbit.update(dt); for (const f of this.before) if (f(dt)) this.posed();
-    const moving = t - (this.lastTouch || 0) < (this.level > 2 ? 380 : 220) || spin || this.hold && this.q !== FULL; if (moving) this.quality(MOVE[this.level]); else if (this.q !== FULL) { this.settle(); this.quality(FULL); this.need = 1; }
+    this.orbit.autoRotate = spin; this.orbit.autoRotateSpeed = S.spinSpeed; if (this.walk) this.stepWalk(dt, t); else this.glide(raw, dt); for (const f of this.before) if (f(dt)) this.posed();
+    const moving = t - (this.lastTouch || 0) < (this.level > 2 ? 380 : 220) || spin || this.hold && this.q !== FULL && t - this.lastTouch < 700; if (moving) this.quality(MOVE[this.level]); else if (this.q !== FULL) { this.settle(); this.quality(FULL); this.need = 1; }
     if (this.need <= 0) { this.ran = false; return; } this.need--; this.draw(); if (moving && this.ran) this.judge(raw); this.ran = moving; this.frame = dt;
+  }
+  /** 轉動慣性按時間遞減，不按格數，不然越慢的裝置拖越久。鏡頭只剩看不出來的移動時就停下。 */
+  glide(raw, dt) {
+    const O = this.orbit, touched = this.lastTouch; O.dampingFactor = 1 - Math.exp(-Math.min(raw, 0.5) * 9); this.p0 ??= new THREE.Vector3(); this.t0 ??= new THREE.Vector3(); this.p0.copy(this.cam.position); this.t0.copy(O.target); O.update(dt);
+    if (this.fly || O.autoRotate || performance.now() - (this.input || 0) < 120) return; const m = this.p0.distanceTo(this.cam.position) + this.t0.distanceTo(O.target); if (m > 0 && m < this.cam.position.distanceTo(O.target) * 0.0008) { this.settle(); this.lastTouch = touched; }
   }
   /** 把轉動慣性剩下的一點點收掉，免得恢復畫質後鏡頭又動一下。 */
   settle() { if (this.walk || !this.orbit.enableDamping) return; const t = this.lastTouch; this.orbit.enableDamping = false; this.orbit.update(); this.orbit.enableDamping = true; this.lastTouch = t; }
@@ -208,7 +220,7 @@ export class Viewer {
   }
   /** 只在繪製的這一瞬間換上替身，其他程式看到的永遠是原本的網格。 */
   swap(on) {
-    if (on) { this.batches.swap(true); this.shade.twins.visible = this.q.lines !== undefined; for (const b of this.batches.list) for (const t of b.twins) t.visible = this.q.lines !== undefined; this.sub = []; if (this.q.lod) { const f = (o) => { if (!o.isMesh) return; const l = this.prep.lod.get(o.geometry); if (l) { this.sub.push([o, o.geometry]); o.geometry = l; } }; this.models.traverseVisible(f); this.shade.twins.children.forEach(f); this.batches.g.children.forEach(f); } }
+    if (on) { this.batches.swap(true); this.shade.twins.visible = this.q.lines !== undefined; for (const b of this.batches.list) for (const t of b.twins) t.visible = this.q.lines !== undefined; this.sub = []; if (this.q.lod) { const f = (o) => { if (!o.isMesh || !this.prep.lod.has(o.geometry)) return; const l = this.prep.pick(o.geometry, this.pixel(o) * 0.8); if (l) { this.sub.push([o, o.geometry]); o.geometry = l; } }; this.models.traverseVisible(f); this.shade.twins.children.forEach(f); this.batches.g.children.forEach(f); } }
     else { for (const [o, g] of this.sub) o.geometry = g; this.sub = []; this.batches.swap(false); }
   }
   draw(clear = false, overlay = true) {

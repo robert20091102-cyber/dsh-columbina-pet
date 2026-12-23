@@ -7,28 +7,38 @@ const triCount = (g) => (g.index?.count ?? g.attributes.position?.count ?? 0) / 
 function floats(a) { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.slice(0, a.count * a.itemSize); const n = a.itemSize, o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let c = 0; c < n; c++) o[i * n + c] = a.getComponent(i, c); return o; }
 const indices = (g) => { if (g.index) return Uint32Array.from(g.index.array); const o = new Uint32Array(g.attributes.position.count); for (let i = 0; i < o.length; i++) o[i] = i; return o; };
 
+/** 減面時要一起顧到的屬性：貼圖座標最嚴格，再來是頂點色與法線。沒有就補一欄 0。 */
+function extras(g) {
+  const list = [['uv', 2, 1], ['uv1', 2, 0.3], ['color', 3, 0.02], ['normal', 3, 0.015]].filter(([k]) => g.attributes[k]), stride = list.reduce((s, l) => s + l[1], 0) || 1, n = g.attributes.position.count, attr = new Float32Array(n * stride), weights = []; let at = 0;
+  for (const [k, size, w] of list) { const a = g.attributes[k], raw = a.array instanceof Float32Array && !a.isInterleavedBufferAttribute, A = a.array, q = a.itemSize; for (let c = 0; c < size; c++) weights.push(w); for (let i = 0; i < n; i++) for (let c = 0; c < size; c++) attr[i * stride + at + c] = raw ? A[i * q + c] : a.getComponent(i, c); at += size; } if (!weights.length) weights.push(0); return { attr, stride, weights };
+}
+/** 替身最多可以偏離原本多少，以整個模型的大小為 1。衣服常常疊好幾層，太大裡層會穿出來。 */
+const DRIFT = [0.0002, 0.0005];
 /** 網格都交給同一個背景執行緒，一次一個，避免同時佔用太多記憶體。 */
 export class Prep {
   constructor(done) { this.q = []; this.done = done; this.lod = new WeakMap(); this.seen = new WeakSet(); this.gone = new WeakSet(); this.id = 0; }
   get busy() { return this.q.length > 0; }
-  /** budget：移動時整個場景希望壓到的面數。 */
-  plan(meshes, budget) {
-    const uses = new Map(); let total = 0; for (const m of meshes) { const g = m.geometry, n = triCount(g); if (!uses.has(g)) uses.set(g, { n, skin: false }); if (m.isSkinnedMesh) uses.get(g).skin = true; total += n * (m.isInstancedMesh ? m.count : 1); } const ratio = Math.min(0.5, budget / total);
-    for (const [g, u] of uses) { if (this.seen.has(g) || g.drawRange.count !== Infinity) continue; const target = total > budget && u.n > 3000 ? Math.max(400, Math.round(u.n * ratio)) : 0, bvh = !u.skin && u.n > 15000 && !g.userData.merged; if (!target && !bvh) continue; this.seen.add(g); this.q.push({ g, target, bvh }); } this.q.sort((a, b) => !!b.target - !!a.target); this.next();
+  /** budget：移動時整個場景希望壓到的面數。size：整個模型的大小。scale(m)：網格座標到畫面座標的倍率。 */
+  plan(meshes, budget, size = 1, scale = () => 1) {
+    const uses = new Map(); let total = 0; for (const m of meshes) { const g = m.geometry, n = triCount(g); if (!uses.has(g)) uses.set(g, { n, skin: false, k: 0 }); uses.get(g).k = Math.max(uses.get(g).k, scale(m)); if (m.isSkinnedMesh) uses.get(g).skin = true; total += n * (m.isInstancedMesh ? m.count : 1); } const ratio = Math.min(0.5, budget / total);
+    for (const [g, u] of uses) { if (this.seen.has(g) || g.drawRange.count !== Infinity) continue; const target = total > budget && u.n > 8000 ? Math.max(400, Math.round(u.n * ratio)) : 0, bvh = !u.skin && u.n > 15000 && !g.userData.merged; if (!target && !bvh) continue; this.seen.add(g); this.q.push({ g, target, bvh, drift: size / (u.k || 1) }); } this.q.sort((a, b) => !!b.target - !!a.target); this.next();
   }
   next() {
     const j = this.q[0]; if (!j || j.id) return; j.id = ++this.id; const g = j.g; if (this.gone.has(g)) { this.q.shift(); return this.next(); }
-    try { this.w ??= this.start(); const pos = floats(g.attributes.position), idx = indices(g); this.w.postMessage({ id: j.id, pos, idx, target: j.target, bvh: j.bvh }, [pos.buffer, idx.buffer]); } catch { this.q = []; this.done(false); }
+    try { this.w ??= this.start(); const pos = floats(g.attributes.position), idx = indices(g), x = j.target ? extras(g) : {}; if (!g.boundingBox) g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()); j.ext = Math.max(s.x, s.y, s.z) || 1;
+      const eps = DRIFT.map((d) => Math.min(0.004, (d * j.drift) / j.ext)); this.w.postMessage({ id: j.id, pos, idx, ...x, target: j.target, eps, bvh: j.bvh }, [pos.buffer, idx.buffer, ...(x.attr ? [x.attr.buffer] : [])]); } catch { this.q = []; this.done(false); }
   }
   start() { const u = URL.createObjectURL(new Blob([workerJs])), w = new Worker(u); w.onmessage = (e) => this.take(e.data); w.onerror = () => { this.q = []; this.done(false); }; return w; }
   take(r) {
     const j = this.q.shift(), g = j?.g; if (j && !this.gone.has(g)) {
-      if (r.lod) { const l = new THREE.BufferGeometry(); Object.assign(l.attributes, g.attributes); l.morphAttributes = g.morphAttributes; l.morphTargetsRelative = g.morphTargetsRelative; const n = g.attributes.position.count; l.setIndex(new THREE.BufferAttribute(n < 65535 ? Uint16Array.from(r.lod) : r.lod, 1)); if (!g.boundingSphere) g.computeBoundingSphere(); l.boundingSphere = g.boundingSphere; l.boundingBox = g.boundingBox; this.lod.set(g, l); }
+      if (r.lod?.length) { if (!g.boundingSphere) g.computeBoundingSphere(); const n = g.attributes.position.count; this.lod.set(g, r.lod.map(({ idx, err }) => { const l = new THREE.BufferGeometry(); Object.assign(l.attributes, g.attributes); l.morphAttributes = g.morphAttributes; l.morphTargetsRelative = g.morphTargetsRelative; l.setIndex(new THREE.BufferAttribute(n < 65535 ? Uint16Array.from(idx) : idx, 1)); l.boundingSphere = g.boundingSphere; l.boundingBox = g.boundingBox; return { g: l, err: err * j.ext }; })); }
       if (r.bvh) g.boundsTree = MeshBVH.deserialize(r.bvh, g, { setIndex: false });
-    } this.done(!!r.lod); this.next();
+    } this.done(!!r.lod?.length); this.next();
   }
+  /** 挑最省的替身，但偏移在畫面上不能超過 limit（網格座標的長度）。靠近看時沒有合格的，就用原本的網格。 */
+  pick(g, limit) { const l = this.lod.get(g); if (l) for (let i = l.length - 1; i >= 0; i--) if (l[i].err <= limit) return l[i].g; return null; }
   /** 網格不用了。替身和原本的網格共用頂點，所以只清索引。 */
-  drop(g) { this.gone.add(g); g.boundsTree = null; const l = this.lod.get(g); if (l) { l.attributes = {}; l.dispose(); this.lod.delete(g); } }
+  drop(g) { this.gone.add(g); g.boundsTree = null; for (const { g: l } of this.lod.get(g) || []) { l.attributes = {}; l.dispose(); } this.lod.delete(g); }
 }
 
 /** 骨架或表情變形後的頂點，姿勢沒變就重複使用。點選與外框都靠它。 */
@@ -38,6 +48,8 @@ export class Poses {
     let p = this.map.get(o); if (p?.ver === this.ver) return p; o.skeleton?.update(); const a = o.geometry.attributes.position, n = a.count, pos = p?.pos.length === n * 3 ? p.pos : new Float32Array(n * 3), box = new THREE.Box3(), v = new THREE.Vector3();
     for (let i = 0; i < n; i++) { o.getVertexPosition(i, v); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; box.expandByPoint(v); } p = { ver: this.ver, pos, box }; this.map.set(o, p); return p;
   }
+  /** 上次算好的外框，姿勢稍微變了也照用，不重算。 */
+  box(o) { return this.map.get(o)?.box || o.geometry.boundingBox; }
   /** 光線和變形後的網格相交，回傳最近（或全部）的交點。 */
   cast(ray, o, all, out) {
     const p = this.get(o), inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), r = ray.ray.clone().applyMatrix4(inv); if (!r.intersectsBox(p.box)) return; const P = p.pos, I = o.geometry.index?.array, n = I ? I.length : P.length / 3, [ox, oy, oz] = r.origin.toArray(), [dx, dy, dz] = r.direction.toArray(), side = o.material.side, hits = []; let best = Infinity;
