@@ -1,0 +1,215 @@
+{
+ "id": "F03",
+ "title": "磁帶長斑",
+ "place": "蝕刻官／轉播塔・消磁檔案廳",
+ "base": "B03",
+ "bpm": 124,
+ "meter": "4/4",
+ "key": "F♯ 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 1486452,
+ "loop_seconds": 30.9677,
+ "interface_bars": 2,
+ "interface_samples": 185806,
+ "exit_rule": "被抹掉的音逆向長回來（倒序），與原和聲齊奏一次後停。可逆，原來的和弦完整。",
+ "entry_grid": "每八小節的第 1、3、5 小節（第 7–8 小節有兩拍留白，不從那裡進出）",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 1100,
+    "db_at_100": -3,
+    "octaves": 1.3
+   },
+   {
+    "b_stem": "theme",
+    "hz": 520,
+    "db_at_100": -2,
+    "octaves": 0.8
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "theme",
+    "hz": 370,
+    "db_at_100": -3,
+    "octaves": 0.5
+   },
+   {
+    "b_stem": "pulse",
+    "hz": 740,
+    "db_at_100": -2,
+    "octaves": 0.8
+   }
+  ]
+ },
+ "preview_gain_db": 10.6,
+ "marks": [
+  [
+   1,
+   "音被抹掉一半，由另一個音區補寫"
+  ],
+  [
+   8,
+   "兩拍讓給磁帶空轉"
+  ]
+ ],
+ "files": {
+  "F03_loop_air_thin.wav": {
+   "samples": 1486452,
+   "seconds": 30.9677,
+   "lufs": -34.5,
+   "sample_peak_db": -14.5,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 1486452
+  },
+  "F03_loop_air_dense.wav": {
+   "samples": 1486452,
+   "seconds": 30.9677,
+   "lufs": -30.5,
+   "sample_peak_db": -12.4,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 1486452
+  },
+  "F03_loop_con_thin.wav": {
+   "samples": 1486452,
+   "seconds": 30.9677,
+   "lufs": -34.0,
+   "sample_peak_db": -20.4,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 1486452
+  },
+  "F03_loop_con_dense.wav": {
+   "samples": 1486452,
+   "seconds": 30.9677,
+   "lufs": -30.0,
+   "sample_peak_db": -14.2,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 1486452
+  },
+  "F03_loop_mix100.wav": {
+   "samples": 1486452,
+   "seconds": 30.9677,
+   "lufs": -26.8,
+   "sample_peak_db": -10.6,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 1486452
+  },
+  "F03_enter_cue_air.wav": {
+   "samples": 353806,
+   "seconds": 7.371,
+   "lufs": -34.7,
+   "sample_peak_db": -15.7,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 185806
+  },
+  "F03_enter_cue_con.wav": {
+   "samples": 353806,
+   "seconds": 7.371,
+   "lufs": -31.3,
+   "sample_peak_db": -18.1,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 185806
+  },
+  "F03_exit_cue_air.wav": {
+   "samples": 401806,
+   "seconds": 8.371,
+   "lufs": -37.8,
+   "sample_peak_db": -19.5,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 185806
+  },
+  "F03_exit_cue_con.wav": {
+   "samples": 401806,
+   "seconds": 8.371,
+   "lufs": -30.8,
+   "sample_peak_db": -15.4,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 185806
+  },
+  "F03_enter_baked80.wav": {
+   "samples": 353806,
+   "seconds": 7.371,
+   "lufs": -28.2,
+   "sample_peak_db": -13.7,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 185806
+  },
+  "F03_exit_baked80.wav": {
+   "samples": 401806,
+   "seconds": 8.371,
+   "lufs": -27.7,
+   "sample_peak_db": -14.5,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 185806
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.39,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.7,
+    0.05
+   ],
+   "air_dense": [
+    0.0,
+    0.0
+   ],
+   "con_thin": [
+    0.11,
+    0.0
+   ],
+   "con_dense": [
+    0.0,
+    0.0
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 112,
+   "衝突": []
+  },
+  "接口音_enter": [
+   1
+  ],
+  "接口音_exit": [
+   1
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -34.5,
+    -34.0,
+    -31.6
+   ],
+   "80%": [
+    -31.5,
+    -30.7,
+    -28.2
+   ],
+   "100%": [
+    -30.1,
+    -29.2,
+    -26.8
+   ]
+  },
+  "峰值_dBFS": -10.6,
+  "單聲道損失_dB": {
+   "air_thin": -1.8,
+   "air_dense": -2.3,
+   "con_thin": -0.7,
+   "con_dense": -0.9,
+   "mix": -1.4
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.78,
+   -7.8
+  ],
+  "問題": []
+ }
+}

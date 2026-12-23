@@ -1,0 +1,228 @@
+{
+ "id": "F01",
+ "title": "水色變深",
+ "place": "Nyx／北渠舊泵站",
+ "base": "B01",
+ "bpm": 84,
+ "meter": "4/4",
+ "key": "D 小調",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 2194286,
+ "loop_seconds": 45.7143,
+ "interface_bars": 2,
+ "interface_samples": 274286,
+ "exit_rule": "清水回來：異管在兩小節內滑回與原 A 同音，拍頻歸零後才淡出。",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 340,
+    "db_at_100": -3,
+    "octaves": 1.2
+   },
+   {
+    "b_stem": "theme",
+    "hz": 1200,
+    "db_at_100": -1.5,
+    "octaves": 1.4
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "theme",
+    "hz": 294,
+    "db_at_100": -2,
+    "octaves": 0.8
+   },
+   {
+    "b_stem": "field",
+    "hz": 147,
+    "db_at_100": -2.5,
+    "octaves": 0.8
+   }
+  ]
+ },
+ "preview_gain_db": 11.8,
+ "marks": [
+  [
+   1,
+   "D 管每兩小節沉一次、校正一次"
+  ],
+  [
+   5,
+   "另一管的潮聲，週期 5–6–5 小節，和 D 管不同步"
+  ]
+ ],
+ "files": {
+  "F01_loop_air_thin.wav": {
+   "samples": 2194286,
+   "seconds": 45.7143,
+   "lufs": -36.5,
+   "sample_peak_db": -24.2,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 2194286
+  },
+  "F01_loop_air_dense.wav": {
+   "samples": 2194286,
+   "seconds": 45.7143,
+   "lufs": -33.5,
+   "sample_peak_db": -15.0,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 2194286
+  },
+  "F01_loop_con_thin.wav": {
+   "samples": 2194286,
+   "seconds": 45.7143,
+   "lufs": -36.0,
+   "sample_peak_db": -26.6,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 2194286
+  },
+  "F01_loop_con_dense.wav": {
+   "samples": 2194286,
+   "seconds": 45.7143,
+   "lufs": -32.5,
+   "sample_peak_db": -17.6,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 2194286
+  },
+  "F01_loop_mix100.wav": {
+   "samples": 2194286,
+   "seconds": 45.7143,
+   "lufs": -28.4,
+   "sample_peak_db": -13.7,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 2194286
+  },
+  "F01_enter_cue_air.wav": {
+   "samples": 442286,
+   "seconds": 9.2143,
+   "lufs": -31.8,
+   "sample_peak_db": -15.1,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 274286
+  },
+  "F01_enter_cue_con.wav": {
+   "samples": 442286,
+   "seconds": 9.2143,
+   "lufs": -32.8,
+   "sample_peak_db": -23.2,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 274286
+  },
+  "F01_exit_cue_air.wav": {
+   "samples": 490286,
+   "seconds": 10.2143,
+   "lufs": -37.5,
+   "sample_peak_db": -21.0,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 274286
+  },
+  "F01_exit_cue_con.wav": {
+   "samples": 490286,
+   "seconds": 10.2143,
+   "lufs": -33.2,
+   "sample_peak_db": -20.2,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 274286
+  },
+  "F01_enter_baked80.wav": {
+   "samples": 442286,
+   "seconds": 9.2143,
+   "lufs": -28.4,
+   "sample_peak_db": -14.0,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 274286
+  },
+  "F01_exit_baked80.wav": {
+   "samples": 490286,
+   "seconds": 10.2143,
+   "lufs": -29.9,
+   "sample_peak_db": -17.1,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 274286
+  }
+ },
+ "qa": {
+  "長度誤差_samples": 0.29,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.58,
+    0.22
+   ],
+   "air_dense": [
+    0.16,
+    0.13
+   ],
+   "con_thin": [
+    0.36,
+    0.2
+   ],
+   "con_dense": [
+    0.41,
+    0.36
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 55,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   9
+  ],
+  "接口音_exit": [
+   2,
+   9
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -36.5,
+    -36.0,
+    -33.3
+   ],
+   "80%": [
+    -33.2,
+    -32.5,
+    -29.8
+   ],
+   "100%": [
+    -31.8,
+    -31.0,
+    -28.4
+   ]
+  },
+  "峰值_dBFS": -13.7,
+  "單聲道損失_dB": {
+   "air_thin": -2.9,
+   "air_dense": -0.8,
+   "con_thin": -0.9,
+   "con_dense": -2.1,
+   "mix": -1.5
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.6,
+   -33.2
+  ],
+  "問題": []
+ },
+ "overlay": {
+  "B版本": "origin/claude/hopeful-clarke-67qok5",
+  "B單獨_LUFS": -21.4,
+  "F_100_LUFS": -29.0,
+  "疊合_LUFS": -21.4,
+  "峰值_dBFS": -1.8,
+  "主題高出F_dB": [
+   5.4,
+   -0.3
+  ],
+  "長度差_samples": -1
+ }
+}

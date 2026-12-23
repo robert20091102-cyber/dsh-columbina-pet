@@ -1,0 +1,214 @@
+{
+ "id": "F06",
+ "title": "江水懸空",
+ "place": "翠衡君／懸江水府",
+ "base": "B06",
+ "bpm": 88,
+ "meter": "4/4",
+ "key": "G 羽調式（G B♭ C D F）",
+ "sample_rate": 48000,
+ "loop_bars": 16,
+ "loop_start": 0,
+ "loop_end": 2094545,
+ "loop_seconds": 43.6364,
+ "interface_bars": 2,
+ "interface_samples": 261818,
+ "exit_rule": "退潮：G 與 D 在退場第二小節第三拍同一瞬間止住，只剩水府殘響。",
+ "duck": {
+  "air": [
+   {
+    "b_stem": "field",
+    "hz": 520,
+    "db_at_100": -4,
+    "octaves": 1.4
+   }
+  ],
+  "con": [
+   {
+    "b_stem": "field",
+    "hz": 196,
+    "db_at_100": -3,
+    "octaves": 0.8
+   },
+   {
+    "b_stem": "theme",
+    "hz": 147,
+    "db_at_100": -1.5,
+    "octaves": 0.7
+   }
+  ]
+ },
+ "preview_gain_db": 11.1,
+ "marks": [
+  [
+   1,
+   "兩個拍頻：G 0.23 Hz、D 0.37 Hz"
+  ],
+  [
+   9,
+   "江聲突然落到地底"
+  ],
+  [
+   13,
+   "氣柱升到梁頂"
+  ]
+ ],
+ "files": {
+  "F06_loop_air_thin.wav": {
+   "samples": 2094545,
+   "seconds": 43.6364,
+   "lufs": -35.0,
+   "sample_peak_db": -23.1,
+   "role": "空氣天候_稀薄",
+   "loop_start": 0,
+   "loop_end": 2094545
+  },
+  "F06_loop_air_dense.wav": {
+   "samples": 2094545,
+   "seconds": 43.6364,
+   "lufs": -31.0,
+   "sample_peak_db": -15.7,
+   "role": "空氣天候_濃重",
+   "loop_start": 0,
+   "loop_end": 2094545
+  },
+  "F06_loop_con_thin.wav": {
+   "samples": 2094545,
+   "seconds": 43.6364,
+   "lufs": -34.5,
+   "sample_peak_db": -24.7,
+   "role": "異物污染_稀薄",
+   "loop_start": 0,
+   "loop_end": 2094545
+  },
+  "F06_loop_con_dense.wav": {
+   "samples": 2094545,
+   "seconds": 43.6364,
+   "lufs": -30.5,
+   "sample_peak_db": -18.6,
+   "role": "異物污染_濃重",
+   "loop_start": 0,
+   "loop_end": 2094545
+  },
+  "F06_loop_mix100.wav": {
+   "samples": 2094545,
+   "seconds": 43.6364,
+   "lufs": -27.3,
+   "sample_peak_db": -14.1,
+   "role": "四軌相加（兩控制皆 100%）",
+   "loop_start": 0,
+   "loop_end": 2094545
+  },
+  "F06_enter_cue_air.wav": {
+   "samples": 429818,
+   "seconds": 8.9545,
+   "lufs": -36.6,
+   "sample_peak_db": -21.8,
+   "role": "空氣天候進場單發，2 小節＋尾音",
+   "music_samples": 261818
+  },
+  "F06_enter_cue_con.wav": {
+   "samples": 429818,
+   "seconds": 8.9545,
+   "lufs": -37.6,
+   "sample_peak_db": -26.2,
+   "role": "異物污染進場單發，2 小節＋尾音",
+   "music_samples": 261818
+  },
+  "F06_exit_cue_air.wav": {
+   "samples": 477818,
+   "seconds": 9.9545,
+   "lufs": -35.4,
+   "sample_peak_db": -22.6,
+   "role": "空氣天候退場單發，2 小節＋尾音",
+   "music_samples": 261818
+  },
+  "F06_exit_cue_con.wav": {
+   "samples": 477818,
+   "seconds": 9.9545,
+   "lufs": -30.1,
+   "sample_peak_db": -22.1,
+   "role": "異物污染退場單發，2 小節＋尾音",
+   "music_samples": 261818
+  },
+  "F06_enter_baked80.wav": {
+   "samples": 429818,
+   "seconds": 8.9545,
+   "lufs": -32.7,
+   "sample_peak_db": -20.0,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 261818
+  },
+  "F06_exit_baked80.wav": {
+   "samples": 477818,
+   "seconds": 9.9545,
+   "lufs": -28.2,
+   "sample_peak_db": -18.8,
+   "role": "已烘焙接口（目標 80%）",
+   "music_samples": 261818
+  }
+ },
+ "qa": {
+  "長度誤差_samples": -0.45,
+  "接縫_差分比與跳差比": {
+   "air_thin": [
+    0.15,
+    0.12
+   ],
+   "air_dense": [
+    0.31,
+    0.25
+   ],
+   "con_thin": [
+    0.77,
+    0.83
+   ],
+   "con_dense": [
+    0.24,
+    0.16
+   ]
+  },
+  "半音撞和聲": {
+   "音數": 32,
+   "衝突": []
+  },
+  "接口音_enter": [
+   2,
+   7
+  ],
+  "接口音_exit": [
+   2,
+   7
+  ],
+  "響度_空氣_異物_合計_LUFS": {
+   "30%": [
+    -35.0,
+    -34.5,
+    -32.8
+   ],
+   "80%": [
+    -33.6,
+    -30.6,
+    -28.8
+   ],
+   "100%": [
+    -32.0,
+    -29.1,
+    -27.3
+   ]
+  },
+  "峰值_dBFS": -14.1,
+  "單聲道損失_dB": {
+   "air_thin": -3.0,
+   "air_dense": -3.0,
+   "con_thin": -1.2,
+   "con_dense": -2.5,
+   "mix": -2.3
+  },
+  "1-4kHz_中央占比與帶內能量dB": [
+   0.62,
+   -13.6
+  ],
+  "問題": []
+ }
+}
