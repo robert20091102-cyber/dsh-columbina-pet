@@ -1,0 +1,32 @@
+{
+ "id": "D03",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "in_lathe_room": {
+   "null_peak_db": -128.9,
+   "start_join_err_db": -138.5,
+   "aac_sec": 76.8,
+   "click_ratio": 0.369,
+   "click_vs_loop_max": 0.27,
+   "level_step_db": 18.87,
+   "level_step_rank": 31,
+   "level_step_max_db": 24.2,
+   "mono_loss_db": -1.0,
+   "phone_beat_corr": 0.89,
+   "phone_offbeat_corr": -0.07,
+   "center_1_4k_db": -13.1
+  },
+  "in_press_room": {
+   "click_ratio": 0.006,
+   "click_vs_loop_max": 0.006,
+   "level_step_db": 23.67,
+   "level_step_rank": 32,
+   "level_step_max_db": 23.67,
+   "mono_loss_db": -0.9,
+   "phone_beat_corr": 0.56,
+   "phone_offbeat_corr": -0.02,
+   "center_1_4k_db": -17.5
+  }
+ }
+}

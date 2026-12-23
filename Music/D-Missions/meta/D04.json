@@ -1,0 +1,95 @@
+{
+ "id": "D04",
+ "title": "修配廠／捲門開啟",
+ "bpm": 100,
+ "bpm_exact": 100.0,
+ "beat_samples": 28800,
+ "bar_samples": 115200,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "A 小調",
+ "length_samples": 3686400,
+ "length_sec": 76.8,
+ "loop_start": 0,
+ "loop_end_exclusive": 3686400,
+ "pair_gain_db": 0.0,
+ "chords": [
+  "Am9",
+  "Am",
+  "Fmaj7",
+  "Am/E",
+  "Dm7",
+  "Am",
+  "G6",
+  "Em7",
+  "Am",
+  "C/G",
+  "Fmaj7",
+  "Em7",
+  "Dm9",
+  "Bm7b5",
+  "Esus4",
+  "E5"
+ ],
+ "stems": {
+  "lathe_open": {
+   "lufs": -26.0,
+   "peak_db": -7.8
+  },
+  "press_open": {
+   "lufs": -21.9,
+   "peak_db": -7.2
+  },
+  "wood_near": {
+   "lufs": -24.6,
+   "peak_db": -9.5
+  },
+  "bass": {
+   "lufs": -23.2,
+   "peak_db": -11.8
+  },
+  "bed": {
+   "lufs": -27.9,
+   "peak_db": -13.2
+  },
+  "answer": {
+   "lufs": -22.7,
+   "peak_db": -8.7
+  },
+  "lead": {
+   "lufs": -23.6,
+   "peak_db": -11.1
+  }
+ },
+ "states": {
+  "production": {
+   "stems": [
+    "lathe_open",
+    "press_open",
+    "wood_near",
+    "bass",
+    "bed",
+    "lead",
+    "answer"
+   ],
+   "lufs": -17.0,
+   "peak_db": -2.8,
+   "master": "D04_master_production.wav"
+  },
+  "door_open": {
+   "stems": [
+    "lathe_open",
+    "press_open",
+    "wood_near",
+    "bass",
+    "bed",
+    "lead"
+   ],
+   "lufs": -17.2,
+   "peak_db": -2.9
+  }
+ },
+ "start_samples": 460800,
+ "start_joins_loop_at": 460800,
+ "tail_samples": 240000
+}

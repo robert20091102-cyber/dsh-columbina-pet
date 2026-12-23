@@ -1,0 +1,57 @@
+{
+ "id": "D02",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "restart": {
+   "null_peak_db": -132.5,
+   "start_join_err_db": -138.5,
+   "aac_sec": 91.43,
+   "click_ratio": 0.744,
+   "click_vs_loop_max": 0.553,
+   "level_step_db": 8.96,
+   "level_step_rank": 26,
+   "level_step_max_db": 12.09,
+   "mono_loss_db": -1.3,
+   "phone_beat_corr": 0.12,
+   "phone_offbeat_corr": -0.04,
+   "center_1_4k_db": -10.3
+  },
+  "teardown": {
+   "null_peak_db": -128.9,
+   "start_join_err_db": -138.5,
+   "aac_sec": 91.43,
+   "click_ratio": 0.741,
+   "click_vs_loop_max": 0.554,
+   "level_step_db": 8.45,
+   "level_step_rank": 26,
+   "level_step_max_db": 12.83,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.11,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -11.7
+  },
+  "undecided": {
+   "click_ratio": 0.745,
+   "click_vs_loop_max": 0.559,
+   "level_step_db": 9.57,
+   "level_step_rank": 21,
+   "level_step_max_db": 14.84,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.11,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -10.2
+  },
+  "evac_no_victory": {
+   "click_ratio": 0.745,
+   "click_vs_loop_max": 0.559,
+   "level_step_db": 9.57,
+   "level_step_rank": 21,
+   "level_step_max_db": 14.84,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.11,
+   "phone_offbeat_corr": -0.04,
+   "center_1_4k_db": -11.4
+  }
+ }
+}

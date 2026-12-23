@@ -1,0 +1,98 @@
+{
+ "id": "D03",
+ "title": "軸承修配廠／兩間工場",
+ "bpm": 100,
+ "bpm_exact": 100.0,
+ "beat_samples": 28800,
+ "bar_samples": 115200,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "A 小調",
+ "length_samples": 3686400,
+ "length_sec": 76.8,
+ "loop_start": 0,
+ "loop_end_exclusive": 3686400,
+ "pair_gain_db": 0.0,
+ "chords": [
+  "Am9",
+  "Am",
+  "Fmaj7",
+  "Am/E",
+  "Dm7",
+  "Am",
+  "G6",
+  "Em7",
+  "Am",
+  "C/G",
+  "Fmaj7",
+  "Em7",
+  "Dm9",
+  "Bm7b5",
+  "Esus4",
+  "E5"
+ ],
+ "stems": {
+  "lathe_open": {
+   "lufs": -26.4,
+   "peak_db": -9.4
+  },
+  "lathe_wall": {
+   "lufs": -29.5,
+   "peak_db": -13.8
+  },
+  "press_open": {
+   "lufs": -22.3,
+   "peak_db": -7.3
+  },
+  "press_wall": {
+   "lufs": -24.6,
+   "peak_db": -8.0
+  },
+  "wood_near": {
+   "lufs": -24.7,
+   "peak_db": -9.4
+  },
+  "bass": {
+   "lufs": -23.4,
+   "peak_db": -11.7
+  },
+  "bed": {
+   "lufs": -28.8,
+   "peak_db": -13.9
+  },
+  "lead": {
+   "lufs": -24.6,
+   "peak_db": -13.6
+  }
+ },
+ "states": {
+  "in_lathe_room": {
+   "stems": [
+    "lathe_open",
+    "press_wall",
+    "wood_near",
+    "bass",
+    "bed",
+    "lead"
+   ],
+   "lufs": -18.5,
+   "peak_db": -2.5,
+   "master": "D03_master_in_lathe_room.wav"
+  },
+  "in_press_room": {
+   "stems": [
+    "lathe_wall",
+    "press_open",
+    "wood_near",
+    "bass",
+    "bed",
+    "lead"
+   ],
+   "lufs": -18.3,
+   "peak_db": -2.3
+  }
+ },
+ "start_samples": 460800,
+ "start_joins_loop_at": 460800,
+ "tail_samples": 240000
+}

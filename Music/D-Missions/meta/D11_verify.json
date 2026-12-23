@@ -1,0 +1,76 @@
+{
+ "id": "D11",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "both_west_first": {
+   "null_peak_db": -132.5,
+   "start_join_err_db": -138.5,
+   "aac_sec": 80.0,
+   "click_ratio": 0.157,
+   "click_vs_loop_max": 0.007,
+   "level_step_db": 11.41,
+   "level_step_rank": 23,
+   "level_step_max_db": 15.67,
+   "mono_loss_db": -1.0,
+   "phone_beat_corr": 0.46,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -10.4
+  },
+  "both_east_first": {
+   "click_ratio": 0.002,
+   "click_vs_loop_max": 0.002,
+   "level_step_db": 11.55,
+   "level_step_rank": 17,
+   "level_step_max_db": 19.3,
+   "mono_loss_db": -1.0,
+   "phone_beat_corr": 0.46,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -10.4
+  },
+  "west_only": {
+   "click_ratio": 0.044,
+   "click_vs_loop_max": 0.011,
+   "level_step_db": 12.46,
+   "level_step_rank": 17,
+   "level_step_max_db": 23.21,
+   "mono_loss_db": -0.8,
+   "phone_beat_corr": 0.45,
+   "phone_offbeat_corr": -0.02,
+   "center_1_4k_db": -11.8
+  },
+  "east_only": {
+   "click_ratio": 0.002,
+   "click_vs_loop_max": 0.001,
+   "level_step_db": 11.54,
+   "level_step_rank": 16,
+   "level_step_max_db": 20.74,
+   "mono_loss_db": -0.9,
+   "phone_beat_corr": 0.46,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -10.8
+  },
+  "high_fight": {
+   "click_ratio": 0.157,
+   "click_vs_loop_max": 0.007,
+   "level_step_db": 11.41,
+   "level_step_rank": 27,
+   "level_step_max_db": 14.6,
+   "mono_loss_db": -1.1,
+   "phone_beat_corr": 0.46,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -9.9
+  },
+  "no_gate": {
+   "click_ratio": 0.444,
+   "click_vs_loop_max": 0.011,
+   "level_step_db": 10.02,
+   "level_step_rank": 8,
+   "level_step_max_db": 20.74,
+   "mono_loss_db": -0.7,
+   "phone_beat_corr": 0.38,
+   "phone_offbeat_corr": -0.0,
+   "center_1_4k_db": -13.0
+  }
+ }
+}

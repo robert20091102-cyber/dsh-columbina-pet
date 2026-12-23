@@ -1,0 +1,98 @@
+{
+ "id": "D12",
+ "title": "茶山／供水後護送",
+ "bpm": 96,
+ "bpm_exact": 96.0,
+ "beat_samples": 30000,
+ "bar_samples": 120000,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "E 羽調式",
+ "length_samples": 3840000,
+ "length_sec": 80.0,
+ "loop_start": 0,
+ "loop_end_exclusive": 3840000,
+ "pair_gain_db": 1.0,
+ "chords": [
+  "E5",
+  "E5",
+  "Asus",
+  "E5",
+  "G6",
+  "D5",
+  "Bsus",
+  "E5",
+  "E5",
+  "G6",
+  "Asus",
+  "D5",
+  "G6",
+  "Asus",
+  "Bsus",
+  "Bsus"
+ ],
+ "stems": {
+  "courtyard": {
+   "lufs": -22.0,
+   "peak_db": -8.1
+  },
+  "xiao": {
+   "lufs": -21.8,
+   "peak_db": -8.9
+  },
+  "flow": {
+   "lufs": -23.5,
+   "peak_db": -8.7
+  },
+  "sides_echo": {
+   "lufs": -27.7,
+   "peak_db": -12.2
+  },
+  "bed": {
+   "lufs": -26.7,
+   "peak_db": -13.3
+  },
+  "escort": {
+   "lufs": -23.3,
+   "peak_db": -9.3
+  }
+ },
+ "states": {
+  "peaceful": {
+   "stems": [
+    "courtyard",
+    "xiao",
+    "flow",
+    "sides_echo",
+    "bed"
+   ],
+   "lufs": -17.5,
+   "peak_db": -4.1,
+   "master": "D12_master_peaceful.wav"
+  },
+  "friendly_escort": {
+   "stems": [
+    "courtyard",
+    "xiao",
+    "flow",
+    "sides_echo",
+    "bed",
+    "escort"
+   ],
+   "lufs": -16.5,
+   "peak_db": -2.7
+  },
+  "stand_still": {
+   "stems": [
+    "courtyard",
+    "bed",
+    "xiao"
+   ],
+   "lufs": -19.0,
+   "peak_db": -5.2
+  }
+ },
+ "start_samples": 480000,
+ "start_joins_loop_at": 480000,
+ "tail_samples": 240000
+}

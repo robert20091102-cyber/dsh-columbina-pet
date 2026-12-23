@@ -1,0 +1,54 @@
+{
+ "id": "D01",
+ "ok": true,
+ "fail": [],
+ "states": {
+  "full": {
+   "null_peak_db": -128.9,
+   "start_join_err_db": -138.5,
+   "aac_sec": 91.43,
+   "click_ratio": 0.263,
+   "click_vs_loop_max": 0.181,
+   "level_step_db": 8.29,
+   "level_step_rank": 24,
+   "level_step_max_db": 13.89,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.18,
+   "phone_offbeat_corr": -0.04,
+   "center_1_4k_db": -10.9
+  },
+  "search": {
+   "click_ratio": 0.273,
+   "click_vs_loop_max": 0.188,
+   "level_step_db": 7.75,
+   "level_step_rank": 17,
+   "level_step_max_db": 14.02,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.13,
+   "phone_offbeat_corr": -0.03,
+   "center_1_4k_db": -9.9
+  },
+  "worker_A": {
+   "click_ratio": 0.273,
+   "click_vs_loop_max": 0.188,
+   "level_step_db": 7.75,
+   "level_step_rank": 18,
+   "level_step_max_db": 14.03,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.15,
+   "phone_offbeat_corr": -0.04,
+   "center_1_4k_db": -10.1
+  },
+  "worker_B": {
+   "click_ratio": 0.263,
+   "click_vs_loop_max": 0.181,
+   "level_step_db": 8.29,
+   "level_step_rank": 23,
+   "level_step_max_db": 14.46,
+   "mono_loss_db": -1.2,
+   "phone_beat_corr": 0.15,
+   "phone_offbeat_corr": -0.04,
+   "center_1_4k_db": -10.9
+  }
+ }
+}

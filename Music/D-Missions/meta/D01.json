@@ -1,0 +1,110 @@
+{
+ "id": "D01",
+ "title": "北渠舊泵站／找人",
+ "bpm": 84,
+ "bpm_exact": 83.99930000583329,
+ "beat_samples": 34286,
+ "bar_samples": 137144,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "D 小調",
+ "length_samples": 4388608,
+ "length_sec": 91.4293,
+ "loop_start": 0,
+ "loop_end_exclusive": 4388608,
+ "pair_gain_db": 1.5,
+ "chords": [
+  "Dm9",
+  "Dm/C",
+  "Bbmaj7",
+  "Gm6",
+  "Dm",
+  "F/A",
+  "Gm9",
+  "A7sus4",
+  "Bbmaj7",
+  "C6",
+  "Dm/F",
+  "Gm7",
+  "Ebmaj7",
+  "Gm/D",
+  "Asus4",
+  "A5"
+ ],
+ "stems": {
+  "tube": {
+   "lufs": -24.6,
+   "peak_db": -10.7
+  },
+  "pluck": {
+   "lufs": -21.3,
+   "peak_db": -7.6
+  },
+  "clock": {
+   "lufs": -27.2,
+   "peak_db": -9.0
+  },
+  "worker_high": {
+   "lufs": -24.1,
+   "peak_db": -9.4
+  },
+  "worker_low": {
+   "lufs": -22.8,
+   "peak_db": -7.3
+  },
+  "lead": {
+   "lufs": -23.7,
+   "peak_db": -11.5
+  }
+ },
+ "states": {
+  "full": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "worker_high",
+    "worker_low",
+    "lead"
+   ],
+   "lufs": -16.5,
+   "peak_db": -1.7,
+   "master": "D01_master_full.wav"
+  },
+  "search": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "lead"
+   ],
+   "lufs": -18.4,
+   "peak_db": -3.6
+  },
+  "worker_A": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "worker_high",
+    "lead"
+   ],
+   "lufs": -17.5,
+   "peak_db": -1.8
+  },
+  "worker_B": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "worker_low",
+    "lead"
+   ],
+   "lufs": -17.2,
+   "peak_db": -1.7
+  }
+ },
+ "start_samples": 548576,
+ "start_joins_loop_at": 548576,
+ "tail_samples": 240000
+}

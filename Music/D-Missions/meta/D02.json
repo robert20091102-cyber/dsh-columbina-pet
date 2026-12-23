@@ -1,0 +1,113 @@
+{
+ "id": "D02",
+ "title": "泵站／重啟或拆泵",
+ "bpm": 84,
+ "bpm_exact": 83.99930000583329,
+ "beat_samples": 34286,
+ "bar_samples": 137144,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "D 小調",
+ "length_samples": 4388608,
+ "length_sec": 91.4293,
+ "loop_start": 0,
+ "loop_end_exclusive": 4388608,
+ "pair_gain_db": 1.5,
+ "chords": [
+  "Dm9",
+  "Dm/C",
+  "Bbmaj7",
+  "Gm6",
+  "Dm",
+  "F/A",
+  "Gm9",
+  "A7sus4",
+  "Bbmaj7",
+  "C6",
+  "Dm/F",
+  "Gm7",
+  "Ebmaj7",
+  "Gm/D",
+  "Asus4",
+  "A5"
+ ],
+ "stems": {
+  "tube": {
+   "lufs": -26.8,
+   "peak_db": -12.7
+  },
+  "pluck": {
+   "lufs": -22.6,
+   "peak_db": -7.1
+  },
+  "clock": {
+   "lufs": -28.5,
+   "peak_db": -9.1
+  },
+  "restart_water": {
+   "lufs": -22.9,
+   "peak_db": -7.7
+  },
+  "teardown_low": {
+   "lufs": -22.2,
+   "peak_db": -8.8
+  },
+  "teardown_pipe": {
+   "lufs": -27.7,
+   "peak_db": -17.4
+  },
+  "lead": {
+   "lufs": -24.3,
+   "peak_db": -10.6
+  }
+ },
+ "states": {
+  "restart": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "restart_water",
+    "lead"
+   ],
+   "lufs": -18.3,
+   "peak_db": -2.9,
+   "master": "D02_master_restart.wav"
+  },
+  "teardown": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "teardown_low",
+    "teardown_pipe",
+    "lead"
+   ],
+   "lufs": -18.3,
+   "peak_db": -3.6,
+   "master": "D02_master_teardown.wav"
+  },
+  "undecided": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock",
+    "lead"
+   ],
+   "lufs": -20.2,
+   "peak_db": -4.8
+  },
+  "evac_no_victory": {
+   "stems": [
+    "tube",
+    "pluck",
+    "clock"
+   ],
+   "lufs": -20.8,
+   "peak_db": -4.8
+  }
+ },
+ "start_samples": 548576,
+ "start_joins_loop_at": 548576,
+ "tail_samples": 240000
+}

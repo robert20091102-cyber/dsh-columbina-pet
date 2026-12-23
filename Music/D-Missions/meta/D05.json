@@ -1,0 +1,108 @@
+{
+ "id": "D05",
+ "title": "七巷舊溫室／綠苗",
+ "bpm": 76,
+ "bpm_exact": 75.99947222588732,
+ "beat_samples": 37895,
+ "bar_samples": 151580,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "G 大調",
+ "length_samples": 4850560,
+ "length_sec": 101.0533,
+ "loop_start": 0,
+ "loop_end_exclusive": 4850560,
+ "pair_gain_db": 3.0,
+ "chords": [
+  "G",
+  "G/B",
+  "Cadd9",
+  "G",
+  "Em7",
+  "Cmaj7",
+  "Am7",
+  "Dsus4",
+  "G",
+  "D7sus4",
+  "Em7",
+  "Cmaj7",
+  "Am7",
+  "G/B",
+  "C6",
+  "Dsus4"
+ ],
+ "stems": {
+  "bottle": {
+   "lufs": -20.5,
+   "peak_db": -9.5
+  },
+  "pluck": {
+   "lufs": -20.7,
+   "peak_db": -5.5
+  },
+  "brush": {
+   "lufs": -30.5,
+   "peak_db": -13.1
+  },
+  "work_root": {
+   "lufs": -26.5,
+   "peak_db": -8.6
+  },
+  "work_fifth": {
+   "lufs": -26.3,
+   "peak_db": -11.0
+  },
+  "work_sixth": {
+   "lufs": -26.9,
+   "peak_db": -13.1
+  }
+ },
+ "states": {
+  "all_tended": {
+   "stems": [
+    "bottle",
+    "pluck",
+    "brush",
+    "work_root",
+    "work_fifth",
+    "work_sixth"
+   ],
+   "lufs": -17.1,
+   "peak_db": -2.4,
+   "master": "D05_master_all_tended.wav"
+  },
+  "untouched": {
+   "stems": [
+    "bottle",
+    "pluck",
+    "brush"
+   ],
+   "lufs": -17.7,
+   "peak_db": -5.5
+  },
+  "one_tended": {
+   "stems": [
+    "bottle",
+    "pluck",
+    "brush",
+    "work_root"
+   ],
+   "lufs": -17.5,
+   "peak_db": -2.4
+  },
+  "two_tended": {
+   "stems": [
+    "bottle",
+    "pluck",
+    "brush",
+    "work_root",
+    "work_fifth"
+   ],
+   "lufs": -17.2,
+   "peak_db": -2.4
+  }
+ },
+ "start_samples": 606320,
+ "start_joins_loop_at": 606320,
+ "tail_samples": 240000
+}

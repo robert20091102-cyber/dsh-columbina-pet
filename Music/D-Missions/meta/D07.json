@@ -1,0 +1,73 @@
+{
+ "id": "D07",
+ "title": "外環廢料場／北位",
+ "bpm": 110,
+ "bpm_exact": 109.99923611641586,
+ "beat_samples": 26182,
+ "bar_samples": 104728,
+ "bars": 32,
+ "meter": "4/4",
+ "key": "E 小調",
+ "length_samples": 3351296,
+ "length_sec": 69.8187,
+ "loop_start": 0,
+ "loop_end_exclusive": 3351296,
+ "pair_gain_db": 0.0,
+ "chords": [
+  "Em9no3",
+  "Em9no3",
+  "C5add9",
+  "C5add9",
+  "Am9no3",
+  "Am9no3",
+  "B7sus4",
+  "B7sus4",
+  "Em9no3",
+  "G5add9",
+  "A/C#",
+  "C5add9",
+  "Am9no3",
+  "F#m7no3",
+  "B7sus4",
+  "B5"
+ ],
+ "stems": {
+  "scrap": {
+   "lufs": -27.3,
+   "peak_db": -10.8
+  },
+  "hull": {
+   "lufs": -21.8,
+   "peak_db": -8.3
+  },
+  "pulse": {
+   "lufs": -25.7,
+   "peak_db": -8.8
+  },
+  "south_open": {
+   "lufs": -26.6,
+   "peak_db": -14.4
+  },
+  "lead": {
+   "lufs": -23.5,
+   "peak_db": -10.2
+  }
+ },
+ "states": {
+  "north_idle": {
+   "stems": [
+    "scrap",
+    "hull",
+    "pulse",
+    "south_open",
+    "lead"
+   ],
+   "lufs": -18.7,
+   "peak_db": -4.4,
+   "master": "D07_master_north_idle.wav"
+  }
+ },
+ "start_samples": 418912,
+ "start_joins_loop_at": 418912,
+ "tail_samples": 240000
+}

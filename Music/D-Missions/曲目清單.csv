@@ -1,0 +1,41 @@
+﻿ID,曲名,狀態,狀態名,拍速(標稱),拍速(實際),拍號,調性,小節,長度(秒),循環起(sample),"循環訖(sample,不含)",每拍(sample),整體響度LUFS,啟用分軌,觸發,淡變(小節),回復,母帶檔
+D01,北渠舊泵站／找人,full,兩人都救出,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-16.5,tube + pluck + clock + worker_high + worker_low + lead,兩旗標皆真，次序不限,1,任一旗標取消→對應單人狀態,D01_master_full.wav
+D01,北渠舊泵站／找人,search,尋人,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-18.4,tube + pluck + clock + lead,進入泵站,1,起始狀態,
+D01,北渠舊泵站／找人,worker_A,救出工人甲,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-17.5,tube + pluck + clock + worker_high + lead,工人甲救出旗標,1,旗標取消→search,
+D01,北渠舊泵站／找人,worker_B,救出工人乙,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-17.2,tube + pluck + clock + worker_low + lead,工人乙救出旗標,1,旗標取消→search,
+D02,泵站／重啟或拆泵,restart,重啟,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-18.3,tube + pluck + clock + restart_water + lead,確認「重啟」選項,2,取消／讀檔→undecided,D02_master_restart.wav
+D02,泵站／重啟或拆泵,teardown,拆泵,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-18.3,tube + pluck + clock + teardown_low + teardown_pipe + lead,確認「拆泵」選項,2,取消／讀檔→undecided,D02_master_teardown.wav
+D02,泵站／重啟或拆泵,undecided,未選,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-20.2,tube + pluck + clock + lead,進入抉擇畫面或重訪,1,起始狀態,
+D02,泵站／重啟或拆泵,evac_no_victory,救齊即撤,84,83.9993,4/4,D 小調,32,91.4293,0,4388608,34286,-20.8,tube + pluck + clock,兩人救出且離場，未處理首領,1,不接勝利尾；直接淡出,
+D03,軸承修配廠／兩間工場,in_lathe_room,人在車床間,100,100.0,4/4,A 小調,32,76.8,0,3686400,28800,-18.5,lathe_open + press_wall + wood_near + bass + bed + lead,玩家位於左側工間,1,換房→in_press_room,D03_master_in_lathe_room.wav
+D03,軸承修配廠／兩間工場,in_press_room,人在壓機間,100,100.0,4/4,A 小調,32,76.8,0,3686400,28800,-18.3,lathe_wall + press_open + wood_near + bass + bed + lead,玩家位於右側工間,1,換房→in_lathe_room,
+D04,修配廠／捲門開啟,production,生產恢復,100,100.0,4/4,A 小調,32,76.8,0,3686400,28800,-17.0,lathe_open + press_open + wood_near + bass + bed + lead + answer,生產恢復旗標,1,停產→door_open,D04_master_production.wav
+D04,修配廠／捲門開啟,door_open,捲門開啟,100,100.0,4/4,A 小調,32,76.8,0,3686400,28800,-17.2,lathe_open + press_open + wood_near + bass + bed + lead,中央捲門升到通行高度,2,關門→D03 所在房間，同樣 2 小節,
+D05,七巷舊溫室／綠苗,all_tended,三處完成,76,75.9995,4/4,G 大調,32,101.0533,0,4850560,37895,-17.1,bottle + pluck + brush + work_root + work_fifth + work_sixth,三工作點完成,1,枯葉狀態→D06,D05_master_all_tended.wav
+D05,七巷舊溫室／綠苗,untouched,未照料,76,75.9995,4/4,G 大調,32,101.0533,0,4850560,37895,-17.7,bottle + pluck + brush,進入溫室（綠）,2,起始狀態,
+D05,七巷舊溫室／綠苗,one_tended,一處完成,76,75.9995,4/4,G 大調,32,101.0533,0,4850560,37895,-17.5,bottle + pluck + brush + work_root,任一工作點完成,1,取消→減一層,
+D05,七巷舊溫室／綠苗,two_tended,兩處完成,76,75.9995,4/4,G 大調,32,101.0533,0,4850560,37895,-17.2,bottle + pluck + brush + work_root + work_fifth,任兩工作點完成,1,取消→減一層,
+D06,溫室／枯葉,wilted,枯葉,76,75.9995,4/4,G 大調借小調六級,32,101.0533,0,4850560,37895,-19.5,bottle_wilt + pluck + brush + minor_sixth,枯葉狀態旗標（替換，不耗資源）,2,清理完成→D05，2 小節,D06_master_wilted.wav
+D07,外環廢料場／北位,north_idle,北位待命,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-18.7,scrap + hull + pulse + south_open + lead,進入廢料場，吊臂在北,1,起始狀態,D07_master_north_idle.wav
+D08,廢料場／南位,landed_south,落於南位,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-16.3,scrap + hull + mid_register + south_open + lead + crane_bow + south_complete,南位落定,1,再起吊→hoisting,D08_master_landed_south.wav
+D08,廢料場／南位,hoisting,吊運中,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-17.0,scrap + hull + mid_register + south_open + lead + crane_bow,吊運開始,1,中斷→hover；放回北位→back_north,
+D08,廢料場／南位,overhead,過頂,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-17.8,scrap + hull + south_open + crane_bow + lead,吊物進入過頂區,1,離開過頂區→hoisting,
+D08,廢料場／南位,hover,懸停,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-18.2,scrap + hull + south_open + crane_bow,吊運被打斷,1,繼續→hoisting／overhead；可無限停留,
+D08,廢料場／南位,back_north,放回北位,110,109.9992,4/4,E 小調,32,69.8187,0,3351296,26182,-18.1,scrap + hull + mid_register + south_open + lead,北位落定,1,等同 D07 的編制,
+D09,折返線月台／護送上車,escort,護送,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-17.4,wheels + calls + drive + lead,開門或護送開始,1,護送暫停→approach,D09_master_escort.wav
+D09,折返線月台／護送上車,shield_down,護盾已開,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-16.8,wheels + calls + drive + lead + shield_open,ShieldBroken（普攻累積或反擊共用同一事件）,0.5,護盾恢復→escort,
+D09,折返線月台／護送上車,approach,列車遠到,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-22.0,wheels + calls,進入月台,1,起始狀態,
+D10,月台／回程留一節,all_returned,列車重回,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-16.6,wheels + bass + bed + voice1 + crew_first + pump_first + voice2,列車重回旗標,1,離站→前一狀態,D10_master_all_returned.wav
+D10,月台／回程留一節,one_car_waiting,留一節空車,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-19.3,wheels + bass + bed + voice1,回程、車門空著,1,起始狀態,
+D10,月台／回程留一節,crew_first,先載工班,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-18.5,wheels + bass + bed + voice1 + crew_first,工班上車旗標,1,下車→移除,
+D10,月台／回程留一節,pump_first,先載泵,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-17.5,wheels + bass + bed + voice1 + pump_first,泵上車旗標,1,卸下→移除,
+D10,月台／回程留一節,both_loaded_waiting,兩者已載、列車未回,104,104.0012,4/4,B 小調,32,73.8453,0,3544576,27692,-17.0,wheels + bass + bed + voice1 + crew_first + pump_first,兩旗標皆真,1,任一取消→對應狀態,
+D11,茶山引水閘／兩道閘輪,both_west_first,西先東後,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-18.9,courtyard + lead + west_bamboo_first + east_ruan_second,西先、東後,1,關任一→單閘,D11_master_both_west_first.wav
+D11,茶山引水閘／兩道閘輪,both_east_first,東先西後,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-18.9,courtyard + lead + east_ruan_first + west_bamboo_second,東先、西後,1,關任一→單閘,
+D11,茶山引水閘／兩道閘輪,west_only,只開西閘,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-20.0,courtyard + lead + west_bamboo_first,西閘先轉,1,關閘→no_gate,
+D11,茶山引水閘／兩道閘輪,east_only,只開東閘,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-20.0,courtyard + lead + east_ruan_first,東閘先轉,1,關閘→no_gate,
+D11,茶山引水閘／兩道閘輪,high_fight,高處戰鬥,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-18.4,courtyard + lead + west_bamboo_first + east_ruan_second + high_slide,高處接戰；疊在任一閘狀態上,1,脫戰→原狀態,
+D11,茶山引水閘／兩道閘輪,no_gate,未轉閘,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-21.5,courtyard + lead,進入石庭,1,起始狀態,
+D12,茶山／供水後護送,peaceful,和平通行,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-17.5,courtyard + xiao + flow + sides_echo + bed,通行、無護送,2,起始→流動,D12_master_peaceful.wav
+D12,茶山／供水後護送,friendly_escort,友方護船,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-16.5,courtyard + xiao + flow + sides_echo + bed + escort,友方護船開始,1,護船結束→peaceful,
+D12,茶山／供水後護送,stand_still,供水初起,96,96.0,4/4,E 羽調式,32,80.0,0,3840000,30000,-19.0,courtyard + bed + xiao,供水完成,2,起始狀態,
