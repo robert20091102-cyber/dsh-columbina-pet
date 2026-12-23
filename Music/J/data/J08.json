@@ -1,0 +1,241 @@
+{
+ "id": "J08",
+ "title": "茶山引水閘",
+ "place": "茶山引水閘・門前石壁",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 90,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 4320000,
+ "smpl_end_inclusive": 4319999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J08_main.wav",
+  "J08_sparse1.wav",
+  "J08_sparse2.wav",
+  "J08_sparse3.wav",
+  "J08_state_left_off.wav",
+  "J08_state_right_off.wav"
+ ],
+ "stems": {
+  "floor": {
+   "layer": "底噪",
+   "name": "山谷底噪",
+   "default_on": true,
+   "files": [
+    "stems/J08_stem_floor.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -37.8
+  },
+  "waterL": {
+   "layer": "設備",
+   "name": "左路水＋石壁反射",
+   "default_on": true,
+   "files": [
+    "stems/J08_stem_waterL.wav"
+   ],
+   "gain_db": [
+    0,
+    -1,
+    -2,
+    -3
+   ],
+   "lufs": -32.9
+  },
+  "waterR": {
+   "layer": "設備",
+   "name": "右路水＋石壁反射",
+   "default_on": true,
+   "files": [
+    "stems/J08_stem_waterR.wav"
+   ],
+   "gain_db": [
+    0,
+    -1,
+    -2,
+    -3
+   ],
+   "lufs": -35.4
+  },
+  "bamboo": {
+   "layer": "天候",
+   "name": "近竹",
+   "default_on": true,
+   "files": [
+    "stems/J08_stem_bamboo.wav",
+    "stems/J08_stem_bamboo_sparse1.wav",
+    "stems/J08_stem_bamboo_sparse2.wav",
+    "stems/J08_stem_bamboo_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -36.7
+  },
+  "farwind": {
+   "layer": "天候",
+   "name": "遠風",
+   "default_on": true,
+   "files": [
+    "stems/J08_stem_farwind.wav"
+   ],
+   "gain_db": [
+    0,
+    -0.8,
+    -1.6,
+    -2.4
+   ],
+   "lufs": -33.9
+  }
+ },
+ "states": [
+  {
+   "id": "left_off",
+   "zh": "左路水關小",
+   "off": [
+    "waterL"
+   ],
+   "on": [],
+   "fade_out": 4.0,
+   "fade_in": 5.0,
+   "trigger": "左閘狀態（選用）",
+   "restore": "開閘時 5 秒淡入",
+   "file": "J08_state_left_off.wav"
+  },
+  {
+   "id": "right_off",
+   "zh": "右路水關小",
+   "off": [
+    "waterR"
+   ],
+   "on": [],
+   "fade_out": 4.0,
+   "fade_in": 5.0,
+   "trigger": "右閘狀態（選用）",
+   "restore": "開閘時 5 秒淡入",
+   "file": "J08_state_right_off.wav"
+  }
+ ],
+ "preview_gain_db": 10.0,
+ "folder": "J08_茶山引水閘",
+ "qa": {
+  "分軌相加殘差_dBFS": -130.0,
+  "接縫": {
+   "J08_main.wav": {
+    "差分百分位": 7.5,
+    "能量落差百分位": 51.8,
+    "差分比檔內最大": 0.33
+   },
+   "J08_sparse1.wav": {
+    "差分百分位": 4.9,
+    "能量落差百分位": 70.9,
+    "差分比檔內最大": 0.32
+   },
+   "J08_sparse2.wav": {
+    "差分百分位": 5.9,
+    "能量落差百分位": 71.8,
+    "差分比檔內最大": 0.36
+   },
+   "J08_sparse3.wav": {
+    "差分百分位": 6.9,
+    "能量落差百分位": 81.6,
+    "差分比檔內最大": 0.38
+   },
+   "J08_state_left_off.wav": {
+    "差分百分位": 7.8,
+    "能量落差百分位": 23.4,
+    "差分比檔內最大": 0.33
+   },
+   "J08_state_right_off.wav": {
+    "差分百分位": 2.6,
+    "能量落差百分位": 46.9,
+    "差分比檔內最大": 0.31
+   }
+  },
+  "響度_LUFS": {
+   "J08_main.wav": -28.0,
+   "J08_sparse1.wav": -28.9,
+   "J08_sparse2.wav": -29.9,
+   "J08_sparse3.wav": -30.8,
+   "J08_state_left_off.wav": -29.7,
+   "J08_state_right_off.wav": -28.9
+  },
+  "短時響度起伏_LU": {
+   "J08_main.wav": 2.7,
+   "J08_sparse1.wav": 2.6,
+   "J08_sparse2.wav": 2.3,
+   "J08_sparse3.wav": 2.0,
+   "J08_state_left_off.wav": 3.9,
+   "J08_state_right_off.wav": 3.1
+  },
+  "峰值_dBFS": {
+   "J08_main.wav": -14.0,
+   "J08_sparse1.wav": -15.1,
+   "J08_sparse2.wav": -16.1,
+   "J08_sparse3.wav": -17.1,
+   "J08_state_left_off.wav": -15.4,
+   "J08_state_right_off.wav": -14.0
+  },
+  "單聲道損失_dB": -2.8,
+  "頻帶響度_LUFS": {
+   "低_20_200": -33.4,
+   "中_200_1k": -30.4,
+   "中高_1k_4k": -36.6,
+   "高_4k_20k": -53.3,
+   "手機可播_250_8k": -30.0,
+   "錶針_2k_8k": -42.9
+  },
+  "左右相關_500_4k": 0.12,
+  "500Hz以上最突出純音_dB_Hz": [
+   5.6,
+   617
+  ],
+  "分軌響度_LUFS": {
+   "floor": -37.8,
+   "waterL": -32.9,
+   "waterR": -35.4,
+   "bamboo": -36.7,
+   "farwind": -33.9
+  },
+  "辨識度_中位與98百分位_dB": {
+   "floor": [
+    39.4,
+    40.1
+   ],
+   "waterL": [
+    6.3,
+    12.0
+   ],
+   "waterR": [
+    6.5,
+    10.9
+   ],
+   "bamboo": [
+    6.5,
+    16.3
+   ],
+   "farwind": [
+    5.3,
+    9.9
+   ]
+  },
+  "問題": []
+ }
+}

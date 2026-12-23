@@ -1,0 +1,201 @@
+{
+ "id": "J02",
+ "title": "值守室",
+ "place": "本體連線值守的小房間",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 72,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 3456000,
+ "smpl_end_inclusive": 3455999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J02_main.wav",
+  "J02_sparse1.wav",
+  "J02_sparse2.wav",
+  "J02_sparse3.wav",
+  "J02_state_linked.wav"
+ ],
+ "stems": {
+  "room": {
+   "layer": "底噪",
+   "name": "小房間室內底噪",
+   "default_on": true,
+   "files": [
+    "stems/J02_stem_room.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -38.3
+  },
+  "fan": {
+   "layer": "設備",
+   "name": "低速循環扇",
+   "default_on": true,
+   "files": [
+    "stems/J02_stem_fan.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -32.2
+  },
+  "gear": {
+   "layer": "設備",
+   "name": "設備暖機",
+   "default_on": true,
+   "files": [
+    "stems/J02_stem_gear.wav",
+    "stems/J02_stem_gear_sparse1.wav",
+    "stems/J02_stem_gear_sparse2.wav",
+    "stems/J02_stem_gear_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -34.5
+  },
+  "hangar": {
+   "layer": "天候",
+   "name": "隔窗機庫低頻與氣壓",
+   "default_on": true,
+   "files": [
+    "stems/J02_stem_hangar.wav"
+   ],
+   "gain_db": [
+    0,
+    -0.5,
+    -1,
+    -1.5
+   ],
+   "lufs": -33.2
+  }
+ },
+ "states": [
+  {
+   "id": "linked",
+   "zh": "連線後：室內音淡出，只留隔窗低頻",
+   "off": [
+    "room",
+    "fan",
+    "gear"
+   ],
+   "on": [],
+   "fade_out": 1.8,
+   "fade_in": 0.9,
+   "trigger": "連線畫面完成",
+   "restore": "拔線（或強制斷線）時 0.9 秒淡回；從原播放位置接續",
+   "file": "J02_state_linked.wav"
+  }
+ ],
+ "preview_gain_db": 10.0,
+ "folder": "J02_值守室",
+ "qa": {
+  "分軌相加殘差_dBFS": -130.9,
+  "接縫": {
+   "J02_main.wav": {
+    "差分百分位": 83.0,
+    "能量落差百分位": 6.6,
+    "差分比檔內最大": 0.67
+   },
+   "J02_sparse1.wav": {
+    "差分百分位": 83.0,
+    "能量落差百分位": 12.2,
+    "差分比檔內最大": 0.67
+   },
+   "J02_sparse2.wav": {
+    "差分百分位": 83.3,
+    "能量落差百分位": 17.4,
+    "差分比檔內最大": 0.67
+   },
+   "J02_sparse3.wav": {
+    "差分百分位": 83.7,
+    "能量落差百分位": 22.1,
+    "差分比檔內最大": 0.67
+   },
+   "J02_state_linked.wav": {
+    "差分百分位": 27.5,
+    "能量落差百分位": 90.1,
+    "差分比檔內最大": 0.26
+   }
+  },
+  "響度_LUFS": {
+   "J02_main.wav": -28.0,
+   "J02_sparse1.wav": -28.2,
+   "J02_sparse2.wav": -28.3,
+   "J02_sparse3.wav": -28.4,
+   "J02_state_linked.wav": -33.2
+  },
+  "短時響度起伏_LU": {
+   "J02_main.wav": 1.8,
+   "J02_sparse1.wav": 1.7,
+   "J02_sparse2.wav": 1.6,
+   "J02_sparse3.wav": 1.5,
+   "J02_state_linked.wav": 5.9
+  },
+  "峰值_dBFS": {
+   "J02_main.wav": -12.3,
+   "J02_sparse1.wav": -12.4,
+   "J02_sparse2.wav": -12.5,
+   "J02_sparse3.wav": -12.6,
+   "J02_state_linked.wav": -17.6
+  },
+  "單聲道損失_dB": -2.9,
+  "頻帶響度_LUFS": {
+   "低_20_200": -31.6,
+   "中_200_1k": -31.0,
+   "中高_1k_4k": -40.4,
+   "高_4k_20k": -56.8,
+   "手機可播_250_8k": -31.9,
+   "錶針_2k_8k": -47.7
+  },
+  "左右相關_500_4k": 0.12,
+  "500Hz以上最突出純音_dB_Hz": [
+   6.4,
+   1343
+  ],
+  "分軌響度_LUFS": {
+   "room": -38.3,
+   "fan": -32.2,
+   "gear": -34.5,
+   "hangar": -33.2
+  },
+  "辨識度_中位與98百分位_dB": {
+   "room": [
+    52.9,
+    53.7
+   ],
+   "fan": [
+    9.7,
+    12.1
+   ],
+   "gear": [
+    0.4,
+    5.1
+   ],
+   "hangar": [
+    4.7,
+    10.1
+   ]
+  },
+  "問題": []
+ }
+}

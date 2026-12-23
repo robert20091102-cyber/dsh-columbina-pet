@@ -1,0 +1,247 @@
+{
+ "id": "J04",
+ "title": "軸承修配廠",
+ "place": "軸承修配廠與隔壁房間",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 75,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 3600000,
+ "smpl_end_inclusive": 3599999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J04_main.wav",
+  "J04_sparse1.wav",
+  "J04_sparse2.wav",
+  "J04_sparse3.wav",
+  "J04_state_door_open.wav"
+ ],
+ "stems": {
+  "tone": {
+   "layer": "底噪",
+   "name": "廠房底噪",
+   "default_on": true,
+   "files": [
+    "stems/J04_stem_tone.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -34.9
+  },
+  "lathe": {
+   "layer": "設備",
+   "name": "等速車床",
+   "default_on": true,
+   "files": [
+    "stems/J04_stem_lathe.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -30.8
+  },
+  "workA": {
+   "layer": "設備",
+   "name": "工作區甲（同室，銼修）",
+   "default_on": true,
+   "files": [
+    "stems/J04_stem_workA.wav",
+    "stems/J04_stem_workA_sparse1.wav",
+    "stems/J04_stem_workA_sparse2.wav",
+    "stems/J04_stem_workA_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -35.8
+  },
+  "workB_closed": {
+   "layer": "設備",
+   "name": "工作區乙（隔壁，關門）",
+   "default_on": true,
+   "files": [
+    "stems/J04_stem_workB_closed.wav",
+    "stems/J04_stem_workB_closed_sparse1.wav",
+    "stems/J04_stem_workB_closed_sparse2.wav",
+    "stems/J04_stem_workB_closed_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -42.8
+  },
+  "workB_open": {
+   "layer": "設備",
+   "name": "工作區乙（隔壁，開門早反射）",
+   "default_on": false,
+   "files": [
+    "stems/J04_stem_workB_open.wav",
+    "stems/J04_stem_workB_open_sparse1.wav",
+    "stems/J04_stem_workB_open_sparse2.wav",
+    "stems/J04_stem_workB_open_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -36.8
+  },
+  "roof": {
+   "layer": "天候",
+   "name": "屋頂緩風",
+   "default_on": true,
+   "files": [
+    "stems/J04_stem_roof.wav"
+   ],
+   "gain_db": [
+    0,
+    -0.8,
+    -1.6,
+    -2.4
+   ],
+   "lufs": -38.8
+  }
+ },
+ "states": [
+  {
+   "id": "door_open",
+   "zh": "開門後：隔壁房間早反射變清楚",
+   "off": [
+    "workB_closed"
+   ],
+   "on": [
+    "workB_open"
+   ],
+   "fade_out": 0.45,
+   "fade_in": 0.45,
+   "trigger": "門狀態改為開啟（門本身的聲音由遊戲音效負責）",
+   "restore": "關門時同樣 0.45 秒等功率交叉回關門版",
+   "file": "J04_state_door_open.wav"
+  }
+ ],
+ "preview_gain_db": 9.9,
+ "folder": "J04_軸承修配廠",
+ "qa": {
+  "分軌相加殘差_dBFS": -129.9,
+  "接縫": {
+   "J04_main.wav": {
+    "差分百分位": 75.7,
+    "能量落差百分位": 96.1,
+    "差分比檔內最大": 0.47
+   },
+   "J04_sparse1.wav": {
+    "差分百分位": 79.0,
+    "能量落差百分位": 96.0,
+    "差分比檔內最大": 0.47
+   },
+   "J04_sparse2.wav": {
+    "差分百分位": 82.5,
+    "能量落差百分位": 96.0,
+    "差分比檔內最大": 0.55
+   },
+   "J04_sparse3.wav": {
+    "差分百分位": 83.3,
+    "能量落差百分位": 96.1,
+    "差分比檔內最大": 0.55
+   },
+   "J04_state_door_open.wav": {
+    "差分百分位": 75.3,
+    "能量落差百分位": 96.4,
+    "差分比檔內最大": 0.47
+   }
+  },
+  "響度_LUFS": {
+   "J04_main.wav": -28.0,
+   "J04_sparse1.wav": -28.4,
+   "J04_sparse2.wav": -28.8,
+   "J04_sparse3.wav": -29.0,
+   "J04_state_door_open.wav": -27.6
+  },
+  "短時響度起伏_LU": {
+   "J04_main.wav": 1.9,
+   "J04_sparse1.wav": 1.9,
+   "J04_sparse2.wav": 1.6,
+   "J04_sparse3.wav": 1.7,
+   "J04_state_door_open.wav": 2.2
+  },
+  "峰值_dBFS": {
+   "J04_main.wav": -11.4,
+   "J04_sparse1.wav": -11.4,
+   "J04_sparse2.wav": -14.0,
+   "J04_sparse3.wav": -14.0,
+   "J04_state_door_open.wav": -11.4
+  },
+  "單聲道損失_dB": -2.1,
+  "頻帶響度_LUFS": {
+   "低_20_200": -30.0,
+   "中_200_1k": -34.4,
+   "中高_1k_4k": -36.6,
+   "高_4k_20k": -53.3,
+   "手機可播_250_8k": -32.8,
+   "錶針_2k_8k": -47.2
+  },
+  "左右相關_500_4k": 0.12,
+  "500Hz以上最突出純音_dB_Hz": [
+   4.8,
+   1263
+  ],
+  "分軌響度_LUFS": {
+   "tone": -34.9,
+   "lathe": -30.8,
+   "workA": -35.8,
+   "workB_closed": -42.8,
+   "workB_open": -36.8,
+   "roof": -38.8
+  },
+  "辨識度_中位與98百分位_dB": {
+   "tone": [
+    31.7,
+    32.4
+   ],
+   "lathe": [
+    6.5,
+    8.2
+   ],
+   "workA": [
+    -15.0,
+    19.0
+   ],
+   "workB_closed": [
+    -50.1,
+    8.8
+   ],
+   "workB_open": [
+    -48.4,
+    15.6
+   ],
+   "roof": [
+    -1.7,
+    2.9
+   ]
+  },
+  "問題": []
+ }
+}

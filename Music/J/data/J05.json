@@ -1,0 +1,247 @@
+{
+ "id": "J05",
+ "title": "七巷舊溫室",
+ "place": "七巷舊溫室",
+ "sample_rate": 48000,
+ "bits": 24,
+ "seconds": 80,
+ "tempo": null,
+ "meter": null,
+ "key": null,
+ "loop_start": 0,
+ "loop_end_exclusive": 3840000,
+ "smpl_end_inclusive": 3839999,
+ "variants": {
+  "main": "主版",
+  "sparse1": "微疏",
+  "sparse2": "疏",
+  "sparse3": "極疏"
+ },
+ "files": [
+  "J05_main.wav",
+  "J05_sparse1.wav",
+  "J05_sparse2.wav",
+  "J05_sparse3.wav",
+  "J05_state_withered.wav"
+ ],
+ "stems": {
+  "air": {
+   "layer": "底噪",
+   "name": "棚內空氣",
+   "default_on": true,
+   "files": [
+    "stems/J05_stem_air.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -37.1
+  },
+  "tank": {
+   "layer": "設備",
+   "name": "循環水槽",
+   "default_on": true,
+   "files": [
+    "stems/J05_stem_tank.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -36.0
+  },
+  "rain": {
+   "layer": "天候",
+   "name": "棚頂軟雨",
+   "default_on": true,
+   "files": [
+    "stems/J05_stem_rain.wav",
+    "stems/J05_stem_rain_sparse1.wav",
+    "stems/J05_stem_rain_sparse2.wav",
+    "stems/J05_stem_rain_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -30.5
+  },
+  "film": {
+   "layer": "天候",
+   "name": "薄膜輕響",
+   "default_on": true,
+   "files": [
+    "stems/J05_stem_film.wav"
+   ],
+   "gain_db": [
+    0,
+    -2,
+    -4,
+    -7
+   ],
+   "lufs": -39.0
+  },
+  "leaf_green": {
+   "layer": "天候",
+   "name": "葉面：綠苗",
+   "default_on": true,
+   "files": [
+    "stems/J05_stem_leaf_green.wav",
+    "stems/J05_stem_leaf_green_sparse1.wav",
+    "stems/J05_stem_leaf_green_sparse2.wav",
+    "stems/J05_stem_leaf_green_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -39.0
+  },
+  "leaf_dry": {
+   "layer": "天候",
+   "name": "葉面：枯葉",
+   "default_on": false,
+   "files": [
+    "stems/J05_stem_leaf_dry.wav",
+    "stems/J05_stem_leaf_dry_sparse1.wav",
+    "stems/J05_stem_leaf_dry_sparse2.wav",
+    "stems/J05_stem_leaf_dry_sparse3.wav"
+   ],
+   "gain_db": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lufs": -39.0
+  }
+ },
+ "states": [
+  {
+   "id": "withered",
+   "zh": "枯葉狀態：只換葉面質感",
+   "off": [
+    "leaf_green"
+   ],
+   "on": [
+    "leaf_dry"
+   ],
+   "fade_out": 2.0,
+   "fade_in": 2.0,
+   "trigger": "溫室作物狀態為枯葉",
+   "restore": "恢復綠苗時 2 秒等功率交叉",
+   "file": "J05_state_withered.wav"
+  }
+ ],
+ "preview_gain_db": 10.0,
+ "folder": "J05_七巷舊溫室",
+ "qa": {
+  "分軌相加殘差_dBFS": -129.8,
+  "接縫": {
+   "J05_main.wav": {
+    "差分百分位": 93.7,
+    "能量落差百分位": 7.5,
+    "差分比檔內最大": 0.61
+   },
+   "J05_sparse1.wav": {
+    "差分百分位": 98.0,
+    "能量落差百分位": 9.1,
+    "差分比檔內最大": 0.78
+   },
+   "J05_sparse2.wav": {
+    "差分百分位": 48.8,
+    "能量落差百分位": 22.2,
+    "差分比檔內最大": 0.58
+   },
+   "J05_sparse3.wav": {
+    "差分百分位": 63.4,
+    "能量落差百分位": 15.2,
+    "差分比檔內最大": 0.64
+   },
+   "J05_state_withered.wav": {
+    "差分百分位": 88.3,
+    "能量落差百分位": 13.1,
+    "差分比檔內最大": 0.29
+   }
+  },
+  "響度_LUFS": {
+   "J05_main.wav": -28.0,
+   "J05_sparse1.wav": -29.3,
+   "J05_sparse2.wav": -30.6,
+   "J05_sparse3.wav": -31.8,
+   "J05_state_withered.wav": -28.0
+  },
+  "短時響度起伏_LU": {
+   "J05_main.wav": 2.3,
+   "J05_sparse1.wav": 1.9,
+   "J05_sparse2.wav": 1.6,
+   "J05_sparse3.wav": 1.3,
+   "J05_state_withered.wav": 2.3
+  },
+  "峰值_dBFS": {
+   "J05_main.wav": -15.2,
+   "J05_sparse1.wav": -16.2,
+   "J05_sparse2.wav": -16.4,
+   "J05_sparse3.wav": -16.9,
+   "J05_state_withered.wav": -13.3
+  },
+  "單聲道損失_dB": -2.3,
+  "頻帶響度_LUFS": {
+   "低_20_200": -35.2,
+   "中_200_1k": -30.4,
+   "中高_1k_4k": -34.4,
+   "高_4k_20k": -55.4,
+   "手機可播_250_8k": -29.2,
+   "錶針_2k_8k": -42.0
+  },
+  "左右相關_500_4k": 0.22,
+  "500Hz以上最突出純音_dB_Hz": [
+   4.1,
+   538
+  ],
+  "分軌響度_LUFS": {
+   "air": -37.1,
+   "tank": -36.0,
+   "rain": -30.5,
+   "film": -39.0,
+   "leaf_green": -39.0,
+   "leaf_dry": -39.0
+  },
+  "辨識度_中位與98百分位_dB": {
+   "air": [
+    42.5,
+    43.2
+   ],
+   "tank": [
+    5.6,
+    7.2
+   ],
+   "rain": [
+    12.4,
+    15.4
+   ],
+   "film": [
+    -18.3,
+    10.1
+   ],
+   "leaf_green": [
+    -8.0,
+    5.2
+   ],
+   "leaf_dry": [
+    -6.0,
+    9.2
+   ]
+  },
+  "問題": []
+ }
+}
