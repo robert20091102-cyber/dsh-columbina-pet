@@ -1,0 +1,20 @@
+{
+ "field": "sundial",
+ "segment": "Seal",
+ "name": "陶板門外的前廳",
+ "size": [
+  62,
+  58
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "Seal_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

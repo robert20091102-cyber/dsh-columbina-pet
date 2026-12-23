@@ -1,0 +1,20 @@
+{
+ "field": "sundial",
+ "segment": "FurnaceOpen",
+ "name": "主爐外罩展開",
+ "size": [
+  62,
+  58
+ ],
+ "y_range": [
+  0,
+  0
+ ],
+ "points": {
+  "FurnaceOpen_Origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}
