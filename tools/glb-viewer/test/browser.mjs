@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { zipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { Document, WebIO } from '@gltf-transform/core';
 import { KHRMaterialsVariants } from '@gltf-transform/extensions';
-import { readGlb } from '../src/glb.js';
+import { readGlb, writeGlb } from '../src/glb.js';
+import { makePmx } from './make-pmx.mjs';
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.error('找不到 playwright，先執行 npm i -D playwright 和 npx playwright install chromium'); process.exit(1); }
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), page0 = new URL('../dist/index.html', import.meta.url).href;
 await mkdir(at('../.shots'), { recursive: true });
@@ -29,6 +30,21 @@ function split(glb) {
 }
 function hdr(w = 32, h = 16) { const head = new TextEncoder().encode(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${h} +X ${w}\n`), px = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) px.set(i < (w * h) / 2 ? [90, 140, 255, 129] : [120, 90, 60, 127], i * 4); return Buffer.concat([head, px]); }
 
+const enc = (s) => new TextEncoder().encode(s);
+/** 檔名用 Shift_JIS、沒有 UTF-8 標記的舊式 ZIP，日本的 MMD 模型多半是這種。 */
+const SJIS = { 少: 0x8fad, 女: 0x8f97, 体: 0x91cc, 髪: 0x94af, 一: 0x88ea, 二: 0x93f1 };
+function sjisZip(list) {
+  const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = (b) => { let c = ~0; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; }, body = [], dir = []; let at = 0;
+  for (const [n, d] of list) { const name = Buffer.from([...n].flatMap((c) => (SJIS[c] ? [SJIS[c] >> 8, SJIS[c] & 255] : [c.charCodeAt(0)]))), h = Buffer.alloc(30), c = Buffer.alloc(46); h.writeUInt32LE(0x04034b50); h.writeUInt16LE(20, 4); h.writeUInt32LE(crc(d), 14); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(d.length, 22); h.writeUInt16LE(name.length, 26); c.writeUInt32LE(0x02014b50); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); h.copy(c, 16, 14, 28); c.writeUInt32LE(at, 42); body.push(h, name, d); dir.push(c, name); at += 30 + name.length + d.length; }
+  const D = Buffer.concat(dir), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50); e.writeUInt16LE(list.length, 8); e.writeUInt16LE(list.length, 10); e.writeUInt32LE(D.length, 12); e.writeUInt32LE(at, 16); return Buffer.concat([...body, D, e]);
+}
+/** 一個三角形的 3DS，Z 朝上。 */
+function tds() { const ch = (id, ...x) => { const b = Buffer.concat(x), h = Buffer.alloc(6); h.writeUInt16LE(id); h.writeUInt32LE(b.length + 6, 2); return Buffer.concat([h, b]); }, u = (...v) => { const b = Buffer.alloc(v.length * 2); v.forEach((x, i) => b.writeUInt16LE(x, i * 2)); return b; }, f = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeFloatLE(x, i * 4)); return b; }; return ch(0x4d4d, ch(0x3d3d, ch(0x4000, Buffer.from('tri\0'), ch(0x4100, ch(0x4110, u(3), f(0, 0, 0, 1, 0, 0, 0, 0, 2)), ch(0x4120, u(1, 0, 1, 2, 0)))))); }
+
+function fakeApp(b64) {
+  globalThis.GlbApp = { first: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), saved: [], n: 0, box: [{ name: 'ring.glb', url: 'data:;base64,' + b64 }], full: false, takeInbox() { const s = JSON.stringify(this.box); this.box = []; return s; }, copy(t) { this.copied = t; }, share(i) { this.shared = i; },
+    saveBegin(name) { if (this.full) return -1; this.cur = { name, bytes: 0 }; return ++this.n; }, saveChunk(i, s) { this.cur.bytes += atob(s).length; return true; }, saveEnd() { this.saved.push(this.cur); return true; }, saveAbort() { this.aborted = true; } };
+}
 const G = {
   async formats(p, T) {
     await T.open('ring.glb', draco); await T.ok('Draco 與 KTX2', () => { const a = glbViewer, o = a.V.meshes()[0], m = a.V.shade.original(o); return a.models[0].name === 'ring.glb' && o.geometry.attributes.position.count > 100 && !!m.map && m.map.image.width === 128; }); await T.shot('ring');
@@ -39,6 +55,37 @@ const G = {
     await T.open('sky.hdr', hdr()); await T.ok('HDR 環境光', () => glbViewer.S.env === 'custom' && glbViewer.S.bg === 'env'); await T.shot('hdr');
     await T.open('card.glb', await toy()); await T.ok('變體與相機', () => { const m = glbViewer.models[0]; return m.variants.join() === '紅,藍' && m.cameras.length === 1; });
     await p.getByRole('button', { name: '藍', exact: true }).click(); await p.waitForTimeout(100); await T.ok('切換材質變體', () => glbViewer.V.shade.original(glbViewer.V.meshes()[0]).name === 'blue'); await T.tab('anim'); await p.locator('label:text-is("bend")').waitFor(); await p.locator('.range:has(label:text-is("bend")) input[type=number]').fill('0.5'); await T.ok('表情滑桿', () => glbViewer.V.meshes()[0].morphTargetInfluences[0] === 0.5);
+  },
+  async models(p, T) {
+    const info = () => { const a = glbViewer, ms = a.V.meshes(); return { n: ms.length, size: a.V.size, skin: ms.filter((o) => o.isSkinnedMesh).length, clips: a.models[0].clips.map((c) => c.name), morphs: a.anim.morphs().map((m) => m.n), map: ms.filter((o) => a.V.shade.original(o).map?.image?.width > 1).length, mode: a.S.mode }; }, get = () => p.evaluate(info);
+    const box = () => p.evaluate(() => { const b = glbViewer.models[0].root, B = new glbViewer.V.box.constructor().setFromObject(b); return B.max.toArray().map((v, i) => +(v - B.min.toArray()[i]).toFixed(2)); });
+    await T.open('arm.fbx', await readFile(at('./fixtures/arm.fbx'))); let r = await get(); T.eq('FBX 角色：骨架、動作、表情、內嵌貼圖', [r.skin, r.clips, r.morphs, r.map], [1, ['Wave'], ['smile'], 1]); T.eq('FBX 尺寸', (await box())[1], 2); await T.shot('fbx');
+    const J = readGlb(pump).json, names = J.materials.map((m) => m.name), img = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, 4, 4); return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r))).arrayBuffer())]; });
+    const tga = Buffer.alloc(18 + 4 * 4 * 4); tga[2] = 2; tga[12] = tga[14] = 4; tga[16] = 32; tga[17] = 0x28; for (let i = 18; i < tga.length; i += 4) tga.set([200, 120, 40, 255], i);
+    const pmx = await makePmx(pump, { tex: Array.from({ length: 9 }, (_, i) => ['tex\\体.png', 'tex\\髪.tga'][i % 2]), name: '泵' }); await T.open('model.zip', sjisZip([['少女/少女.pmx', pmx], ['少女/tex/体.png', Uint8Array.from(img)], ['少女/tex/髪.tga', tga]])); r = await get(); T.eq('PMX 整包 ZIP（日文檔名、TGA 貼圖）', [r.map === r.n, r.mode, r.morphs], [true, 'toon', ['あ', '全部']]); T.eq('貼圖沒有遺漏', await p.evaluate(() => /找不到/.test(document.getElementById('toasts').textContent)), false);
+    await T.open('rin.pmx', await makePmx(rin, { turn: true })); r = await get(); T.eq('PMX 角色有骨架', [r.skin, r.n], [3, 3]); T.true('PMX 換算成公尺', Math.abs((await box())[1] - 1.75) < 0.1); await T.ok('正面朝鏡頭', () => !glbViewer.V.flip); await T.shot('pmx');
+    await T.tab('anim'); await p.locator('#panel input[type=number]').last().waitFor(); const y0 = await p.evaluate(() => glbViewer.V.meshes().map((o) => o.morphTargetInfluences?.[0])); T.eq('表情預設是零', y0.every((v) => !v), true);
+    await p.evaluate(() => { globalThis.n = 0; }); const two = sjisZip([['a/一.pmx', pmx], ['a/二.pmx', pmx]]); await p.locator('#fOpen').setInputFiles({ name: 'two.zip', mimeType: '', buffer: Buffer.from(two) }); await p.getByRole('button', { name: '二.pmx' }).click(); await T.idle(); await T.ok('一包多個模型可以挑', () => glbViewer.models.length === 1 && glbViewer.models[0].name === '二.pmx');
+    const obj = 'mtllib a.mtl\nv 0 0 0\nv 1 0 0\nv 1 2 0\nv 0 2 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nusemtl m\nf 1/1 2/2 3/3 4/4\n'; await T.open([['a.obj', obj], ['a.mtl', 'newmtl m\nKd 1 1 1\nmap_Kd C:\\\\art\\\\skin.png\n'], ['skin.png', Buffer.from(img)]]); r = await get(); T.eq('OBJ 連同 MTL 與貼圖', [r.n, r.map, await box()], [1, 1, [1, 2, 0]]);
+    await T.open('b.stl', 'solid x\nfacet normal 0 -1 0\nouter loop\nvertex 0 0 0\nvertex 100 0 0\nvertex 0 0 200\nendloop\nendfacet\nendsolid x\n'); T.eq('STL 轉成 Y 朝上、公尺', await box(), [0.1, 0.2, 0]);
+    await T.open('c.ply', 'ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 3 0\n3 0 1 2\n'); T.eq('PLY', await box(), [1, 3, 0]);
+    await T.open('d.3mf', zipSync({ '_rels/.rels': enc('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="r0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'), '3D/3dmodel.model': enc('<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="100" y="0" z="0"/><vertex x="0" y="0" z="300"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>') })); T.eq('3MF', await box(), [0.1, 0.3, 0]);
+    await T.open('e.dae', '<?xml version="1.0"?><COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit meter="0.01"/><up_axis>Z_UP</up_axis></asset><library_geometries><geometry id="g"><mesh><source id="p"><float_array id="pa" count="9">0 0 0 100 0 0 0 0 200</float_array><technique_common><accessor source="#pa" count="3" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source><vertices id="v"><input semantic="POSITION" source="#p"/></vertices><triangles count="1"><input semantic="VERTEX" source="#v" offset="0"/><p>0 1 2</p></triangles></mesh></geometry></library_geometries><library_visual_scenes><visual_scene id="s"><node id="n"><instance_geometry url="#g"/></node></visual_scene></library_visual_scenes><scene><instance_visual_scene url="#s"/></scene></COLLADA>'); T.eq('DAE 單位與方向', await box(), [1, 2, 0]);
+    await T.open('f.3ds', tds()); T.eq('3DS', await box(), [1, 2, 0]);
+    const vj = readGlb(rin); vj.json.extensionsUsed = [...(vj.json.extensionsUsed || []), 'VRMC_vrm']; vj.json.extensions = { VRMC_vrm: { specVersion: '1.0', meta: {}, humanoid: { humanBones: {} } } }; vj.json.materials.forEach((m, i) => { m.name = 'v' + i; }); await T.open('g.vrm', writeGlb(vj.json, vj.bin)); await T.ok('VRM 角色用三渲二', () => glbViewer.S.mode === 'toon' && !glbViewer.V.flip);
+    await T.open('h.blend', 'BLENDER'); await T.ok('讀不了的格式會說明怎麼辦', () => /先匯出成 GLB 或 FBX/.test(document.getElementById('toasts').textContent) && glbViewer.models[0].name === 'g.vrm');
+    await T.open('i.fbx', 'xx'); await T.ok('壞掉的 FBX 不影響目前模型', () => glbViewer.models[0].name === 'g.vrm'); T.errors.length = 0;
+    await T.open('arm.fbx', await readFile(at('./fixtures/arm.fbx'))); await T.tab('out'); const g = readGlb(await T.save(() => p.locator('#panel button.main', { hasText: '匯出' }).click(), /\.glb$/)); T.eq('FBX 可以存成 GLB', [g.json.skins.length, g.json.animations.length], [1, 1]);
+  },
+  // Android App：用假的 GlbApp 代替手機那一端
+  async app(p, T) {
+    await T.ok('啟動時開啟別的 App 傳來的檔案', () => glbViewer.models[0].name === 'ring.glb'); await T.tab('out');
+    await p.locator('#panel button.main', { hasText: '匯出' }).click(); await p.waitForFunction(() => GlbApp.saved.length === 1); await T.idle(); T.eq('分段存檔內容正確', await p.evaluate(() => [GlbApp.saved[0].name, GlbApp.saved[0].bytes === GlbApp.first.length, glbViewer.V.meshes().length > 0]), ['ring.glb', true, true]);
+    await p.getByRole('button', { name: '分享', exact: true }).click(); T.eq('分享剛存的檔案', await p.evaluate(() => GlbApp.shared), 1);
+    await p.evaluate(() => { GlbApp.box = [{ name: 'two.stl', url: 'data:,' + encodeURIComponent('solid x\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 9 0 0\nvertex 0 9 0\nendloop\nendfacet\nendsolid x\n') }]; return glbViewer.receive(); }); await T.idle(); await T.ok('執行中再收到檔案', () => glbViewer.models.some((m) => m.name === 'two.stl'));
+    const back = () => p.evaluate(() => glbViewer.back()); await p.locator('#bHelp').click(); T.eq('返回鍵關對話框', [await back(), await p.evaluate(() => document.getElementById('dlg').open)], [true, false]);
+    await p.evaluate(() => glbViewer.setTool('rule')); T.eq('返回鍵結束工具', [await back(), await p.evaluate(() => glbViewer.tool)], [true, 'pick']); await p.evaluate(() => glbViewer.select(glbViewer.V.meshes()[0])); T.eq('返回鍵取消選取，再按才離開', [await back(), await back()], [true, false]);
+    await p.evaluate(() => { GlbApp.full = true; }); await T.tab('out'); await p.locator('#panel button.main', { hasText: '匯出' }).click(); await T.idle(); await T.ok('空間不足時會說明', () => /空間不足/.test(document.getElementById('toasts').textContent)); T.errors.length = 0;
   },
   async recent(p, T) {
     await T.open('ring.glb', draco); await p.getByRole('button', { name: '清除最近開啟的紀錄' }).waitFor(); await p.reload(); await T.ready(); await T.ok('重新整理後打開上次的檔案', () => glbViewer.models[0].name === 'ring.glb');
@@ -92,11 +139,11 @@ const pick = process.argv.slice(2), names = Object.keys(G).filter((n) => !pick.l
 // 每條線開自己的瀏覽器：共用一個的話，軟體繪圖會互相排隊
 const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
 async function group(b, name) {
-  const ctx = await b.newContext({ viewport: { width: 1000, height: 640 }, acceptDownloads: true, ...OPT[name] }), p = await ctx.newPage(), log = [], errors = [], t0 = Date.now(); p.setDefaultTimeout(40000);
+  const ctx = await b.newContext({ viewport: { width: 1000, height: 640 }, acceptDownloads: true, ...OPT[name] }), p = await ctx.newPage(), log = [], errors = [], t0 = Date.now(); p.setDefaultTimeout(40000); if (name === 'app') await p.addInitScript(fakeApp, draco.toString('base64'));
   p.on('pageerror', (e) => errors.push(e.stack)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|fonts/.test(m.text())) errors.push(m.text()); });
   const pass = (n, ok, x = '') => { log.push(`${ok ? '  ok ' : '  錯 '} ${n}${ok ? '' : ' ' + x}`); ok ? good++ : bad++; };
   const T = { errors, last: null,
-    ready: async () => { await p.waitForFunction(() => globalThis.glbViewer?.ready); await p.evaluate(async () => { glbViewer.V.noAo = true; await glbViewer.ready; }); }, idle: () => p.waitForFunction(() => document.getElementById('busy').hidden),
+    ready: async () => { await p.waitForFunction(() => globalThis.glbViewer?.ready); await p.evaluate(async () => { glbViewer.V.noAo = true; await glbViewer.ready; const f = glbViewer.open; globalThis.opening = 0; glbViewer.open = async (...a) => { opening++; try { return await f(...a); } finally { opening--; } }; }); }, idle: () => p.waitForFunction(() => document.getElementById('busy').hidden && !globalThis.opening),
     open: async (n, buf, force) => { const l = Array.isArray(n) ? n : [[n, buf]]; await p.locator('#fOpen').setInputFiles(l.map(([name, x]) => ({ name, mimeType: '', buffer: Buffer.from(x) }))); if (force) await p.getByRole('button', { name: '直接開啟' }).click(); await p.waitForTimeout(80); await T.idle(); },
     ok: async (n, f, a) => { const r = await p.evaluate(f, a).catch((e) => e.message); pass(n, r === true, JSON.stringify(r)); }, eq: (n, x, y) => { try { assert.deepEqual(x, y); pass(n, true); } catch { pass(n, false, `${JSON.stringify(x)} ≠ ${JSON.stringify(y)}`); } }, true: (n, v) => pass(n, !!v),
     tab: async (t) => { await p.locator(`#tabs [data-t=${t}]`).click(); }, key: async (k) => { await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press(k); await p.waitForTimeout(60); }, mid: async () => { const q = await p.locator('#view').boundingBox(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; },

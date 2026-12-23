@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>GLB 檢視器</title>
-<meta name="claude:search" content="在瀏覽器裡開啟 GLB、glTF、VRM 的 3D 模型檢視器。拖入檔案就能看材質、線框、UV、法線、動作與骨架，換光影環境、量尺寸、剖面、走進場景、加註記，也能改材質、檢查問題、瘦身後匯出，並輸出截圖與環繞影片。右側是分頁工具面板，中間是大面積 3D 畫面，支援手機觸控。">
+<meta name="claude:search" content="在瀏覽器裡開啟 GLB、glTF、VRM、FBX、MMD（PMX）、OBJ、STL 的 3D 模型檢視器。拖入檔案就能看材質、線框、UV、法線、動作與骨架，換光影環境、量尺寸、剖面、走進場景、加註記，也能改材質、檢查問題、瘦身後匯出，並輸出截圖與環繞影片。右側是分頁工具面板，中間是大面積 3D 畫面，支援手機觸控。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>/*__CSS__*/</style>
@@ -38,7 +38,7 @@
   <aside id="side"><nav id="tabs" role="tablist" aria-label="工具面板"></nav><div id="panel" role="tabpanel" tabindex="-1"></div></aside>
 </div>
 <dialog id="dlg"></dialog>
-<input type="file" id="fOpen" multiple hidden accept=".glb,.gltf,.vrm,.bin,.zip,.hdr,.png,.jpg,.jpeg,.webp,.ktx2">
+<input type="file" id="fOpen" multiple hidden accept=".glb,.gltf,.vrm,.fbx,.pmx,.pmd,.obj,.mtl,.dae,.stl,.ply,.3mf,.usdz,.3ds,.bin,.zip,.hdr,.png,.jpg,.jpeg,.webp,.ktx2,.tga,.bmp,.dds">
 <input type="file" id="fOne" hidden>
 <script>/*__JS__*/</script>
 </body>

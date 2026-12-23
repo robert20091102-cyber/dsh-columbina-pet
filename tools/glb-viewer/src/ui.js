@@ -10,7 +10,7 @@ export const num = (n) => Math.round(n).toLocaleString('en-US');
 export const bytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(n < 1048576 * 10 ? 2 : n < 1048576 * 100 ? 1 : 0) + ' MB');
 export const len = (m) => { const a = Math.abs(m); return a >= 1000 ? (m / 1000).toFixed(2) + ' km' : a >= 1 ? m.toFixed(a >= 100 ? 1 : 2) + ' m' : a >= 0.01 ? (m * 100).toFixed(1) + ' cm' : (m * 1000).toFixed(1) + ' mm'; };
 
-export function toast(msg, kind = '', act) { const t = h('div', { class: 'toast ' + kind, role: kind === 'bad' ? 'alert' : 'status' }, h('span', null, msg), act && h('button', { onclick: () => { act[1](); t.remove(); } }, act[0])); $('toasts').append(t); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => t.remove(), kind === 'bad' ? 9000 : act ? 7000 : 3600); }
+export function toast(msg, kind = '', act) { for (const o of [...$('toasts').children]) if (o.firstChild.textContent === msg) o.remove(); const t = h('div', { class: 'toast ' + kind, role: kind === 'bad' ? 'alert' : 'status' }, h('span', null, msg), act && h('button', { onclick: () => { act[1](); t.remove(); } }, act[0])); $('toasts').append(t); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => t.remove(), kind === 'bad' ? 9000 : act ? 7000 : 3600); }
 
 /** 復原紀錄。連續拖同一個滑桿只算一步。 */
 export class History {

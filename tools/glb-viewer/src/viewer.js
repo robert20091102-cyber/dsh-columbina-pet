@@ -11,6 +11,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { ENVS, EnvBank, dirOf } from './env.js';
 import { Shader, isData } from './shade.js';
 
+const DEF_SUN = ENVS.studio.sun[3], DEF_TONE = 'neutral';
 const TONES = { neutral: 1, aces: 2, agx: 3, reinhard: 4, linear: 5 };
 // 最後一道：色調映射、背景合成、調色、暗角。背景在這裡才合成，所以選什麼顏色就是什麼顏色。
 const FINAL = {
@@ -46,7 +47,7 @@ export class Viewer {
     this.gizmo = new TransformControls(this.cam, canvas); this.gizmo.setSize(0.85); this.over.add(this.gizmo.getHelper()); this.gizmo.addEventListener('change', () => this.touch()); this.gizmo.addEventListener('dragging-changed', (e) => { this.orbit.enabled = !e.value && !this.walk; });
     this.env = new EnvBank(R); this.box = new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1)); this.size = 2; this.center = new THREE.Vector3(0, 1, 0);
     const L = (this.sun = new THREE.DirectionalLight(0xffffff, 2)); L.castShadow = true; L.shadow.mapSize.set(2048, 2048); L.shadow.radius = 4; this.scene.add(L, L.target);
-    this.hemi = new THREE.HemisphereLight(0xdfe8f5, 0x8a8078, 0); this.scene.add(this.hemi);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0xd6cfca, 0); this.scene.add(this.hemi);
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.32, depthWrite: false })); this.ground.receiveShadow = true; this.scene.add(this.ground);
     this.grid = new THREE.Group(); this.scene.add(this.grid); this.aids = new THREE.Group(); this.over.add(this.aids);
     this.selBox = new THREE.Box3Helper(new THREE.Box3(), 0xff5a36); this.selBox.visible = false; this.over.add(this.selBox);
@@ -105,10 +106,10 @@ export class Viewer {
     const S = this.S, E = ENVS[S.env], data = isData(S.mode), tex = this.env.get(S.env in ENVS ? S.env : this.env.hdr ? 'custom' : 'studio'), rot = S.envRot * Math.PI / 180;
     this.scene.environment = data ? null : tex; this.scene.environmentIntensity = S.envInt; this.scene.environmentRotation.set(0, rot, 0);
     const envBg = S.bg === 'env' && !data; this.scene.background = envBg ? (S.env === 'custom' && this.env.hdr) || tex : null; this.scene.backgroundRotation.set(0, rot, 0); this.scene.backgroundBlurriness = S.bgBlur; this.scene.backgroundIntensity = S.envInt;
-    const L = this.sun, R = this.size * 0.62; L.visible = S.sun && !data; L.color.set(S.sunColor); L.intensity = S.sunInt; dirOf(S.sunAz + S.envRot, S.sunEl, v2); L.target.position.copy(this.center || v1.set(0, 0, 0)); L.position.copy(L.target.position).addScaledVector(v2, this.size * 1.5);
+    const L = this.sun, R = this.size * 0.62; L.visible = S.sun && !data; L.color.set(S.sunColor); const toon = S.mode === 'toon'; L.intensity = toon ? S.sunInt / DEF_SUN * Math.PI * 0.62 : S.sunInt; dirOf(S.sunAz + S.envRot, S.sunEl, v2); L.target.position.copy(this.center || v1.set(0, 0, 0)); L.position.copy(L.target.position).addScaledVector(v2, this.size * 1.5);
     const c = L.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = this.size * 0.2; c.far = this.size * 3; c.updateProjectionMatrix(); L.castShadow = S.shadow; L.shadow.normalBias = this.size * 0.0012; L.shadow.bias = -0.0002; L.shadow.radius = S.shadowSoft; const mp = this.r.capabilities.maxTextureSize >= 8192 && !this.low ? 4096 : 2048; if (L.shadow.mapSize.x !== mp) { L.shadow.mapSize.set(mp, mp); L.shadow.map?.dispose(); L.shadow.map = null; }
-    this.ground.visible = S.shadow && S.sun && S.ground && !data; this.ground.material.opacity = 0.42; this.hemi.intensity = S.mode === 'toon' ? 1.5 * S.envInt : 0;
-    const F = this.pFinal.uniforms; F.uTone.value = data ? 0 : TONES[S.tone] || 1; F.toneMappingExposure.value = S.exposure; F.uA.value.set(S.bgA); F.uB.value.set(S.bg === 'flat' ? S.bgA : S.bgB); F.uSat.value = data ? 1 : S.sat; F.uCon.value = data ? 1 : S.con; F.uVig.value = data ? 0 : S.vig; F.uGrain.value = data ? 0 : S.grain;
+    this.ground.visible = S.shadow && S.sun && S.ground && !data; this.ground.material.opacity = 0.42; this.hemi.intensity = toon ? Math.PI * 0.42 * S.envInt : 0; // 三渲二：受光面剛好是貼圖原色，陰影約八成亮
+    const F = this.pFinal.uniforms; F.uTone.value = data || (toon && S.tone === DEF_TONE) ? 0 : TONES[S.tone] || 1; F.toneMappingExposure.value = S.exposure; F.uA.value.set(S.bgA); F.uB.value.set(S.bg === 'flat' ? S.bgA : S.bgB); F.uSat.value = data ? 1 : S.sat; F.uCon.value = data ? 1 : S.con; F.uVig.value = data ? 0 : S.vig; F.uGrain.value = data ? 0 : S.grain;
     this.pAo.blendIntensity = S.ao; this.pBloom.strength = S.bloom; this.pBloom.enabled = S.bloom > 0.001 && !data; this.pDof.enabled = S.dof > 0 && !data && this.cam.isPerspectiveCamera; this.data = data; this.touch(2);
   }
   applyMode() { this.shade.apply(this.meshes(), this.S); this.meshes().forEach((m) => { const o = this.shade.original(m), clear = m.material.transparent || /^(beam|glass)/.test(o.name); m.castShadow = !clear; m.receiveShadow = !clear; }); this.applyClip(); this.light(); this.drawAids(); }
@@ -128,7 +129,7 @@ export class Viewer {
     const to = { pos: c.clone().addScaledVector(d, Math.max(dist * 1.14, rad * 0.2)), target: c }; if (this.cam.isOrthographicCamera) { this.orthoH = hh * 2.25; this.cam.zoom = 1; } this.go(to, instant);
   }
   go(to, instant) { if (this.walk) return; if (instant || matchMedia('(prefers-reduced-motion:reduce)').matches) { this.cam.position.copy(to.pos); this.orbit.target.copy(to.target); this.lens(); this.orbit.update(); this.touch(3); } else { this.fly = { t: 0, p0: this.cam.position.clone(), t0: this.orbit.target.clone(), ...to }; this.touch(); } }
-  /** 專案的角色正面朝 -Z，和 glTF 慣例相反，所以視圖方向要跟著轉。 */
+  /** 專案的角色和舊版 VRM 正面朝 -Z，和 glTF 慣例相反，所以視圖方向要跟著轉。 */
   dir(x, y, z) { const k = this.flip ? -1 : 1; return new THREE.Vector3(x * k, y, z * k); }
   view(name) { const d = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0.0001], bottom: [0, -1, 0.0001], iso: [0.62, 0.36, 0.78] }[name]; this.fit(this.focusBox?.() || this.box, this.dir(...d)); }
 

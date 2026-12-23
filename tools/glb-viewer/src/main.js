@@ -9,6 +9,7 @@ import { save, shot } from './out.js';
 import { Anim } from './anim.js';
 import { Marks } from './marks.js';
 import { panels, TABS } from './panels.js';
+import { isApp, inbox } from './native.js';
 import pumpUnit from '../samples/pump-unit.glb';
 import rin from '../samples/rin.glb';
 
@@ -48,10 +49,12 @@ $('tabs').append(...TABS.map(([k, t, ic]) => h('button', { role: 'tab', 'data-t'
 const busy = (t) => { $('busy').hidden = !t; if (t) $('busyText').textContent = t; return new Promise((r) => setTimeout(r, 30)); };
 app.busy = busy; app.fail = (e) => { console.error(e); toast(e?.message || '沒有成功', 'bad'); };
 app.ask = (title, text, yes) => new Promise((ok) => { const d = $('dlg'); d.replaceChildren(h('h2', null, title), h('p', null, text), h('div', { class: 'row' }, btn('取消', () => d.close('no')), btn(yes, () => d.close('yes'), 'main'))); d.returnValue = 'no'; d.onclose = () => ok(d.returnValue === 'yes'); d.showModal(); });
+/** 一包裡有好幾個模型時，讓使用者挑。 */
+app.choose = (l) => new Promise((ok) => { const d = $('dlg'); let got = []; const pick = (x) => () => { got = x; d.close(); }; d.replaceChildren(h('h2', null, `裡面有 ${l.length} 個模型`), h('div', { class: 'list', style: 'max-height:52vh;overflow:auto' }, l.map((m) => h('button', { style: 'justify-content:flex-start;text-align:start;white-space:normal;overflow-wrap:anywhere;flex:none', onclick: pick([m]) }, m.name))), h('div', { class: 'row' }, btn('取消', pick([])), l.length <= 6 && btn('全部並排', pick(l)))); d.onclose = () => ok(got); d.showModal(); });
 const freeTex = (m) => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); };
 app.remove = (m) => { app.anim.drop(m); app.models.splice(app.models.indexOf(m), 1); V.models.remove(m.root); const mats = new Set(); m.root.traverse((o) => { if (o.isMesh) { mats.add(V.shade.original(o)); o.geometry.dispose(); o.skeleton?.dispose(); } }); mats.forEach(freeTex); app.hist.clear(); app.marks.clear(m); if (app.sel && !V.models.getObjectById(app.sel.id)) app.select(null); changed(); };
 function changed(fit) {
-  const ms = V.meshes(); V.flip = ms.length > 0 && ms.some((o) => o.isSkinnedMesh) && looksLikeField(ms.map((o) => V.shade.original(o)));
+  const ms = V.meshes(); V.flip = ms.length > 0 && (app.models.every((m) => m.back) || (ms.some((o) => o.isSkinnedMesh) && looksLikeField(ms.map((o) => V.shade.original(o)))));
   V.applyMode(); V.measureScene(); V.applyClip(); app.anim.refresh(); app.marks.load(); $('title').textContent = app.models.length > 1 ? `${app.models.length} 個模型` : app.models[0]?.name || 'GLB 檢視器';
   if (fit) V.fit(V.box, V.dir(0.62, 0.34, 0.8), true); hud(); app.draw();
 }
@@ -62,7 +65,9 @@ async function add(name, data, { replace, quiet, noRecent } = {}) {
   m.root.traverse((o) => { if (o.isMesh) { V.shade.setOriginal(o, o.material); for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) o.material[k].anisotropy = Math.min(8, V.r.capabilities.getMaxAnisotropy()); } });
   if (app.models.length) { const a = V.boxOf(V.models), b = V.boxOf(m.root, new THREE.Box3()); m.dx = a.max.x - b.min.x + Math.max(0.15, (b.max.x - b.min.x) * 0.15); m.root.position.x += m.dx; }
   app.models.push(m); V.models.add(m.root);
-  const fieldy = looksLikeField(V.meshes().map((o) => V.shade.original(o))); if (fieldy && S.mode === 'pbr') { st.many({ mode: 'field' }); toast('依專案的材質名稱顯示', '', ['看原始材質', () => st.set('mode', 'pbr')]); } else if (!fieldy && S.mode === 'field') st.many({ mode: 'pbr' }); if (!noRecent) recent.add(name, data).then(() => app.refresh('scene')); app.hist.clear(); app.anim.add(m); changed(true);
+  const all = V.meshes(), mats = all.map((o) => V.shade.original(o)), anime = mats.some((x) => x.userData.mmd) || p.json.extensions?.VRM || p.json.extensions?.VRMC_vrm, want = looksLikeField(mats) ? 'field' : anime ? 'toon' : 'pbr'; m.back = !!p.json.extensions?.VRM && !p.json.extensions?.VRMC_vrm;
+  for (const x of mats) if (x.userData.mmd && x.transparent) x.depthWrite = true; // MMD 的半透明材質會寫入深度，頭髮才不會前後錯亂
+  if (S.mode === 'pbr' || S.mode === app.auto) { app.auto = want; if (S.mode !== want) st.many({ mode: want }); if (want !== 'pbr') toast(want === 'field' ? '依專案的材質名稱顯示' : '動漫角色用三渲二顯示', '', ['看原始材質', () => st.set('mode', 'pbr')]); } if (!noRecent) recent.add(name, data).then(() => app.refresh('scene')); app.hist.clear(); app.anim.add(m); changed(true);
   const donors = app.models.filter((x) => x !== m); if (!quiet && m.clips.length && donors.length) { const to = donors.find((d) => !d.clips.length && app.anim.match(d, m.clips) > 0.8); if (to) toast(`${name} 的動作可以套到 ${to.name}`, '', ['套用', () => { app.anim.adopt(to, m.clips); app.remove(m); }]); }
   return m;
 }
@@ -70,11 +75,11 @@ app.addBytes = add;
 app.open = async (list, how = 'replace') => {
   if (!list.length) return; if (how === 'replace' && app.dirty && app.models.length && !(await app.ask('還沒匯出修改', '開啟新模型後，目前的修改會消失。', '直接開啟'))) return; await busy('讀取檔案'); let first = how === 'replace', got = 0;
   try {
-    const r = await sort(list);
-    for (const f of r.models) { await busy(`載入 ${f.name}`); try { try { localStorage.setItem('glb-viewer.opening', '1'); } catch { /* 沒有儲存空間 */ } await add(f.name, f.bytes, { replace: first }); first = false; got++; } catch (e) { app.fail(new Error(`${f.name}：${e.message}`)); } }
+    const r = await sort(list, V.r), missing = []; if (r.models.length > 1 && (r.packed || r.models.some((x) => x.path.includes('/')))) { busy(); r.models = await app.choose(r.models); if (!r.models.length) return; }
+    for (const f of r.models) { await busy(`載入 ${f.name}`); try { try { localStorage.setItem('glb-viewer.opening', '1'); } catch { /* 沒有儲存空間 */ } const g = await f.load(); missing.push(...g.missing); await add(f.name, g.bytes, { replace: first }); first = false; got++; } catch (e) { app.fail(new Error(`${f.name}：${e.message}`)); } }
     for (const [n, b] of r.hdr) { V.env.addHdr(parseHdr(b)); app.setEnv('custom'); st.set('bg', 'env'); toast(`已換上環境光 ${n}`); got++; }
     if (r.images.length && !r.models.length) { if (app.mat) { await app.setTexture(app.mat, 'map', r.images[0][1]); got++; } else toast('先點選模型上的材質，再拖入圖片換貼圖'); }
-    if (r.missing.length) toast(`找不到 ${r.missing.length} 個檔案：${r.missing.slice(0, 3).join('、')}。把 .gltf 和它的資料夾一起拖進來`, 'bad'); if (!got && !r.images.length) toast('沒有找到 GLB、glTF、VRM 或 HDR 檔案', 'bad');
+    if (missing.length) toast(`找不到 ${missing.length} 個檔案：${missing.slice(0, 3).join('、')}。請把模型和貼圖一起選，或壓成 ZIP 再開`, 'bad'); if (r.advice) toast(r.advice, 'bad'); else if (!got && !r.images.length && !r.models.length) toast('沒有找到看得懂的 3D 檔案', 'bad');
   } catch (e) { app.fail(e); } finally { try { localStorage.removeItem('glb-viewer.opening'); } catch { /* 同上 */ } busy(); }
 };
 app.sample = (k) => app.open([[SAMPLES[k][2], SAMPLES[k][3]]], 'replace');
@@ -119,10 +124,10 @@ $('bOpen').append(icon('open'), h('span', null, '開啟檔案')); $('bOpen').onc
 for (const [id, ic, f] of [['bUndo', 'undo', app.undo], ['bRedo', 'redo', app.redo], ['bShot', 'cam', () => quickShot()], ['bHelp', 'help', () => help()]]) { $(id).append(icon(ic)); $(id).onclick = f; }
 const modeSel = select('', MODES, { value: S.mode, on: (v) => st.set('mode', v), id: 'modeTop' }); modeSel.setAttribute('aria-label', '顯示模式'); $('modeSlot').append(modeSel); st.sub('mode', (v) => { modeSel.value = v; });
 app.stem = () => (app.models[0]?.name || 'model').replace(/\.\w+$/, '');
-const quickShot = async () => { try { toast(await save(app.stem() + '.png', await shot(V, { w: Math.round(V.w * V.maxDpr), h: Math.round(V.h * V.maxDpr), overlay: false }))); } catch (e) { app.fail(e); } };
+const quickShot = async () => { try { const t = await save(app.stem() + '.png', await shot(V, { w: Math.round(V.w * V.maxDpr), h: Math.round(V.h * V.maxDpr), overlay: false })); if (t) toast(t); } catch (e) { app.fail(e); } };
 
 const KEYS = [['拖曳', '旋轉'], ['右鍵拖曳或雙指', '平移'], ['滾輪或雙指縮放', '拉近拉遠'], ['點一下', '選取物件'], ['點兩下', '對焦到點擊處'], ['F', '對焦選取的物件'], ['0 1 3 4 6 7', '斜、前、右、後、左、上'], ['5', '正交投影'], ['V G R S', '選取、移動、旋轉、縮放'], ['M', '量距離'], ['N', '加註記'], ['B', '走進場景，WASD 走動'], ['H', '隱藏'], ['Shift H', '單獨顯示'], ['Alt H', '全部顯示'], ['Delete', '刪除'], ['Z', '線框疊加'], ['空白鍵', '播放動作'], ['← →', '前後一格'], ['P', '截圖'], ['Ctrl Z', '復原'], ['Esc', '取消']];
-const help = () => { const d = $('dlg'); d.onclose = null; d.replaceChildren(h('h2', null, '操作說明'), h('p', { class: 'note' }, '把 GLB、glTF、VRM、ZIP 或整個資料夾拖進畫面就能開啟。拖入 HDR 會換環境光，先選材質再拖入圖片會換底色貼圖。檔案只在這台裝置處理，不會上傳。'), h('div', { class: 'keys', style: 'margin-top:14px' }, KEYS.map(([k, t]) => h('div', null, h('span', null, t), h('kbd', null, k)))), h('div', { class: 'row' }, btn('關閉', () => d.close(), 'main'))); d.showModal(); };
+const help = () => { const d = $('dlg'); d.onclose = null; d.replaceChildren(h('h2', null, '操作說明'), h('p', { class: 'note' }, '把模型、ZIP 或整個資料夾拖進畫面就能開啟。支援 GLB、glTF、VRM、FBX、PMX、PMD、OBJ、DAE、STL、PLY、3MF、USDZ、3DS。模型有另外的貼圖時，請一起選。拖入 HDR 會換環境光，先選材質再拖入圖片會換底色貼圖。檔案只在這台裝置處理，不會上傳。'), h('div', { class: 'keys', style: 'margin-top:14px' }, KEYS.map(([k, t]) => h('div', null, h('span', null, t), h('kbd', null, k)))), h('div', { class: 'row' }, btn('關閉', () => d.close(), 'main'))); d.showModal(); };
 
 // ---- 滑鼠與觸控 ----
 {
@@ -154,5 +159,12 @@ app.hud = hud; st.sub('hud', () => app.models.length && hud(), []); V.after.add(
 $('app').addEventListener('touchmove', (e) => { if (e.target === $('view')) e.preventDefault(); }, { passive: false });
 app.ready = (async () => {
   app.draw(); await busy('載入模型'); let crashed = false; try { crashed = !!localStorage.getItem('glb-viewer.opening'); localStorage.removeItem('glb-viewer.opening'); } catch { /* 沒有儲存空間 */ }
-  try { const last = crashed ? null : (await recent.list())[0]; if (last) await app.open([[last.name, new Uint8Array(await last.bytes.arrayBuffer())]]); if (!app.models.length) await add(SAMPLES.pump[2], SAMPLES.pump[3], { replace: true, noRecent: true }); if (crashed) toast('上次的檔案沒有順利載入，這次先開範例'); } catch (e) { app.fail(e); } finally { busy(); }
+  try { const sent = await inbox(); if (sent.length) await app.open(sent); const last = crashed || app.models.length ? null : (await recent.list())[0]; if (last) await app.open([[last.name, new Uint8Array(await last.bytes.arrayBuffer())]]); if (!app.models.length) await add(SAMPLES.pump[2], SAMPLES.pump[3], { replace: true, noRecent: true }); if (crashed) toast('上次的檔案沒有順利載入，這次先開範例'); } catch (e) { app.fail(e); } finally { busy(); }
 })();
+
+// ---- Android App：返回鍵與「用其他 App 開啟」 ----
+if (isApp) {
+  /** 回傳 true 表示網頁已經處理，App 不必離開。 */
+  app.back = () => { const d = $('dlg'); if (d.open) { d.close('no'); return true; } if (app.marks.cancel()) return true; if (app.tool !== 'pick') { app.setTool('pick'); return true; } if (app.sel) { app.select(null); return true; } return false; };
+  app.receive = async () => { await app.ready; try { const l = await inbox(); if (l.length) await app.open(l); } catch (e) { app.fail(e); } };
+}

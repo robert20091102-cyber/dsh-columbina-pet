@@ -3,10 +3,13 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import * as TexUtils from 'three/examples/jsm/utils/WebGLTextureUtils.js';
 import { zipSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { isApp, saveNative, share } from './native.js';
+import { toast } from './ui.js';
 const hosted = !!globalThis.claude?.use, cap = hosted ? globalThis.claude.use('downloads') : null;
 const REASON = { declined: '已取消存檔', rate_limited: '上一個存檔視窗還開著，稍等再試', too_large: '檔案太大，這裡存不了', host_unavailable: '這個 App 不能存檔，請改用電腦的瀏覽器開啟' };
 /** 存檔。放在 claude.ai 上時走平台的存檔功能，它不收 .glb，所以改包成 .zip。 */
 export async function save(filename, blob) {
+  if (isApp) { const id = await saveNative(filename, blob); toast(`已存到「下載」：${filename}`, '', ['分享', () => share(id)]); return ''; }
   if (!hosted) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); return '已存成 ' + filename; }
   const d = await cap; if (!d) throw new Error('目前這個檢視方式不能存檔'); let name = filename, data = blob;
   if (/\.glb$/.test(name)) { data = new Blob([zipSync({ [filename]: new Uint8Array(await blob.arrayBuffer()) }, { level: 0 })]); name += '.zip'; }

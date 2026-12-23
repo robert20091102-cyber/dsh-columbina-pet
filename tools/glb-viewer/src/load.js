@@ -11,6 +11,8 @@ import dracoWasm from 'three/examples/jsm/libs/draco/gltf/draco_decoder.wasm';
 import basisJs from 'text:three/examples/jsm/libs/basis/basis_transcoder.js';
 import basisWasm from 'three/examples/jsm/libs/basis/basis_transcoder.wasm';
 import { readGlb, pack, analyse } from './glb.js';
+import { convert, CONVERT, ADVICE } from './convert.js';
+import { readMmd, texturesOf } from './pmx.js';
 const own = (u) => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
 
 // 解碼器已經內嵌，不走網路
@@ -42,17 +44,29 @@ async function walkEntry(e, path, out) { if (e.isFile) { const f = await new Pro
 export async function filesFromDrop(dt) { const out = [], es = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean), plain = [...dt.files]; if (es.length) for (const e of es) await walkEntry(e, '', out); return out.length ? out : plain.map((f) => [f.name, f]); }
 export const filesFromInput = (l) => [...l].map((f) => [f.webkitRelativePath || f.name, f]);
 
-/** 把一批檔案分成模型、環境光、圖片、不認得的。 */
-export async function sort(list) {
-  const map = new Map(), res = { models: [], hdr: [], images: [], other: [], missing: [] };
-  for (const [name, f] of list) { const b = f instanceof Uint8Array ? f : new Uint8Array(await f.arrayBuffer()); if (/\.zip$/i.test(name)) { for (const [k, v] of Object.entries(unzipSync(b))) if (!k.endsWith('/') && !k.startsWith('__MACOSX')) map.set(k, v); } else map.set(name, b); }
-  const base = (k) => k.split('/').pop(); let gltf = false;
+const isGlb = (b) => b.length > 12 && b[0] === 0x67 && b[1] === 0x6c && b[2] === 0x54 && b[3] === 0x46;
+/** ZIP 裡的舊式中日文檔名（Shift_JIS、GBK、Big5）。MMD 模型用貼圖清單驗證，其他的挑看起來最不像亂碼的。 */
+function unzip(b) {
+  const raw = Object.entries(unzipSync(b)).filter(([k]) => !k.endsWith('/') && !k.endsWith('\\') && !k.startsWith('__MACOSX')); if (raw.every(([k]) => /^[\x00-\x7f]*$/.test(k) || /[^\x00-\xff]/.test(k))) return raw;
+  const legacy = (k) => /[\x80-\xff]/.test(k) && !/[^\x00-\xff]/.test(k), as = (k, cs) => (legacy(k) ? new TextDecoder(cs, { fatal: true }).decode(Uint8Array.from(k, (c) => c.charCodeAt(0))) : k), mmd = raw.find(([k]) => /\.pm[xd]$/i.test(k)); let refs = [];
+  if (mmd) try { refs = texturesOf(readMmd(mmd[1], /pmd$/i.test(mmd[0]))).filter(Boolean).map((t) => t.split(/[\\/]/).pop().toLowerCase()); } catch { /* 之後載入時會說明 */ }
+  let best = null; for (const cs of ['utf-8', 'shift_jis', 'gbk', 'big5', 'euc-kr']) try { const names = raw.map(([k]) => as(k, cs)), set = new Set(names.map((n) => n.split(/[\\/]/).pop().toLowerCase())), all = names.join(''), score = refs.filter((r) => set.has(r)).length * 100 - (all.match(/[\uff61-\uff9f\ue000-\uf8ff\u0080-\u00a0]/g) || []).length + (cs === 'utf-8' ? 50 : 0); if (!best || score > best.score) best = { names, score }; } catch { /* 這個編碼解不開 */ }
+  return raw.map(([k, v], i) => [best ? best.names[i] : k, v]);
+}
+/** 把一批檔案分成模型、環境光、圖片、不認得的。模型等到要開時才轉換，因為一包裡可能有很多個。 */
+export async function sort(list, renderer) {
+  const map = new Map(), res = { models: [], hdr: [], images: [], other: [], packed: false };
+  for (const [name, f] of list) { const b = f instanceof Uint8Array ? f : new Uint8Array(await f.arrayBuffer()); if (/\.zip$/i.test(name) && !isGlb(b)) { res.packed = true; for (const [k, v] of unzip(b)) map.set(k.replace(/\\/g, '/'), v); } else map.set(name, b); }
+  const base = (k) => k.split('/').pop(), add = (k, load) => res.models.push({ name: base(k), path: k, load }), none = (b) => ({ bytes: b, missing: [] });
   for (const [k, b] of map) {
-    if (/\.(glb|vrm)$/i.test(k)) { const { json, bin } = readGlb(b), ext = json.buffers?.some((x) => x.uri) || json.images?.some((x) => x.uri); if (ext) { const p = pack(json, bin, map); res.missing.push(...p.missing); res.models.push({ name: base(k), bytes: p.bytes }); } else res.models.push({ name: base(k), bytes: b }); }
-    else if (/\.gltf$/i.test(k)) { gltf = true; const p = pack(JSON.parse(new TextDecoder().decode(b)), null, map); res.missing.push(...p.missing); res.models.push({ name: base(k), bytes: p.bytes }); }
-    else if (/\.hdr$/i.test(k)) res.hdr.push([base(k), b]);
+    // 最近開啟的檔案保留原檔名（例如 .fbx），內容已經是轉好的 GLB，所以先看內容再看副檔名
+    if (isGlb(b)) add(k, async () => { const { json, bin } = readGlb(b), ext = json.buffers?.some((x) => x.uri) || json.images?.some((x) => x.uri); return ext ? pack(json, bin, map) : none(b); });
+    else if (/\.(glb|vrm)$/i.test(k)) add(k, async () => none((readGlb(b), b)));
+    else if (/\.gltf$/i.test(k)) add(k, async () => pack(JSON.parse(new TextDecoder().decode(b)), null, map));
+    else if (CONVERT.test(k)) add(k, () => convert(k, b, map, renderer));
+    else if (/\.hdr$/i.test(k)) res.hdr.push([base(k), b]); else if (/\.(png|jpe?g|webp)$/i.test(k)) res.images.push([base(k), b]); else res.other.push([base(k), b]);
   }
-  for (const [k, b] of map) if (!/\.(glb|vrm|gltf|hdr)$/i.test(k) && !gltf) (/\.(png|jpe?g|webp)$/i.test(k) ? res.images : res.other).push([base(k), b]); return res;
+  if (res.models.length) res.images = []; const a = !res.models.length && res.other.map(([n]) => [n, ADVICE.find(([re]) => re.test(n))]).find(([, x]) => x); res.advice = a ? `${a[0]} ${a[1][1]}` : ''; return res;
 }
 export function parseHdr(bytes) { const d = new HDRLoader().setDataType(THREE.HalfFloatType).parse(own(bytes)), t = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type); t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.LinearSRGBColorSpace; t.flipY = true; t.needsUpdate = true; return t; }
 export function imageTexture(bytes, srgb) { return new Promise((ok, no) => { const u = URL.createObjectURL(new Blob([bytes])), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error('圖片讀不出來')); im.src = u; }); }
