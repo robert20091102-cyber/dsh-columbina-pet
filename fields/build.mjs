@@ -10,7 +10,10 @@ mkdirSync(at('assets/packed/'), { recursive: true }); mkdirSync(at('dist/'), { r
 let raw = 0, packed = 0;
 for (const f of readdirSync(at('assets/models/')).filter((f) => f.endsWith('.glb'))) {
   const src = readFileSync(at('assets/models/' + f)), doc = await io.readBinary(src);
-  await doc.transform(dedup(), weld(), prune({ keepLeaves: true, keepAttributes: true }), ...(f === 'anims.glb' ? [] : [quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeColor: 12, quantizeTexcoord: 16 })]));
+  // 材質名稱決定用哪種著色器（toon、glow、glass…）。預設的 dedup 只看數值，會把不同名稱的材質併成一個
+  const names = () => [...new Set(doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives().map((p) => p.getMaterial()?.getName())))].sort().join('、'), want = names();
+  await doc.transform(dedup({ keepUniqueNames: true }), weld(), prune({ keepLeaves: true, keepAttributes: true }), ...(f === 'anims.glb' ? [] : [quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeColor: 12, quantizeTexcoord: 16 })]));
+  if (names() !== want) throw new Error(`${f} 打包後少了材質：原本 ${want}，剩下 ${names()}`);
   const out = await io.writeBinary(doc); writeFileSync(at('assets/packed/' + f), out); raw += src.length; packed += out.length;
 }
 const r = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, format: 'iife', target: 'es2021', minify: true, write: false, loader: { '.glb': 'binary', '.webp': 'binary' }, charset: 'utf8', legalComments: 'inline' });
