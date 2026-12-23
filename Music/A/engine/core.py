@@ -221,7 +221,7 @@ class Song:
             if g: g = (int(g[0]*s.beat), int(g[1]*s.beat), g[2])
             y = p.inst.note(e['n'], int(e['dur']*s.beat*p.legato), v, r, e['cents'], g); at = int(round(at))
             if not s.loop:
-                if at < 0: y = y[-at:]; at = 0
+                at = max(0, at)      # 單次檔不得切掉起音
                 y = y[:max(0, s.L-at)]
             addmod(buf, y, at)
         return s.space(p, buf)
