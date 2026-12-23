@@ -1,0 +1,146 @@
+{
+ "rule": "只在下一段是 C 組長圖時套用：從出口段第 0 sample 起，增益由 0 dB 以 dB 線性降到 gain_db_end，在 ramp_samples（下一段起點）到達；疊在長圖上的尾音維持 gain_db_end。四條分軌套同一條增益。長圖本身不動。",
+ "not_for": [
+  "接 B 組首領曲",
+  "b1／b2 封閉返回",
+  "d2（不指定去處）",
+  "其他去處"
+ ],
+ "fade": [
+  {
+   "route": "K01",
+   "exit": "g1",
+   "next_map": "C04",
+   "gain_db_end": -8.5,
+   "ramp_samples": 443077,
+   "drop_before_db": -10.5,
+   "drop_after_db": -4.4
+  },
+  {
+   "route": "K01",
+   "exit": "g2",
+   "next_map": "C09",
+   "gain_db_end": -7.0,
+   "ramp_samples": 384000,
+   "drop_before_db": -9.0,
+   "drop_after_db": -3.9
+  },
+  {
+   "route": "K01",
+   "exit": "d1",
+   "next_map": "C09",
+   "gain_db_end": -5.5,
+   "ramp_samples": 384000,
+   "drop_before_db": -7.5,
+   "drop_after_db": -3.5
+  },
+  {
+   "route": "K02",
+   "exit": "g1",
+   "next_map": "C06",
+   "gain_db_end": -9.8,
+   "ramp_samples": 523636,
+   "drop_before_db": -11.8,
+   "drop_after_db": -4.7
+  },
+  {
+   "route": "K02",
+   "exit": "g2",
+   "next_map": "C07",
+   "gain_db_end": -5.4,
+   "ramp_samples": 411429,
+   "drop_before_db": -7.4,
+   "drop_after_db": -3.2
+  },
+  {
+   "route": "K02",
+   "exit": "d1",
+   "next_map": "C07",
+   "gain_db_end": -4.7,
+   "ramp_samples": 411429,
+   "drop_before_db": -6.7,
+   "drop_after_db": -3.2
+  },
+  {
+   "route": "K03",
+   "exit": "g1",
+   "next_map": "C11",
+   "gain_db_end": -5.9,
+   "ramp_samples": 320000,
+   "drop_before_db": -7.9,
+   "drop_after_db": -4.6
+  },
+  {
+   "route": "K03",
+   "exit": "g2",
+   "next_map": "C12",
+   "gain_db_end": -3.5,
+   "ramp_samples": 512000,
+   "drop_before_db": -5.5,
+   "drop_after_db": -3.0
+  },
+  {
+   "route": "K03",
+   "exit": "d1",
+   "next_map": "C12",
+   "gain_db_end": -1.6,
+   "ramp_samples": 512000,
+   "drop_before_db": -3.6,
+   "drop_after_db": -2.5
+  },
+  {
+   "route": "K04",
+   "exit": "g1",
+   "next_map": "C02",
+   "gain_db_end": -7.1,
+   "ramp_samples": 426667,
+   "drop_before_db": -9.1,
+   "drop_after_db": -3.9
+  },
+  {
+   "route": "K04",
+   "exit": "g2",
+   "next_map": "C03",
+   "gain_db_end": -2.4,
+   "ramp_samples": 371613,
+   "drop_before_db": -4.4,
+   "drop_after_db": -2.6
+  },
+  {
+   "route": "K04",
+   "exit": "d1",
+   "next_map": "C03",
+   "gain_db_end": -3.0,
+   "ramp_samples": 371613,
+   "drop_before_db": -5.0,
+   "drop_after_db": -2.8
+  },
+  {
+   "route": "K05",
+   "exit": "g1",
+   "next_map": "C09",
+   "gain_db_end": -4.5,
+   "ramp_samples": 384000,
+   "drop_before_db": -6.5,
+   "drop_after_db": -3.1
+  },
+  {
+   "route": "K05",
+   "exit": "g2",
+   "next_map": "C09",
+   "gain_db_end": -8.3,
+   "ramp_samples": 384000,
+   "drop_before_db": -10.3,
+   "drop_after_db": -3.8
+  },
+  {
+   "route": "K05",
+   "exit": "d1",
+   "next_map": "C09",
+   "gain_db_end": -5.2,
+   "ramp_samples": 384000,
+   "drop_before_db": -7.2,
+   "drop_after_db": -3.4
+  }
+ ]
+}
