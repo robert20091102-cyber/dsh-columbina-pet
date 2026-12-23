@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """用法: python3 package.py table          產生 完成表.md、catalog.csv、spec/*.json
-        python3 package.py listen <ID…>    產生手機試聽 listen/*.m4a（AAC 112k，僅供試聽，循環點以 PCM 為準）"""
+        python3 package.py listen <ID…>    產生手機試聽 listen/*.m4a（AAC 96k，僅供試聽，循環點以 PCM 為準）"""
 import sys, os, json, glob, csv, subprocess, shutil
 from concurrent.futures import ThreadPoolExecutor
 from catalog import C
@@ -23,7 +23,7 @@ def table():
     open(f'{H}/完成表.md', 'w').write(t); os.makedirs(f'{H}/spec', exist_ok=True)
     for r in reps(): shutil.copy(f"{OUT}/{r['song']}/notes.json", f"{H}/spec/{r['song']}_notes.json")
     print(len(rows), '列')
-def enc(a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a[0], '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', a[1]], check=True)
+def enc(a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a[0], '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', a[1]], check=True)
 def listen(ids):
     os.makedirs(f'{H}/listen', exist_ok=True); J = []
     for r in reps():
