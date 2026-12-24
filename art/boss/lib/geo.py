@@ -180,7 +180,10 @@ class G:
         no = np.empty(len(fs) * 3, np.float32); me.polygons.foreach_get('normal', no); no = no.reshape(-1, 3)[lf]; no = np.stack([no[:, 0], no[:, 2], -no[:, 1]], -1); ax = np.abs(no).argmax(1); W = P + np.array(loc); T = np.array([(tiles or {}).get(n) or TILE.get(n, 4.) for n in names])[np.array([names.index(m.split('#')[0]) for m in ms])][lf]
         uv = np.where((ax == 1)[:, None], np.stack([W[:, 0], -W[:, 2]], -1), np.where((ax == 0)[:, None], np.stack([W[:, 2], W[:, 1]], -1), W[:, :2])); st = np.concatenate([[0], np.cumsum(lt)[:-1]]); mi = np.array([names.index(m.split('#')[0]) for m in ms])[lf]; loc_ = np.array([ALONG.get(n, 0) for n in names])[mi]
         if (loc_ > 0).any():   # 零件座標：長邊當 U，每件各取一段花紋
-            pi = np.array([s.p[i] for i, _ in src])[lf]; q = np.flatnonzero(loc_ > 0); R = np.array([np.array(t.to_3x3().normalized()) for t in s.pT]); L = np.einsum('ni,nij->nj', P[q], R[pi[q]]); NL = np.abs(np.einsum('ni,nij->nj', no[q], R[pi[q]])); k_ = len(s.pT); lo = np.full((k_, 3), 1e9); hi = -lo; np.minimum.at(lo, pi[q], L); np.maximum.at(hi, pi[q], L); D = hi - lo; L = L - lo[pi[q]]; an = NL.argmax(1); u = np.where(an == 0, 2, 0); v = np.where(an == 1, 2, 1); d = D[pi[q]]; r = np.arange(len(q)); sw = (loc_[q] == 1) & (d[r, v] > d[r, u] * 1.05); u, v = np.where(sw, v, u), np.where(sw, u, v); of = np.random.default_rng(7).random((max(k_, 1), 2))[pi[q]] * 3; uv[q] = np.stack([L[r, u], L[r, v]], -1) + of * T[q][:, None]
+            pi = np.array([s.p[i] for i, _ in src])[lf]; q = np.flatnonzero(loc_ > 0); R = np.array([np.array(t.to_3x3().normalized()) for t in s.pT]); L = np.einsum('ni,nij->nj', P[q], R[pi[q]]); NL = np.abs(np.einsum('ni,nij->nj', no[q], R[pi[q]])); k_ = len(s.pT); lo = np.full((k_, 3), 1e9); hi = -lo; np.minimum.at(lo, pi[q], L); np.maximum.at(hi, pi[q], L); D = hi - lo; L = L - lo[pi[q]]; an = NL.argmax(1); u = np.where(an == 0, 2, 0); v = np.where(an == 1, 2, 1); d = D[pi[q]]; r = np.arange(len(q)); sw = (loc_[q] == 1) & (d[r, v] > d[r, u] * 1.05); u, v = np.where(sw, v, u), np.where(sw, u, v); of = np.random.default_rng(7).random((max(k_, 1), 2))[pi[q]] * 3
+            if getattr(s, 'grain', None):   # 木地板：木紋順著每塊板的長向，逐塊取不同一段
+                ga = np.array([s.grain.get(i, (-1, 0)) for i, _ in src])[lf][q]; k2 = (ga[:, 0] >= 0) & (an == 1); u = np.where(k2, ga[:, 0], u); v = np.where(k2, 2 - ga[:, 0], v); bo = np.random.default_rng(11).random((int(ga[:, 1].max()) + 1, 2)) * 5; of = of + bo[ga[:, 1]] * k2[:, None]
+            uv[q] = np.stack([L[r, u], L[r, v]], -1) + of * T[q][:, None]
         uv = uv / T[:, None]
         for j, (i, keep) in enumerate(src):
             if i in s.uv: uv[st[j]:st[j] + lt[j]] = [s.uv[i][q] for q in keep]
@@ -212,12 +215,13 @@ def ground(g, outline, m, marks=(), h=None, step=2., tint=None, holes=(), breaks
     gx, gz = np.meshgrid(np.arange(math.ceil(lo[0] / step) * step, hi[0], step), np.arange(math.ceil(lo[1] / step) * step, hi[1], step)); Q = np.column_stack([gx.ravel(), gz.ravel()]); vs += [V(q) for q in Q[inpoly(Q, O)].tolist()]
     r = delaunay_2d_cdt(vs, ed, [], 0, 1e-4); P = np.array([p[:] for p in r[0]]); T = np.array([f for f in r[2] if len(f) == 3]); ce = P[T].mean(1); ok = inpoly(ce, O); ar = np.abs(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])) if False else np.abs((P[T[:, 1], 0] - P[T[:, 0], 0]) * (P[T[:, 2], 1] - P[T[:, 0], 1]) - (P[T[:, 1], 1] - P[T[:, 0], 1]) * (P[T[:, 2], 0] - P[T[:, 0], 0])); ok &= ar > 1e-6
     for p in holes: ok &= ~inpoly(ce, p)
-    mt = np.array([m] * len(T), object)
-    for p, k in marks: mt[inpoly(ce, p)] = k
+    mt = np.array([m] * len(T), object); mi = np.zeros(len(T), int); ax = [0]
+    for i_, (p, k) in enumerate(marks): w_ = inpoly(ce, p); mt[w_] = k; mi[w_] = i_ + 1; q_ = np.ptp(np.array(p, float), axis=0); ax.append(0 if q_[0] >= q_[1] else 2)
+    wd = [(a, np.ptp(np.array(p, float), axis=0).max()) for a, (p, k) in zip(ax[1:], marks) if k[:4] == 'Wood']; ax[0] = 2 if sum(l if a else -l for a, l in wd) > 0 else 0
     Y = np.full(len(P), y) if h is None else np.broadcast_to(np.asarray(h(P[:, 0], P[:, 1]), float), len(P)) + y; W = [V((a, b, c)) for a, b, c in zip(P[:, 0], Y, P[:, 1])]; F = []
     for t, k in zip(T, ok):
         if k: a, b, c = t; F.append((a, b, c) if (P[b, 0] - P[a, 0]) * (P[c, 1] - P[a, 1]) - (P[b, 1] - P[a, 1]) * (P[c, 0] - P[a, 0]) < 0 else (a, c, b))
-    g.tint = getattr(g, 'tint', []); b0 = len(g.f); g.add(W, F, list(mt[ok]), False); g.tint.append((b0, len(g.f), tint)) if tint else None
+    g.tint = getattr(g, 'tint', []); b0 = len(g.f); g.add(W, F, list(mt[ok]), False); g.grain = getattr(g, 'grain', {}); wd and g.grain.update({b0 + n_: (ax[b], int(b)) for n_, (b, c) in enumerate(zip(mi[ok], mt[ok])) if c[:4] == 'Wood'}); g.tint.append((b0, len(g.f), tint)) if tint else None
     if skirt:
         E = {}
         for f in F:

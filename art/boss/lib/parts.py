@@ -35,8 +35,9 @@ def tuft(g, x, y, z, s=1., seed=0, m='LeafD#7d8b62', n=9):
     for k in range(n): a = k * 2.4 + r.random(); l = s * (.2 + .16 * r.random()); u = .7 + .6 * r.random(); d = V((math.cos(a), 0, math.sin(a))); q = V((-d.z, 0, d.x)); b = V((x, y, z)); c = b + d * l * .5 * math.cos(u) + V((0, l * .7 * math.sin(u) + .05 * s, 0)); t = b + d * l * math.cos(u) + V((0, l * math.sin(u), 0)); g.add([b, c + q * l * .22, t, c - q * l * .22], [(0, 1, 2, 3)], shade(m, .85 + .35 * r.random()), False)
 def barrel(g, x, z, y=0, m=YELO): g.lathe((x, y, z), (0, 1, 0), [(0, .27), (.03, .3), (.3, .3), (.33, .315), (.36, .3), (.62, .3), (.65, .315), (.68, .3), (.9, .3), (.93, .27)], m, 14)
 def block(g, x, z, y=0, ry=0, L=2.2, m=COLT, c=YELO): g.at(x, y, z, ry); g.extrude([(-.3, 0), (.3, 0), (.3, .14), (.14, .34), (.1, 1.0), (-.1, 1.0), (-.14, .34), (-.3, .14)], -L / 2, L / 2, m, 'x', .03); g.box((-.35, .97, -.115), (.35, 1.03, .115), c, .015); g.pop()
+WOODCRATE = [False]   # 木料場地（06、07）設 True：木箱保留木紋，其餘場地一律是上漆的箱
 def crate(g, x, y, z, w=1.0, h=.62, d=.7, m='Paint#5f7a80', ry=0):
-    m = 'Paint#' + m.split('#')[1]
+    m = m if WOODCRATE[0] and m[:4] == 'Wood' else 'Paint#' + m.split('#')[1]
     g.at(x, y, z, ry); g.box((-w / 2, 0, -d / 2), (w / 2, h, d / 2), m, .025); [g.box((-w / 2 - .012, h * k, -d / 2 - .012), (w / 2 + .012, h * k + .05, d / 2 + .012), shade(m, .8), .008) for k in (.12, .8)]; g.box((-.16, h * .5, d / 2 - .01), (.16, h * .62, d / 2 + .012), INKD, 0); g.pop()
 def bag(g, x, y, z, w=.7, d=.5, h=.42, m='Cloth#8f7f66', ry=0, strap='Paint#5b4a3c'):
     """布面行李：圓角箱身、兩道皮帶與扣、提把、四角護片。"""
@@ -59,8 +60,8 @@ def stack(g, x, z, y=0, seed=0, ry=0, C=('Paint#5f7a80', 'Paint#7c8b8c', 'Paint#
 def cones(g, L, y=0): [(g.box((x - .2, y, z - .2), (x + .2, y + .035, z + .2), INKD, .01), g.lathe((x, y + .03, z), (0, 1, 0), [(0, .15), (.22, .11), (.36, .08), (.62, .03)], ['Paint#b9713f', OLDW, 'Paint#b9713f'], 12)) for x, z in L]
 def trolley(g, x, z, ry=0, y=0, box=True, m=YELO):
     g.at(x, y, z, ry); [g.box((-.65, h, -.36), (.65, h + .05, .36), ALUM, .012) for h in (.24, .82)]; [g.cyl((a, .2, b), (a, .9, b), .02, TEAL, 6) for a in (-.6, .6) for b in (-.32, .32)]; g.pipe([(-.62, .86, -.3), (-.86, 1.08, -.3), (-.86, 1.08, .3), (-.62, .86, .3)], .022, m, 8, .08); [g.cyl((a, .1, b - .03), (a, .1, b + .03), .1, RUBB, 10) for a in (-.5, .5) for b in (-.3, .3)]; box and crate(g, 0, .29, 0, .9, .4, .55); g.pop()
-def lampost(g, x, z, y=0, ry=0, H=8., m=TEAL, glow='Paint#efe6cf'):
-    g.at(x, y, z, ry); g.box((-.2, 0, -.2), (.2, .5, .2), COLT, .04); g.sweep([(0, .4, 0), (0, H - 1.2, 0), (0, H - .3, .3), (0, H, 1.1), (0, H + .05, 1.9)], [.1, .075, .07, .06, .05], m, 8); g.box((-.14, H - .04, 1.6), (.14, H + .08, 2.5), ALLT, .03); g.box((-.1, H - .06, 1.7), (.1, H - .035, 2.4), glow, 0); g.box((-.12, 1.1, .06), (.12, 1.6, .16), OLDW, .015); g.pop()
+def lampost(g, x, z, y=0, ry=0, H=8., m=TEAL, glow='Paint#efe6cf', head=ALLT):
+    g.at(x, y, z, ry); g.box((-.2, 0, -.2), (.2, .5, .2), COLT, .04); g.sweep([(0, .4, 0), (0, H - 1.2, 0), (0, H - .3, .3), (0, H, 1.1), (0, H + .05, 1.9)], [.1, .075, .07, .06, .05], m, 8); g.box((-.14, H - .04, 1.6), (.14, H + .08, 2.5), head, .03); g.box((-.1, H - .06, 1.7), (.1, H - .035, 2.4), glow, 0); g.box((-.12, 1.1, .06), (.12, 1.6, .16), OLDW, .015); g.pop()
 def pipes(g, L, y, z, m=TEAL, r=.09, clamp=1.2, k=YELO): g.cyl((-L / 2, y, z), (L / 2, y, z), r, m, 10, caps=(False, False)); [g.box((x - .05, y - r - .03, z - r - .05), (x + .05, y + r + .03, z + r + .02), k, .01) for x in np.arange(-L / 2 + .4, L / 2, clamp)]
 def boulder(g, x, y, z, rx, ry, rz, m, seed=0, n=9, k=5):
     """塊面岩石：低面數、分大面。"""
@@ -171,7 +172,7 @@ def cavetop(g, x0, z0, x1, z1, y, m, seed=0, n=3.2, j=.7):
         for k in range(len(Z) - 1): q = [P[i][k], P[i + 1][k], P[i + 1][k + 1], P[i][k + 1]]; [g.add(t if (t[1] - t[0]).cross(t[2] - t[0]).y < 0 else t[::-1], [(0, 1, 2)], shade(m, .8 + .25 * r.random()), False) for t in ([q[0], q[1], q[2]], [q[0], q[2], q[3]])]
 def snowcap(g, x0, z0, x1, z1, y, rise, ov, cut=.45, m='Snow#c3cbce', lift=.35, **k):
     """屋頂薄雪：比屋面略縮、略高，露出簷口。"""
-    h = min(x1 - x0, z1 - z0) / 2 + ov; h2 = h - cut; hiproof(g, x0, z0, x1, z1, y + rise * (cut / h / .93) ** 1.35 + .1, rise * h2 / h, m, ov - cut, lift * .5, m, n=k.get('n', 4))
+    h = min(x1 - x0, z1 - z0) / 2 + ov; h2 = h - cut; hiproof(g, x0, z0, x1, z1, y + rise * (cut / h / .93) ** 1.35 + k.get('up', .1), rise * h2 / h, m, ov - cut, lift * .5, m, n=k.get('n', 4))
 def planks(x0, z0, x1, z1, w, m, seed=0, along='x', L=(5, 11), j=.10, gap=.0, jm=None):
     """木板鋪面的標記：每排依長度分段、逐片換明暗，回傳給 ground() 的 marks。"""
     r = np.random.default_rng(seed); M = []; a0, a1, b0, b1 = (x0, x1, z0, z1) if along == 'x' else (z0, z1, x0, x1); n = max(1, round((b1 - b0) / w)); w = (b1 - b0) / n; R = lambda a, b, c, d: rect(a, c, b, d) if along == 'x' else rect(c, a, d, b)

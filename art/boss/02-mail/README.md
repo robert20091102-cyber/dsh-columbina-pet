@@ -77,12 +77,12 @@ python3 ../lib/report.py . --off "Room=0,0 D=17,44 C=6,62 B=8,134 B2=8,134 A=12,
 
 | 段 | 三角面 | 材質 | GLB MB | 重機最大坡度 | 重機路線最低淨高 m | 重機 r=1.15 全部可達 | 步行 r=0.65 全部可達 | 5 m 主線貫通 | 看到背面／3 萬射線 |
 |---|---|---|---|---|---|---|---|---|---|
-| Room | 78,648 | 16 | 7.25 | 平地 | 4.55 | 是 | 是 | — | 1 |
-| D | 23,294 | 13 | 2.73 | 平地 | 3.02 | 是 | 是 | 是 | 0 |
-| C | 43,812 | 13 | 4.66 | 1 : 9.3 | 2.87 | 是 | 是 | 是 | 2 |
-| B | 76,274 | 14 | 7.14 | 1 : 9.2 | 2.36 | 是 | 是 | 是 | 1 |
-| B2 | 43,372 | 13 | 4.6 | 1 : 8.8 | 5.4 | 是 | 是 | 是 | 0 |
-| A | 54,386 | 13 | 5.41 | 1 : 8.5 | 5.3 | 是 | 是 | 是 | 2 |
+| Room | 86,176 | 17 | 9.19 | 平地 | 4.55 | 是 | 是 | — | 2 |
+| D | 23,892 | 14 | 4.12 | 平地 | 3.02 | 是 | 是 | 是 | 0 |
+| C | 50,284 | 16 | 6.78 | 1 : 9.3 | 2.87 | 是 | 是 | 是 | 1 |
+| B | 84,874 | 16 | 9.47 | 1 : 9.2 | 2.36 | 是 | 是 | 是 | 1 |
+| B2 | 50,510 | 15 | 6.8 | 1 : 8.8 | 5.39 | 是 | 是 | 是 | 0 |
+| A | 63,572 | 15 | 7.83 | 1 : 8.5 | 5.3 | 是 | 是 | 是 | 0 |
 
 - 房間掩體與房間表相符：是；掩體以外的場內落地障礙：0 格；場內上空最低物件：7.94 m。
 
@@ -90,22 +90,22 @@ python3 ../lib/report.py . --off "Room=0,0 D=17,44 C=6,62 B=8,134 B2=8,134 A=12,
 
 | 段 | 貼圖 | 估算 MiB |
 |---|---|---|
-| Room | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、leaf 512×512、metal 512×512、net 256×256、paint 512×512、sky 1024×512 | 20.67 |
+| Room | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、net 256×256、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512 | 47.33 |
 | Seal | conc 512×512、decal 1024×1024、deck 1024×1024、metal 512×512、paint 512×512 | 14.67 |
 | Curtain | cloth 256×256、metal 512×512 | 1.67 |
-| D | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、leaf 512×512、metal 512×512、paint 512×512、sky 1024×512 | 20.33 |
-| C | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、leaf 512×512、metal 512×512、paint 512×512、sky 1024×512 | 20.33 |
-| B | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、leaf 512×512、metal 512×512、paint 512×512、sky 1024×512 | 20.33 |
-| B2 | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、metal 512×512、paint 512×512、sky 1024×512 | 19.0 |
-| A | city 512×512、cloth 256×256、conc 512×512、decal 1024×1024、deck 1024×1024、leaf 512×512、metal 512×512、paint 512×512、sky 1024×512 | 20.33 |
+| D | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512 | 47.0 |
+| C | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 51.0 |
+| B | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 51.0 |
+| B2 | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 49.67 |
+| A | city 512×512、cloth_base 512×512、cloth_normal 512×512、cloth_orm 256×256、conc_base 1024×1024、conc_normal 512×512、conc_orm 512×512、decal 1024×1024、deck_base 1024×1024、deck_normal 512×512、deck_orm 512×512、grime 1024×1024、leaf 512×512、metal_base 512×512、metal_normal 512×512、metal_orm 512×512、paint_base 1024×1024、paint_normal 512×512、paint_orm 512×512、sky 1024×512、wood_base 512×512、wood_normal 512×512、wood_orm 512×512 | 51.0 |
 
 | 同時載入（同名貼圖合併後） | MiB | 目標 64 內 |
 |---|---|---|
-| 首領房單獨（模擬戰） | 20.7 | 是 |
-| 房＋D＋C | 20.7 | 是 |
-| D＋C＋B | 20.3 | 是 |
-| C＋B2 | 20.3 | 是 |
-| B＋A | 20.3 | 是 |
+| 首領房單獨（模擬戰） | 47.3 | 是 |
+| 房＋D＋C | 51.3 | 是 |
+| D＋C＋B | 51.0 | 是 |
+| C＋B2 | 51.0 | 是 |
+| B＋A | 51.0 | 是 |
 
 每檔都內嵌完整貼圖，所以各自能單獨載入。**同時載入兩檔以上時，遊戲端必須合併相同的貼圖**：同一場各段同名就是同一張，可以依名稱合併；跨場時 `*_base`、`*_normal`、`*_orm`、`grime`、`city`、`leaf` 內容相同，但 `decal`、`sky`、`flow` 每場不同，不可以只看名稱合併。底材來源在 `art/boss/textures/`。不合併時，用量是上表各檔相加，會超過 64 MiB。
 

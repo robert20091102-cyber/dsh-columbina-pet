@@ -69,14 +69,15 @@ def hollowcar(g, L=12., W=3., door=2.6):
                 p, q = a + (b - a) * i / n + .05, a + (b - a) * (i + 1) / n - .05
                 if (i + (s > 0) + (a > 0)) % 3: g.quad([(p, 1.12, s * (w - .04)), (q, 1.12, s * (w - .04)), (q, 2.31, s * (w - .04)), (p, 2.31, s * (w - .04))], 'Glass#7f9db4')
             g.decal('mail', ((a + b) / 2, .62, s * w), 1.5, .4, 'Decal#e6dfc9', 's' if s > 0 else 'n')
-        g.box((-door / 2, 2.62, s * w), (door / 2, 2.8, s * (w - .1)), YEL, .015); [g.box((e * (door / 2 + .02), .14, s * (w + .03)), (e * (door / 2 + .72), 2.58, s * (w + .075)), IND, .02) for e in (-1, 1)]; [g.box((e * (door / 2 + .14), 1.1, s * (w + .021)), (e * (door / 2 + .6), 2.3, s * (w + .085)), IGL, 0) for e in (-1, 1)]; g.extrude([(s * w, .0), (s * w, .12), (s * (w + .7), .0)], -door / 2, door / 2, ALD, 'x')
-    for e in (-1, 1): g.box((e * L / 2, .1, -w), (e * (L / 2 - .1), 1.2, w), IND, .02); g.box((e * L / 2, 2.3, -w), (e * (L / 2 - .1), 2.8, w), CRM, .02); [g.box((e * L / 2, 1.15, z - .06), (e * (L / 2 - .1), 2.35, z + .06), CRM, .01) for z in (-w + .06, 0, w - .06)]; g.quad([(e * (L / 2 - .05), 1.2, -w + .1), (e * (L / 2 - .05), 1.2, w - .1), (e * (L / 2 - .05), 2.32, w - .1), (e * (L / 2 - .05), 2.32, -w + .1)], 'Glass#7f9db4')
-    P = lambda k, y: [(x, y, z) for x, z in rr(L - k * 2, W - k * 2, .2)]; g.loft([P(0, 2.7), P(.0, 2.8), P(.12, 2.94), P(.4, 3.02)], CRM, (True, True)); g.box((-2.2, 3.0, -.6), (.2, 3.2, .6), ALU, .03)
+        g.box((-door / 2, 2.58, s * w), (door / 2, 2.73, s * (w - .1)), YEL, .015); [g.box((e * (door / 2 + .02), .14, s * (w + .03)), (e * (door / 2 + .72), 2.58, s * (w + .075)), IND, .02) for e in (-1, 1)]; [g.box((e * (door / 2 + .14), 1.1, s * (w + .021)), (e * (door / 2 + .6), 2.3, s * (w + .085)), IGL, 0) for e in (-1, 1)]; g.extrude([(s * w, .0), (s * w, .12), (s * (w + .7), .0)], -door / 2, door / 2, ALD, 'x')
+    for e in (-1, 1): g.box((e * (L / 2 + .012), .105, -w + .012), (e * (L / 2 - .1), 1.2, w - .012), IND, .02); g.box((e * (L / 2 + .012), 2.3, -w + .012), (e * (L / 2 - .1), 2.74, w - .012), CRM, .02); [g.box((e * L / 2, 1.15, z - .06), (e * (L / 2 - .1), 2.35, z + .06), CRM, .01) for z in (-w + .06, 0, w - .06)]; g.quad([(e * (L / 2 - .05), 1.2, -w + .1), (e * (L / 2 - .05), 1.2, w - .1), (e * (L / 2 - .05), 2.32, w - .1), (e * (L / 2 - .05), 2.32, -w + .1)], 'Glass#7f9db4')
+    P = lambda k, y: [(x, y, z) for x, z in rr(L - k * 2, W - k * 2, .2)]; g.loft([P(-.03, 2.7), P(-.03, 2.8), P(.1, 2.94), P(.4, 3.02)], CRM, (True, True)); g.box((-2.2, 3.0, -.6), (.2, 3.2, .6), ALU, .03)
     for e in (-1, 1): [g.box((e * (door / 2 + .5 + i * .95), .12, s * (w - .1)), (e * (door / 2 + 1.2 + i * .95), .55, s * (w - .62)), 'Paint#5e7285', .03) for i in range(3) for s in (-1, 1)]; [g.cyl((e * (door / 2 + .25), .12, s * .75), (e * (door / 2 + .25), 2.7, s * .75), .022, YEL, 8) for s in (-1, 1)]; g.cyl((e * (door / 2 + .1), 2.35, -.75), (e * (L / 2 - .2), 2.35, -.75), .018, YEL, 6); g.cyl((e * (door / 2 + .1), 2.35, .75), (e * (L / 2 - .2), 2.35, .75), .018, YEL, 6)
 # ---------- 牆、護欄 ----------
 def jersey(g, L, h=.95, m=COL, w=.32, stripe=True, back=True):
-    """混凝土護欄模組：內側面 z=0，實體往 −z。"""
-    g.extrude([(-w, 0), (-w, h), (-.15, h), (-.12, .36 * h / .95), (0, .2), (0, 0)], -L / 2 + .012, L / 2 - .012, m, 'x', .015)
+    """混凝土護欄模組：內側面 z=0，實體往 −z。底下埋 .3 m，坡道上逐段升降也不露縫；接頭柱補住轉折處張開的縫。"""
+    g.box((-L / 2 - .15, -.3, -w + .025), (-L / 2 + .15, h - .025, -.165), shade(m, .86), 0, 'b')
+    g.extrude([(-w, -.3), (-w, h), (-.15, h), (-.12, .36 * h / .95), (0, .2), (0, 0), (-.015, -.015), (-.015, -.3)], -L / 2 + .012, L / 2 - .012, m, 'x', .015)
     if stripe: g.quad([(-L / 2 + .06, h * .55, -.128), (L / 2 - .06, h * .55, -.128), (L / 2 - .06, h * .78, -.137), (-L / 2 + .06, h * .78, -.137)], YEL)
 def plant(g, x, y, z, s=1., seed=0):
     """盆栽：陶盆、塊面葉叢。"""
@@ -103,7 +104,7 @@ def netf(g, L, i=0, H=4., base=True):
     base and jersey(g, L, .8, COL, stripe=False); y0 = .8 if base else .1; g.cyl((-L / 2, 0, -.2), (-L / 2, H, -.2), .05, ALD, 8, caps=(False, True)); [g.cyl((-L / 2, y, -.2), (L / 2, y, -.2), .028, ALU, 6, caps=(False, False)) for y in (y0 + .1, H - .03)]; g.quad([(-L / 2, y0 + .1, -.2), (L / 2, y0 + .1, -.2), (L / 2, H, -.2), (-L / 2, H, -.2)], 'Net#c3ced1')
 def rail(g, L, i=0):
     """低護欄＋雙圓管，看得到橋外。"""
-    jersey(g, L, .8, COL, stripe=i % 3 == 0); [g.box((x - .05, .78, -.26), (x + .05, 1.22, -.16), TEA, .012) for x in (-L / 4, L / 4)]; g.cyl((-L / 2, 1.2, -.21), (L / 2, 1.2, -.21), .045, ALL, 8, caps=(False, False)); g.cyl((-L / 2, .98, -.21), (L / 2, .98, -.21), .03, ALU, 8, caps=(False, False))
+    jersey(g, L, .8, COL, stripe=i % 3 == 0); [g.box((x - .05, .78, -.26), (x + .05, 1.22, -.16), TEA, .012) for x in (-L / 2 + .06, 0, L / 2 - .06)]; g.cyl((-L / 2, 1.2, -.21), (L / 2, 1.2, -.21), .045, ALL, 8, caps=(False, False)); g.cyl((-L / 2, .98, -.21), (L / 2, .98, -.21), .03, ALU, 8, caps=(False, False))
 def run(g, path, L, fn, h=None, start=0, **k):
     """沿折線排模組；局部 +z 為路徑右側＝場內。高度跟地形。"""
     for x, z, ry, l, i in along(path, L): g.push(tr(x, float(h(np.array([x]), np.array([z]))[0]) if h else 0, z) @ rot('Y', ry)); fn(g, l, i + start, **k); g.pop()
@@ -157,9 +158,9 @@ def girder(g, W, D, x0=0, z0=0, piers=(), top=-.02, sides='EW'):
     g.box((x0 - 1.2, top - .5, z0), (x0 + W + 1.2, top - .06, z0 + D), COD, 0, 'ns'); g.extrude([(x0 + W * .12, -.5), (x0 + W * .88, -.5), (x0 + W * .78, -3.2), (x0 + W * .22, -3.2)], z0 + .02, z0 + D - .02, CON, 'z')
     for z in piers: g.box((x0 + W * .3, -24, z - 1.3), (x0 + W * .7, -3.1, z + 1.3), CON, .2, 'b'); g.box((x0 + W * .18, -4.6, z - 1.6), (x0 + W * .82, -3.1, z + 1.6), COD, .15)
 # ---------- 小物 ----------
-def mailbag(g, x, y, z, s=1., seed=0, m=BAG):
+def mailbag(g, x, y, z, s=1., seed=0, m=BAG, n=10):
     """束口郵袋：不規則的鼓肚。"""
-    r = np.random.default_rng(seed); a0 = r.random() * 6; n = 10; S = []
+    r = np.random.default_rng(seed); a0 = r.random() * 6; S = []
     for h, k in ((0, .7), (.12, 1.), (.4, 1.04), (.66, .82), (.8, .34), (.86, .3), (1., .46)): S.append([(x + s * .42 * k * math.cos(t + a0) * (1 + .12 * math.sin(3 * t + seed)), y + s * .95 * h, z + s * .34 * k * math.sin(t + a0) * (1 + .1 * math.cos(2 * t + seed))) for t in np.linspace(0, math.tau, n + 1)[:-1]])
     g.loft(S, m); g.lathe((x, y + s * .77, z), (0, 1, 0), [(0, s * .16), (s * .06, s * .16)], 'Paint#8a5a4a', 8)
 def crate(g, x, y, z, w=1.0, h=.62, d=.7, m='Paint#5f7a80', ry=0):

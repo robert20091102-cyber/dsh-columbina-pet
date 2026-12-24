@@ -136,7 +136,7 @@ BASE512 = {'Metal', 'Wood', 'Stone', 'Plate', 'Tile'}   # 底色用 512；其餘
 SPEC = dict(  # 名稱：貼圖函式, 每格公尺, 法線強度, ORM 尺寸
     Paint=(m_paint, 2.4, 1., 512), Conc=(m_conc, 3.2, 1., 512), Deck=(m_deck, 4., .8, 512), Plate=(m_plate, 2.4, 1., 512), Tile=(m_tile, 2., 1., 512), Metal=(m_metal, 1.4, .8, 512), Wood=(m_wood, 1.5, 1., 512), Stone=(m_stone, 2.6, 1., 512), Cloth=(m_cloth, .7, 1., 256))
 FLAT = dict(Leaf=(t_leaf, 2., .85), Snow=(t_snow, 6., .8), Flow=(t_flow, 14., .2), City=(t_city, 12., .8))   # 遠景與植栽只用底色
-ALIAS = dict(DeckWet=('Deck', .34), Rubber=('Paint', 1.75), Ceramic=('Tile', .8), Gloss=('Paint', .5), StoneWet=('Stone', .38), LeafD=('Leaf', 1.), Crag=('Stone', 1., 8.5))   # 共用貼圖、只改粗糙倍率
+ALIAS = dict(DeckWet=('Deck', .34), Rubber=('Paint', 1.75), Ceramic=('Tile', .8), Gloss=('Paint', .5), StoneWet=('Stone', .38), LeafD=('Leaf', 1.), Crag=('Stone', 1., 8.5), Bluff=('Stone', 1.1, 15.))   # 共用貼圖、只改粗糙倍率
 def pbr(name, f, orm):
     """一種底材的三張貼圖。內容固定，放在共用資料夾並快取，九個場地用同一份。"""
     import hashlib, inspect; key = hashlib.md5((inspect.getsource(f) + inspect.getsource(strokes) + inspect.getsource(cells) + inspect.getsource(scratches) + str(orm) + str(name.capitalize() in BASE512) + inspect.getsource(pbr)).encode()).hexdigest()[:8]; T = Tex(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'textures')); tag = os.path.join(T.dir, f'.{name}.{key}'); L = [(f'{name}_base', 'sRGB'), (f'{name}_normal', 'n'), (f'{name}_orm', 'n')]

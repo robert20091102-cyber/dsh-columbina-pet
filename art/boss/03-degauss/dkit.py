@@ -4,7 +4,7 @@ from parts import *
 F = {"id": "degauss", "name": "轉播塔・消磁檔案廳", "size": [46, 42], "cut": 3, "p": [23, 35], "out": [38, 35], "obj": [[8, 10], [39, 23]], "e": [[22, 7]], "wall": [[10, 15, 5, 5], [31, 22, 5, 5]], "low": [[8, 27, 6, 2], [30, 11, 6, 2]], "air": [[23, 18], [28, 28]]}
 SIZE = dict(Room=(46, 42), D=(16, 18), C=(32, 78), B=(36, 88), B2=(36, 88), A=(30, 92)); OFF = offsets(SIZE, 23)
 # 煤灰藍、灰白搪瓷、暗棗吸音布、掌心大小的橘
-COAL, CDK, CLT = 'Paint#50606f', 'Paint#38454f', 'Paint#6a7a87'; ENA, ENB, END = 'Ceramic#d2d5d1', 'Ceramic#b4bcbc', 'Ceramic#98a3a6'; MAR, MRD = 'Cloth#6a434a', 'Cloth#573840'; ORG = 'Paint#d0813c'; PERF = 'Paint#c4c3b8'; FLR, FLL, FLD, FJ = 'Deck#868f93', 'Deck#a0a6a5', 'Deck#6f7a80', 'Metal#5b676d'; WARM = 'LampWarm#ffd9a0'; COOL = 'Lamp#dfeaf0'; WHT = 'Paint#d5d8d6'
+COAL, CDK, CLT = 'Paint#50606f', 'Paint#38454f', 'Paint#6a7a87'; ENA, ENB, END = 'Gloss#d2d5d1', 'Gloss#b4bcbc', 'Gloss#98a3a6'; MAR, MRD = 'Cloth#6a434a', 'Cloth#573840'; ORG = 'Paint#d0813c'; PERF = 'Paint#c4c3b8'; FLR, FLL, FLD, FJ = 'Deck#868f93', 'Deck#a0a6a5', 'Deck#6f7a80', 'Metal#5b676d'; WARM = 'LampWarm#ffd9a0'; COOL = 'Lamp#dfeaf0'; WHT = 'Paint#d5d8d6'
 FORK = 23., -8.
 def d_perf(d, w, h, im):
     """分組孔：每組 4×3 孔，組與組之間留白，遠看合成單色。"""
@@ -23,7 +23,7 @@ def d_meter(d, w, h, im):
     for i in range(8): x = w * (.1 + i * .115); d.ellipse((x - h * .06, h * .74, x + h * .06, h * .86), fill=('#8b979c', '#c9c3b0')[i % 3 == 0])
 def setup(T, extra=(), leaf=True):
     I = BASE + [('perf', 256, 256, d_perf), ('gauge', 110, 110, d_gauge), ('meter', 300, 120, d_meter), ('hall', 420, 70, d_text('消磁檔案廳', '#e3e0d4', bold=3, pad=.06)), ('listen', 230, 60, d_text('監聽室 B', '#e3e0d4', bold=2, pad=.08)), ('store', 260, 60, d_text('雙層帶庫', '#e3e0d4', bold=2, pad=.08)), ('sort', 260, 60, d_text('分揀所 →', '#e3e0d4', bold=2, pad=.08)), ('mast', 300, 60, d_text('拉線坡 徒步上行', '#e3e0d4', bold=2, pad=.08)), ('watch', 250, 100, d_text('進櫃前取下手錶', '#4a3a2c', '#d8c08a', .12, 1, .1)), ('lab1', 90, 60, d_text('丙 三', '#3a464e', '#d9d6c6', .1, 1)), ('lab2', 90, 60, d_text('待 銷', '#8a4a3a', '#d9d6c6', .1, 1)), ('m1', 110, 110, d_text('一', '#ffffff', bold=3, pad=.05, wr=.15)), ('m2', 110, 110, d_text('二', '#ffffff', bold=3, pad=.05, wr=.15)), ('note', 130, 150, d_text('夜班\n老趙 小滿\n最後一卷\n別消', '#3f4c55', '#dcd8c8', .1, 0, .06)), ('out', 200, 60, d_text('緊急出口', '#3a3426', bold=2, pad=.08)), ('fix', 230, 60, d_text('天線維修臺', '#e3e0d4', bold=2, pad=.08)), ('torn', 120, 80, d_text(' ', '#ffffff', '#ded9c8', .1, 1, .55))]
-    library(T, ['Paint', 'Conc', 'Deck', 'Metal', 'Cloth', 'Ceramic', 'Rubber', 'Net', 'LeafD'] + list(extra), decal_atlas(T, I), sky('#5b7690', '#dcd6cb', '#ece6da', seed=33, cover=.72, low='#8797a4'))
+    library(T, ['Paint', 'Conc', 'Deck', 'Metal', 'Cloth', 'Gloss', 'Rubber', 'Net', 'LeafD'] + list(extra), decal_atlas(T, I), sky('#5b7690', '#dcd6cb', '#ece6da', seed=33, cover=.72, low='#8797a4'))
 # ---------- 帶櫃 ----------
 BOX = ['Paint#8b959a', 'Paint#6e7c86', 'Paint#a5a59a', 'Paint#5d6a75', 'Paint#4a5661', 'Paint#73555a', 'Paint#b8b6aa']; SH = (.16, .76, 1.36, 1.96, 2.56)
 def tape(g, L, i=0, H=3.2, dep=.85, closed=None):
@@ -45,16 +45,19 @@ def fill(g, L, i=0, H=3.2, dep=.85, dens=.82, closed=None, seed=0):
                 if r.random() < dens: g.box((x + .006, y, -dep + .12), (x + w - .006, y + h, -.06 - .1 * r.random()), BOX[int(r.random() * 6.99)], 0, 'bn')
                 elif r.random() < .22: g.box((x + .02, y, -.3), (x + .14, y + .09, -.1), ORG, .008)
                 x += w
-def reel(g, at, ax, r=.6, t=.1, m='Paint#6b5a52', hub=ENB): g.lathe(at, ax, [(0, r), (.012, r), (.012, r * .96), (t - .012, r * .96), (t - .012, r), (t, r)], [ENB, ENB, m, ENB, ENB], 20); g.lathe(at, ax, [(t, r * .34), (t + .02, r * .34), (t + .02, r * .12)], hub, 12, (False, True))
+def reel(g, at, ax, r=.6, t=.1, m='Paint#6b5a52', hub=ENB):
+    g.lathe(at, ax, [(0, r), (.012, r), (.012, r * .96), (t - .012, r * .96), (t - .012, r), (t, r)], [ENB, ENB, m, ENB, ENB], 20); g.lathe(at, ax, [(t, r * .34), (t + .02, r * .34), (t + .02, r * .12)], hub, 12, (False, True))
+    a = V(ax).normalized(); u = a.orthogonal().normalized(); w = a.cross(u)   # 帶盤三個鏤孔，露出裡面的帶色
+    for k in range(3): c = V(at) + (u * math.cos(k * 2.094 + .5) + w * math.sin(k * 2.094 + .5)) * r * .64; g.lathe(c, ax, [(t - .004, r * .2), (t + .003, r * .2)], shade(m, .62), 10, (False, True))
 def degausser(g, r, num='m1'):
     """半抽出的消磁櫃 5×5×3.2：後半是櫃體，前半是抽出的帶架，四面都有操作理由。"""
-    x, z, w, d = r; g.push(tr(x, 0, z)); H = 3.2; g.box((0, 0, 0), (w, .16, d), INKD, .03); g.box((.06, .15, .06), (w - .06, 3.02, 2.9), COAL, .05); g.box((0, 2.98, 0), (w, H, d), ENB, .05); g.box((.0, .15, d - .42), (w, 3.0, d), ENA, .05); g.box((.3, .15, 2.85), (w - .3, 3.0, d - .35), CDK, 0, 'bt')
+    x, z, w, d = r; g.push(tr(x, 0, z)); H = 3.2; g.box((0, 0, 0), (w, .16, d), INKD, .03); g.box((.06, .15, .06), (w - .06, 3.02, 2.9), COAL, .05); g.box((0, 2.98, 0), (w, H, d), ENB, .05); g.box((.0, .15, d - .42), (w, 3.0, d - .02), ENA, .05); g.box((.3, .15, 2.85), (w - .3, 3.0, d - .35), CDK, 0, 'bt')
     for s, xx, f in ((1, w, 'e'), (-1, 0, 'w')):   # 側面：抽出段露出整排大帶盤，後半是線圈與儀表
         q = lambda k: xx - s * k; [g.box((q(.02), y, 2.88), (q(.3), y + .06, d - .4), ALUM, .01) for y in (.24, 1.12, 2.0, 2.86)]
         for j in range(3):
-            for k in range(3): reel(g, (q(.3 - .035 * (k % 2)), .72 + j * .88, 3.2 + k * .5), (s, 0, 0), .39, .1, ('Paint#6b5a52', 'Paint#58646d', 'Paint#73555a')[(j + k) % 3]) if (j * 3 + k) % 5 != 3 else None
+            for k in range(3): reel(g, (q(.3 - .13 * (k % 2)), .72 + j * .88, 3.2 + k * .5), (s, 0, 0), .39, .1, ('Paint#6b5a52', 'Paint#58646d', 'Paint#73555a')[(j + k) % 3]) if (j * 3 + k) % 5 != 3 else None
         g.ring((q(.15), 1.72, 1.5), (s, 0, 0), .72, 1.02, .135, 'Paint#8c6d57', 28); g.ring((q(.15), 1.72, 1.5), (s, 0, 0), 1.0, 1.12, .11, ENB, 28); g.lathe((q(.07), 1.72, 1.5), (s, 0, 0), [(0, .7), (.03, .7)], CDK, 24, (False, True)); g.decal(num, (q(.035), 1.72, 1.5), .8, .8, 'Decal#d2d5d1', f); [g.beam((q(.12), 1.72 + 1.0 * math.sin(a), 1.5 + 1.0 * math.cos(a)), (q(.12), 1.72 + 1.22 * math.sin(a), 1.5 + 1.22 * math.cos(a)), .1, .16, IRON) for a in (.785, 2.356, 3.927, 5.498)]; g.pipe([(q(.05), .3, .4), (q(.05), 2.6, .4), (q(.05), 2.6, .2)], .045, YELO, 8)
-    g.box((.9, .95, d - .01), (w - .9, 1.08, d + .0), INKD, 0); g.box((.7, 1.22, d - .02), (w - .7, 1.34, d - .0), ALLT, 0); [g.box((a - .06, .98, d - .1), (a + .06, 1.4, d), IRON, .015) for a in (1.0, w - 1.0)]; g.decal('gauge', (1.0, 2.35, d), .62, .62); g.decal('watch', (3.3, 2.4, d), 1.5, .6); g.decal('chip', (2.5, 1.2, d), 1.5, .42, 'Decal#ffffff'); g.box((.5, .3, d - .02), (w - .5, .7, d - .0), COAL, 0)
+    g.box((.9, .95, d - .04), (w - .9, 1.08, d - .012), INKD, 0); g.box((.7, 1.22, d - .04), (w - .7, 1.34, d - .0), ALLT, 0); [g.box((a - .06, .98, d - .1), (a + .06, 1.4, d), IRON, .015) for a in (1.0, w - 1.0)]; g.decal('gauge', (1.0, 2.35, d - .02), .62, .62); g.decal('watch', (3.3, 2.4, d - .02), 1.5, .6); g.decal('chip', (2.5, 1.2, d - .02), 1.5, .42, 'Decal#ffffff'); g.box((.5, .3, d - .04), (w - .5, .7, d - .0), COAL, 0)
     for k in range(2): a = .3 + k * 2.25; g.box((a, .3, .02), (a + 2.1, 2.8, .1), CLT, .02); [g.box((a + .3, .6 + j * .16, .0), (a + 1.8, .66 + j * .16, .03), CDK, 0) for j in range(6)]; g.box((a + 1.8, 1.7, .0), (a + 1.86, 2.2, .03), ENA, 0); g.decal('lab1', (a + .6, 2.3, .02), .5, .33, 'Decal#ffffff', 'n')
     g.pop()
 def reelcart(g, r):
