@@ -12,7 +12,7 @@ def setup(T, extra=()):
 # ---------- 零件 ----------
 def sound(g, L, i=0, H=3.6, drop=.0, lip=True):
     """茶灰隔音牆：水泥基座、H 柱、橫向吸音板、內傾頂板；偶有一塊換新。"""
-    r = np.random.default_rng(i * 3 + 1); m = L / 2; g.box((-m, -drop, -.42), (m, .72, .0), COL_, .035); g.box((-m, .14, -.02), (m, .24, .018), COD, 0, 'nb'); g.box((-m - .11, .6, -.4), (-m + .11, H + .05, -.02), TEAD, .02); n = max(2, round((H - .75) / .55)); h = (H - .75) / n
+    r = np.random.default_rng(i * 3 + 1); m = L / 2; g.box((-m, -max(drop, .25), -.42), (m, .72, .0), COL_, .035); g.box((-m + .1, .69, -.27), (m - .1, H - .03, -.17), shade(TEA, .62), 0, 'b'); g.box((-m, .14, -.02), (m, .24, .018), COD, 0, 'nb'); g.box((-m - .11, .6, -.4), (-m + .11, H + .05, -.02), TEAD, .02); n = max(2, round((H - .75) / .55)); h = (H - .75) / n
     for k in range(n): c = TEAL_ if (i * 7 + k * 3) % 11 == 4 else shade(TEA, .92 + .07 * ((i + k) % 3)); g.box((-m + .13, .75 + h * k + .015, -.32), (m - .13, .75 + h * (k + 1) - .015, -.1), c, .03); g.box((-m + .3, .75 + h * k + h * .42, -.1), (m - .3, .75 + h * k + h * .58, -.085), shade(c, .8), 0, 'nb')
     if lip: g.push(tr(0, H, -.21) @ rot('X', 24)); g.box((-m + .06, 0, -.07), (m - .06, .62, .05), TEAD if i % 4 else TEAL_, .03); g.pop()
 def rail(g, L, i=0, drop=.3, H=1.15):
