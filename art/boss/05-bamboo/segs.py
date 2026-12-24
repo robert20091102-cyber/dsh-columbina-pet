@@ -26,7 +26,7 @@ def seg_c():
     [g.beam((x, y, z), (x, y + 2.6, z), .1, .1, WD, .01) for x, z, y in ((4, 40, 0), (4, 48, 0), (34, 14, fy(34, 14)), (34, 23, fy(34, 23)))]; [g.cyl((x, y + 2.5, a), (x, y + 2.5, b), .03, WDL, 5) for x, a, b, y in ((4, 40, 48, 0), (34, 14, 23, 1.4))]; [g.quad([(x, y + 2.48, a), (x, y + 2.48, a + 1.7), (x + .05, y + 1.3, a + 1.7), (x + .05, y + 1.3, a)][::d], c) for x, a, y, c in ((4, 41, 0, 'Cloth#b8ab90'), (4, 45, 0, 'Cloth#8f9a98'), (34, 16, 1.4, 'Cloth#b8ab90')) for d in (1, -1)]; g.decal('batch', (28.32, 1.7, 50), 1.5, .84, 'Decal#ffffff', 'w', .02); p.put(g, 'Cover', 'Props', grad=(0, 4, .88, 1.05)); p.ports(); mobs(p, 'C', [(7.4, 47, '竹衛，近坪', 0), (23, 42, '竹衛，近坪', 0), (17, 21, '玄衣道士，遠坪', fy(17, 21))], [(30.4, 18, '白衣劍士，遠坪', fy(30.4, 18))]); done(p)
 def planks(h):
     """環形棧板：一片片木板順著放射方向鋪，接頭錯開，少數是後來補的新板。"""
-    g = G(); r = np.random.default_rng(58); N = 336; q = math.tau / N; E = lambda f, u: (18 + (7.42 + 18.2 * f) * math.cos(u), 58 + (17.32 + 8.3 * f) * math.sin(u))
+    g = G(); r = np.random.default_rng(58); N = 336; q = math.tau / N; E = lambda f, u: (18 + (7.42 + 9.2 * f) * math.cos(u), 58 + (17.32 + 8.3 * f) * math.sin(u))
     for k in range(N):
         u = k * q; j = (.36, .58, .47, .69)[k % 4] + r.uniform(-.03, .03); c = shade(('Wood#94806a', 'Wood#8c7862', 'Wood#9a8872')[int(r.integers(3))], r.uniform(.94, 1.05)); dx, dz = E(1, u + q / 2)[0] - E(0, u + q / 2)[0], E(1, u + q / 2)[1] - E(0, u + q / 2)[1]
         for f0, f1, m in ((.0, j - .0009, c), (j + .0009, 1., shade(c, r.uniform(.96, 1.04)))):
