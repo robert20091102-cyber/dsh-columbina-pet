@@ -189,7 +189,14 @@ def retain(g, p, q, h, y0, m, cap, step=2., over=.02):
         for j in range(k):
             if r.random() < .62 and lo - y0 > .5: u, w = y0 + (lo - y0) * j / k + .03, y0 + (lo - y0) * (j + 1) / k - .03; c = A.lerp(B, .5); g.push(Matrix.Translation(V((c.x, 0, c.z))) @ rot('Y', -math.degrees(math.atan2(d.z, d.x)))); l = (B - A).length / 2 - .04; g.box((-l, u, -.02), (l, w, .03 + .05 * r.random()), shade(m, .9 + .2 * r.random()), .015, 'n'); g.pop()
         cap and g.beam(V((xa, ya - .1, za)) - nn * .1, V((xb, yb - .1, zb)) - nn * .1, .36, .22, cap, .02)
-def sacks(g, x, z, y=0, ry=0, m='Cloth#bfae8a'): g.at(x, y, z, ry); [g.rbox((-.42 + a, b, -.3 + c), (.42 + a, b + .26, .3 + c), .12, shade(m, k), 'y', .06, 3) for a, b, c, k in ((-.45, 0, 0, 1), (.45, 0, .03, .92), (0, .25, 0, 1.05), (-.02, .5, .02, .96), (-.5, 0, .62, .9), (.42, 0, .64, 1.02), (0, .25, .6, .95))]; g.pop()
+def sack(g, x, y, z, m, ry=0, w=.45, d=.31, h=.27, seed=0):
+    """沙包：中段鼓、兩端收成縫邊，上面被壓得微凹。"""
+    r = np.random.default_rng(seed); f = r.random(4) * 6; S = []
+    for t in (-1, -.93, -.78, -.42, 0, .42, .78, .93, 1):
+        u = abs(t); e = max(.0, 1 - u ** 3.2); hz = d * (.74 + .26 * e) * (1 + .04 * math.sin(3 * t + f[0])); hy = h * (.09 if u == 1 else .16 if u > .9 else .3 + .2 * e); yc = max(hy, h * (.34 + .16 * e)) - .004
+        S.append([(t * w * (1 + (.03 * math.cos(a * 2) if u > .9 else 0)), yc + hy * math.copysign(abs(math.sin(a)) ** .72, math.sin(a)) * (1 - (.1 * math.exp(-(t * 2.2) ** 2) * (math.sin(a) > .6))), hz * math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) + .012 * math.sin(4 * t + f[1])) for a in np.linspace(0, math.tau, 13)[:-1]])
+    g.at(x, y, z, ry); g.loft(S, m); g.pop()
+def sacks(g, x, z, y=0, ry=0, m='Cloth#bfae8a'): g.at(x, y, z, ry); [sack(g, a, b, c, shade(m, k), q, seed=i) for i, (a, b, c, k, q) in enumerate(((-.45, 0, 0, 1, 2), (.45, 0, .03, .92, -3), (0, .235, 0, 1.05, 3), (-.02, .47, .02, .96, -5), (-.5, 0, .62, .9, -2), (.42, 0, .64, 1.02, 4), (0, .235, .6, .95, -4)))]; g.pop()
 def basket(g, x, z, y=0, r=.34, m='Wood#a88f72', full='Paint#8f9ca0'): g.lathe((x, y, z), (0, 1, 0), [(0, r * .75), (r * .9, r), (r * .95, r * .9), (r * .8, r * .85)], [m, shade(m, .85), full], 10)
 def handcart(g, x, z, y=0, ry=0, WOOD='Wood#80796e', WDL='Wood#97907f', WDK='Wood#57524b', BRZ='Metal#8b7d63', REED='Cloth#a08a68'):
     g.at(x, y, z, ry); g.box((-1.0, .52, -.5), (1.0, .62, .5), WOOD, .02); [g.box((-1.0, .62, s * .5 - .03), (1.0, .9, s * .5 + .03), WDL, .015) for s in (-1, 1)]; [g.beam((-.9, .56, s * .42), (-2.1, .74, s * .36), .07, .07, WDK) for s in (-1, 1)]
