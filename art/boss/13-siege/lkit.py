@@ -7,13 +7,14 @@ W8, T4, K9 = mod('wkit', '08-weigh/wkit.py'), mod('tkit', '04-platform/tkit.py')
 SKY = {1: dict(a=('#93a9b3', '#d9d3c6', '#e6dfd0'), seed=83, cover=.8, low='#b3aca0'), 2: dict(a=('#5a6c9e', '#e9bd9a', '#efcfb4'), seed=104, cover=.44, low='#b39a92')}
 def setup(T, k=1):
     n = lambda t, w=230, c='#e4ddcc': (w, 60, d_text(t, c, bold=2, pad=.08)); L = lambda t: (200, 80, d_text(t, '#3a3631', '#e2d9c4', .08, 2, .08))
-    I = BASE + [('weigh', *n('過磅室')), ('up', *n('北上 貨運月台', 280)), ('dock', *n('貨運通廊')), ('head', *n('守橋橋頭')), ('back', *n('驗車場')), ('esc', 300, 100, d_text('押運 07', '#d8cdb8', bold=2, pad=.06, wr=.1)), ('direct', *L('直行 重車')), ('detour', *L('改道 右轉')), ('stop2', *L('暫停通行')), ('zero', *L('空載歸零')), ('list', 200, 170, d_text('過磅 三輛\n空車 一輛\n第五輛 未到\n燈先別關', '#e6ddca', '#4a463f', .08, 0, .05)), ('shift', 200, 150, d_text('通廊 清潔\n單日 老高\n雙日 小許', '#e6d8b8', '#3c3530', .1, 1, .05)), ('pier', 110, 110, d_text('三', '#4a3a26', '#b3925f', .12, 2, .1)), ('note', 130, 150, d_text('借推車\n要還\n鐘班 留', '#454039', '#d6ccb4', .1, 0, .06))]
+    I = BASE + [('weigh', *n('過磅室')), ('up', *n('北上 貨運月台', 280)), ('dock', *n('貨運通廊')), ('head', 280, 74, d_text('守橋橋頭', '#e4ddcc', pad=.06)), ('back', *n('驗車場')), ('esc', 300, 100, d_text('押運 07', '#d8cdb8', bold=2, pad=.06, wr=.1)), ('direct', *L('直行 重車')), ('detour', *L('改道 右轉')), ('stop2', *L('暫停通行')), ('zero', *L('空載歸零')), ('list', 200, 170, d_text('過磅 三輛\n空車 一輛\n第五輛 未到\n燈先別關', '#e6ddca', '#4a463f', .08, 0, .05)), ('shift', 200, 150, d_text('通廊 清潔\n單日 老高\n雙日 小許', '#e6d8b8', '#3c3530', .1, 1, .05)), ('pier', 110, 110, d_text('三', '#4a3a26', '#b3925f', .12, 2, .1)), ('note', 130, 150, d_text('借推車\n要還\n鐘班 留', '#454039', '#d6ccb4', .1, 0, .06))]
     s = SKY[k]; library(T, ['Paint', 'Deck', 'DeckWet', 'Metal', 'Cloth', 'Rubber', 'LeafD', 'Conc', 'City', 'Stone', 'Wood', 'Flow', 'Glass'], decal_atlas(T, I), sky(*s['a'], seed=s['seed'], cover=s['cover'], low=s['low']))
 def slabs(*a, **k): return W8.slabs(*a, **k)
 def liftdoor(p, name, x, z, w, y=0., H=5.2, sty=W8, note=''):
     """上升門：門扇向上收進門頭箱，升起 5.35 m。三種路況都用同一套門扇與門框。"""
     pv = p.pivot(name, (x, y, z), 'Shell', slide=[0, 5.35, 0], note=note); a = w / 2; g = G(); m, ml, md = (W8.TEA, W8.TEAL_, W8.TEAD) if sty is W8 else (T4.ST, T4.STL, T4.STD); n = 5; h = H / n
     for k in range(n): g.box((-a + .04, .03 + h * k, -.09), (a - .04, h * (k + 1) - .02, .09), shade(ml if k == 3 else m, .97 + .03 * (k % 2)), .03); [g.box((-a + .3, .03 + h * k + h * .4, s * .09 - .03), (a - .3, .03 + h * k + h * .6, s * .09 + .03), md, .01) for s in (-1, 1)]
+    g.box((-a + .07, .05, -.045), (a - .07, H - .05, .045), shade(md, .8), 0)   # 門芯：板條之間不透光
     g.box((-a + .03, -.02, -.12), (a - .03, .14, .12), 'Rubber#33363a', .02); [g.decal('hazard', (0, .42, s * .092), min(3.6, w - 1), .26, 'Decal#c2ab7c', 's' if s > 0 else 'n') for s in (-1, 1)]; [g.box((-.5, 1.0, s * .13 - .03), (.5, 1.08, s * .13 + .03), W8.YEL, .01) for s in (-1, 1)]; p.put(g, name.replace('Pivot_', ''), pv)
 def frame(g, x, z, w, H=5.3, sty=W8, d=.5):
     """門框與門頭箱：門頭箱立在屋頂上，容得下整片升起的門扇。"""
