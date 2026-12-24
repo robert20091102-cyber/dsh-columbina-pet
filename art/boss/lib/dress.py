@@ -15,15 +15,21 @@ def names(o):
     n = []
     while o: n.append(o.name); o = o.parent
     return n
+def moves(o):
+    """會動、會換或會隱藏的物件：門扇、升降台、任務物、可換的車。貼在上面的痕跡要跟著它走。"""
+    return any(k in q for q in names(o) for k in ('Pivot', 'Truck', 'Train', 'Carriage', '_Intact')) or 'Story' in names(o)
 class Scan:
     """整塊模型的三角面，附材質與頂點色，供射線查詢。座標用場地座標。"""
     def __init__(s, objs):
-        P, T, C, M, b = [], [], [], [], 0
-        for o in objs:
+        P, T, C, M, O, b = [], [], [], [], [], 0; s.objs = list(objs); s.mv = [moves(o) for o in s.objs]
+        for i, o in enumerate(s.objs):
             me = o.data; me.calc_loop_triangles(); n = len(me.vertices); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); t = t.reshape(-1, 3); mi = np.empty(len(t), np.int32); me.loop_triangles.foreach_get('material_index', mi); nm = np.array([m.name for m in me.materials]); keep = ~np.isin(nm[mi], list(CLEAR)) if len(t) else np.zeros(0, bool)
             if not keep.any(): continue
-            c = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', c); A = np.array(o.matrix_world); c = c.reshape(-1, 3).astype(float) @ A[:3, :3].T + A[:3, 3]; l = np.empty(len(t) * 3, np.int32); me.loop_triangles.foreach_get('loops', l); q = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['Col'].data.foreach_get('color', q); P.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], -1)); T.append(t[keep] + b); C.append(q.reshape(-1, 4)[l.reshape(-1, 3)[:, 0], :3][keep]); M.append(nm[mi][keep]); b += n
-        s.P, s.T, s.C, s.M = np.vstack(P), np.vstack(T), np.vstack(C), np.concatenate(M); s.t = BVHTree.FromPolygons(s.P.tolist(), s.T.tolist())
+            c = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', c); A = np.array(o.matrix_world); c = c.reshape(-1, 3).astype(float) @ A[:3, :3].T + A[:3, 3]; l = np.empty(len(t) * 3, np.int32); me.loop_triangles.foreach_get('loops', l); q = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['Col'].data.foreach_get('color', q); P.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], -1)); T.append(t[keep] + b); C.append(q.reshape(-1, 4)[l.reshape(-1, 3)[:, 0], :3][keep]); M.append(nm[mi][keep]); O.append(np.full(int(keep.sum()), i)); b += n
+        s.P, s.T, s.C, s.M = np.vstack(P), np.vstack(T), np.vstack(C), np.concatenate(M); s.O = np.concatenate(O); s.t = BVHTree.FromPolygons(s.P.tolist(), s.T.tolist())
+    def owner(s, H):
+        """這幾個三角面都在同一個會動的物件上 → 該物件編號；都在固定物上 → -1；混在一起 → None（不貼）。"""
+        q = {int(s.O[i]) if s.mv[s.O[i]] else -1 for i in H}; return q.pop() if len(q) == 1 else None
     def ray(s, p, d, L): return s.t.ray_cast(V(p), V(d), L)
     def free(s, p, d, L): return s.t.ray_cast(V(p), V(d), L)[0] is None
 RND = np.random.default_rng(3).normal(size=(14, 3)); RND /= np.linalg.norm(RND, axis=1)[:, None]; RND = [V(q) for q in RND]
@@ -54,7 +60,12 @@ def quads(o):
         if a.length < .02 or b.length < .02 or abs(a.normalized().dot(b.normalized())) > .06 or (q[2] - (q[1] + b)).length > .06: continue
         k = f.loop_start; yield q, nm[f.material_index], np.array(col[k].color[:3])
 class Wear:
-    def __init__(s, p, sc): s.p = p; s.sc = sc; s.n = {}; s.hand = 0; s.cable = 0; s.plates = 0; s.fix = []
+    def __init__(s, p, sc): s.p = p; s.sc = sc; s.n = {}; s.hand = 0; s.cable = 0; s.plates = 0; s.fix = []; s.mover = False; s.G = {}; s.off = 0
+    def route(s, g, H, fixed=False):
+        """整面牆、整片地的大痕跡：落在門扇上就交給門扇，跨在門縫上就不貼。"""
+        k = s.sc.owner(H)
+        if k == -1: return g
+        s.off += 1; return geo.G() if k is None or fixed else s.G.setdefault(k, geo.G())
     def put(s, g, name, o, u, v, n, w, h, col, off=.007, flip=False):
         """在面上貼一張：o 為左下角，u 向右、v 向上。先確認前方沒被擋、底下真的有面。"""
         P = [o + n * off, o + u * w + n * off, o + u * w + v * h + n * off, o + v * h + n * off]; u0, v0, u1, v1 = DECALS[name]; u0, u1 = (u1, u0) if flip else (u0, u1)
@@ -113,13 +124,13 @@ class Wear:
         g.quad([tuple(q) for q in P], bare, uv); s.n['g_edge'] = s.n.get('g_edge', 0) + 1
     def floorstrip(s, g, e, u, n, l, D, rng):
         """貼著實際地面四角落點；坡面也服貼。"""
-        n = V((n.x, 0, n.z)).normalized(); P = []
+        n = V((n.x, 0, n.z)).normalized(); P = []; H = []
         for a, b in ((0, 0), (l, 0), (l, D), (0, D), (l / 2, D / 2)):
             h = s.sc.ray(e + u * a + n * b + V((0, .3, 0)), (0, -1, 0), .75)
             if h[0] is None or h[1].y < .9 or s.sc.M[h[2]] not in FLOOR: return
-            P.append(h[0])
+            P.append(h[0]); H.append(h[2])
         if abs(P[4].y - (P[0].y + P[2].y) / 2) > .012 or abs((P[0].y + P[2].y) - (P[1].y + P[3].y)) > .02: return
-        c = srgb(s.sc.C[h[2]]); s.lay(g, f'g_dust{rng.integers(2)}', [P[0], P[1], P[2], P[3]], hx(c * .62 * np.array([1.04, 1., .93])), top=True)
+        c = srgb(s.sc.C[h[2]]); g = geo.G() if s.mover else s.route(g, H, True); s.lay(g, f'g_dust{rng.integers(2)}', [P[0], P[1], P[2], P[3]], hx(c * .62 * np.array([1.04, 1., .93])), top=True)
     def lay(s, g, name, P, col, top=False, off=.008):
         """P：靠牆左、靠牆右、外右、外左（或任意順序的四角）。"""
         u0, v0, u1, v1 = DECALS[name]; uv = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]; P = [p + V((0, off, 0)) for p in P]
@@ -135,13 +146,13 @@ class Wear:
             y = h[0].y - .05
     def drape(s, g, nm, at, a, b, r, k, off, tol=.01):
         """平貼在地面的一張；四角落點不共面就放棄。"""
-        u, v = V((math.cos(r), 0, math.sin(r))), V((-math.sin(r), 0, math.cos(r))); P = []; Y = []
+        u, v = V((math.cos(r), 0, math.sin(r))), V((-math.sin(r), 0, math.cos(r))); P = []; Y = []; H = []
         for i, j in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5), (0, -.5), (0, .5), (-.5, 0), (.5, 0)):
             e = at + u * a * i + v * b * j; w = s.sc.ray(e + V((0, .35, 0)), (0, -1, 0), .8)
             if w[0] is None or w[1].y < .9 or s.sc.M[w[2]] not in FLOOR or not s.sc.free(w[0] + V((0, .02, 0)), (0, 1, 0), .5): return False
-            P.append(w[0]); Y.append(w[0].y)
+            P.append(w[0]); Y.append(w[0].y); H.append(w[2])
         if max(abs((Y[0] + Y[2]) / 2 - at.y), abs((Y[1] + Y[3]) / 2 - at.y), abs((Y[4] + Y[5]) / 2 - at.y), abs((Y[6] + Y[7]) / 2 - at.y)) > tol: return False
-        c = srgb(s.sc.C[s.sc.ray(at + V((0, .3, 0)), (0, -1, 0), .6)[2]]); s.lay(g, nm, P[:4], hx(c * k * np.array([1.02, 1., .96])), off=off); return True
+        c = srgb(s.sc.C[s.sc.ray(at + V((0, .3, 0)), (0, -1, 0), .6)[2]]); s.lay(s.route(g, H), nm, P[:4], hx(c * k * np.array([1.02, 1., .96])), off=off); return True
     def floor(s, g, W, D, rng, calm):
         """走道：依離牆距離分布。大片舊水漬與連續胎印給中距離看；踩踏、刮痕給近距離看；房間中央減量。"""
         Cx, Cz = W / 2, D / 2
@@ -186,17 +197,17 @@ class Wear:
             if top < 1.8: continue
             def plane(w, y0, hh, tol):   # 取最突出的面當貼面；凹凸太大就不貼
                 E = [s.sc.ray(V((r[0].x, fy + y0 + hh * j, r[0].z)) + u * w * i + n * .3, -n, .6) for i in (-.48, -.2, .2, .48) for j in (.06, .5, .94)]
-                return None if any(e[0] is None or e[1].dot(n) < .5 for e in E) or max(e[3] for e in E) - min(e[3] for e in E) > tol else .3 - min(e[3] for e in E)
-            t = rng.random()
+                H[:] = [e[2] for e in E if e[0] is not None]; return None if any(e[0] is None or e[1].dot(n) < .5 for e in E) or max(e[3] for e in E) - min(e[3] for e in E) > tol else .3 - min(e[3] for e in E)
+            H = []; t = rng.random()
             if t < .55:
                 w, hh = rng.uniform(1.3, 2.6), min(top - .25, rng.uniform(1.4, 2.9)); o = plane(w, top - hh - .04, hh, .1)
-                if o is not None: s.put(g, f'g_drip{rng.integers(4)}', V((r[0].x, fy + top - hh - .04, r[0].z)) - u * w / 2 + n * o, u, V((0, 1, 0)), n, w, hh, hx(c * .5 * np.array([1., 1., .98])), .006, rng.random() < .5)
+                if o is not None: s.put(s.route(g, H), f'g_drip{rng.integers(4)}', V((r[0].x, fy + top - hh - .04, r[0].z)) - u * w / 2 + n * o, u, V((0, 1, 0)), n, w, hh, hx(c * .5 * np.array([1., 1., .98])), .006, rng.random() < .5)
             if rng.random() < .5:
                 w, hh = rng.uniform(2., 3.4), rng.uniform(.55, 1.); o = plane(w, .02, hh, .09)
-                if o is not None: s.put(g, f'g_base{rng.integers(4)}', V((r[0].x, fy + .01, r[0].z)) - u * w / 2 + n * o, u, V((0, 1, 0)), n, w, hh, hx(c * .5 * np.array([1.03, 1., .95])), .0055, rng.random() < .5)
+                if o is not None: s.put(s.route(g, H), f'g_base{rng.integers(4)}', V((r[0].x, fy + .01, r[0].z)) - u * w / 2 + n * o, u, V((0, 1, 0)), n, w, hh, hx(c * .5 * np.array([1.03, 1., .95])), .0055, rng.random() < .5)
             if t > .62 and not calm and all(math.hypot(q[0] - key.x, q[2] - key.z) > 3 for q in s.p.pts.values()) and all((key - q).length > 11 for q in s.fix) and len(s.fix) < 8:
                 o = plane(1.1, 1.15, .95, .1)
-                if o is not None: s.fixture(g, V((r[0].x, fy, r[0].z)) + n * o, u, n, c, top, rng); s.fix.append(key)
+                if o is not None: s.fixture(s.route(g, H, True), V((r[0].x, fy, r[0].z)) + n * o, u, n, c, top, rng); s.fix.append(key)
     def fixture(s, g, at, u, n, c, top, rng):
         """牆上維修設備，凸出不到 16 cm、離地 1.1 m 以上：接線盒與線管、百葉、告示板、滅火器箱。"""
         k = (len(s.fix) + int(rng.integers(2))) % 4; M = geo.Matrix((u, V((0, 1, 0)), n)).transposed().to_4x4(); M.translation = at; lum = float(c.mean()); body = '#%02x%02x%02x' % tuple(int(255 * q) for q in np.clip(c * .72 + np.array([.03, .05, .06]), 0, 1)); g.push(M); P = 'Paint' + body; D = geo.shade(P, .72); L = geo.shade(P, 1.22)
@@ -243,7 +254,7 @@ def dress(p):
     sc.C = Scan([o for o in L if not o.name.startswith('Sky') and 'Col' in o.data.color_attributes]).C
     for k, o in enumerate(near):
         if o.data.users > 1 or o.data.name.startswith(('Points',)): continue
-        g = geo.G(); rng = np.random.default_rng(sum(map(ord, o.name)) * 31 + len(o.data.polygons))
+        w.mover = moves(o); g = geo.G(); rng = np.random.default_rng(sum(map(ord, o.name)) * 31 + len(o.data.polygons))
         for q, m, c in quads(o):
             x, z = (q[0].x + q[2].x) / 2, (q[0].z + q[2].z) / 2
             nn = (q[1] - q[0]).cross(q[3] - q[0]).normalized(); away = (x < .1 and nn.x < -.3) or (x > p.W - .1 and nn.x > .3) or (z < .1 and nn.z < -.3) or (z > p.D - .1 and nn.z > .3)   # 背向場內的面玩家看不到
@@ -252,7 +263,8 @@ def dress(p):
         if g.f: attach(p, g, o)
     if fl: g = geo.G(); w.sides(g, p.W, p.D, np.random.default_rng(p.W + p.D * 3), room); g.f and attach(p, g, next((o for o in near if 'Shell' in names(o) and not any('Pivot' in q for q in names(o))), fl[0]), 'WearWall_')
     if fl: g = geo.G(); w.floor(g, p.W, p.D, np.random.default_rng(p.W * 7 + p.D), room); g.f and attach(p, g, fl[0], 'WearFloor_')
-    print('痕跡', p.seg, sum(w.n.values()), dict(sorted(w.n.items())), '補板', w.plates, '線管', w.cable, '設備', len(w.fix), flush=True)
+    for k, g in w.G.items(): g.f and attach(p, g, sc.objs[k], 'WearMove_')
+    print('痕跡', p.seg, sum(w.n.values()), dict(sorted(w.n.items())), '補板', w.plates, '線管', w.cable, '設備', len(w.fix), '隨門', {sc.objs[k].name: len(g.f) for k, g in w.G.items()}, '改貼', w.off, flush=True)
 def attach(p, g, o, pre='Wear_'):
     """做成 o 的子物件，世界位置不變。"""
     e = g.build(pre + o.name + ('_Mark' if pre != 'Wear_' else ''), p.col, None); e.parent = o; e.matrix_parent_inverse = o.matrix_world.inverted(); return e
